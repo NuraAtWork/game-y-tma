@@ -28,260 +28,209 @@ img{max-width:100%}
 <title>Game Y Lobby</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Golos+Text:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Golos+Text:wght@400;500;600;700;800&display=swap">
 <style>
-/* Layout: desktop = phone frame on a dark stage with design notes beside it; phone = the app itself, edge to edge.
-   App = top bar (hero + purse) / scrolling view / bottom tab bar. Single dark world, same palette as the run prototype. */
 :root{
   --stage:#0c0a0d;
-  --bg:#141216;
+  --bg:#0f0b16;
   --panel:#201c22;
   --panel-hi:#29232b;
-  --seg:#2c262d;
   --line:#3a3238;
   --fg:#ece3d2;
+  --cream:#fff4dc;
   --muted:#9d929a;
   --torch:#e2b24c;
-  --torch-dim:#5b4524;
+  --torch-deep:#a8741f;
   --torch-ink:#1a1209;
   --blood:#cf4656;
-  --moss:#7fa48a;
-  --moss-dim:#26332b;
   --star:#f3d36b;
-  --star-dim:#6a5a2a;
   --arcane:#8f7ad1;
   --gem:#c9bdf2;
-  --scrim:rgba(20,18,22,.95);
-  --scrim-mid:rgba(20,18,22,.7);
-  --glow:rgba(226,178,76,.07);
-  --glow-hot:rgba(226,178,76,.85);
-  --scrim-lock:rgba(20,18,22,.5);
-  --pulse:rgba(226,178,76,.55);
-  --pulse-0:rgba(226,178,76,0);
+  --ink:#0e0a15;              /* pixel outline */
+  --plate:#191322;
+  --plate-hi:#251d33;
+  --plate-edge:#3d3154;
   --bezel:#050406;
   --bezel-edge:#2c262e;
   --display:"Pixelify Sans","Courier New",monospace;
   --body:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --o2:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink),2px 2px var(--ink),-2px 2px var(--ink),2px -2px var(--ink),-2px -2px var(--ink);
+  --notch:polygon(3px 0,calc(100% - 3px) 0,100% 3px,100% calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,0 calc(100% - 3px),0 3px);
   color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{height:100%}
+html,body{height:100%;margin:0}
 body{background:var(--stage);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
-*{font-variant-ligatures:none!important}   /* Pixelify Sans turns "fl" into a broken glyph; !important because every font shorthand resets it */
+*{font-variant-ligatures:none!important}   /* Pixelify Sans turns "fl" into a broken glyph */
 button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+a{color:inherit;-webkit-tap-highlight-color:transparent}
 img{image-rendering:pixelated}
 :focus-visible{outline:2px solid var(--torch);outline-offset:2px}
+.num{font-family:var(--body);font-variant-numeric:tabular-nums}   /* digits in Golos: Pixelify's 2 and 5 read as 8 and S */
 
-/* ---------- stage & device ---------- */
-.stage{min-height:100%;display:flex;align-items:center;justify-content:center;gap:56px;padding-block:24px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));background:radial-gradient(60% 55% at 50% 45%, var(--glow), transparent 70%)}
+/* ---------- stage & device (as in 01) ---------- */
+.stage{min-height:100%;display:flex;align-items:center;justify-content:center;gap:56px;padding:24px 16px;background:radial-gradient(60% 55% at 50% 45%, rgba(143,122,209,.08), transparent 70%)}
 .device{position:relative;flex:none;height:clamp(640px, calc(100vh - 48px), 864px);height:clamp(640px, calc(100dvh - 48px), 864px);aspect-ratio:410/864;padding:10px;border-radius:58px;background:var(--bezel);box-shadow:0 0 0 1px var(--bezel-edge), 0 40px 90px -30px var(--bezel)}
-.app{position:relative;width:100%;height:100%;border-radius:48px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
-
-.statusbar{flex:none;position:relative;height:50px;display:flex;align-items:center;justify-content:space-between;padding:6px 28px 0 36px;font:600 15px/1 var(--body);color:var(--fg)}
+.app{position:relative;width:100%;height:100%;border-radius:48px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;isolation:isolate;user-select:none;-webkit-user-select:none}
+.statusbar{flex:none;position:relative;z-index:3;height:50px;display:flex;align-items:center;justify-content:space-between;padding:6px 28px 0 36px;font:600 15px/1 var(--body);color:var(--fg)}
 .island{position:absolute;top:11px;left:50%;width:118px;height:33px;margin-left:-59px;border-radius:17px;background:var(--bezel)}
 .sys{display:flex;gap:6px;align-items:center}
 .sys svg{display:block}
-.homebar{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--fg);opacity:.75;pointer-events:none}
+.homebar{position:absolute;z-index:4;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--fg);opacity:.75;pointer-events:none}
 
-/* ---------- top bar ---------- */
-.topbar{flex:none;padding-block:6px 10px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));border-bottom:1px solid var(--line);background:var(--bg)}
-.tb-root{display:flex;align-items:center;gap:12px;min-height:42px}
-.hero{display:flex;align-items:center;gap:8px;flex:1;min-width:0;padding:0;border:0;background:none;text-align:left;cursor:pointer}
-.avatar{flex:none;width:38px;height:38px;display:grid;place-items:center;overflow:hidden;border-radius:6px;background:var(--panel);border:1px solid var(--line)}
-.avatar img{width:100%;height:100%;object-fit:cover;image-rendering:auto}   /* painted face from art/ari-torch.jpg */
-/* hero screen: the painted bust bleeds edge to edge at the top and fades into the page */
-.herobust{position:relative;height:260px;margin-top:-16px;margin-left:calc(-1 * max(16px, env(safe-area-inset-left, 0px)));margin-right:calc(-1 * max(16px, env(safe-area-inset-right, 0px)));overflow:hidden}
-.herobust img{display:block;width:100%;height:100%;object-fit:cover;object-position:30% 12%;image-rendering:auto}
-.herobust::after{content:"";position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(transparent, var(--bg))}
-.who{min-width:0;display:flex;flex-direction:column;gap:2px}
-.who b{font:500 17px/1.1 var(--display)}
-.who span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.purse{display:flex;gap:5px}
-.chip{display:flex;align-items:center;gap:4px;height:28px;padding:0 8px 0 6px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font:600 14px/1 var(--body);font-variant-numeric:tabular-nums}
-.chip img{width:16px;height:16px}
-.chip.coins{color:var(--torch)}
-.chip.gems{padding-right:3px;color:var(--gem);cursor:pointer}   /* the + opens the crystal packs in the shop (GDE-05) */
-.chip .plus{width:20px;height:20px;display:grid;place-items:center;margin-left:2px;border-radius:10px;background:var(--arcane);color:var(--torch-ink)}
-.chip .plus .ico{width:8px;height:8px}
-.snd{flex:none;width:28px;height:28px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--fg);cursor:pointer}
-.snd .x{display:none}
-.snd.off{color:var(--muted)}
-.snd.off .wave{display:none}
-.snd.off .x{display:inline}
-.tb-sub{display:flex;align-items:center;gap:12px;min-height:42px}
-.back{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:6px;background:var(--panel);border:1px solid var(--line);cursor:pointer}
-.back .ico{width:16px;height:14px}
-.tb-title{min-width:0;display:flex;flex-direction:column;gap:2px}
-.tb-title b{font:500 18px/1.1 var(--display)}
-.tb-title span{font-size:12px;color:var(--muted)}
+/* ---------- the scene: two pixel canvases behind everything, heroes on top of them ---------- */
+.scene{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.scene canvas{position:absolute;left:0;top:0;image-rendering:pixelated}
+.scene .shade{position:absolute;inset:0;background:linear-gradient(to bottom, rgba(10,7,16,.78), rgba(10,7,16,0) 24%, rgba(10,7,16,0) 72%, rgba(10,7,16,.55) 84%, rgba(10,7,16,.92))}
+.party{position:absolute;inset:0;z-index:1;pointer-events:none}
+.hs{position:absolute;display:block;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;transition:left .38s cubic-bezier(.3,.7,.3,1), top .38s cubic-bezier(.3,.7,.3,1), width .38s, height .38s, filter .38s}
+.hs img{display:block;width:100%;height:100%;animation:bob 1.7s steps(1) infinite}
+.hs:not(.lead){filter:brightness(.72) saturate(.85)}
+.hs:not(.lead) img{animation-duration:2.1s;animation-delay:-.6s}
+.hs.lead img{filter:drop-shadow(0 0 0 transparent)}
+@keyframes bob{50%{transform:translateY(calc(var(--s, 3) * -1px))}}
+.hs.empty{display:grid;place-items:center;text-decoration:none}
+.hs.empty .ghost{width:60px;height:60px;display:grid;place-items:center;background:rgba(14,10,21,.55);border:2px dashed var(--plate-edge);color:var(--muted);font:700 30px/1 var(--display);clip-path:var(--notch)}
+.bosshit{position:absolute;z-index:1;border:0;padding:0;background:none;cursor:pointer;pointer-events:auto}
 
-/* ---------- views ---------- */
-.main{position:relative;flex:1;min-height:0;display:flex}
-.views{flex:1;min-width:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
-.views::-webkit-scrollbar{display:none}
-.view{display:flex;flex-direction:column;gap:12px;padding-block:16px 24px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
-.view.fwd{animation:fwd .22s ease-out}
-.view.rev{animation:rev .22s ease-out}
-@keyframes fwd{from{opacity:.3;transform:translateX(14px)}to{opacity:1;transform:none}}
-@keyframes rev{from{opacity:.3;transform:translateX(-14px)}to{opacity:1;transform:none}}
+/* ---------- HUD ---------- */
+.hud{position:relative;z-index:2}
+.top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px 0}
+.me{display:flex;align-items:center;gap:9px;min-width:0;padding:0;border:0;background:none;cursor:pointer;text-align:left}
+.port{position:relative;flex:none;width:56px;height:56px;padding:4px;background:var(--plate-edge);clip-path:var(--notch)}
+.port::before{content:"";position:absolute;inset:2px;background:var(--ink);clip-path:var(--notch)}
+.port img{position:relative;display:block;width:100%;height:100%;object-fit:cover;image-rendering:auto;clip-path:var(--notch)}
+.who{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.who b{font:700 21px/1 var(--display);color:var(--cream);text-shadow:var(--o2);white-space:nowrap}
+.lv{display:inline-flex;white-space:nowrap;align-items:center;gap:5px;height:22px;padding:0 9px 0 6px;background:var(--plate);box-shadow:inset 0 0 0 2px var(--plate-edge);clip-path:var(--notch);font:700 13px/1 var(--body);color:var(--gem)}
+.lv img{width:16px;height:16px}
+.purse{display:flex;gap:6px;flex:none}
+.chip{position:relative;display:flex;align-items:center;height:30px;padding:0 10px 0 28px;margin-left:12px;background:rgba(14,10,21,.82);box-shadow:inset 0 0 0 2px var(--plate-edge);clip-path:var(--notch);font:700 15px/1 var(--body);color:var(--cream);border:0;text-decoration:none;cursor:default}
+.chip img{position:absolute;left:-2px;top:-1px;width:32px;height:32px}
+.chipw{position:relative;display:flex}
+.chipw img.ic{position:absolute;left:0;top:-1px;width:32px;height:32px;z-index:1;pointer-events:none}
+.chipw .chip{margin-left:10px;padding-left:24px}
+.chip.gems{padding-right:4px;cursor:pointer}
+.chip .plus{display:grid;place-items:center;width:22px;height:22px;margin-left:7px;background:var(--arcane);color:var(--ink);font:700 18px/1 var(--display);clip-path:var(--notch)}
 
-.vh{display:flex;flex-direction:column;gap:4px;padding-bottom:2px}
-.vh h2{margin:0;font:700 26px/1.05 var(--display);text-wrap:balance}
-.vh p{margin:0;font-size:14px;color:var(--muted);text-wrap:pretty}
-.sec{margin:8px 0 0;font:500 12px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.stub{display:inline-block;vertical-align:1px;margin-left:4px;padding:2px 6px;border:1px dashed var(--muted);border-radius:3px;font:500 10px/1.2 var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.title{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 12px 4px;text-align:center;pointer-events:none}
+.eyebrow{display:inline-flex;align-items:center;height:24px;padding:0 14px;background:rgba(14,10,21,.7);box-shadow:inset 0 0 0 2px var(--plate-edge);clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,8px 100%,0 50%);font:500 14px/1 var(--display);letter-spacing:.06em;color:var(--gem);text-transform:uppercase}
+.title h1{margin:0;display:flex;align-items:center;gap:10px;font:700 31px/1 var(--display);color:var(--cream);text-shadow:var(--o2)}
+.title h1 .fl{display:grid;place-items:center;min-width:42px;height:38px;padding:0 6px;background:var(--arcane);box-shadow:inset 0 -4px #6a56a8, inset 0 3px #b3a2ec;clip-path:var(--notch);font:800 25px/1 var(--body);color:var(--cream);text-shadow:0 2px var(--ink)}
+.title .stars{display:flex;gap:2px}
+.title .stars img{width:32px;height:32px;filter:drop-shadow(0 2px 0 var(--ink))}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 18px;border:0;border-radius:4px;background:var(--torch);color:var(--torch-ink);font:500 17px/1 var(--display);cursor:pointer;text-decoration:none}
-.btn:active,.strip:active,.chip.gems:active{transform:translateY(1px)}
+.stage-ui{flex:1;min-height:0;position:relative;z-index:2;pointer-events:none}
+.col{position:absolute;top:2px;display:flex;flex-direction:column;align-items:center;gap:6px;width:76px;pointer-events:none}
+.col.l{left:4px}
+.col.r{right:4px}
+.sb{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;width:76px;padding:4px 0 2px;border:0;background:none;text-decoration:none;cursor:pointer;pointer-events:auto}
+.sb img{width:48px;height:48px;filter:drop-shadow(0 3px 0 rgba(14,10,21,.6))}
+.sb > span{font:500 14px/1 var(--display);letter-spacing:.03em;text-transform:uppercase;color:var(--cream);text-shadow:var(--o2);white-space:nowrap}
+.sb .tag{position:absolute;top:36px;left:50%;transform:translateX(-50%);padding:3px 6px 2px;background:var(--ink);box-shadow:inset 0 0 0 1px var(--plate-edge);font:700 11px/1 var(--body);color:var(--gem);white-space:nowrap;text-shadow:none}
+.sb .face{position:relative;width:48px;height:48px;padding:3px;background:var(--arcane);clip-path:var(--notch)}
+.sb .face img{width:100%;height:100%;object-fit:cover;image-rendering:auto;filter:none;clip-path:var(--notch)}
+.sb .timer{display:flex;align-items:center;gap:3px;margin-top:1px;padding:3px 6px;background:rgba(14,10,21,.85);box-shadow:inset 0 0 0 1px var(--plate-edge);font:700 12px/1 var(--body);color:var(--cream);text-shadow:none}
+.sb .timer::before{content:"";width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--gem)}
+.dot{position:absolute;top:2px;right:12px;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:var(--blood);box-shadow:0 0 0 2px var(--ink);font:700 10px/14px var(--body);color:#fff;text-align:center}
+.menu{width:44px;height:44px;margin-bottom:6px;display:grid;place-items:center;padding:0;border:0;background:rgba(14,10,21,.82);box-shadow:inset 0 0 0 2px var(--plate-edge);clip-path:var(--notch);cursor:pointer;pointer-events:auto}
+.menu i{display:block;width:22px;height:16px;background:linear-gradient(var(--gem) 0 4px, transparent 4px 6px, var(--gem) 6px 10px, transparent 10px 12px, var(--gem) 12px 16px)}
 
-.ico{display:block;flex:none;background:currentColor;-webkit-mask-image:var(--m);mask-image:var(--m);-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+/* ---------- launch row: Errands · Climb · Farm ---------- */
+.launch{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr) minmax(0,1fr);gap:4px;align-items:end;padding:0 6px 10px}
+.flank,.go{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;border:0;padding:0;background:none;text-decoration:none;cursor:pointer}
+.flank{height:74px;gap:2px}
+.flank::before,.go::before,.go::after,.flank::after{content:"";position:absolute;z-index:-1}
+.flank::before{inset:0;background:var(--ink);clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.flank::after{inset:3px;background:linear-gradient(var(--plate-hi),var(--plate));box-shadow:inset 0 2px var(--plate-edge);clip-path:polygon(11px 0,100% 0,calc(100% - 11px) 100%,0 100%)}
+.flank img{width:48px;height:48px;margin-top:-22px}
+.flank span{font:500 14px/1 var(--display);letter-spacing:.03em;text-transform:uppercase;color:var(--cream);text-shadow:var(--o2)}
+.gowrap{filter:drop-shadow(0 0 10px rgba(226,178,76,.35));animation:gopulse 2.4s ease-in-out infinite}
+@keyframes gopulse{50%{filter:drop-shadow(0 0 16px rgba(226,178,76,.6))}}
+.go{width:100%;height:86px;gap:4px}
+.go::before{inset:0;background:var(--ink);clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%)}
+.go::after{inset:3px;background:linear-gradient(#f3cf6e, var(--torch) 45%, var(--torch-deep));clip-path:polygon(15px 0,100% 0,calc(100% - 15px) 100%,0 100%)}
+.go .in{position:absolute;inset:9px 12px;z-index:-1;background:repeating-linear-gradient(45deg, #2e2012 0 6px, #271a0e 6px 12px);box-shadow:inset 0 3px #120c06;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.go b{font:700 33px/1 var(--display);letter-spacing:.06em;color:var(--cream);text-shadow:var(--o2), 0 4px var(--ink);text-transform:uppercase}
+.go small{font:500 15px/1 var(--display);color:var(--torch);text-shadow:var(--o2)}
+.go:active,.flank:active,.sb:active,.nt:active{transform:translateY(2px)}
 
-/* ---------- game: strips ---------- */
-.strip{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:4px;width:100%;min-height:134px;padding:14px 44px 14px 16px;border:1px solid var(--line);border-radius:6px;background-color:var(--panel);background-repeat:no-repeat;background-position:right bottom;image-rendering:pixelated;overflow:hidden;text-align:left;cursor:pointer}
-.strip::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg, var(--scrim) 0%, var(--scrim) 28%, var(--scrim-mid) 52%, transparent 82%)}
-.strip>*{position:relative}
-.strip .eyebrow{font:500 11px/1 var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-.strip .title{font:700 25px/1.05 var(--display);margin-top:2px}
-.strip .meta{font-size:13px;color:var(--muted);max-width:26ch}
-.strip.main{min-height:224px;border-color:var(--torch-dim)}
-.strip.main .eyebrow{color:var(--torch)}
-.strip.main .title{font-size:32px}
-.prog{display:flex;align-items:center;gap:10px;margin-top:8px}
-.floors{flex:none;display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px;width:180px}
-.floors i{height:6px;border-radius:1px;background:var(--seg)}
-.floors i.done{background:var(--moss)}
-.floors i.now{background:var(--torch)}
-.prog b{font:600 13px/1 var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
-.cta{display:inline-flex;align-items:center;min-height:40px;margin-top:12px;padding:0 18px;border-radius:4px;background:var(--torch);color:var(--torch-ink);font:500 17px/1 var(--display)}
-.num{font-family:var(--body);font-weight:600}   /* digits that matter: Pixelify's 2 and 5 read as 8 and S */
+/* ---------- tabs: four small, Tower raised in the middle ---------- */
+.nav{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;height:94px;padding:0 6px 24px;background:linear-gradient(var(--plate-hi),var(--plate));box-shadow:0 -2px var(--ink), inset 0 2px var(--plate-edge)}
+.nt{position:relative;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
+.nt + .nt::before{content:"";position:absolute;left:0;top:12px;bottom:10px;width:2px;background:var(--ink)}
+.nt img{width:48px;height:48px;filter:drop-shadow(0 3px 0 rgba(14,10,21,.7))}
+.nt.cur{height:86px;margin:0 -4px;justify-content:flex-start;padding-top:6px;background:linear-gradient(#3a2e5a,#241b38);box-shadow:inset 0 0 0 2px var(--ink), inset 0 4px #5a4a86;clip-path:polygon(0 8px,8px 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+.nt.cur::before,.nt.cur + .nt::before{display:none}
+.nt.cur img{width:64px;height:64px}
+.nt.cur span{position:absolute;bottom:6px;left:0;right:0;text-align:center;font:700 15px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cream);text-shadow:var(--o2)}
+.nt .dot{top:6px;right:calc(50% - 30px)}
 
-/* ---------- first touch & locks ---------- */
-.strip.first{min-height:300px}
-.strip.first .meta{max-width:30ch;font-size:14px;color:var(--fg)}
-.cta.pulse{animation:pulse 1.8s ease-out infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 var(--pulse)}100%{box-shadow:0 0 0 14px var(--pulse-0)}}
-.strip.locked{min-height:108px}
-.strip.locked::before{background:linear-gradient(90deg, var(--scrim) 0%, var(--scrim) 40%, var(--scrim-mid) 70%, var(--scrim-lock) 100%)}
-.strip.locked .title{color:var(--muted)}
-.strip.static{min-height:224px;cursor:default}
-.strip.static:active{transform:none}
-.strip .lockmark{position:absolute;right:15px;top:50%;width:16px;height:16px;margin-top:-8px;color:var(--muted)}
-.tab.locked{opacity:.5}
-.tab .ico.tablock{position:absolute;top:4px;left:50%;width:8px;height:8px;margin-left:12px;color:var(--fg)}
-/* unlock moment: the padlock shakes, clicks open and drops; the icon flares; a "new" dot waits for the first visit */
-.tab .tablock.shake{transform-origin:50% 0;animation:lockshake .42s ease-in-out}
-@keyframes lockshake{0%,100%{transform:none}20%{transform:rotate(-16deg)}40%{transform:rotate(13deg)}60%{transform:rotate(-9deg)}80%{transform:rotate(5deg)}}
-.tab .tablock.drop{animation:lockdrop .55s ease-in forwards}
-@keyframes lockdrop{0%{transform:none;opacity:1}25%{transform:translateY(-4px) rotate(-12deg)}100%{transform:translateY(20px) rotate(30deg);opacity:0}}
-.tab.glow{animation:tabglow 1.2s ease-out}
-@keyframes tabglow{0%{filter:none}18%{color:var(--torch);filter:drop-shadow(0 0 7px var(--glow-hot)) brightness(1.35)}100%{filter:none}}
-.tab .newdot{position:absolute;top:3px;left:50%;width:8px;height:8px;margin-left:12px;border-radius:50%;background:var(--torch);box-shadow:0 0 0 2px var(--bg)}
-.tab.next::after{content:"";position:absolute;top:3px;left:50%;width:36px;height:36px;margin-left:-18px;border-radius:50%;pointer-events:none;animation:pulse 1.8s ease-out infinite}
-.tab .tbadge{position:absolute;top:0;left:50%;min-width:18px;height:18px;margin-left:8px;padding:0 5px;border-radius:9px;background:var(--blood);color:var(--fg);font:600 11px/18px var(--body);letter-spacing:0;font-variant-numeric:tabular-nums}
+/* ---------- short screens (SE, a laptop showing the frame): smaller chrome, the scene keeps its room ---------- */
+.app.short .eyebrow{display:none}
+.app.short .title{padding-top:2px;gap:2px}
+.app.short .title h1{font-size:26px}
+.app.short .title h1 .fl{height:32px;min-width:36px;font-size:21px}
+.app.short .col{gap:2px}
+.app.short .sb img{width:32px;height:32px}
+.app.short .sb > span{font-size:12px}
+.app.short .sb .face{width:36px;height:36px;padding:2px}
+.app.short .menu{width:36px;height:36px;margin-bottom:2px}
+.app.short .flank{height:62px}
+.app.short .flank img{width:32px;height:32px;margin-top:-12px}
+.app.short .go{height:70px}
+.app.short .go b{font-size:28px}
+.app.short .nav{height:84px}
+.app.short .nt{height:56px}
+.app.short .nt img{width:32px;height:32px}
+.app.short .nt.cur{height:72px}
+.app.short .nt.cur img{width:48px;height:48px}
 
-/* ---------- campaign: tower ---------- */
-.tower{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;position:relative}
-.tower::before{content:"";position:absolute;left:11px;top:18px;bottom:30px;width:2px;background:var(--line)}
-.biome{position:relative;display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:start;padding-block:10px}
-.node{position:relative;width:14px;height:14px;margin:4px 5px;background:var(--bg);border:2px solid var(--line)}
-.b-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
-.b-head b{font:500 18px/1.15 var(--display)}
-.range{font:500 13px/1 var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
-.b-body p{margin:4px 0 0;font-size:13px;color:var(--muted)}
-.biome.lock .b-head b{color:var(--muted)}
-.biome .lockico{width:16px;height:16px;margin-top:3px;color:var(--muted)}
-.biome.now .node{border-color:var(--torch);background:var(--torch)}
-.biome.now .b-body{padding:12px;border:1px solid var(--torch-dim);border-radius:6px;background:var(--panel)}
-.floorgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}
-.fl{height:38px;display:grid;place-items:center;padding:0;border:0;border-radius:3px;background:var(--seg);color:var(--muted);font:600 15px/1 var(--body);font-variant-numeric:tabular-nums}
-button.fl{cursor:pointer}
-.fl.done{background:var(--moss-dim);color:var(--moss)}
-.fl.now{background:var(--torch);color:var(--torch-ink)}
-.fl.sel{box-shadow:0 0 0 2px var(--panel), 0 0 0 4px var(--fg)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--muted)}
-.legend span{display:flex;align-items:center;gap:6px}
-.sw{width:10px;height:10px;border-radius:2px;background:var(--seg)}
-.sw.done{background:var(--moss)}
-.sw.now{background:var(--torch)}
-.go{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 12px 16px;border:1px solid var(--torch-dim);border-radius:6px;background:var(--panel-hi);box-shadow:0 -16px 24px var(--bg)}
-.go b{display:block;font:500 20px/1.1 var(--display)}
-.go div>span{font-size:12px;color:var(--muted)}
+/* ---------- sheets & toast ---------- */
+.sheet{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;justify-content:flex-end}
+.scrim{position:absolute;inset:0;background:rgba(8,6,12,.6);border:0;padding:0;cursor:pointer}
+.panel{position:relative;max-height:78%;display:flex;flex-direction:column;background:var(--plate);box-shadow:0 -2px var(--ink), inset 0 2px var(--plate-edge);clip-path:polygon(0 8px,8px 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%);padding:16px 14px 30px;animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+.panel h2{margin:0 0 12px;display:flex;justify-content:space-between;align-items:baseline;font:700 22px/1 var(--display);color:var(--cream)}
+.panel h2 small{display:flex;align-items:center;gap:4px;font:700 14px/1 var(--body);color:var(--star)}
+.panel h2 small img{width:16px;height:16px}
+.floors{list-style:none;margin:0;padding:0;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.floors li{display:flex;align-items:center;gap:10px;height:42px;padding:0 10px;background:var(--plate-hi);clip-path:var(--notch)}
+.floors li b{width:30px;font:700 15px/1 var(--body);color:var(--muted)}
+.floors li .st{flex:1;display:flex;gap:2px}
+.floors li .st img{width:32px;height:32px}
+.floors li.cur{background:#3a2e5a;box-shadow:inset 0 0 0 2px var(--arcane)}
+.floors li.cur b{color:var(--cream)}
+.floors li.cur em{font:500 13px/1 var(--display);font-style:normal;color:var(--torch);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 12px;background:var(--plate-hi);clip-path:var(--notch);font:500 16px/1 var(--display);border:0;width:100%;cursor:pointer}
+.row .sw{width:44px;height:24px;padding:3px;background:var(--ink);clip-path:var(--notch)}
+.row .sw i{display:block;width:18px;height:18px;background:var(--muted);transition:transform .15s}
+.row[aria-pressed="true"] .sw i{transform:translateX(20px);background:var(--torch)}
+.toast{position:absolute;z-index:7;top:42%;left:50%;transform:translateX(-50%);padding:10px 16px;background:var(--ink);box-shadow:inset 0 0 0 2px var(--plate-edge);clip-path:var(--notch);font:500 15px/1 var(--display);color:var(--cream);white-space:nowrap;pointer-events:none;animation:toast .2s ease-out}
+@keyframes toast{from{opacity:0;transform:translate(-50%,-8px)}}
 
-/* ---------- hero: classes & races ---------- */
-.face{width:48px;height:48px;display:grid;place-items:center;border-radius:4px;background:var(--seg)}
-.face img{width:32px;height:32px}
-.face .q{font:700 22px/1 var(--display);color:var(--muted)}
-.pill{flex:none;padding:4px 6px;border-radius:3px;font:500 11px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
-.pill.ok{background:var(--moss-dim);color:var(--moss)}
-.pill.paid{background:var(--star-dim);color:var(--star)}
-.pill.off{background:var(--seg);color:var(--muted)}
-.rows{display:flex;flex-direction:column;gap:6px}
-.rowcard{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);text-align:left}
-.rowcard .face{width:44px;height:44px}
-.rowcard b{display:block;font:500 16px/1.15 var(--display)}
-.rowcard .sub{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
-.rowcard.unk{background:transparent;border-style:dashed;cursor:pointer}
-
-/* ---------- almanac ---------- */
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:3px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
-.seg button{padding:9px 0;border:0;border-radius:4px;background:transparent;color:var(--muted);font:500 13px/1 var(--display);cursor:pointer}
-.seg button[aria-selected="true"]{background:var(--panel-hi);color:var(--torch)}
-.count{margin:0;font-size:13px;color:var(--muted)}
-.count b{font:600 17px/1 var(--body);color:var(--fg);font-variant-numeric:tabular-nums}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.entry{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:10px 4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);text-align:center}
+/* ---------- the shipped lobby: buttons where the mock had links, the almanac sheet, Telegram's bottom inset ---------- */
+button.nt{border:0;padding:0;background:none;font:inherit;color:inherit;cursor:pointer}
+.floors li.play{cursor:pointer}
+.floors li.play:active{transform:translateY(1px)}
+.alm h2 small{font:500 13px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 0 10px}
+.seg button{height:36px;border:0;padding:0;background:var(--plate-hi);clip-path:var(--notch);font:500 14px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);cursor:pointer}
+.seg button[aria-selected="true"]{background:#3a2e5a;color:var(--cream);box-shadow:inset 0 0 0 2px var(--arcane)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow-y:auto}
+.entry{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;padding:8px 2px 7px;background:var(--plate-hi);clip-path:var(--notch);font:500 12px/1.15 var(--body);color:var(--fg);text-align:center}
 .entry img{width:48px;height:48px}
-.entry span{font-size:11px;line-height:1.2}
-.entry.unk{background:transparent;border-style:dashed}
-.entry.unk i{width:48px;height:48px;display:grid;place-items:center;font:700 22px/1 var(--display);font-style:normal;color:var(--line)}
+.entry.unk i{display:grid;place-items:center;width:48px;height:48px;font:700 26px/1 var(--display);font-style:normal;color:var(--plate-edge)}
 .entry.unk span{color:var(--muted)}
-
-
-/* ---------- lobby: the hero in full and one way on, into the campaigns ---------- */
-.view.lobby{display:block;position:relative;height:100%;min-height:420px;padding:0;overflow:hidden;background:var(--stage)}
-.lart{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;image-rendering:auto}
-.lobby::after{content:"";position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(transparent, var(--scrim-mid) 50%, var(--bg));pointer-events:none}
-.lfoot{position:absolute;left:max(16px, env(safe-area-inset-left, 0px));right:max(16px, env(safe-area-inset-right, 0px));bottom:16px;z-index:2}
-.gobig{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;padding:0 18px;border:0;border-radius:6px;background:var(--torch);color:var(--torch-ink);font:500 21px/1 var(--display);cursor:pointer}
-.gobig:active{transform:translateY(1px)}
-.gobig .ico{width:16px;height:14px}
-.gobig.pulse{animation:pulse 1.8s ease-out infinite}
-/* the shortcuts on top of the art, once the shop opens: the hero banner on the left, the daily gift on the right */
-.ltop{position:absolute;top:12px;left:max(12px, env(safe-area-inset-left, 0px));right:max(12px, env(safe-area-inset-right, 0px));z-index:2;display:flex;align-items:flex-start;gap:10px}
-.bcard{display:flex;align-items:center;gap:9px;min-width:0;padding:6px 12px 6px 6px;border:1px solid var(--star-dim);border-radius:10px;background:rgba(20,18,22,.8);color:var(--fg);text-align:left;cursor:pointer}
-.bcard img{flex:none;width:40px;height:40px;border-radius:6px;image-rendering:auto}
-.bcard span{display:flex;flex-direction:column;gap:4px;min-width:0}
-.bcard b{font:500 14px/1.1 var(--display);color:var(--star)}
-.bcard i{font:500 12px/1 var(--body);font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
-.lico{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;width:60px;margin-left:auto;padding:9px 0 7px;border:1px solid var(--line);border-radius:10px;background:rgba(20,18,22,.8);color:var(--fg);font:500 10px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
-.lico .ico{width:24px;height:24px}
-.lico .newdot{position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:var(--torch);box-shadow:0 0 0 2px var(--bg)}
-.bcard:active,.lico:active{transform:translateY(1px)}
-
-
-/* ---------- tab bar & toast ---------- */
-.tabbar{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-block:6px 26px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));border-top:1px solid var(--line);background:var(--bg)}
-.tab{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 0 4px;border:0;background:transparent;color:var(--muted);font:500 11px/1 var(--display);letter-spacing:.03em;text-transform:uppercase;cursor:pointer;transition:opacity .3s}   /* five tabs: "Campaigns" has to fit */
-.tab .ico{width:30px;height:30px}
-.tab[aria-current="page"]{color:var(--torch)}
-.tab[aria-current="page"]::before{content:"";position:absolute;top:-7px;left:50%;width:22px;height:3px;margin-left:-11px;background:var(--torch)}
-/* GDE-00 toast: on top of the view, 2 s, at most one waiting, never takes input */
-.toast{position:absolute;z-index:5;top:10px;left:16px;right:16px;padding:11px 14px;border:1px solid var(--line);border-left:3px solid var(--muted);border-radius:6px;background:var(--panel-hi);font-size:13px;box-shadow:0 10px 30px var(--bezel);pointer-events:none}
-.toast[data-type="almanac"]{border-left-color:var(--moss)}
-.toast[data-type="recipe"]{border-left-color:var(--torch)}
-.toast[data-type="unlock"]{border-left-color:var(--star)}
-.toast[data-type="stub"]{border-style:dashed;border-left-style:solid;color:var(--muted)}
-.toast.in{animation:toast .2s ease-out}
-@keyframes toast{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+html.tg .nav{height:auto;padding-bottom:calc(var(--tg-safe-area-inset-bottom, 0px) + 8px)}
 
 /* ---------- notes beside the phone ---------- */
-.notes{display:none;flex:0 1 300px;max-width:300px;max-height:calc(100vh - 48px);overflow-y:auto;scrollbar-width:thin;flex-direction:column;gap:22px}   /* long notes scroll on their own, the phone stays in view */
+.notes{display:none;flex:0 1 300px;max-width:300px;max-height:calc(100vh - 48px);overflow-y:auto;scrollbar-width:thin;flex-direction:column;gap:22px}
 .brand{font:700 34px/1 var(--display);color:var(--torch)}
 .lede{margin:8px 0 0;font-size:15px;color:var(--muted)}
 .note h3{margin:0 0 8px;font:500 12px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .note ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:14px}
-.note p{margin:0;font-size:14px}
 .note code{font-size:12px;color:var(--muted)}
 .note a,.note .dev{color:var(--torch);text-underline-offset:3px}
 .note .dev{padding:0;border:0;background:none;font-size:14px;text-decoration:underline;cursor:pointer}
@@ -295,14 +244,21 @@ button.fl{cursor:pointer}
   .device{width:100%;height:100%;aspect-ratio:auto;padding:0;border-radius:0;background:var(--bg);box-shadow:none}
   .app{border-radius:0}
   .statusbar,.homebar{display:none}
-  .tabbar{padding-bottom:8px}
+  .top{padding-top:max(8px, env(safe-area-inset-top, 0px))}
+  .nav{height:auto;min-height:74px;padding-bottom:max(8px, env(safe-area-inset-bottom, 0px))}
 }
-@media (prefers-reduced-motion:reduce){.view.fwd,.view.rev,.toast.in,.cta.pulse,.gobig.pulse,.tab.glow,.tab.next::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.hs img,.gowrap,.panel,.toast{animation:none}}
 </style>
-
 <div class="stage">
   <div class="device">
     <div class="app" id="app">
+      <div class="scene" aria-hidden="true">
+        <canvas id="bg"></canvas>
+        <canvas id="fx"></canvas>
+        <div class="shade"></div>
+      </div>
+      <div class="party" id="party"></div>
+
       <div class="statusbar" aria-hidden="true">
         <span>9:41</span>
         <span class="island"></span>
@@ -312,112 +268,74 @@ button.fl{cursor:pointer}
         </span>
       </div>
 
-      <header class="topbar">
-        <div class="tb-root" id="tbRoot">
-          <button class="hero" type="button" data-open="hero">
-            <span class="avatar"><img src="img/ari-face.jpg" alt=""></span>
-            <span class="who"><b data-t="hero.name"></b><span data-t="hero.class"></span></span>
-          </button>
-          <div class="purse">
-            <button class="snd" id="snd" type="button" data-ta="aria.sound" aria-pressed="true"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M1 6h3l4-3v10l-4-3H1z"/><path class="wave" fill="currentColor" d="M10 6h1v4h-1zM12 4h1v8h-1z"/><path class="x" stroke="currentColor" stroke-width="1.5" d="M10.5 5.5l4 5M14.5 5.5l-4 5"/></svg></button>
-            <span class="chip coins" id="coins"><img data-spr="coin" alt=""><span id="coinsN">0</span></span>
-            <button class="chip gems" id="gems" type="button"><img data-spr="gem" alt=""><span id="gemsN">0</span><i class="plus" aria-hidden="true"><i class="ico" data-ico="plus" data-s="2"></i></i></button>
-          </div>
-        </div>
-        <div class="tb-sub" id="tbSub" hidden>
-          <button class="back" id="back" type="button" data-ta="aria.back"><i class="ico" data-ico="back" data-s="2"></i></button>
-          <div class="tb-title"><b id="tbTitle"></b><span id="tbSubt"></span></div>
+      <header class="top hud">
+        <button class="me" type="button" id="me">
+          <span class="port"><img id="meFace" src="img/ari-face.jpg" alt=""></span>
+          <span class="who"><b id="meName">Ari</b><span class="lv"><img data-spr="sword" alt=""><span id="meLv"></span></span></span>
+        </button>
+        <div class="purse">
+          <span class="chipw"><img class="ic" data-spr="coin" alt=""><span class="chip num" id="coins">0</span></span>
+          <span class="chipw"><img class="ic" data-spr="gem" alt=""><button class="chip gems num" type="button" id="gems"><span id="gemsN">0</span><i class="plus" aria-hidden="true">+</i></button></span>
         </div>
       </header>
 
-      <div class="main">
-        <div class="views" id="views">
-
-          <!-- LOBBY: the hero in full, one button on into the campaigns -->
-          <section class="view lobby" data-view="lobby" data-ta="tab.lobby">
-            <img class="lart" id="lobbyImg" src="img/lobby-ari.jpg" alt="">
-            <div class="ltop" id="lobbyTop">
-              <button class="bcard" type="button" id="bannerCard"><img src="img/heir-face.jpg" alt=""><span><b data-t="lobby.banner"></b><i id="bannerLeft"></i></span></button>
-              <button class="lico" type="button" id="giftIco"><i class="ico" data-ico="gift" data-s="2"></i><span data-t="lobby.gift"></span><i class="newdot" hidden></i></button>
-            </div>
-            <div class="lfoot"><button class="gobig" type="button" id="toCampaigns"><span data-t="lobby.go"></span><i class="ico" data-ico="next" data-s="2"></i></button></div>
-          </section>
-
-          <!-- CAMPAIGNS (01's Play): first touch without a save, the climb so far with one -->
-          <section class="view" data-view="game" data-ta="tab.campaigns" hidden>
-            <button class="strip main" type="button" data-scene="campaign" id="mainStrip">
-              <span class="eyebrow" data-t="play.eyebrow"></span>
-              <span class="title" data-t="play.title"></span>
-              <span class="meta" data-t="play.intro" id="mainMeta"></span>
-              <span class="prog"><span class="floors" id="floors" aria-hidden="true"></span><b id="floorCount"></b></span>
-              <span class="cta" id="mainCta"></span>
-            </button>
-            <button class="strip" type="button" data-scene="quests" data-stub="stub.errands">
-              <span class="eyebrow" data-t="errands.eyebrow"></span>
-              <span class="title" data-t="errands.title"></span>
-              <span class="meta"><span class="stub" data-t="stub"></span></span>
-            </button>
-            <button class="strip locked" type="button" data-scene="farm" id="farmStrip" data-stub="farm.lock">
-              <span class="eyebrow" data-t="farm.eyebrow"></span>
-              <span class="title" data-t="farm.title"></span>
-              <span class="meta" data-t="farm.lock" id="farmMeta"></span>
-              <i class="ico lockmark" data-ico="lock" data-s="2" id="farmLock"></i>
-            </button>
-          </section>
-
-          <!-- CAMPAIGN: the tower, read bottom-up -->
-          <section class="view" data-view="campaign" data-ta="tower.title" hidden>
-            <ol class="tower" id="tower"></ol>
-            <div class="go">
-              <div><b id="goTitle"></b><span id="goSub"></span></div>
-              <button class="btn" type="button" id="goBtn" data-t="play.start"></button>
-            </div>
-          </section>
-
-          <!-- HERO: gear is still a stub; classes and races moved here from the almanac -->
-          <section class="view" data-view="hero" data-ta="hero.name" hidden>
-            <div class="herobust"><img src="img/ari-bust.jpg" alt="Ari"></div>
-            <button class="rowcard unk" type="button" data-stub="stub.gear"><span class="face"><span class="q">?</span></span><div><b data-t="hero.gear"></b><span class="sub" data-t="hero.gear.sub"></span></div><span class="stub" data-t="stub"></span></button>
-            <h3 class="sec" data-t="hero.classes"></h3>
-            <div class="rows" id="classes"></div>
-            <h3 class="sec" data-t="hero.races"></h3>
-            <div class="rows" id="races"></div>
-          </section>
-
-          <!-- LOCKED Camp / Almanac / Shop until floor 1 (open Camp and Shop tabs go to their own screens, 08 and 09) -->
-          <section class="view" data-view="lock" hidden>
-            <div class="strip locked static" data-scene="camp" id="lockStrip">
-              <span class="eyebrow" id="lockEyebrow"></span>
-              <span class="title" id="lockTitle"></span>
-              <span class="meta" data-t="lock.floor1"></span>
-              <i class="ico lockmark" data-ico="lock" data-s="2"></i>
-            </div>
-          </section>
-
-          <!-- ALMANAC -->
-          <section class="view" data-view="almanac" data-ta="tab.almanac" hidden>
-            <div class="vh"><h2 data-t="alm.title"></h2><p data-t="alm.lede"></p></div>
-            <div class="seg" role="tablist" data-ta="alm.sections">
-              <button type="button" role="tab" data-seg="weapons" aria-selected="true" data-t="alm.weapons"></button>
-              <button type="button" role="tab" data-seg="creatures" aria-selected="false" data-t="alm.creatures"></button>
-              <button type="button" role="tab" data-seg="items" aria-selected="false" data-t="alm.items"></button>
-            </div>
-            <p class="count" id="almCount"></p>
-            <div class="cards" id="almCards"></div>
-          </section>
-
-
-        </div>
-        <div class="toast" id="toast" role="status" hidden></div>
+      <div class="title hud">
+        <span class="eyebrow" data-t="tower.name"></span>
+        <h1><span class="fl" id="flNo">1</span><span data-t="biome.basement"></span></h1>
+        <span class="stars" id="flStars"></span>
       </div>
 
-      <nav class="tabbar" data-ta="aria.sections">
-        <button class="tab" type="button" data-tab="lobby"><i class="ico" data-ico="home"></i><span data-t="tab.lobby"></span></button>
-        <button class="tab" type="button" data-tab="game"><i class="ico" data-ico="tower"></i><span data-t="tab.campaigns"></span></button>
-        <button class="tab" type="button" data-tab="camp" id="campTab"><i class="ico" data-ico="fire"></i><span data-t="tab.camp"></span><i class="ico tablock" data-ico="lock" data-s="1"></i><i class="newdot" hidden></i><b class="tbadge" id="campBadge" hidden></b></button>
-        <button class="tab" type="button" data-tab="almanac"><i class="ico" data-ico="book"></i><span data-t="tab.almanac"></span><i class="ico tablock" data-ico="lock" data-s="1"></i><i class="newdot" hidden></i></button>
-        <button class="tab" type="button" data-tab="shop"><i class="ico" data-ico="bag"></i><span data-t="tab.shop"></span><i class="ico tablock" data-ico="lock" data-s="1"></i><i class="newdot" hidden></i></button>
+      <div class="stage-ui" id="stageUi">
+        <div class="col l">
+          <button class="sb" type="button" id="gift"><img data-spr="gift" alt=""><span data-t="lobby.gift"></span><i class="dot" aria-hidden="true"></i></button>
+          <button class="sb" type="button" id="mapBtn"><img data-spr="map" alt=""><span data-t="lobby.map"></span></button>
+        </div>
+        <div class="col r">
+          <button class="menu" type="button" id="menuBtn" data-ta="lobby.settings"><i></i></button>
+          <button class="sb" type="button" id="heir"><span class="face"><img src="img/heir-face.jpg" alt=""></span><span class="timer num" id="heirLeft"></span><span data-t="lobby.heir"></span></button>
+        </div>
+      </div>
+
+      <div class="launch hud">
+        <button class="flank" type="button" data-stub="errands"><img data-spr="scroll" alt=""><span data-t="lobby.errands"></span></button>
+        <div class="gowrap"><button class="go" type="button" id="go"><i class="in"></i><b data-t="lobby.climb"></b><small id="goFloor"></small></button></div>
+        <button class="flank" type="button" data-stub="farm"><img data-spr="sack" alt=""><span data-t="lobby.farm"></span></button>
+      </div>
+
+      <nav class="nav hud" data-ta="aria.sections">
+        <button class="nt" type="button" data-go="shop" data-ta="tab.shop"><img data-spr="chest" alt=""></button>
+        <button class="nt" type="button" data-go="camp" data-ta="tab.heroes"><img data-spr="helm" alt=""></button>
+        <a class="nt cur" aria-current="page"><img data-spr="tower" alt=""><span data-t="tab.tower"></span></a>
+        <button class="nt" type="button" data-go="almanac" data-ta="tab.almanac"><img data-spr="book" alt=""></button>
+        <button class="nt" type="button" data-go="camp" id="campTab"><img data-spr="fire" alt=""><b class="dot num" id="campDot" hidden></b></button>
       </nav>
+
+      <div class="sheet" id="mapSheet" hidden>
+        <button class="scrim" type="button" data-close data-ta="aria.close"></button>
+        <div class="panel">
+          <h2><span data-t="biome.basement"></span><small class="num"><img data-spr="star" alt=""><span id="starSum"></span></small></h2>
+          <ol class="floors" id="floors"></ol>
+        </div>
+      </div>
+      <div class="sheet" id="almSheet" hidden>
+        <button class="scrim" type="button" data-close data-ta="aria.close"></button>
+        <div class="panel alm">
+          <h2><span data-t="alm.title"></span><small id="almCount"></small></h2>
+          <div class="seg" role="tablist" data-ta="alm.sections">
+            <button type="button" role="tab" data-seg="weapons" aria-selected="true" data-t="alm.weapons"></button>
+            <button type="button" role="tab" data-seg="creatures" aria-selected="false" data-t="alm.creatures"></button>
+            <button type="button" role="tab" data-seg="items" aria-selected="false" data-t="alm.items"></button>
+          </div>
+          <div class="cards" id="almCards"></div>
+        </div>
+      </div>
+      <div class="sheet" id="menuSheet" hidden>
+        <button class="scrim" type="button" data-close data-ta="aria.close"></button>
+        <div class="panel">
+          <h2 data-t="lobby.settings"></h2>
+          <button class="row" type="button" id="snd" aria-pressed="true"><span data-t="lobby.sound"></span><span class="sw"><i></i></span></button>
+        </div>
+      </div>
       <span class="homebar" aria-hidden="true"></span>
     </div>
   </div>
@@ -426,65 +344,44 @@ button.fl{cursor:pointer}
 
 <script>
 (() => {
+const $ = s => document.querySelector(s);
+const app = $("#app"), stageUi = $("#stageUi"), party = $("#party");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+document.documentElement.lang = "en";
+const LINK = { run: "run.html", camp: "camp.html", shop: "shop.html" };   // the Telegram build maps them to run.html / camp.html / shop.html
+
 /* ================= strings (GDE-00: one dictionary, Russian goes here later) ================= */
 const STR = {
-  "hero.name": "Ari", "hero.class": "Human · No class",
-  "hero.gear": "Gear and builds", "hero.gear.sub": "Six slots", "hero.classes": "Classes", "hero.races": "Races",
-  "tab.lobby": "Lobby", "tab.campaigns": "Campaigns", "lobby.go": "Campaigns", "lobby.banner": "The Favorite Heir", "lobby.gift": "Gift", "lobby.leftD": "{n} d left", "lobby.leftH": "{n} h left", "tab.camp": "Camp", "tab.almanac": "Almanac", "tab.shop": "Shop",
-  "aria.back": "Back", "aria.sections": "Sections", "aria.coins": "Coins: {n}", "aria.gems": "Crystals: {n}. Get more", "aria.sound": "Sound",
-  "aria.locked": "{tab}, locked", "aria.new": "{tab}, new", "aria.campMake": "Camp, {n} to make",
-  "lock.floor1": "Opens after floor 1", "unlock.toast": "Unlocked: {list}",
-  "play.eyebrow": "Main campaign", "play.title": "Tower I",
-  "play.intro": "You wake in the tower's basement. Somewhere above: the academy and its entrance trial.",
-  "play.start": "Start", "play.continue": "Continue · Floor {n}", "play.count": "{n}/15",
-  "errands.eyebrow": "Side quests", "errands.title": "Errands", "errands.lock": "Opens after the tutorial",
-  "farm.eyebrow": "Farm", "farm.title": "Cleared floors", "farm.lock": "Opens after floor 5",
-  "camp.eyebrow": "Base", "camp.title": "Stairs camp",
-  "tower.title": "Tower I", "tower.sub": "Trial of Applicants · {n} of 100 cleared",
-  "tower.floor": "Floor {n}", "tower.tutorial": "Basement · tutorial", "tower.basement": "Basement",
-  "tower.cleared": "cleared", "tower.current": "current", "tower.locked": "locked",
-  "biome.exam": "Exam", "biome.exam.p": "The academy's final trial.",
-  "biome.school": "School", "biome.school.p": "Classes, students and rivals.",
-  "biome.undead": "Undead", "biome.undead.p": "Crypts and catacombs. The longest biome.",
-  "biome.slimes": "Slimes and poison plants", "biome.slimes.p": "Damp, slime and poisonous growth.",
-  "biome.interlude": "Interlude", "biome.interlude.range": "story", "biome.interlude.p": "A scene after leaving the basement.",
-  "biome.basement": "Basement", "biome.basement.p": "The hero climbs out of the basement. Tutorial and first mechanics.",
-  "alm.eyebrow": "Records", "alm.title": "Almanac", "alm.lede": "Everything met in the tower.", "alm.sections": "Almanac sections",
-  "alm.weapons": "Weapons", "alm.creatures": "Creatures", "alm.items": "Items",
-  "alm.found": "found", "alm.met": "met", "alm.notFound": "Not found", "alm.notMet": "Not met",
+  "tower.name": "Tower I", "biome.basement": "Basement",
+  "lobby.gift": "Gift", "lobby.map": "Map", "lobby.heir": "Heir", "lobby.settings": "Settings", "lobby.sound": "Sound",
+  "lobby.errands": "Errands", "lobby.farm": "Farm", "lobby.climb": "Climb", "lobby.floor": "Floor {n}", "lobby.next": "Next",
+  "lobby.lv": "Lv {n}", "lobby.leftD": "{d}d {h}h", "lobby.leftH": "{h}h {m}m", "lobby.soon": "{what} · soon", "lobby.boss": "Boss · ?",
+  "tab.shop": "Shop", "tab.heroes": "Heroes", "tab.tower": "Tower", "tab.almanac": "Almanac", "tab.camp": "Camp",
+  "aria.sections": "Sections", "aria.close": "Close", "aria.campMake": "Camp, {n} to make", "aria.stars": "{n} of 3 stars",
+  "aria.me": "{name}, level {n}. Build", "aria.lead": "{name}, lead. Build", "aria.pick": "{name}. Make lead",
+  "aria.empty": "Empty slot. Shop", "aria.boss": "Floor boss",
+  "aria.coins": "Coins: {n}", "aria.gems": "Crystals: {n}. Get more", "aria.gift": "Gift", "aria.giftNew": "Gift, new",
+  "stub.floor": "Floor {n} is not built yet.",
+  "hero.ari": "Ari", "hero.heir": "Corvin",
+  "alm.title": "Almanac", "alm.sections": "Almanac sections", "alm.weapons": "Weapons", "alm.creatures": "Creatures", "alm.items": "Items",
+  "alm.found": "{n} found", "alm.met": "{n} met", "alm.notFound": "Not found", "alm.notMet": "Not met",
   "item.dagger": "Blunt dagger", "item.sharp": "Sharp dagger", "item.viper": "Viper dagger",
   "item.stone": "Whetstone", "item.fang": "Snake fang", "item.pelt": "Wolf pelt",
   "item.lockbox": "Locked box", "item.tail": "Rat tail", "item.jacket": "Leather jacket",
-  "foe.snake": "Snake", "foe.wolf": "Dire wolf", "foe.rat": "Rat",
-  "class.warrior": "Warrior", "class.rogue": "Rogue", "class.mage": "Mage", "class.summoner": "Summoner",
-  "class.free": "Free · unlocked by items", "class.paid": "In the shop",
-  "race.human": "Human", "race.human.sub": "First hero",
-  "race.cat": "Catfolk", "race.cat.sub": "Free after the tutorial",
-  "race.dwarf": "Dwarf", "race.dwarf.sub": "In the shop · race TBD",
-  "race.elf": "Elf", "race.elf.sub": "Met in the tower, later in the shop",
-  "race.fish": "Fishfolk", "race.fish.sub": "Met in the tower · TBD",
-  "pill.notStarted": "Not started", "pill.paid": "Shop", "pill.unlocked": "Unlocked", "pill.locked": "Locked", "pill.npc": "NPC",
-  "shop.eyebrow": "Keeper's stall", "shop.title": "Shop",
-  "stub": "placeholder",
-  "stub.gear": "Hero screen: gear in six slots and builds. Placeholder.",
-  "stub.floor": "Floor {n} is not built yet.",
-  "stub.farm": "Farm — placeholder.", "stub.errands": "Errands — placeholder."
+  "foe.snake": "Snake", "foe.wolf": "Dire wolf", "foe.rat": "Rat"
 };
 const t = (k, v) => (STR[k] || k).replace(/\{(\w+)\}/g, (m, p) => (v && p in v ? v[p] : m));
 
-document.documentElement.lang = "en";
-const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const LINK = { run: "run.html", camp: "camp.html", shop: "shop.html" };   // the Telegram build maps them to run.html / camp.html / shop.html
-
 /* ================= storage (CONTRACT: gamey.save v1, gamey.once, gamey.events; all in try/catch) ================= */
 const readJSON = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
-const save = (s => s && s.v === 1 && typeof s.floor === "number" ? s : null)(readJSON("gamey.save", null));
+const validSave = s => s && s.v === 1 && typeof s.floor === "number" ? s : null;
+let save = validSave(readJSON("gamey.save", null));
 const once = {
   has: k => readJSON("gamey.once", []).includes(k),
   add(k) { try { const a = readJSON("gamey.once", []); if (!a.includes(k)) { a.push(k); localStorage.setItem("gamey.once", JSON.stringify(a)); } } catch (e) {} }
 };
-let sid = "nosid", freshSession = false;   // fresh: this page opened the app (no session id yet)
-try { sid = sessionStorage.getItem("gamey.sid"); if (!sid) { freshSession = true; sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 7); sessionStorage.setItem("gamey.sid", sid); } } catch (e) {}
+let sid = "nosid";
+try { sid = sessionStorage.getItem("gamey.sid"); if (!sid) { sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 7); sessionStorage.setItem("gamey.sid", sid); } } catch (e) {}
 
 /* GDE-00 analytics: console now, a server later */
 function track(e, props) {
@@ -503,564 +400,47 @@ function source() {   // Telegram start_param or ?ref=, else the referring site,
   try { const r = document.referrer && new URL(document.referrer); if (r && r.host && r.host !== location.host) return r.host; } catch (e) {}
   return "direct";
 }
-
 function startSession() {   // once per sid, whichever screen made it
   if (readJSON("gamey.events", []).some(ev => ev && ev.e === "session_start" && ev.sid === sid)) return;
   track("session_start", { is_first: !save && !once.has("home.session"), source: source() });
   once.add("home.session");
 }
 
-/* For now the first Telegram launch shows the lobby too (01 jumps straight into floor 1): the first-player loop comes later. */
+/* ================= what the save says (CONTRACT: floor, stars, wallet, makeable, shop.heroes, heroes, active) ================= */
+const DONE = save ? Math.max(0, Math.min(15, save.floor | 0)) : 0;   // floors cleared
+const NEXT = Math.min(15, DONE + 1);                                   // the floor Climb goes to
+const BUILT = 1;                                                       // floors the build can play: only floor 1 for now
+const starsOf = f => { const a = save && save.stars && save.stars[f]; return Array.isArray(a) ? a.filter(Boolean).length : 0; };
+const LOOK = {   // heroes the lobby has art for: painted face, 48×64 pixel skin
+  ari:  { face: "img/ari-face.jpg",  skin: "img/ari-skin.png" },
+  heir: { face: "img/heir-face.jpg", skin: "img/heir-skin.png" }
+};
+const bought = (save && save.shop && save.shop.heroes) || {};
+const HEROES = ["ari", ...Object.keys(bought).filter(k => k !== "ari" && LOOK[k] && bought[k] > 0)]
+  .map(id => ({ id, name: t("hero." + id), lv: Math.max(1, ((save && save.heroes && save.heroes[id]) || {}).lv | 0), ...LOOK[id] }));
+let lead = save && HEROES.some(h => h.id === save.active) ? save.active : "ari";
+const wallet = { coins: Math.max(0, ((save && save.wallet) || {}).coins | 0), gems: Math.max(0, ((save && save.wallet) || {}).gems | 0) };
+const makeable = Math.max(0, (save && save.makeable) | 0);
+const today = (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`)(new Date());   // the shop's local day
+const BANNER_DAYS = 14;   // as BANNER.days in 09-shop-tma.html: banners change every 14 days
 
-/* demo save "after floor 1", same shape 03 writes on floor_clear (used by the links in the notes) */
+/* demo saves for the links in the notes: "after floor 1" as 03 writes it, and a veteran on floor 14 with Corvin from the banner */
 const DEMO_SAVE = { v: 1, floor: 1,
   bag: [{ key: "viper", n: 1 }, { key: "pelt", n: 1 }, { key: "lockbox", n: 1 }], hand: "viper", moves: ["strike", "reflex"],
   creatures: { snake: { seen: 1, wins: 1 }, wolf: { seen: 1, wins: 1 } },
   recipes: ["sharp", "viper"], camp: ["table", "almanac"], makeable: 0, time: { 1: 241 } };
-
-/* ================= state from the save ================= */
-const DONE = save ? Math.max(0, Math.min(15, save.floor | 0)) : 0;
-const opened = k => true;   // for now everything is open; 01 opens Camp, Almanac and Shop after floor 1 and the farm after floor 5
-const farmOpen = opened("farm");
-const makeable = Math.max(0, (save && save.makeable) | 0);
-const GATED = ["camp", "almanac", "shop"];               // the tabs 01 keeps behind a padlock until floor 1
-const pending = [];                                     // so no unlock moment either
-const locked = new Set(GATED.filter(k => !opened(k) || (pending.includes(k) && !still)));
-const firstRun = false;                                 // 01: the very first Start skips the tower screen (GDE-01 P2); later
-
-/* ================= sprites (16×16, the almanac set from 05: keep the whole palette, i j J a A included) ================= */
-function mk(rows, pal, base) {
-  const w = rows[0].length, h = rows.length;
-  const c = document.createElement("canvas"); c.width = w; c.height = h;
-  const g = c.getContext("2d"); if (base) g.drawImage(base, 0, 0);
-  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== "." && pal[ch]) { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); } }));
-  return c;
-}
-const P = { h:"#5c3a26", s:"#d9ad86", b:"#3f6f7a", l:"#241f28", w:"#6e4426", y:"#a3713c", k:"#e8bf55", g:"#7aa266",
-  G:"#4a6e3e", e:"#efe9dc", m:"#c4c6cf", M:"#83869a", r:"#cf4656", R:"#922838", p:"#bf4155", c:"#6e4426",
-  d:"#07060a", x:"#ff4a3c", t:"#a07d66", n:"#5e5f6a", o:"#d98a3d", f:"#5f9aa6", F:"#2d5560", v:"#8f7ad1",
-  V:"#c9bdf2", u:"#f3d36b", q:"#120e14", H:"#7a4e33", S:"#b8865f", Y:"#7d5228", L:"#3a3340", i:"#c98a8a",
-  j:"#3d2f1c", J:"#6e5530", a:"#8c7a3a", A:"#5c4f22" };
-const SPR = {
-  player: mk([
-    ".....m..m.M.....", ".....mmmmmM.....", "....mMmmmmMM....", "....mMMsssMM....",
-    "....MsdssdsM....", ".....sssssS.....", "......ssSS......", "....eeeeeemm....",
-    "...eeeeeeemmm...", "...eeeeeeemmm...", "...seeeeeemmS...", ".....LLLLLl.....",
-    ".....LL..Ll.....", ".....LL..Ll.....", ".....LL..Ll.....", "....hhh..hhh...."
-  ], P),
-  snake:  mk([
-    "........GGG.....", ".......GggGGG...", ".......GggxggGG.", ".......GggGGGGG.",
-    ".......GgRRRe...", ".......GgRe.....", ".......GgaaaG...", "........GaaG....",
-    ".......GgaG.....", "......GgaG......", "......GGgaG.....", "..GGGGGGGgaGG...",
-    ".GgggggGGgggGG..", "GggGGGGGGGGGggG.", "GgaaGGGGGGGGaagG", ".GGGaaaaaaaaGG.G"
-  ], P),
-  wolf:   mk([
-    "................", "....n.n.........", "....nMn........m", "..nMMMMnn.....mM",
-    ".nMxMMMnnnnnnnMn", "nMMMMMMnMMMMMMn.", "qeqeMMMnMMMMMMn.", ".nMMmMnMMMMMMMn.",
-    "...nmMnmMMMMMMn.", "....mmmmmmmmMn..", "....Mn.Mn..Mn.Mn", "....Mn.Mn..Mn.Mn",
-    "....Mn.Mn..Mn.Mn", "....Mn.Mn..Mn.Mn", "...nn.nn..nn.nn.", "................"
-  ], P),
-  rat:    mk([
-    "................", "................", "................", "................",
-    "................", "..........mM....", ".........miiM...", ".....mmmmmiiMn..",
-    "...mmMMMMMMMMMn.", "..mMMMMMMMMMxMMn", "..MMMMMMMMMMMMMi", ".nMMMMMMMMMMMnn.",
-    "inMMMMMMMMMnn...", "i.nnnnnnnnnn....", ".i..ii...ii.....", "..ii............"
-  ], P),
-  dagger: mk([
-    "................", "................", "................", "...........MM...",
-    "..........mMn...", "........M.M.....", ".......MmMn.....", ".....kMMMnn.....",
-    ".....AaMn.......", "......Aan.......", ".....hjAa.......", "....Jj..........",
-    "...aJ...........", "...A............", "................", "................"
-  ], P),
-  sharp:  mk([
-    "................", "................", ".............m..", "...........em...",
-    "..........emM...", "........eemM....", ".......eemM.....", ".....ueemMn.....",
-    ".....akmMn......", "......akn.......", ".....Hjak.......", "....hh..........",
-    "..ukj...........", "...a............", "................", "................"
-  ], P),
-  viper:  mk([
-    "..............me", ".............mgG", "............mgG.", "...........mgG..",
-    "..........mGG...", "...G.....mgG....", "....k...mGG.....", "....yk.mgG......",
-    ".....yx.........", "......yk........", ".....w.yk.......", "....hh..yk......",
-    "...ww.....G.....", "..kh............", ".kky............", "..y............."
-  ], P),
-  stone:  mk([
-    "................", "................", "................", "................",
-    ".....mmmmmmmmm..", "...mmeeemmmmmmMn", "..mmmmmmmmmMmMMn", ".MmmmmmmmmmmMMnn",
-    ".MMMMMMMMMMMMnnL", ".MMnMMMMMMnMMnnL", ".nMMMMMMMMMMnnL.", ".nnMMMMnMMMnnLL.",
-    "..nnnnnnnnnnLL..", "................", "................", "................"
-  ], P),
-  fang:   mk([
-    ".....tttt.......", "....tSSSSt......", "....tttttt......", ".....eeeeem.....",
-    ".....eeeeem.....", "......eeeem.....", "......eeeem.....", ".......eeem.....",
-    ".......eeem.....", "........eem.....", "........eem.....", ".........em.....",
-    ".........em.....", "..........m.....", "..........g.....", "................"
-  ], P),
-  pelt:   mk([
-    "................", ".mm..........Mn.", ".mMM...mm...MMn.", "..mMMmmMMMnMMn..",
-    "...mMMMMMMMMMn..", "...mMmmMMMMMMn..", "..mMMMMmMMMMMMn.", "..mMMMMMMMMMnMn.",
-    "..mMmmMMMMMMMMn.", "...mMMmMMMMnMn..", "...mMMMMMMMMMn..", "..mMMMMMMMMnMMn.",
-    ".mMMn.nMMMn.nMn.", ".mMn...nMn...nn.", "........Mn......", ".........m......"
-  ], P),
-  lockbox: mk([
-    "................", "................", "................", "................",
-    "..hHHHHHHHHHHh..", "..HyyyyyyyyyyH..", "..nYYYYYYYYYYn..", "..nwwwwmmwwwwn..",
-    "..nwywmwwmwywn..", "..nwywMMMMwywn..", "..nwywMmmMwywn..", "..nwywMddMwywn..",
-    "..nwywMMMMwywn..", "..nwwwwwwwwwwn..", "..nnnnnnnnnnnn..", "................"
-  ], P),
-  tail:   mk([
-    "................", "............ii..", "..............ip", ".............ii.",
-    "...........iiip.", "..........ii....", ".........ii.....", ".........ii.....",
-    "..........ii....", "..........iip...", ".........ii.....", ".......iii......",
-    "...nMnni........", "..nMnnn.........", "...nnn..........", "................"
-  ], P),
-  jacket: mk([
-    "................", ".....SS..SS.....", "...yySSjjSSyY...", "..yyyySjjSyyYY..",
-    ".SyyyyySYyyyYYY.", ".SyyyyytYyyyYYY.", ".Syy.yytYyy.YYY.", ".Syy.yytYyy.YYY.",
-    ".Syy.yytYyy.YYY.", ".Syy.yykYyy.YYY.", ".Syy.wwtYhh.YYY.", ".Syy.yytYyy.YYY.",
-    ".www.yytYyy.hhh.", ".....yytYyy.....", ".....wwtYhh.....", "................"
-  ], P),
-  open:   mk([
-    "..kkkkkkkkkkkk..", ".kjhhhhhhhhhhjA.", ".kjwwwwwwwwwwjA.", ".akkkkkkkkkkkkA.",
-    ".kqqqqqqqqquqqa.", ".kqqqqqqqqueuqa.", ".kqqqqqqqqquqqa.", ".akkkkuuuukkkka.",
-    ".kyyyyukkayyyYk.", ".kSyyyukqayyyYk.", ".kyyyyukqayyyYk.", ".kyyyyaaaAyyyYk.",
-    ".kyyyyyyyyyyyYk.", ".kYYYYYYYYYYYYk.", ".akkkkkkkkkkkka.", "................"
-  ], P),
-  blade:  mk([
-    "................", "................", "............mt..", "...........mMH..",
-    "..........ttn...", "..........oH....", "........mMn.....", ".....t.tH.......",
-    ".....HaHH.......", "......Ha........", ".....hjHa.......", "....hj..........",
-    "...aj...........", "...A............", "................", "................"
-  ], P),
-  elf:    mk([
-    "................", ".....ukkkkk.....", "....ukkkkkka....", "..s.kssssssa.s..",
-    "...sksdssdsas...", "....ksssssSa....", "....kkssSSaa....", "....gggggGGG....",
-    "...ggggggGGGG...", "...ggggggGGGG...", "...sYYYYYYYYS...", ".....GGGGGG.....",
-    ".....GG..GG.....", ".....GG..GG.....", ".....GG..GG.....", "....hhh..hhh...."
-  ], P),
-  cat:    mk([
-    "....o......y....", "....oi....iy....", "....oooooooy....", "....oooooooy....",
-    "....oodoodoy....", "....ooeiieoy....", "......oeey......", "....bbbbbbFF....",
-    "...obbbbbbFFy...", "...obbbbbbFFy...", "...obbbbbbFFy...", ".....LLLLLly.o..",
-    ".....LL..Ll.oo..", ".....LL..Ll.....", ".....LL..Ll.....", "....ooo..ooo...."
-  ], P),
-  dwarf:  mk([
-    "......mmmM......", "....emmmmmMn....", "....mmmmmmMn....", "...MMMMMMMMMn...",
-    "....ysdssdsy....", "....yyysSyyY....", "....yyyyyyyY....", "...rryyyyyYRR...",
-    "...rrryyyYRRR...", "...rrrryYRRRR...", "...skkkkkkkkS...", ".....nnnnnn.....",
-    ".....nn..nn.....", ".....nn..nn.....", ".....nn..nn.....", "....hhh..hhh...."
-  ], P),
-  fish:   mk([
-    ".......bb.......", ".....fbffbf.....", "..b.ffffffFF.b..", "..bbeeffffeebb..",
-    "...bedffffdeb...", "....ffffffFF....", ".....fFFFFF.....", "....ffmmmmFF....",
-    "...ffmmmmmmFF...", "...fbfmmmmFbF...", "...b.fmmmmF.b...", ".....FFFFFF.....",
-    ".....FF..FF.....", ".....FF..FF.....", ".....FF..FF.....", "...bbbb..bbbb..."
-  ], P),
-  shield: mk([
-    "................", ".emmmmmmmmmmmmM.", ".mmMMMMrRMMMMnM.", ".mMMMMMrRMMMMnM.",
-    ".mMMMMMrRMMMMnM.", ".mrrrrrrrrrrrRM.", ".mRRRRRrRRRRRRM.", ".mMMMMMrRMMMMnM.",
-    ".mMMMMMrRMMMMnM.", ".mMMMMMrRMMMnnM.", "..mMMMMrRMMMnM..", "..mMMMMrRMMnnM..",
-    "...mMMMrRMMnM...", "....mMMrRMnM....", ".....mMrRnM.....", "......mMMM......"
-  ], P),
-  staff:  mk([
-    "............VVv.", "...........VeVvv", "..........kVVvvv", "..........kvvvvv",
-    "..........kkvvv.", ".........yYkk...", "........yY......", ".......yY.......",
-    "......yY........", ".....yY.........", "....yY..........", "...yY...........",
-    "..yY............", ".yY.............", "yY..............", "k..............."
-  ], P),
-  orb:    mk([
-    "................", ".....VVVVvv.....", "....VeeVvvvv....", "...VeVVvvvvvv...",
-    "...VVVvvvvvvv...", "...VVvvvVvvvL...", "...vvvvVVvvvL...", "...vvvvvvvvLL...",
-    "....vvvvvvLL....", ".....vvvvLL.....", "....kkkkkkkk....", ".....yyyyYY.....",
-    "......yyYY......", ".....yyyyYYY....", "....yyyyyyYYY...", "....wwwwwwwww..."
-  ], P),
-  star:   mk([
-    "................", ".......u........", "......uuk.......", "......uuk.......",
-    ".....uuukk......", ".....ueukk......", "uuuuuuuukkkkkkk.", ".uuuuuuukkkkka..",
-    "..uuuuuukkkka...", "...uuuuukkka....", "...uuuukkkkk....", "..uuuukkkkkkk...",
-    "..uuuka..akkka..", ".uuuka.....akka.", ".uua.........aa.", "................"
-  ], P),
-  coin:   mk([   // the shop's currencies, as in 09
-    "................", "................", "......uuuk......", "....uukkkkkk....",
-    "...ukkaaaakkk...", "...ukakkkkaka...", "..ukakkkkkkaka..", "..ukakkaakkakA..",
-    "..ukakkaakkakA..", "..kkakkkkkkaaA..", "...kkakkkkaaA...", "...kkkaaaaaaA...",
-    "....akaaaaAA....", "......AAAA......", "................", "................"
-  ], P),
-  gem:    mk([
-    "................", "................", "....VVVVVVvv....", "...VeVVVVvvvv...",
-    "..VeVVVVVvvvvL..", ".VVVVVVVVVVVVLL.", ".vVvvvvvvvvLLLL.", "..vVvvvvvvLLLL..",
-    "...vVvvvvLLLL...", "....vVvvLLLL....", ".....vVvLLL.....", "......vvLL......",
-    ".......vL.......", "................", "................", "................"
-  ], P)
-};
-const urls = {};
-const sprURL = k => urls[k] || (urls[k] = SPR[k].toDataURL());
-function silURL(k) {   // a met creature shows only its outline (almanac stage 1)
-  if (urls["sil." + k]) return urls["sil." + k];
-  const s = SPR[k], c = document.createElement("canvas"); c.width = s.width; c.height = s.height;
-  const g = c.getContext("2d"); g.drawImage(s, 0, 0);
-  g.globalCompositeOperation = "source-in"; g.fillStyle = "#5d535c"; g.fillRect(0, 0, c.width, c.height);
-  return (urls["sil." + k] = c.toDataURL());
-}
-
-/* ================= mask icons (take currentColor) ================= */
-const MASK = {
-  tower: [".##.##.##.",".########.","..######..","..##..##..","..##..##..","..######..","..######..","..##..##..",".###..###.",".###..###."],
-  fire:  ["....#.....","....##....","...####...","..##.###..","..#...##..","..##..##..","...####...","##......##","..######..","##......##"],
-  book:  ["..#######.",".########.",".##.....#.",".##.###.#.",".##.....#.",".##.###.#.",".##.....#.",".##.....#.",".########.","..#######."],
-  bag:   ["...#..#...","....##....","...####...","..######..",".########.","####.#####","###...####","####.#####",".########.","..######.."],
-  lock:  ["..####..",".#....#.",".#....#.","########","###..###","###..###","########","########"],
-  unlock:["..####..",".#....#.",".#......","########","###..###","###..###","########","########"],   // shackle sprung on the right
-  back:  ["...#....","..##....",".#######","########",".#######","..##....","...#...."],
-  plus:  ["..##..","..##..","######","######","..##..","..##.."],
-  home:  ["....##....","...####...","..######..",".########.","##########",".########.",".##....##.",".##.##.##.",".##.##.##.",".########."],
-  next:  ["....#...","....##..","#######.","########","#######.","....##..","....#..."],
-  gift:  ["..##..##..",".#..##..#.","..##..##..","####..####","####..####",".###..###.",".###..###.",".###..###.",".###..###.",".########."]
-};
-const DPR = Math.max(1, Math.ceil(window.devicePixelRatio || 1));
-function maskURL(k, cell) {
-  const rows = MASK[k], s = cell * DPR;
-  const c = document.createElement("canvas"); c.width = rows[0].length * s; c.height = rows.length * s;
-  const g = c.getContext("2d"); g.fillStyle = "#fff";
-  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === "#") g.fillRect(x * s, y * s, s, s); }));
-  return c.toDataURL();
-}
-
-/* ================= data ================= */
-const $ = id => document.getElementById(id);
-const num = n => `<span class="num">${n}</span>`;
-const ITEMS = { dagger: "weapon", sharp: "weapon", viper: "weapon", stone: "mod", fang: "mod", pelt: "mat", lockbox: "special", tail: "mat", jacket: "armor" };   // CONTRACT keys → type
-const RECIPES = { sharp: ["dagger", "stone"], viper: ["sharp", "fang"], jacket: ["pelt", "tail"] };   // a made recipe means its parts were found too
-const CREATURES = ["snake", "wolf", "rat"];
-const CARDS = 8;                                         // grid slots per almanac tab; the rest stay anonymous "?"
-const BIOMES = [
-  { k: "exam", range: "91–100" }, { k: "school", range: "71–90" }, { k: "undead", range: "31–70" },
-  { k: "slimes", range: "16–30" }, { k: "interlude" }, { k: "basement", range: "1–15", now: true }
-];
-const CLASSES = [["warrior", "shield"], ["rogue", "sharp"], ["mage", "staff"], ["summoner", "orb", true]];
-const RACES = [["human", "player", "ok", "pill.unlocked"], ["cat", "cat", "off", "pill.locked"], ["dwarf", "dwarf", "paid", "pill.paid"],
-  ["elf", "elf", "off", "pill.npc"], ["fish", "fish", "off", "pill.npc"]];
-
-const found = new Set();
-if (save) {
-  (save.bag || []).forEach(i => i && found.add(i.key));
-  if (save.hand) found.add(save.hand);
-  (save.recipes || []).forEach(r => { found.add(r); (RECIPES[r] || []).forEach(k => found.add(k)); });
-}
-const met = k => !!(save && save.creatures && save.creatures[k] && save.creatures[k].seen > 0);
-
-/* ================= build the screens ================= */
-// Play: main strip
-const mainStrip = $("mainStrip");
-mainStrip.classList.toggle("first", !save);
-$("mainMeta").hidden = !!save;
-$("mainCta").innerHTML = `<span>${save ? t("play.continue", { n: num(Math.min(15, DONE + 1)) }) : t("play.start")}</span>`;   // one flex item, so the space before the number stays
-$("mainCta").classList.toggle("pulse", firstRun);
-$("floorCount").textContent = t("play.count", { n: DONE });
-for (let i = 1; i <= 15; i++) { const s = document.createElement("i"); if (i <= DONE) s.className = "done"; else if (i === DONE + 1) s.className = "now"; $("floors").appendChild(s); }
-if (farmOpen) { const f = $("farmStrip"); f.classList.remove("locked"); f.dataset.stub = "stub.farm"; $("farmMeta").hidden = true; $("farmLock").remove(); }
-
-// Tower
-$("tower").innerHTML = BIOMES.map(b => b.now
-  ? `<li class="biome now"><span class="node"></span><div class="b-body">
-      <div class="b-head"><b>${t("biome." + b.k)}</b><span class="range">${b.range}</span></div>
-      <p>${t("biome." + b.k + ".p")}</p>
-      <div class="floorgrid" id="floorgrid"></div>
-      <div class="legend"><span><i class="sw done"></i>${t("tower.cleared")}</span><span><i class="sw now"></i>${t("tower.current")}</span><span><i class="sw"></i>${t("tower.locked")}</span></div>
-    </div></li>`
-  : `<li class="biome lock"><span class="node"></span><div class="b-body"><div class="b-head"><b>${t("biome." + b.k)}</b><span class="range">${b.range || t("biome." + b.k + ".range")}</span></div><p>${t("biome." + b.k + ".p")}</p></div><i class="ico lockico" data-ico="lock" data-s="2"></i></li>`
-).join("");
-let pick = Math.min(15, DONE + 1);                       // floor on the Start card; a cleared floor can be picked to replay it
-for (let row = 2; row >= 0; row--) for (let col = 0; col < 5; col++) {   // tower climbs up: floor 1 bottom-left
-  const n = row * 5 + col + 1, open = n <= DONE + 1;
-  const s = document.createElement(open ? "button" : "span");
-  s.className = "fl" + (n <= DONE ? " done" : n === DONE + 1 ? " now" : "");
-  if (open) { s.type = "button"; s.dataset.floor = n; s.setAttribute("aria-label", t("tower.floor", { n })); s.addEventListener("click", () => { pick = n; renderGo(); }); }
-  s.textContent = n; $("floorgrid").appendChild(s);
-}
-function renderGo() {
-  $("goTitle").innerHTML = t("tower.floor", { n: num(pick) });
-  $("goSub").textContent = t(pick === 1 ? "tower.tutorial" : "tower.basement");
-  document.querySelectorAll("#floorgrid button").forEach(b => { b.classList.toggle("sel", DONE > 0 && +b.dataset.floor === pick); b.setAttribute("aria-pressed", +b.dataset.floor === pick); });
-}
-renderGo();
-
-// Hero: classes and races
-const rowcard = (spr, name, sub, pill, pillText) => `<div class="rowcard"><span class="face"><img data-spr="${spr}" alt=""></span><div><b>${name}</b><span class="sub">${sub}</span></div><span class="pill ${pill}">${pillText}</span></div>`;
-$("classes").innerHTML = CLASSES.map(([k, spr, paid]) => rowcard(spr, t("class." + k), t(paid ? "class.paid" : "class.free"), paid ? "paid" : "off", t(paid ? "pill.paid" : "pill.notStarted"))).join("");
-$("races").innerHTML = RACES.map(([k, spr, pill, label]) => rowcard(spr, t("race." + k), t("race." + k + ".sub"), pill, t(label))).join("");
-
-// Almanac
-let seg = "weapons";
-function renderAlm() {
-  const foes = seg === "creatures";
-  const keys = foes ? CREATURES : Object.keys(ITEMS).filter(k => (ITEMS[k] === "weapon") === (seg === "weapons"));
-  const known = foes ? met : k => found.has(k);
-  const unk = `<div class="entry unk"><i>?</i><span>${t(foes ? "alm.notMet" : "alm.notFound")}</span></div>`;
-  const cards = keys.map(k => known(k) ? `<div class="entry"><img src="${foes ? silURL(k) : sprURL(k)}" alt=""><span>${t((foes ? "foe." : "item.") + k)}</span></div>` : unk);
-  while (cards.length < CARDS) cards.push(unk);
-  $("almCards").innerHTML = cards.join("");
-  $("almCount").innerHTML = `<b>${keys.filter(known).length}</b> ${t(foes ? "alm.met" : "alm.found")}`;
-}
-renderAlm();
-
-// Camp, Almanac, Shop tabs: padlock until floor 1, then a "new" dot until the first visit; Camp also shows the "can make" badge
-const tabEl = k => document.querySelector(`.tab[data-tab="${k}"]`);
-$("campBadge").textContent = makeable;
-function paintTab(k) {
-  const b = tabEl(k), lock = b.querySelector(".tablock"), isLocked = locked.has(k);
-  const isNew = !isLocked && !once.has("home.open:" + k), badge = k === "camp" && !isLocked && makeable > 0;
-  b.classList.toggle("locked", isLocked);
-  lock.hidden = !isLocked && !lock.classList.contains("drop");
-  b.querySelector(".newdot").hidden = !isNew || badge;
-  if (k === "camp") $("campBadge").hidden = !badge;
-  const name = t("tab." + k);
-  b.setAttribute("aria-label", isLocked ? t("aria.locked", { tab: name }) : badge ? t("aria.campMake", { n: makeable }) : isNew ? t("aria.new", { tab: name }) : name);
-}
-// coins and crystals from the save (GDE-05; the shop writes them); the + opens the crystal packs
-const wallet = { coins: Math.max(0, ((save && save.wallet) || {}).coins | 0), gems: Math.max(0, ((save && save.wallet) || {}).gems | 0) };
-const brief = n => n < 1000 ? String(n) : n < 10000 ? `${Math.floor(n / 100) / 10}k` : `${Math.floor(n / 1000)}k`;   // the top bar is tight: 1150 → 1.1k
-$("coinsN").textContent = brief(wallet.coins); $("gemsN").textContent = brief(wallet.gems);
-$("coins").setAttribute("aria-label", t("aria.coins", { n: wallet.coins }));
-$("gems").setAttribute("aria-label", t("aria.gems", { n: wallet.gems }));
-
-// strings, sprites and icons for everything above
-document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t(el.dataset.t); });
-document.querySelectorAll("[data-ta]").forEach(el => el.setAttribute("aria-label", t(el.dataset.ta)));
-document.querySelectorAll("img[data-spr]").forEach(i => { i.src = sprURL(i.dataset.spr); });
-document.querySelectorAll("[data-ico]").forEach(el => el.style.setProperty("--m", `url("${maskURL(el.dataset.ico, +(el.dataset.s || 3))}")`));
-GATED.forEach(paintTab);
-
-/* ================= strip scenes (pixel art, 3 screen px per art px) ================= */
-const hash = n => { n = (n ^ 61) ^ (n >>> 16); n = Math.imul(n, 9); n ^= n >>> 4; n = Math.imul(n, 0x27d4eb2d); n ^= n >>> 15; return n >>> 0; };
-function glow(g, x, y, r, rgb, a) {
-  const gr = g.createRadialGradient(x, y, 1, x, y, r);
-  gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(1, `rgba(${rgb},0)`);
-  g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
-}
-const SCENES = {
-  campaign(g, W, H) {
-    const fy = H - 9;
-    g.fillStyle = "#1a1518"; g.fillRect(0, 0, W, H);
-    const bricks = ["#3a2e31", "#342a2d", "#2f2629", "#3d3235"];
-    for (let r = 0; r * 5 < fy; r++) {
-      const off = r % 2 ? 5 : 0;
-      for (let x = -off; x < W; x += 10) { g.fillStyle = bricks[hash(r * 977 + x + 40) % 4]; g.fillRect(x, r * 5, 9, 4); }
-    }
-    g.fillStyle = "#141013"; g.fillRect(0, fy, W, H - fy);
-    g.fillStyle = "#211a1d"; for (let x = 0; x < W; x += 11) g.fillRect(x, fy + 3, 9, 1);
-    const sx = W - 40;                                     // stairs climbing up to the right
-    for (let i = 0; i < 9; i++) {
-      const x = sx + i * 5, y = fy - (i + 1) * 6; if (y < -6) break;
-      g.fillStyle = "#3f342c"; g.fillRect(x, y, W - x, fy - y);
-      g.fillStyle = "#8a765c"; g.fillRect(x, y, 5, 1);
-      g.fillStyle = "#2a221d"; g.fillRect(x, y + 1, 1, 5);
-    }
-    glow(g, W - 4, 0, 72, "255,214,140", .5);             // light from the floor above
-    const tx = W - 62, ty = 20;                             // wall torch
-    glow(g, tx, ty, 26, "255,170,70", .45);
-    g.fillStyle = "#4a3a2a"; g.fillRect(tx - 1, ty + 2, 2, 6); g.fillRect(tx - 2, ty + 2, 4, 1);
-    g.fillStyle = "#ff7a3a"; g.fillRect(tx - 1, ty - 1, 2, 3);
-    g.fillStyle = "#ffd36a"; g.fillRect(tx, ty - 3, 1, 3); g.fillRect(tx - 1, ty, 1, 1);
-    g.drawImage(SPR.player, sx - 16, fy - 16);
-    g.fillStyle = "rgba(255,230,180,.6)";
-    for (let i = 0; i < 10; i++) { const h = hash(i + 7); g.fillRect(W - 6 - (h % 34), 2 + ((h >> 8) % 30), 1, 1); }
+const VET_SAVE = { v: 1, floor: 14,
+  bag: [{ key: "viper", n: 1 }, { key: "jacket", n: 1 }, { key: "pelt", n: 2 }, { key: "tail", n: 3 }, { key: "lockbox", n: 1 }],
+  hand: "viper", gear: { armor: "jacket" }, moves: ["strike", "reflex"], belt: ["potion", null, null],
+  creatures: { snake: { seen: 3, wins: 3 }, wolf: { seen: 2, wins: 2 }, rat: { seen: 5, wins: 5 } },
+  recipes: ["sharp", "viper", "jacket"], camp: ["table", "almanac"], makeable: 2, time: { 1: 241 },
+  wallet: { coins: 1240, gems: 21 }, shop: { heroes: { heir: 1 } },
+  stars: Object.fromEntries([3, 3, 2, 3, 2, 2, 3, 1, 2, 3, 2, 1, 2, 2].map((n, i) => [i + 1, [0, 1, 2].map(k => +(k < n))])),
+  heroes: {
+    ari:  { cls: [["rogue", 7]], sub: "poisoner", xp: 610, lv: 7, hand: "viper", gear: { armor: "jacket" }, moves: ["strike", "reflex"], belt: ["potion", null, null] },
+    heir: { cls: [["warrior", 3]], sub: null, xp: 120, lv: 3, hand: "dagger", gear: {}, moves: ["strike"], belt: [null, null, null] }
   },
-  quests(g, W, H) {
-    const fy = H - 6;
-    const planks = ["#3b2f23", "#35291f", "#40332a", "#382c21"];
-    for (let x = 0, i = 0; x < W; x += 7, i++) { g.fillStyle = planks[hash(i + 3) % 4]; g.fillRect(x, 0, 6, fy); g.fillStyle = "#241b14"; g.fillRect(x + 6, 0, 1, fy); }
-    g.fillStyle = "#1c1511"; g.fillRect(0, fy, W, H - fy);
-    const bw = 38, bh = Math.min(fy - 8, 26), bx = W - bw - 6, by = 5;   // notice board
-    g.fillStyle = "#5a3820"; g.fillRect(bx - 2, by - 2, bw + 4, bh + 4);
-    g.fillStyle = "#7a5a3a"; g.fillRect(bx, by, bw, bh);
-    for (const [nx, ny, nw, nh, c] of [[2,2,10,9,"#e9dfc8"],[14,4,9,11,"#d8ccb0"],[25,1,11,8,"#e9dfc8"],[4,13,9,9,"#cfc2a4"],[25,12,10,10,"#e2d6bc"]]) {
-      if (ny + nh > bh) continue;
-      g.fillStyle = c; g.fillRect(bx + nx, by + ny, nw, nh);
-      g.fillStyle = "rgba(60,40,30,.5)"; for (let l = 2; l < nh - 1; l += 2) g.fillRect(bx + nx + 1, by + ny + l, nw - 3 - (l % 4), 1);
-      g.fillStyle = "#cf4656"; g.fillRect(bx + nx + (nw >> 1), by + ny, 1, 1);
-    }
-    const lx = bx - 14, ly = 6;                             // hanging lantern
-    glow(g, lx, ly + 4, 30, "255,190,90", .4);
-    g.fillStyle = "#2a2018"; g.fillRect(lx, 0, 1, ly);
-    g.fillStyle = "#6e4426"; g.fillRect(lx - 2, ly, 5, 1); g.fillRect(lx - 2, ly + 6, 5, 1);
-    g.fillStyle = "#ffd36a"; g.fillRect(lx - 1, ly + 1, 3, 5);
-    g.drawImage(SPR.elf, bx - 18, fy - 16);
-  },
-  farm(g, W, H) {
-    const fy = H - 8;
-    const stones = ["#2c2b30", "#28272c", "#312f35", "#2a2a2e"];
-    for (let r = 0; r * 6 < fy; r++) { const off = (r * 7) % 11; for (let x = -off; x < W; x += 11) { g.fillStyle = stones[hash(r * 131 + x + 900) % 4]; g.fillRect(x, r * 6, 10, 5); } }
-    g.fillStyle = "#4a6e3e"; for (let i = 0; i < 26; i++) { const h = hash(i + 50); g.fillRect(W - 1 - (h % 70), fy - 1 - ((h >> 6) % 8), 1 + ((h >> 12) % 2), 1); }
-    g.fillStyle = "#17161a"; g.fillRect(0, fy, W, H - fy);
-    g.fillStyle = "#4a6e3e"; g.fillRect(W - 58, fy, 12, 2); g.fillStyle = "#7aa266"; g.fillRect(W - 56, fy, 8, 1);
-    const cx = W - 30;                                      // opened chest and spilled coins
-    glow(g, cx + 4, fy - 4, 24, "232,191,85", .35);
-    g.drawImage(SPR.open, cx - 4, fy - 15);
-    g.fillStyle = "#e8bf55";
-    for (const [dx, dy] of [[-3,0],[-6,1],[10,0],[13,1],[9,1],[-9,1],[16,0]]) g.fillRect(cx + dx, fy + dy, 2, 1);
-    g.drawImage(SPR.blade, W - 20, fy - 17);
-    g.fillStyle = "#d8ccb0"; g.fillRect(W - 72, fy + 1, 5, 1); g.fillRect(W - 73, fy, 1, 1); g.fillRect(W - 67, fy + 2, 1, 1);
-  },
-  camp(g, W, H) {
-    const fy = H - 8;
-    const stones = ["#2e2a2d", "#2a2629", "#332e31", "#2b272a"];
-    for (let r = 0; r * 6 < fy; r++) { const off = (r * 5) % 9; for (let x = -off; x < W; x += 9) { g.fillStyle = stones[hash(r * 211 + x + 300) % 4]; g.fillRect(x, r * 6, 8, 5); } }
-    g.fillStyle = "#151215"; g.fillRect(0, fy, W, H - fy);
-    g.fillStyle = "#211b1e"; for (let x = 0; x < W; x += 13) g.fillRect(x, fy + 3, 10, 1);
-    const nw = 46, nx = W - nw - 8, ny = Math.max(3, fy - 40);   // a niche in the wall
-    g.fillStyle = "#19151a"; g.fillRect(nx, ny + 4, nw, fy - ny - 4); g.fillRect(nx + 2, ny + 2, nw - 4, 2); g.fillRect(nx + 6, ny, nw - 12, 2);
-    g.fillStyle = "#5a3a22"; g.fillRect(nx + 4, ny + 14, 18, 2);                       // shelf with two jars, nothing found on it yet
-    g.fillStyle = "#3a2616"; g.fillRect(nx + 6, ny + 16, 1, 2); g.fillRect(nx + 19, ny + 16, 1, 2);
-    g.fillStyle = "#4a4046"; g.fillRect(nx + 8, ny + 10, 3, 4); g.fillRect(nx + 9, ny + 9, 1, 1); g.fillRect(nx + 14, ny + 11, 4, 3);
-    const cx = nx + 32;                                     // cold campfire: logs in a ring of stones
-    g.fillStyle = "#4a3020"; g.fillRect(cx - 5, fy - 2, 10, 2);
-    g.fillStyle = "#6e4426"; g.fillRect(cx - 3, fy - 4, 6, 2);
-    g.fillStyle = "#3d373b"; for (const dx of [-8, -6, 6, 8]) g.fillRect(cx + dx - 1, fy - 2, 2, 2);
-    g.fillStyle = "rgba(170,160,165,.25)"; g.fillRect(cx, fy - 7, 1, 2); g.fillRect(cx + 1, fy - 10, 1, 2); g.fillRect(cx, fy - 13, 1, 2);
-  },
-  shelf(g, W, H) {   // locked Almanac: a bookcase in the dark, one candle stub
-    const fy = H - 8;
-    const stones = ["#2b2729", "#272326", "#302b2e", "#29252a"];
-    for (let r = 0; r * 6 < fy; r++) { const off = (r * 3) % 8; for (let x = -off; x < W; x += 8) { g.fillStyle = stones[hash(r * 173 + x + 520) % 4]; g.fillRect(x, r * 6, 7, 5); } }
-    g.fillStyle = "#151215"; g.fillRect(0, fy, W, H - fy);
-    const sw = 44, sx = W - sw - 8, top = Math.max(3, fy - 46);
-    g.fillStyle = "#3a2616"; g.fillRect(sx - 2, top - 2, sw + 4, fy - top + 2);
-    g.fillStyle = "#17110e"; g.fillRect(sx, top, sw, fy - top);
-    const spines = ["#5a3a2a", "#3f4a3a", "#4a3a52", "#5a4a2a", "#3a4452", "#523a3a"];
-    for (let y = top + 1, r = 0; y + 11 <= fy; y += 12, r++) {
-      for (let x = sx + 1; x < sx + sw - 3;) {
-        const h = hash(r * 97 + x * 7 + 11), bw = 2 + h % 3, bh = 6 + (h >> 4) % 4;
-        if (h % 11 === 0) { x += 4; continue; }   // a gap on the shelf
-        g.fillStyle = spines[(h >> 8) % spines.length]; g.fillRect(x, y + 10 - bh, bw, bh);
-        x += bw;
-      }
-      g.fillStyle = "#5a3a22"; g.fillRect(sx, y + 10, sw, 2);
-    }
-    const cx = sx - 10;
-    glow(g, cx, fy - 9, 18, "255,180,90", .18);
-    g.fillStyle = "#d8ccb0"; g.fillRect(cx - 1, fy - 5, 2, 5);
-    g.fillStyle = "#ffd36a"; g.fillRect(cx, fy - 7, 1, 2);
-  },
-  stall(g, W, H) {   // locked Shop: a stall with its shutter down
-    const fy = H - 8;
-    const planks = ["#2e2620", "#2a221c", "#322a23", "#2c241e"];
-    for (let x = 0, i = 0; x < W; x += 7, i++) { g.fillStyle = planks[hash(i + 41) % 4]; g.fillRect(x, 0, 6, fy); g.fillStyle = "#1c1612"; g.fillRect(x + 6, 0, 1, fy); }
-    g.fillStyle = "#151215"; g.fillRect(0, fy, W, H - fy);
-    const bw = 48, bx = W - bw - 8, top = Math.max(3, fy - 42);
-    for (let x = bx - 3, i = 0; x < bx + bw + 3; x += 4, i++) { g.fillStyle = i % 2 ? "#3a2a2e" : "#6a2e36"; g.fillRect(x, top, 4, 5); }   // awning
-    g.fillStyle = "#2a1c1a"; g.fillRect(bx - 3, top + 5, bw + 6, 1);
-    for (let y = top + 6, i = 0; y < fy - 12; y += 3, i++) { g.fillStyle = i % 2 ? "#40322a" : "#4a3a2c"; g.fillRect(bx, y, bw, 2); g.fillStyle = "#2a201a"; g.fillRect(bx, y + 2, bw, 1); }   // shutter
-    g.globalAlpha = .55; g.drawImage(SPR.star, bx + (bw >> 1) - 8, top + 8); g.globalAlpha = 1;
-    g.fillStyle = "#5a3a22"; g.fillRect(bx - 2, fy - 12, bw + 4, 3);
-    g.fillStyle = "#3a2616"; g.fillRect(bx, fy - 9, bw, 9);
-  }
-};
-function paintStrip(el) {
-  const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
-  const S = 3, W = Math.ceil(w / S), H = Math.ceil(h / S), key = W + "x" + H;
-  if (el._key === key) return; el._key = key;
-  const c = document.createElement("canvas"); c.width = W; c.height = H;
-  const g = c.getContext("2d"); g.imageSmoothingEnabled = false;
-  SCENES[el.dataset.scene](g, W, H);
-  el.style.backgroundImage = `url(${c.toDataURL()})`;
-  el.style.backgroundSize = `${W * S}px ${H * S}px`;
-}
-const strips = document.querySelectorAll("[data-scene]");
-if ("ResizeObserver" in window) { const ro = new ResizeObserver(es => es.forEach(e => paintStrip(e.target))); strips.forEach(el => ro.observe(el)); }
-else { strips.forEach(paintStrip); window.addEventListener("resize", () => strips.forEach(paintStrip)); }
-
-/* ================= navigation ================= */
-const TABS = ["lobby", "game", "camp", "almanac", "shop"];
-const SUB = {
-  campaign: { title: t("tower.title"), sub: t("tower.sub", { n: DONE }) },
-  hero:     { title: t("hero.name"), sub: t("hero.class") }
-};
-const views = [...document.querySelectorAll(".view")], viewsEl = $("views");
-let tab = "lobby", sub = null;
-try { const v = localStorage.getItem("gamey.tab"); if (TABS.includes(v) && v !== "game" && !((v === "camp" || v === "shop") && opened(v))) tab = v; } catch (e) {}   // the app opens on the lobby, not on the last Campaigns visit
-const qTab = new URLSearchParams(location.search).get("tab");   // the tab bars of the camp and the shop link here with ?tab=
-if (TABS.includes(qTab) && qTab !== "camp" && qTab !== "shop") tab = qTab;
-const LOCKVIEW = { camp: ["camp", "camp.eyebrow", "camp.title"], almanac: ["shelf", "alm.eyebrow", "alm.title"], shop: ["stall", "shop.eyebrow", "shop.title"] };
-
-function show(dir) {
-  const id = sub || (locked.has(tab) ? "lock" : tab), cur = views.find(v => v.dataset.view === id);
-  if (id === "lock") {
-    const [scene, eyebrow, title] = LOCKVIEW[tab], strip = $("lockStrip");
-    if (strip.dataset.scene !== scene) { strip.dataset.scene = scene; strip._key = null; }
-    $("lockEyebrow").textContent = t(eyebrow); $("lockTitle").textContent = t(title);
-    cur.setAttribute("aria-label", t(title));
-  }
-  views.forEach(v => { v.hidden = v !== cur; });
-  if (dir && !still) { cur.classList.remove("fwd", "rev"); void cur.offsetWidth; cur.classList.add(dir); }
-  $("tbRoot").hidden = !!sub;
-  $("tbSub").hidden = !sub;
-  if (window.GY) window.GY.back(sub ? () => { sub = null; show("rev"); } : null);   // Telegram's own back button closes a sub-screen
-  if (sub) { $("tbTitle").textContent = SUB[sub].title; $("tbSubt").textContent = SUB[sub].sub; }
-  document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-current", b.dataset.tab === tab ? "page" : "false"));
-  viewsEl.scrollTop = sub === "campaign" ? viewsEl.scrollHeight : 0;   // the tower is read bottom-up
-  cur.querySelectorAll("[data-scene]").forEach(paintStrip);
-}
-const almView = () => track("almanac_view", { tab: seg, entry: null });
-function goRun() { once.add("home.start"); SND.leave(() => { location.href = LINK.run; }); }
-function visit(k) {   // the first visit of an unlocked tab clears its "new" dot (and Camp's pulse)
-  if (!GATED.includes(k) || locked.has(k)) return;
-  once.add("home.open:" + k); tabEl(k).classList.remove("next"); paintTab(k);
-}
-
-document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => {
-  const k = b.dataset.tab;
-  visit(k);
-  if ((k === "camp" || k === "shop") && !locked.has(k)) { SND.leave(() => { location.href = LINK[k]; }); return; }
-  if (k === tab && !sub) { viewsEl.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" }); return; }
-  tab = k; sub = null;
-  try { localStorage.setItem("gamey.tab", tab); } catch (e) {}
-  show("fwd");
-  if (tab === "almanac" && !locked.has("almanac")) almView();
-}));
-$("toCampaigns").addEventListener("click", () => tabEl("game").click());
-$("toCampaigns").classList.toggle("pulse", firstRun);   // the very first visit: the way on
-// the lobby's shortcuts into the shop, once it opens: the hero banner (Summon) and the daily gift (the stall)
-const BANNER_DAYS = 14;   // as BANNER.days in 09-shop-tma.html: banners change every 14 days
-const today = (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`)(new Date());   // the shop's local day
-{
-  const c = BANNER_DAYS * 864e5, left = Math.floor(Date.now() / c) * c + c - Date.now();
-  $("bannerLeft").textContent = left > 2 * 864e5 ? t("lobby.leftD", { n: Math.ceil(left / 864e5) }) : t("lobby.leftH", { n: Math.max(1, Math.ceil(left / 36e5)) });
-  $("bannerCard").setAttribute("aria-label", `${t("lobby.banner")}, ${$("bannerLeft").textContent}`);
-  const giftDot = !(save && save.shop && save.shop.daily === today);
-  $("giftIco").querySelector(".newdot").hidden = !giftDot;
-  $("giftIco").setAttribute("aria-label", giftDot ? t("aria.new", { tab: t("lobby.gift") }) : t("lobby.gift"));
-}
-const toShop = (q, target) => { track("lobby_tap", { target }); visit("shop"); SND.leave(() => { location.href = LINK.shop + q; }); };
-$("bannerCard").addEventListener("click", () => toShop("", "banner"));
-$("giftIco").addEventListener("click", () => toShop("?daily", "gift"));
-mainStrip.addEventListener("click", () => { if (firstRun) goRun(); else { sub = "campaign"; show("fwd"); } });
-$("goBtn").addEventListener("click", () => { if (pick === 1) goRun(); else toast("stub", t("stub.floor", { n: pick })); });
-document.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => { sub = b.dataset.open; show("fwd"); }));
-$("back").addEventListener("click", () => { sub = null; show("rev"); });
-$("gems").addEventListener("click", () => {   // the crystal packs in the shop; before floor 1 the Shop tab's padlock
-  if (locked.has("shop")) { tabEl("shop").click(); return; }
-  visit("shop"); SND.leave(() => { location.href = LINK.shop + "?gems"; });
-});
-document.addEventListener("keydown", e => { if (e.key === "Escape" && sub) { sub = null; show("rev"); } });
-
-document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
-  if (b.dataset.seg === seg) return;
-  seg = b.dataset.seg;
-  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-selected", x === b ? "true" : "false"));
-  renderAlm(); almView();
-}));
-
-/* ================= toast (GDE-00: almanac | recipe | unlock; "stub" marks prototype placeholders) ================= */
-const toastEl = $("toast"); let toastBusy = false, toastNext = null;
-function toast(type, text) {
-  if (toastBusy) { toastNext = [type, text]; return; }   // at most one waits; a newer one replaces it
-  toastBusy = true;
-  toastEl.dataset.type = type; toastEl.textContent = text; toastEl.hidden = false;
-  toastEl.classList.remove("in"); void toastEl.offsetWidth; toastEl.classList.add("in");
-  setTimeout(() => { toastEl.hidden = true; toastBusy = false; if (toastNext) { const n = toastNext; toastNext = null; toast(...n); } }, 2000);
-}
-document.addEventListener("click", e => { const s = e.target.closest("[data-stub]"); if (s) toast("stub", t(s.dataset.stub)); });
+  active: "ari" };
 
 /* ================= sound: a quiet lobby bed, synthesized with Web Audio like the run's SND; same "gamey.sound" key ================= */
 const SND = (() => {
@@ -1122,52 +502,691 @@ const SND = (() => {
   };
 })();
 ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => SND.start()));   // sound may start only after a tap
-const sndBtn = $("snd");
-function paintSnd() { sndBtn.classList.toggle("off", !SND.isOn()); sndBtn.setAttribute("aria-pressed", SND.isOn() ? "true" : "false"); }
-sndBtn.addEventListener("click", () => { SND.setOn(!SND.isOn()); paintSnd(); });
-paintSnd();
 
-/* ================= unlocks: after floor 1 the padlocks on Camp, Almanac and Shop open once, in turn (keys "unlock:<tab>" in gamey.once) ================= */
-function playUnlocks() {
-  if (!pending.length) return;
-  if (still) { pending.forEach(k => once.add("unlock:" + k)); return; }   // reduced motion: open at once, only the dots show
-  SND.start();   // plays only where the browser lets this page sound without a tap; the animation runs either way
-  const lockMask = `url("${maskURL("unlock", 1)}")`;
-  pending.forEach((k, i) => setTimeout(() => {
-    const b = tabEl(k), lock = b.querySelector(".tablock");
-    if (i === 0) toast("unlock", t("unlock.toast", { list: pending.map(x => t("tab." + x)).join(" · ") }));
-    lock.classList.add("shake");
-    setTimeout(() => {
-      lock.classList.remove("shake"); lock.style.setProperty("--m", lockMask); lock.classList.add("drop");
-      setTimeout(() => { lock.classList.remove("drop"); paintTab(k); }, 600);   // a timer, not animationend: that never fires in a background tab
-      locked.delete(k); once.add("unlock:" + k); paintTab(k);
-      b.classList.add("glow"); setTimeout(() => b.classList.remove("glow"), 1300);
-      SND.click(); SND.chime(i); if (window.GY) window.GY.haptic("ok");
-      if (tab === k && !sub) { if (k === "camp") tab = "lobby"; show(); }   // the tab on screen was showing its lock view; an open Camp is a link, so back to Play
-    }, 430);
-  }, 700 + i * 950));
-  setTimeout(() => { if (!once.has("home.open:camp")) tabEl("camp").classList.add("next"); }, 700 + pending.length * 950 + 400);   // Camp is the next step
+/* ================= 16×16 sprites: 01's palette plus parchment; q is the outline ================= */
+const PAL = { h:"#5c3a26", s:"#d9ad86", b:"#3f6f7a", l:"#241f28", w:"#6e4426", y:"#a3713c", k:"#e8bf55", g:"#7aa266",
+  G:"#4a6e3e", e:"#efe9dc", m:"#c4c6cf", M:"#83869a", r:"#cf4656", R:"#922838", p:"#bf4155", d:"#07060a", x:"#ff4a3c",
+  t:"#a07d66", n:"#5e5f6a", o:"#d98a3d", f:"#5f9aa6", F:"#2d5560", v:"#8f7ad1", V:"#c9bdf2", u:"#f3d36b", q:"#0e0a15",
+  H:"#7a4e33", S:"#b8865f", Y:"#7d5228", L:"#3a3340", a:"#8c7a3a", A:"#5c4f22", P:"#e6cd98", Q:"#bf9a62", O:"#8a6a40" };
+function mk(rows, pal = PAL) {
+  const w = rows[0].length, h = rows.length;
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const g = c.getContext("2d");
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== "." && pal[ch]) { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); } }));
+  return c;
+}
+const STAR = [
+  "................", ".......u........", "......uuk.......", "......uuk.......",
+  ".....uuukk......", ".....ueukk......", "uuuuuuuukkkkkkk.", ".uuuuuuukkkkka..",
+  "..uuuuuukkkka...", "...uuuuukkka....", "...uuuukkkkk....", "..uuuukkkkkkk...",
+  "..uuuka..akkka..", ".uuuka.....akka.", ".uua.........aa.", "................"];
+const SPR = {
+  star: mk(STAR),
+  starE: mk(STAR, { ...PAL, u:"#57497a", k:"#41365f", e:"#57497a", a:"#2b2340" }),
+  coin: mk([
+    "................", "................", "......uuuk......", "....uukkkkkk....",
+    "...ukkaaaakkk...", "...ukakkkkaka...", "..ukakkkkkkaka..", "..ukakkaakkakA..",
+    "..ukakkaakkakA..", "..kkakkkkkkaaA..", "...kkakkkkaaA...", "...kkkaaaaaaA...",
+    "....akaaaaAA....", "......AAAA......", "................", "................"]),
+  gem: mk([
+    "................", "................", "....VVVVVVvv....", "...VeVVVVvvvv...",
+    "..VeVVVVVvvvvL..", ".VVVVVVVVVVVVLL.", ".vVvvvvvvvvLLLL.", "..vVvvvvvvLLLL..",
+    "...vVvvvvLLLL...", "....vVvvLLLL....", ".....vVvLLL.....", "......vvLL......",
+    ".......vL.......", "................", "................", "................"]),
+  sword: mk([
+    "................", "............qq..", "...........qmeq.", "..........qmeMq.",
+    ".........qmeMq..", "........qmeMq...", "..qq...qmeMq....", "..qkq.qmeMq.....",
+    "...qkqmeMq......", "....qkqMq.......", "....qhkkq.......", "...qhqqkkq......",
+    "..qhq..qkkq.....", ".qkq....qq......", "..q.............", "................"]),
+  gift: mk([
+    "................", "....qq....qq....", "...qrrq..qrrq...", "...qrRrqqrRrq...",
+    "....qqrrrrqq....", ".qqqqqqrrqqqqqq.", ".qfffffrrfffffq.", ".qeffffrrffffFq.",
+    ".qFFFFFRRFFFFFq.", "..qffffrrffffq..", "..qffffrrffffq..", "..qffffrrfffFq..",
+    "..qFfffrrffFFq..", "..qFFFFRRFFFFq..", "..qqqqqqqqqqqq..", "................"]),
+  map: mk([
+    "................", "................", "..qqqqqqqqqqqq..", ".qPPPQPPPPQPPPq.",
+    ".qPPPQPPPPQxPxq.", ".qPgPQPPPPQPxPq.", ".qggPQPPPPQxPxq.", ".qPgPQrPPPQPPPq.",
+    ".qPPrQPrPrQrPPq.", ".qPPPQPPPPQPPPq.", ".qPPPQPgPPQPPPq.", ".qPPPQPggPQPPPq.",
+    ".qQQQQQQQQQQQQq.", "..qqqqqqqqqqqq..", "................", "................"]),
+  scroll: mk([
+    "................", "................", "...qqqqqqqqqq...", "..qPPPPPPPPPPq..",
+    "..qQPPPPPPPPQq..", "...qPPPPPPPPq...", "...qPOOOOOPPq...", "...qPPPPPPPPq...",
+    "...qPOOOOPPPq...", "...qPPPPPPPPq...", "...qPOOOPPrrq...", "...qPPPPPPrRq...",
+    "..qPPPPPPPPPPq..", "..qQQQQQQQQQQq..", "...qqqqqqqqqq...", "................"]),
+  sack: mk([
+    "................", "......qqqq......", ".....qyHHyq.....", "......qkkq......",
+    ".....qyyyyq.....", "....qyyyyyyq....", "...qyyyyyyyHq...", "..qyyyykkyyyHq..",
+    "..qyyykuukyyHq..", "..qyyykuukyyHq..", "..qyyyykkyyyHq..", "..qHyyyyyyyHHq..",
+    "...qHHHHHHHHq...", "....qqqqqqqq....", "................", "................"]),
+  chest: mk([
+    "................", "................", "....qqqqqqqq....", "...qyyyyyyyyq...",
+    "..qyHHHHHHHHyq..", ".qkkkkkkkkkkkkq.", ".qyyyyykkyyyyyq.", ".qkkkkquuqkkkkq.",
+    ".qwwwwqkkqwwwwq.", ".qwwwwwqqwwwwwq.", ".qkwwwwwwwwwwkq.", ".qwwwwwwwwwwwwq.",
+    ".qhhhhhhhhhhhhq.", ".qkhhhhhhhhhhkq.", ".qqqqqqqqqqqqqq.", "................"]),
+  helm: mk([
+    "........qq......", ".......qrrq.....", "......qrRq......", ".....qqqqqq.....",
+    "....qmmmmmMq....", "...qmeemmmMMq...", "..qmeemmmmmMMq..", "..qmemmmmmmMMq..",
+    "..qmmmmmmmmMMq..", "..qqqqqqqqqqqq..", "..qMmqddddqmMq..", "..qMmmmqqmmmMq..",
+    "..qMMmmqqmmMMq..", "...qMMmqqmMMq...", "....qqqq.qqqq...", "................"]),
+  tower: mk([
+    "..qqq.qqqq.qqq..", "..qVq.qVVq.qVq..", "..qvqqqvvqqqvq..", "..qvvvvvvvvvvq..",
+    "..qLLLLLLLLLLq..", "...qvvvvvvvvq...", "...qvLvvvvLvq...", "...qvvvqqvvvq...",
+    "...qvvquuqvvq...", "...qvvqooqvvq...", "...qLvvvvvvLq...", "...qvvvqqvvvq...",
+    "...qvvquuqvvq...", "...qvLquuqLvq...", "..qqqqquuqqqqq..", "................"]),
+  book: mk([
+    "................", "...qqqqqqqqqq...", "..qRrrrrrrrrrq..", "..qRrkkkkkkrrq..",
+    "..qRrkrrrrkrrq..", "..qRrkrVVrkrrq..", "..qRrkrVVrkrrq..", "..qRrkrrrrkrrq..",
+    "..qRrkkkkkkrrq..", "..qRrrrrrrrrrq..", "..qRrrrrrrrrrq..", "..qRRRRRRRRRRq..",
+    "..qReeeeeeeeeq..", "..qRmmmmmmmmmq..", "...qqqqqqqqqq...", "................"]),
+  fire: mk([
+    "................", ".......o........", "......oo........", "......ouo.......",
+    ".....oouo..o....", ".....ouuoooo....", "....oouuuuo.....", "....ouuekuoo....",
+    "...oouekkuuo....", "...ouukekkuo....", "....ouuuuuo.....", "..qHyqoooqyHq...",
+    ".qHyyHqqqHyyHq..", ".qqHHyyyyyHHqq..", "...qqqqqqqqq....", "................"])
+};
+const urls = {};
+const sprURL = k => urls[k] || (urls[k] = SPR[k].toDataURL());
+document.querySelectorAll("img[data-spr]").forEach(i => { i.src = sprURL(i.dataset.spr); });
+
+/* ================= almanac sprites: the 05 set as the old lobby had it, with its own palette (i j J a A included) ================= */
+const PA = { h:"#5c3a26", s:"#d9ad86", b:"#3f6f7a", l:"#241f28", w:"#6e4426", y:"#a3713c", k:"#e8bf55", g:"#7aa266",
+  G:"#4a6e3e", e:"#efe9dc", m:"#c4c6cf", M:"#83869a", r:"#cf4656", R:"#922838", p:"#bf4155", c:"#6e4426",
+  d:"#07060a", x:"#ff4a3c", t:"#a07d66", n:"#5e5f6a", o:"#d98a3d", f:"#5f9aa6", F:"#2d5560", v:"#8f7ad1",
+  V:"#c9bdf2", u:"#f3d36b", q:"#120e14", H:"#7a4e33", S:"#b8865f", Y:"#7d5228", L:"#3a3340", i:"#c98a8a",
+  j:"#3d2f1c", J:"#6e5530", a:"#8c7a3a", A:"#5c4f22" };
+const ASPR = {
+  dagger: mk(["................", "................", "................", "...........MM...", "..........mMn...", "........M.M.....", ".......MmMn.....", ".....kMMMnn.....", ".....AaMn.......", "......Aan.......", ".....hjAa.......", "....Jj..........", "...aJ...........", "...A............", "................", "................"], PA),
+  sharp: mk(["................", "................", ".............m..", "...........em...", "..........emM...", "........eemM....", ".......eemM.....", ".....ueemMn.....", ".....akmMn......", "......akn.......", ".....Hjak.......", "....hh..........", "..ukj...........", "...a............", "................", "................"], PA),
+  viper: mk(["..............me", ".............mgG", "............mgG.", "...........mgG..", "..........mGG...", "...G.....mgG....", "....k...mGG.....", "....yk.mgG......", ".....yx.........", "......yk........", ".....w.yk.......", "....hh..yk......", "...ww.....G.....", "..kh............", ".kky............", "..y............."], PA),
+  stone: mk(["................", "................", "................", "................", ".....mmmmmmmmm..", "...mmeeemmmmmmMn", "..mmmmmmmmmMmMMn", ".MmmmmmmmmmmMMnn", ".MMMMMMMMMMMMnnL", ".MMnMMMMMMnMMnnL", ".nMMMMMMMMMMnnL.", ".nnMMMMnMMMnnLL.", "..nnnnnnnnnnLL..", "................", "................", "................"], PA),
+  fang: mk([".....tttt.......", "....tSSSSt......", "....tttttt......", ".....eeeeem.....", ".....eeeeem.....", "......eeeem.....", "......eeeem.....", ".......eeem.....", ".......eeem.....", "........eem.....", "........eem.....", ".........em.....", ".........em.....", "..........m.....", "..........g.....", "................"], PA),
+  pelt: mk(["................", ".mm..........Mn.", ".mMM...mm...MMn.", "..mMMmmMMMnMMn..", "...mMMMMMMMMMn..", "...mMmmMMMMMMn..", "..mMMMMmMMMMMMn.", "..mMMMMMMMMMnMn.", "..mMmmMMMMMMMMn.", "...mMMmMMMMnMn..", "...mMMMMMMMMMn..", "..mMMMMMMMMnMMn.", ".mMMn.nMMMn.nMn.", ".mMn...nMn...nn.", "........Mn......", ".........m......"], PA),
+  lockbox: mk(["................", "................", "................", "................", "..hHHHHHHHHHHh..", "..HyyyyyyyyyyH..", "..nYYYYYYYYYYn..", "..nwwwwmmwwwwn..", "..nwywmwwmwywn..", "..nwywMMMMwywn..", "..nwywMmmMwywn..", "..nwywMddMwywn..", "..nwywMMMMwywn..", "..nwwwwwwwwwwn..", "..nnnnnnnnnnnn..", "................"], PA),
+  tail: mk(["................", "............ii..", "..............ip", ".............ii.", "...........iiip.", "..........ii....", ".........ii.....", ".........ii.....", "..........ii....", "..........iip...", ".........ii.....", ".......iii......", "...nMnni........", "..nMnnn.........", "...nnn..........", "................"], PA),
+  jacket: mk(["................", ".....SS..SS.....", "...yySSjjSSyY...", "..yyyySjjSyyYY..", ".SyyyyySYyyyYYY.", ".SyyyyytYyyyYYY.", ".Syy.yytYyy.YYY.", ".Syy.yytYyy.YYY.", ".Syy.yytYyy.YYY.", ".Syy.yykYyy.YYY.", ".Syy.wwtYhh.YYY.", ".Syy.yytYyy.YYY.", ".www.yytYyy.hhh.", ".....yytYyy.....", ".....wwtYhh.....", "................"], PA),
+  snake: mk(["........GGG.....", ".......GggGGG...", ".......GggxggGG.", ".......GggGGGGG.", ".......GgRRRe...", ".......GgRe.....", ".......GgaaaG...", "........GaaG....", ".......GgaG.....", "......GgaG......", "......GGgaG.....", "..GGGGGGGgaGG...", ".GgggggGGgggGG..", "GggGGGGGGGGGggG.", "GgaaGGGGGGGGaagG", ".GGGaaaaaaaaGG.G"], PA),
+  wolf: mk(["................", "....n.n.........", "....nMn........m", "..nMMMMnn.....mM", ".nMxMMMnnnnnnnMn", "nMMMMMMnMMMMMMn.", "qeqeMMMnMMMMMMn.", ".nMMmMnMMMMMMMn.", "...nmMnmMMMMMMn.", "....mmmmmmmmMn..", "....Mn.Mn..Mn.Mn", "....Mn.Mn..Mn.Mn", "....Mn.Mn..Mn.Mn", "....Mn.Mn..Mn.Mn", "...nn.nn..nn.nn.", "................"], PA),
+  rat: mk(["................", "................", "................", "................", "................", "..........mM....", ".........miiM...", ".....mmmmmiiMn..", "...mmMMMMMMMMMn.", "..mMMMMMMMMMxMMn", "..MMMMMMMMMMMMMi", ".nMMMMMMMMMMMnn.", "inMMMMMMMMMnn...", "i.nnnnnnnnnn....", ".i..ii...ii.....", "..ii............"], PA)
+};
+
+/* ================= HUD: all from the save ================= */
+const heroOf = id => HEROES.find(h => h.id === id);
+const brief = n => n < 1000 ? String(n) : n < 10000 ? `${Math.floor(n / 100) / 10}k` : `${Math.floor(n / 1000)}k`;   // the top bar is tight: 1150 → 1.1k
+const starImgs = n => [0, 1, 2].map(i => `<img src="${sprURL(i < n ? "star" : "starE")}" alt="">`).join("");
+function renderMe() {
+  const h = heroOf(lead);
+  $("#meFace").src = h.face; $("#meName").textContent = h.name; $("#meLv").textContent = t("lobby.lv", { n: h.lv });
+  $("#me").setAttribute("aria-label", t("aria.me", { name: h.name, n: h.lv }));
+}
+function renderTop() {
+  $("#flNo").textContent = NEXT;
+  $("#goFloor").innerHTML = t("lobby.floor", { n: `<span class="num">${NEXT}</span>` });
+  $("#coins").textContent = brief(wallet.coins); $("#coins").setAttribute("aria-label", t("aria.coins", { n: wallet.coins }));
+  $("#gemsN").textContent = brief(wallet.gems); $("#gems").setAttribute("aria-label", t("aria.gems", { n: wallet.gems }));
+  const giftNew = !(save && save.shop && save.shop.daily === today);   // the daily gift waits until the shop marks it taken
+  $("#gift .dot").hidden = !giftNew; $("#gift").setAttribute("aria-label", t(giftNew ? "aria.giftNew" : "aria.gift"));
+  $("#campDot").textContent = makeable; $("#campDot").hidden = !makeable;
+  $("#campTab").setAttribute("aria-label", makeable ? t("aria.campMake", { n: makeable }) : t("tab.camp"));
+}
+function renderStars() {
+  const n = starsOf(NEXT);
+  $("#flStars").innerHTML = starImgs(n);
+  $("#flStars").setAttribute("aria-label", t("aria.stars", { n }));
+}
+function renderFloors() {   // the map: the next floor on top, the cleared ones under it; a cleared floor the build has can be replayed
+  let sum = 0; for (let f = 1; f <= 15; f++) sum += starsOf(f);
+  $("#starSum").textContent = `${sum}/45`;
+  let html = `<li class="cur"><b class="num">${NEXT}</b><span class="st">${starImgs(starsOf(NEXT))}</span><em>${t("lobby.next")}</em></li>`;
+  for (let f = NEXT - 1; f >= 1; f--) {
+    const play = f <= BUILT ? ` class="play" role="button" tabindex="0" data-floor="${f}"` : "";
+    html += `<li${play}><b class="num">${f}</b><span class="st" aria-label="${t("aria.stars", { n: starsOf(f) })}">${starImgs(starsOf(f))}</span></li>`;
+  }
+  $("#floors").innerHTML = html;
+}
+function tickTimer() {   // the hero banner turns over every BANNER_DAYS days, as in the shop
+  const c = BANNER_DAYS * 864e5, ms = Math.floor(Date.now() / c) * c + c - Date.now(), m = Math.floor(ms / 60e3), d = Math.floor(m / 1440), hh = Math.floor(m / 60) % 24;
+  $("#heirLeft").textContent = d ? t("lobby.leftD", { d, h: hh }) : t("lobby.leftH", { h: hh, m: m % 60 });
+}
+let toastT = 0;
+function toast(msg) {
+  app.querySelector(".toast")?.remove(); clearTimeout(toastT);
+  const el = document.createElement("div"); el.className = "toast"; el.setAttribute("role", "status"); el.textContent = msg;
+  app.appendChild(el); toastT = setTimeout(() => el.remove(), 1800);
+}
+const go = url => SND.leave(() => { location.href = url; });
+const toShop = (q, target) => { track("lobby_tap", { target }); go(LINK.shop + q); };   // links with a parameter are built from the name (CONTRACT)
+function climb(f) {
+  if (f > BUILT) { toast(t("stub.floor", { n: f })); return; }
+  track("lobby_tap", { target: "climb", floor: f }); once.add("home.start"); go(LINK.run);
+}
+
+/* sheets: Map, Almanac, Settings; Telegram's own back button closes the one that is open */
+let sheetOpen = null;
+function closeSheet() {
+  if (!sheetOpen) return;
+  sheetOpen.hidden = true; sheetOpen = null;
+  if (window.GY) window.GY.back(null);
+}
+function openSheet(id) {
+  closeSheet(); sheetOpen = $(id); sheetOpen.hidden = false;
+  if (window.GY) window.GY.back(closeSheet);
+}
+document.querySelectorAll(".sheet [data-close]").forEach(b => b.addEventListener("click", closeSheet));
+addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+
+document.querySelectorAll("[data-stub]").forEach(b => b.addEventListener("click", () => {
+  track("lobby_tap", { target: b.dataset.stub }); toast(t("lobby.soon", { what: t("lobby." + b.dataset.stub) }));
+}));
+$("#mapBtn").addEventListener("click", () => { track("lobby_tap", { target: "map" }); openSheet("#mapSheet"); });
+$("#floors").addEventListener("click", e => { const li = e.target.closest("[data-floor]"); if (li) climb(+li.dataset.floor); });
+$("#floors").addEventListener("keydown", e => { const li = e.target.closest("[data-floor]"); if (li && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); climb(+li.dataset.floor); } });
+$("#menuBtn").addEventListener("click", () => openSheet("#menuSheet"));
+$("#me").addEventListener("click", () => { track("lobby_tap", { target: "hero" }); go(LINK.camp); });
+$("#go").addEventListener("click", () => climb(NEXT));
+$("#gift").addEventListener("click", () => toShop("?daily", "gift"));
+$("#heir").addEventListener("click", () => toShop("", "banner"));
+$("#gems").addEventListener("click", () => toShop("?gems", "gems"));
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => {
+  const k = b.dataset.go;
+  if (k === "almanac") { openAlm(); return; }
+  track("lobby_tap", { target: "tab:" + (b.dataset.ta || "tab.camp").slice(4) }); go(LINK[k]);
+}));
+const snd = $("#snd");
+const paintSnd = () => snd.setAttribute("aria-pressed", String(SND.isOn()));
+snd.addEventListener("click", () => { SND.setOn(!SND.isOn()); paintSnd(); });
+
+/* ================= almanac (from the old lobby): what the save has found and met; a met creature shows only its outline ================= */
+const ITEMS = { dagger: "weapon", sharp: "weapon", viper: "weapon", stone: "mod", fang: "mod", pelt: "mat", lockbox: "special", tail: "mat", jacket: "armor" };   // CONTRACT keys → type
+const RECIPES = { sharp: ["dagger", "stone"], viper: ["sharp", "fang"], jacket: ["pelt", "tail"] };   // a made recipe means its parts were found too
+const CREATURES = ["snake", "wolf", "rat"];
+const CARDS = 8;                                         // slots per section; the rest stay anonymous "?"
+const found = new Set();
+if (save) {
+  (save.bag || []).forEach(i => i && found.add(i.key));
+  if (save.hand) found.add(save.hand);
+  (save.recipes || []).forEach(r => { found.add(r); (RECIPES[r] || []).forEach(k => found.add(k)); });
+}
+const met = k => !!(save && save.creatures && save.creatures[k] && save.creatures[k].seen > 0);
+const aURL = k => urls["a." + k] || (urls["a." + k] = ASPR[k].toDataURL());
+function silURL(k) {
+  if (urls["sil." + k]) return urls["sil." + k];
+  const s = ASPR[k], c = cnv(s.width, s.height), g = c.getContext("2d");
+  g.drawImage(s, 0, 0); g.globalCompositeOperation = "source-in"; g.fillStyle = "#5d535c"; g.fillRect(0, 0, c.width, c.height);
+  return (urls["sil." + k] = c.toDataURL());
+}
+let seg = "weapons";
+function renderAlm() {
+  const foes = seg === "creatures";
+  const keys = foes ? CREATURES : Object.keys(ITEMS).filter(k => (ITEMS[k] === "weapon") === (seg === "weapons"));
+  const known = foes ? met : k => found.has(k);
+  const unk = `<div class="entry unk"><i>?</i><span>${t(foes ? "alm.notMet" : "alm.notFound")}</span></div>`;
+  const cards = keys.map(k => known(k) ? `<div class="entry"><img src="${foes ? silURL(k) : aURL(k)}" alt=""><span>${t((foes ? "foe." : "item.") + k)}</span></div>` : unk);
+  while (cards.length < CARDS) cards.push(unk);
+  $("#almCards").innerHTML = cards.join("");
+  $("#almCount").textContent = t(foes ? "alm.met" : "alm.found", { n: keys.filter(known).length });
+}
+function openAlm() { renderAlm(); openSheet("#almSheet"); track("almanac_view", { tab: seg, entry: null }); }
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+  if (b.dataset.seg === seg) return;
+  seg = b.dataset.seg;
+  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-selected", x === b ? "true" : "false"));
+  renderAlm(); track("almanac_view", { tab: seg, entry: null });
+}));
+
+/* ================= party: the lead in the middle, the rest at the sides ================= */
+const slotEl = {};
+function buildParty() {
+  party.innerHTML = ""; for (const k in slotEl) delete slotEl[k];
+  HEROES.forEach(h => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "hs"; b.innerHTML = `<img src="${h.skin}" alt="">`;
+    b.addEventListener("click", () => pick(h.id));
+    party.appendChild(b); slotEl[h.id] = b;
+  });
+  if (HEROES.length < 3) {
+    const a = document.createElement("button");
+    a.type = "button"; a.className = "hs empty"; a.setAttribute("aria-label", t("aria.empty"));
+    a.innerHTML = `<span class="ghost">+</span>`;
+    a.addEventListener("click", () => toShop("", "slot"));
+    party.appendChild(a); slotEl._empty = a;
+  }
+  const hit = document.createElement("button");
+  hit.type = "button"; hit.className = "bosshit"; hit.setAttribute("aria-label", t("aria.boss"));
+  hit.addEventListener("click", () => toast(t("lobby.boss")));
+  party.appendChild(hit); slotEl._boss = hit;
+}
+const BUILD = ["hand", "gear", "moves", "belt"];   // CONTRACT: the top-level build is always a copy of heroes[active]
+function pick(id) {
+  if (id === lead) { track("lobby_tap", { target: "hero" }); go(LINK.camp); return; }
+  const s = validSave(readJSON("gamey.save", null)), prev = (s && s.active) || "ari";
+  if (!s || !s.heroes || !s.heroes[id] || !s.heroes[prev]) { track("lobby_tap", { target: "hero" }); go(LINK.camp); return; }   // no build yet: the camp sets one up
+  BUILD.forEach(k => { if (k in s) s.heroes[prev][k] = s[k]; if (k in s.heroes[id]) s[k] = s.heroes[id][k]; });
+  s.active = id;
+  try { localStorage.setItem("gamey.save", JSON.stringify(s)); } catch (e) { return; }
+  save = s; lead = id; track("hero_pick", { hero: id });
+  renderMe(); placeParty();
+}
+
+/* ================= the scene ================= */
+const bg = $("#bg"), fx = $("#fx"), bgG = bg.getContext("2d", { willReadFrequently: true }), fxG = fx.getContext("2d");   // warmWall reads bg back
+let S = 3, W = 130, H = 281, CY = 200, AW = 390, bossX = 0, bossY = 0, daisC = null;
+let feet = [], torches = [], win = null;
+const C = {
+  ink:"#0e0a15", wallA:"#1b1525", wallB:"#1f1829", wallC:"#17121f", wallHi:"#271f35", mortar:"#110d18",
+  stTop:"#54447a", stTopHi:"#6e5b9c", stFront:"#2f2649", stFrontLo:"#241d39",
+  farTop:"#3b3057", farTopHi:"#4a3d6b", farFront:"#231c36", farFrontLo:"#1c162c",
+  skyA:"#2d3474", skyB:"#191d45", starC:"#c9bdf2", moon:"#efe8ff",
+  dTop:"#2c2340", dTopB:"#342a4b", dLine:"#1a1428", dFront:"#1a1426", dFrontLo:"#120e1b", dRim:"#5d4c86",
+  boss:"#08060d", bossBody:"#150f26", bossRim:"#5a4796", bossRim2:"#2a2048",
+  fl1:"#fff2c0", fl2:"#f6bf45", fl3:"#e0702d", fl4:"#8a2a1c", sconce:"#3a3340", sconceHi:"#6a6478"
+};
+const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const bay = (x, y) => BAY[(y & 3) * 4 + (x & 3)] / 16;
+const hash = (x, y) => { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+const rect = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+function glow(g, cx, cy, rx, ry, col, max) {
+  g.fillStyle = col;
+  for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
+    const d = Math.hypot((x - cx) / rx, (y - cy) / ry);
+    if (d < 1 && bay(x, y) < (1 - d) * max) g.fillRect(x, y, 1, 1);
+  }
+}
+const cnv = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+const hex = c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
+
+function drawWall(g) {
+  const img = g.createImageData(W, H), d = img.data;
+  const cols = { A: hex(C.wallA), B: hex(C.wallB), C: hex(C.wallC), Hi: hex(C.wallHi), M: hex(C.mortar) };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const row = Math.floor(y / 6), off = (row & 1) * 6, bx = Math.floor((x + off) / 12);
+    let c;
+    if (y % 6 === 5 || (x + off) % 12 === 11) c = cols.M;
+    else { const v = hash(bx, row); c = v < .2 ? cols.B : v > .86 ? cols.C : cols.A; if (y % 6 === 0 && v > .45) c = cols.Hi; }
+    const i = (y * W + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+}
+function drawWindow(g) {
+  const { x, y, w, h } = win, r = w / 2;
+  const inside = (px, py, pad) => { const cx = x + r, top = y + r; if (px < x - pad || px >= x + w + pad || py >= y + h + pad) return false; if (py >= top) return py >= y - pad; return Math.hypot(px + .5 - cx, py + .5 - top) <= r + pad; };
+  for (let py = y - 3; py < y + h + 3; py++) for (let px = x - 3; px < x + w + 3; px++) {
+    if (inside(px, py, 0)) {
+      const t = (py - y) / h;
+      g.fillStyle = bay(px, py) < t * 1.2 ? C.skyB : C.skyA; g.fillRect(px, py, 1, 1);
+    } else if (inside(px, py, 2)) rect(g, px, py, 1, 1, C.wallHi);
+    else if (inside(px, py, 3)) rect(g, px, py, 1, 1, C.ink);
+  }
+  [[3, 6], [15, 4], [8, 15], [18, 20], [5, 26], [13, 30], [19, 11]].forEach(([sx, sy]) => { if (inside(x + sx, y + sy, 0)) rect(g, x + sx, y + sy, 1, 1, C.starC); });
+  const mx = x + 15, my = y + 11;                                    // a thin moon
+  for (let py = -4; py <= 4; py++) for (let px = -4; px <= 4; px++) if (Math.hypot(px, py) <= 4 && Math.hypot(px - 2, py - 1) > 3.6) rect(g, mx + px, my + py, 1, 1, C.moon);
+  rect(g, x + Math.floor(w / 2), y + 1, 1, h - 1, C.ink);           // mullion and transom
+  rect(g, x, y + Math.round(h * .58), w, 1, C.ink);
+  rect(g, x - 3, y + h, w + 6, 2, C.wallHi); rect(g, x - 3, y + h + 2, w + 6, 1, C.ink);   // sill
+}
+function beam(g) {                                                   // moonlight falling down-left from the window
+  const { x, y, w, h } = win, y0 = y + h, y1 = CY - 4;
+  g.fillStyle = "rgba(170,160,235,.16)";
+  for (let py = y0; py < y1; py++) {
+    const k = (py - y0), l = x - k * .85, r = x + w - k * .35, fade = 1 - k / (y1 - y0);
+    for (let px = Math.floor(l); px < r; px++) if (bay(px, py) < fade * .55) g.fillRect(px, py, 1, 1);
+  }
+}
+function step(g, x, y, w, top, front, far) {
+  x = Math.round(x); y = Math.round(y);
+  g.fillStyle = "rgba(8,6,12,.55)";                                  // shadow on the wall
+  for (let py = y + top + front; py < y + top + front + 5; py++) for (let px = x + 2; px < x + w + 2; px++) if (bay(px, py) < .7 - (py - y - top - front) * .12) g.fillRect(px, py, 1, 1);
+  rect(g, x - 1, y - 1, w + 2, top + front + 2, C.ink);
+  rect(g, x, y, w, top, far ? C.farTop : C.stTop);
+  rect(g, x, y, w, 1, far ? C.farTopHi : C.stTopHi);
+  rect(g, x, y + top, w, front, far ? C.farFront : C.stFront);
+  rect(g, x, y + top + front - 1, w, 1, far ? C.farFrontLo : C.stFrontLo);
+  rect(g, x + w - 2, y + top, 2, front, far ? C.farFrontLo : C.stFrontLo);
+  for (let i = 0; i < w; i += 7) if (hash(x + i, y) > .55) rect(g, x + i, y + top + 1, 1, front - 2, far ? C.farFrontLo : C.stFrontLo);   // cracks
+}
+function drawStairs(g) {
+  const land = { x: W - 34, y: CY - 116 };
+  const nB = 9;                                                      // far flight: from the landing up to the left
+  for (let i = nB - 1; i >= 0; i--) step(g, land.x - 12 - i * 11, land.y - 9 - i * 8.5, 14, 3, 5, true);
+  rect(g, land.x - 1, land.y - 1, W - land.x + 2, 10, C.ink);        // landing
+  rect(g, land.x, land.y, W - land.x, 3, C.stTop); rect(g, land.x, land.y, W - land.x, 1, C.stTopHi);
+  rect(g, land.x, land.y + 3, W - land.x, 5, C.stFront);
+  const nA = 9;                                                      // near flight: from the floor up to the landing
+  for (let i = 0; i < nA; i++) step(g, land.x - 16 - (nA - 1 - i) * 12, land.y + 10 + (nA - 1 - i) * 10.5, 17, 4, 7, false);
+}
+function sconce(g, x, y) {
+  glow(g, x, y - 6, 26, 24, "rgba(226,160,60,.22)", .9);
+  glow(g, x, y - 5, 12, 11, "rgba(246,191,69,.2)", .9);
+  rect(g, x - 3, y - 1, 7, 3, C.ink); rect(g, x - 2, y, 5, 1, C.sconceHi);
+  rect(g, x - 1, y + 2, 3, 5, C.ink); rect(g, x, y + 2, 1, 4, C.sconce);
+  rect(g, x - 2, y + 7, 5, 2, C.ink);
+}
+function vignette(g) {
+  g.fillStyle = C.ink;
+  const lit = torches.filter(t => t.art);                            // a torch keeps its own patch of wall lit
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (lit.length && lit.some(t => inHalo(t, x, y) < 1)) continue;
+    const ex = Math.abs(x - W / 2) / (W / 2), top = Math.max(0, 1 - y / (H * .2)), bot = Math.max(0, (y - (CY + 22)) / 18);
+    const v = Math.max((ex - .72) * 2.2, top * .75, Math.min(1, bot));
+    if (v > 0 && bay(x, y) < v) g.fillRect(x, y, 1, 1);
+  }
+}
+/* the PixelLab picture of the tower (states/img/lobby-tower.png, 128×204), its wall meeting the floor at row `floor`.
+   Its two painted torches sat right under the side columns, so they were cut out (art/pixellab/lobby-torches.py):
+   the torch (states/img/lobby-torch.png, bowl at row `bowl`) hangs back on the wall wherever the HUD leaves room.
+   walls: x of the torch in the picture, the rows its bowl may slide over, the row it was painted at */
+const BG_ART = { src: "img/lobby-tower.png", floor: 166, win: { x: 92, y: 8, w: 24, h: 50 },
+  torch: { src: "img/lobby-torch.png", cx: 6, bowl: 22 },
+  walls: [{ x: 14, ys: [42, 72], at: 64, flip: true }, { x: 117, ys: [104, 140], at: 111 }] };
+let ART_BG = null, TORCH = null, artX = 0, artY = 0;
+function torchFromArt(im) {                                          // flame (sways) and iron (static), each also mirrored
+  const w = im.naturalWidth, h = im.naturalHeight, b = BG_ART.torch.bowl;
+  const part = (y0, hh, flip) => { const c = cnv(w, hh), g = c.getContext("2d"); if (flip) { g.translate(w, 0); g.scale(-1, 1); } g.drawImage(im, 0, y0, w, hh, 0, 0, w, hh); return c; };
+  return { w, h, flame: [part(0, b), part(0, b, true)], iron: [part(b, h - b), part(b, h - b, true)] };
+}
+function drawArt(g) {
+  const A = ART_BG;
+  g.drawImage(A, artX, artY);
+  for (let y = artY + A.naturalHeight; y < H; y += 16) g.drawImage(A, 0, A.naturalHeight - 16, A.naturalWidth, 16, artX, y, A.naturalWidth, 16);   // more floor below
+}
+const tLeft = t => t.x - (t.flip ? TORCH.w - 1 - BG_ART.torch.cx : BG_ART.torch.cx);
+const HALO = { rx: 12, ry: 24, up: 5 };                              // the warm patch as painted: centred a little above the bowl
+const inHalo = (t, x, y) => ((x + .5 - t.x) / HALO.rx) ** 2 + ((y + .5 - t.y + HALO.up) / HALO.ry) ** 2;
+const WARM = { "59,48,87": "#5c3a3a", "47,38,73": "#5c3a3a", "74,61,107": "#5c3a3a", "39,31,53": "#3a2530", "31,24,41": "#3a2530" };
+function warmWall(g, t) {                                            // the stone around a torch takes the picture's own halo colours
+  const x0 = Math.max(0, t.x - HALO.rx), y0 = Math.max(0, t.y - HALO.up - HALO.ry), x1 = Math.min(W, t.x + HALO.rx + 1), y1 = Math.min(H, t.y - HALO.up + HALO.ry + 1);
+  let d;
+  try { d = g.getImageData(x0, y0, x1 - x0, y1 - y0).data; }
+  catch { glow(g, t.x, t.y - 8, 24, 26, "rgba(226,160,60,.2)", .9); return; }   // file:// taints the canvas: a plain glow instead
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const e = inHalo(t, x, y);
+    if (e > 1 || (e > .7 && bay(x, y) < (e - .7) * 3.3)) continue;   // a ragged edge, like the painting's
+    const i = ((y - y0) * (x1 - x0) + (x - x0)) * 4, c = WARM[`${d[i]},${d[i + 1]},${d[i + 2]}`];
+    if (c) rect(g, x, y, 1, 1, c);
+  }
+}
+function artFlame(g, t, f) {                                         // the painted flame, its upper part swaying a pixel
+  const fl = TORCH.flame[+!!t.flip], fh = fl.height, sway = [0, 1, 1, 0, -1, -1][f % 6];
+  for (let r = 0; r < fh; r++) {
+    const k = r < fh * .45 ? sway : r < fh * .75 ? (f % 2 ? sway : 0) : 0;
+    g.drawImage(fl, 0, r, fl.width, 1, tLeft(t) + k, t.y - fh + r, fl.width, 1);
+  }
+}
+function drawBg() {
+  const g = bgG;
+  drawWall(g);                                                       // also fills any edge the picture doesn't reach
+  if (ART_BG) drawArt(g); else { drawWindow(g); beam(g); }
+  glow(g, W / 2, bossY + BOSS.h * .3, BOSS.w * .53, BOSS.h * .45, "rgba(70,50,130,.35)", .8);   // a cold aura behind the boss
+  if (!ART_BG) drawStairs(g);
+  torches.forEach(t => t.art ? warmWall(g, t) : sconce(g, t.x, t.y));
+  vignette(g);
+  torches.forEach(t => t.art && g.drawImage(TORCH.iron[+!!t.flip], tLeft(t), t.y));   // the iron stays crisp in the dark edge
+}
+
+/* the boss of the next floor: a silhouette only, two eyes and a violet rim from the window.
+   BOSS starts as the code-drawn fallback; the PixelLab sprite (states/img/boss-15.png) replaces it once it loads.
+   lift: how far its top sits above the dais line; eyes: runs of glowing pixels, s = which side */
+const codeEyes = (cx, y) => [{ x: cx - 6, y, w: 3, s: -1 }, { x: cx + 4, y, w: 3, s: 1 }];
+let BOSS = { c: null, w: 120, h: 112, cx: 60, lift: 102, eyes: codeEyes(60, 31) };
+function makeBoss() {
+  const { w: BW, h: BH, cx } = BOSS, m = new Uint8Array(BW * BH);
+  const set = (x, y) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < BW && y < BH) m[y * BW + x] = 1; };
+  const ell = (x, y, ex, ey, rx, ry) => ((x - ex) / rx) ** 2 + ((y - ey) / ry) ** 2;
+  for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) {
+    const px = x + .5, py = y + .5, ax = Math.abs(px - cx);
+    if (ell(px, py, cx, 30, 14, 15) <= 1 || ell(px, py, cx, 39, 11, 9) <= 1 || ell(px, py, cx, 92, 46, 36) <= 1 || (y >= 40 && y <= 64 && ax <= 10 + (y - 40) * .9)) set(x, y);
+    for (const s of [-1, 1]) if (ell(px, py, cx + s * 35, 60, 18, 12) <= 1 || ell(px, py, cx + s * 49, 96, 10, 22) <= 1) set(x, y);
+  }
+  for (const s of [-1, 1]) {
+    for (let t = 0; t <= 1; t += .02) {                               // spikes on the pauldrons
+      const sx = cx + s * (38 + t * 10), sy = 52 - t * 15, hw = 4 * (1 - t);
+      for (let k = -hw; k <= hw; k += .5) set(sx + k, sy);
+    }
+    for (let t = 0; t <= 1; t += .005) {                              // horns
+      const x0 = cx + s * 11, y0 = 23, x1 = cx + s * 35, y1 = 24, x2 = cx + s * 29, y2 = 1;
+      const bx = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * x1 + t * t * x2, by = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * y1 + t * t * y2;
+      const r = 3.8 * (1 - t) + .6;
+      for (let oy = -r; oy <= r; oy += .5) for (let ox = -r; ox <= r; ox += .5) if (ox * ox + oy * oy <= r * r) set(bx + ox, by + oy);
+    }
+  }
+  const c = cnv(BW, BH), g = c.getContext("2d");
+  const on = (x, y) => x >= 0 && y >= 0 && x < BW && y < BH && m[y * BW + x];
+  for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) {
+    if (!on(x, y)) continue;
+    const fade = (y - (BH - 46)) / 46;                                // the lower body sinks into the dark
+    if (fade > 0 && bay(x, y) < fade) continue;
+    const px = x + .5, py = y + .5;
+    let col = C.boss;
+    if (!on(x, y - 1) || !on(x + 1, y)) col = C.bossRim;
+    else if (!on(x, y - 2) || !on(x + 2, y) || !on(x - 1, y)) col = C.bossRim2;
+    else if ((!on(x + 4, y) || !on(x, y - 4)) && bay(x, y) < .5) col = C.bossBody;
+    for (const s of [-1, 1]) { const e = ell(px, py, cx + s * 35, 60, 18, 12); if (e > .74 && e <= 1 && py < 60 && col === C.boss) col = C.bossRim2; }
+    if (y > 64 && y < 92 && Math.abs(Math.abs(px - cx) - (y - 64) * .55) < .6 && col === C.boss) col = C.bossBody;   // collar plate
+    rect(g, x, y, 1, 1, col);
+  }
+  return c;
+}
+/* the PixelLab sprite (Лоскутник, 110×100), blacked out: same rim rules as makeBoss, its lit patches left a shade
+   lighter, its red eye pixels kept as places for eyes(). The boss is centred on its eyes and stands just behind the dais */
+const BOSS_ART = { src: "img/boss-15.png" };
+function bossFromSprite(im) {
+  const BW = im.naturalWidth, BH = im.naturalHeight, src = cnv(BW, BH), sg = src.getContext("2d");
+  sg.drawImage(im, 0, 0);
+  const d = sg.getImageData(0, 0, BW, BH).data;                      // throws on file:// (tainted); the code boss stays
+  const on = (x, y) => x >= 0 && y >= 0 && x < BW && y < BH && d[(y * BW + x) * 4 + 3] > 0;
+  const c = cnv(BW, BH), g = c.getContext("2d"), hot = [];
+  for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) {
+    if (!on(x, y)) continue;
+    const i = (y * BW + x) * 4, r = d[i], gr = d[i + 1], b = d[i + 2];
+    if (r > 150 && r > gr + 60 && r > b + 60) { hot.push([x, y]); rect(g, x, y, 1, 1, C.boss); continue; }
+    const fade = (y - (BH - 30)) / 30;                                // the lower body sinks into the dark
+    if (fade > 0 && bay(x, y) < fade) continue;
+    const lum = (r * 299 + gr * 587 + b * 114) / 1000;
+    let col = C.boss;
+    if (!on(x, y - 1) || !on(x + 1, y)) col = C.bossRim;
+    else if (!on(x, y - 2) || !on(x + 2, y) || !on(x - 1, y)) col = C.bossRim2;
+    else if (lum > 84) col = C.bossBody;                              // the lit patches, barely there
+    rect(g, x, y, 1, 1, col);
+  }
+  const blobs = [];                                                   // red pixels a step or two apart are one eye
+  hot.forEach(([x, y]) => {
+    const b = blobs.find(b => b.some(([bx, by]) => Math.abs(bx - x) <= 2 && Math.abs(by - y) <= 2));
+    if (b) b.push([x, y]); else blobs.push([[x, y]]);
+  });
+  if (blobs.length !== 2) throw new Error(`boss sprite: ${blobs.length} eyes found, want 2`);
+  const eyes = blobs.map(b => { const xs = b.map(p => p[0]), x = Math.min(...xs); return { x, y: Math.max(...b.map(p => p[1])), w: Math.max(...xs) - x + 1 }; })
+    .sort((a, b) => a.x - b.x);
+  const cx = Math.round((eyes[0].x + eyes[1].x + eyes[1].w) / 2);
+  eyes[0].s = -1; eyes[1].s = 1;
+  return { c, w: BW, h: BH, cx, lift: BH + 12, eyes };
+}
+function eyes(g, list, ox, oy, now) {
+  const pulse = .6 + .2 * Math.sin(now / 420);
+  for (const { x: ex, y: ey, w, s } of list) {
+    const x = ox + ex, y = oy + ey;
+    glow(g, x + w / 2, y, 6, 3.5, "rgba(255,90,60,.4)", pulse);
+    rect(g, x, y - 1, w, 1, "#ff5a3c"); rect(g, x, y, w, 1, "#ffd27a");
+    rect(g, s < 0 ? x - 1 : x + w, y - 2, 1, 2, "#ff5a3c");          // outer corners up: a frown
+  }
+}
+
+/* the round stone floor the party stands on */
+function makeDais() {
+  const c = cnv(W, H), g = c.getContext("2d");
+  const cx = W / 2, cy = CY, rx = Math.round(W * .47), ry = 12, th = 8;
+  for (let x = Math.floor(cx - rx) - 1; x <= cx + rx + 1; x++) {
+    const u = (x + .5 - cx) / rx; if (Math.abs(u) > 1) continue;
+    const half = ry * Math.sqrt(1 - u * u), top = Math.round(cy - half), bot = Math.round(cy + half);
+    for (let y = top; y <= bot; y++) {
+      const v = (y + .5 - cy) / ry, r = Math.hypot(u, v), a = Math.atan2(v, u);
+      const ring = Math.floor(r * 3), segs = 6 + ring * 5, seg = Math.floor((a + Math.PI) / (2 * Math.PI) * segs);
+      const edgeR = Math.abs(r * 3 - Math.round(r * 3)) < .09 && r > .2;
+      const edgeS = Math.abs(((a + Math.PI) / (2 * Math.PI) * segs) % 1) < .06 && ring > 0;
+      let col = (ring + seg) % 2 ? C.dTop : C.dTopB;
+      if (edgeR || edgeS) col = C.dLine;
+      rect(g, x, y, 1, 1, col);
+    }
+    rect(g, x, top - 1, 1, 1, C.ink);
+    rect(g, x, bot, 1, 1, C.dRim);
+    for (let k = 1; k <= th; k++) rect(g, x, bot + k, 1, 1, k === th ? C.ink : (x % 9 === 0 ? C.dFrontLo : k > th - 3 ? C.dFrontLo : C.dFront));
+  }
+  return c;
+}
+
+/* flames, embers, motes */
+const parts = [];
+function flame(g, x, y, f) {
+  const k = [[0, 0, 0], [1, 0, -1], [0, -1, 1]][f % 3];
+  rect(g, x - 2, y - 3, 5, 2, C.fl3); rect(g, x - 1 + k[0], y - 5, 3, 2, C.fl3);
+  rect(g, x - 1, y - 3, 3, 2, C.fl2); rect(g, x + k[1], y - 6, 1, 3, C.fl2);
+  rect(g, x, y - 3, 1, 1, C.fl1); rect(g, x + k[2], y - 8, 1, 2, C.fl3);
+}
+function spawn() {
+  torches.forEach(t => { if (Math.random() < .3) parts.push({ x: t.x + (Math.random() * 2 - 1), y: t.y - (t.tip || 7), vx: (Math.random() - .5) * .2, vy: -.4 - Math.random() * .3, life: 0, max: 20 + Math.random() * 20, k: "e" }); });
+  if (parts.length < 60 && Math.random() < .35) parts.push({ x: win.x - Math.random() * 70, y: win.y + win.h + Math.random() * 90, vx: -.05, vy: .04, life: 0, max: 60 + Math.random() * 60, k: "d" });
+  if (Math.random() < .25) parts.push({ x: W / 2 + (Math.random() * 2 - 1) * BOSS.w * .38, y: bossY + BOSS.h * (.54 + Math.random() * .27), vx: 0, vy: -.25 - Math.random() * .2, life: 0, max: 30 + Math.random() * 30, k: "a" });
+}
+function drawParts(g) {
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i]; p.life++; p.x += p.vx + (p.k === "e" ? Math.sin(p.life / 3) * .15 : 0); p.y += p.vy;
+    if (p.life > p.max) { parts.splice(i, 1); continue; }
+    const t = p.life / p.max;
+    const col = p.k === "e" ? (t < .3 ? C.fl1 : t < .7 ? C.fl2 : C.fl3) : p.k === "a" ? (t < .5 ? "#8f7ad1" : "#4a3a82") : "rgba(201,189,242,.7)";
+    if (p.k === "d" && (p.life >> 3) % 3 === 0) continue;               // motes twinkle
+    rect(g, Math.round(p.x), Math.round(p.y), 1, 1, col);
+  }
+}
+let frame = 0, last = 0;
+function drawFx(now) {
+  const g = fxG; g.clearRect(0, 0, W, H);
+  torches.forEach((t, i) => t.art ? artFlame(g, t, frame + i * 3) : flame(g, t.x, t.y, frame + i));
+  const br = reduce ? 0 : Math.floor(now / 1500) % 2;
+  g.drawImage(BOSS.c, bossX, bossY - br);
+  if (reduce || now % 5200 > 150) eyes(g, BOSS.eyes, bossX, bossY - br, now);
+  g.drawImage(daisC, 0, 0);
+  const lf = feet[0];                                                  // torchlight marks the lead
+  if (lf) glow(g, lf.x, lf.y, 24, 7, "rgba(246,191,69,.3)", .7 + (reduce ? 0 : Math.sin(now / 160) * .06));
+  feet.forEach(f => glow(g, f.x, f.y, f.r, 3, "rgba(8,6,12,.75)", 1.3));
+  if (!reduce) spawn();
+  drawParts(g);
+}
+function loop(now) {
+  requestAnimationFrame(loop);
+  if (document.hidden || !daisC || now - last < 80) return;
+  last = now; frame++; drawFx(now);
+}
+
+/* ================= layout: pick a whole scale, put the floor right above the launch row ================= */
+function placeParty() {
+  const order = [lead, ...HEROES.map(h => h.id).filter(id => id !== lead)];
+  const pos = [{ x: .5, dy: 3, k: S }, { x: .2, dy: -5, k: S - 1 }, { x: .8, dy: -5, k: S - 1 }];
+  feet = [];
+  order.forEach((id, i) => {
+    const p = pos[i], el = slotEl[id], cx = Math.round(W * p.x), fy = CY + p.dy;
+    const w = 48 * p.k, h = 64 * p.k;
+    el.style.left = (cx * S - 24 * p.k) + "px";
+    el.style.top = ((fy + 1) * S - 62 * p.k) + "px";
+    el.style.width = w + "px"; el.style.height = h + "px";
+    el.style.zIndex = i ? 1 : 2;
+    el.classList.toggle("lead", !i);
+    el.setAttribute("aria-label", t(i ? "aria.pick" : "aria.lead", { name: heroOf(id).name }));
+    feet.push({ x: cx, y: fy, r: i ? 9 : 12 });
+  });
+  const e = slotEl._empty;
+  if (e) {
+    const p = pos[order.length], cx = Math.round(W * p.x), fy = CY + p.dy;
+    e.style.left = (cx * S - 36) + "px"; e.style.top = ((fy + 1) * S - 76) + "px";
+    e.style.width = "72px"; e.style.height = "72px";
+  }
+  const b = slotEl._boss;
+  b.style.left = ((bossX + BOSS.cx - 28) * S) + "px"; b.style.top = (bossY * S) + "px";
+  b.style.width = (56 * S) + "px"; b.style.height = (48 * S) + "px";
+}
+/* each painted torch slides along its wall to the spot nearest where it was painted that no HUD piece covers; none fits, no torch */
+function hangTorches(ar) {
+  const box = el => { const r = el.getBoundingClientRect(); return { l: (r.left - ar.left) / S, t: (r.top - ar.top) / S, r: (r.right - ar.left) / S, b: (r.bottom - ar.top) / S }; };
+  const hud = [...document.querySelectorAll(".me, .purse > *, .title > *, .col > *")].filter(e => e.offsetParent).map(box);
+  const out = [];
+  BG_ART.walls.forEach(wl => {
+    const ys = []; for (let y = wl.ys[0]; y <= wl.ys[1]; y++) ys.push(y);
+    ys.sort((a, b) => Math.abs(a - wl.at) - Math.abs(b - wl.at));
+    for (const y0 of ys) {
+      const t = { x: artX + wl.x, y: artY + y0, tip: 18, art: true, flip: wl.flip }, l = tLeft(t) - 1, r = l + TORCH.w + 2;
+      const top = t.y - BG_ART.torch.bowl - 2, bot = t.y - BG_ART.torch.bowl + TORCH.h + 1;
+      if (top >= 0 && !hud.some(h => h.l < r && h.r > l && h.t < bot && h.b > top)) { out.push(t); break; }
+    }
+  });
+  return out;
+}
+function layout() {
+  if (!app.clientWidth || !app.clientHeight) return;                 // a hidden tab has no size yet; the observer calls again
+  app.classList.toggle("short", app.clientHeight < 760);
+  const ar = app.getBoundingClientRect(), sr = stageUi.getBoundingClientRect();
+  AW = app.clientWidth;
+  S = Math.max(2, Math.round(AW / 130));
+  W = Math.ceil(AW / S); H = Math.ceil(app.clientHeight / S);
+  for (const c of [bg, fx]) { c.width = W; c.height = H; c.style.width = W * S + "px"; c.style.height = H * S + "px"; }
+  app.style.setProperty("--s", S);
+  CY = Math.floor((sr.bottom - ar.top) / S) - 21;
+  bossX = Math.round(W / 2) - BOSS.cx; bossY = Math.max(CY - BOSS.lift, Math.ceil((sr.top - ar.top) / S) + 1);   // horns stay under the title
+  if (ART_BG) {                                                      // the picture: its floor just behind the dais, no gap under the status bar
+    const top0 = Math.floor(($(".top").getBoundingClientRect().top - ar.top) / S) - 2;
+    artX = Math.round((W - ART_BG.naturalWidth) / 2); artY = Math.min(Math.max(0, top0), CY - 10 - BG_ART.floor);
+    const w0 = BG_ART.win; win = { x: artX + w0.x, y: artY + w0.y, w: w0.w, h: w0.h };
+    torches = TORCH ? hangTorches(ar) : [];
+  } else {
+    win = { x: W - 34, y: Math.max(12, Math.round((sr.top - ar.top) / S) - 52), w: 22, h: 36 };
+    torches = [{ x: 30, y: CY - 112 }, { x: W - 20, y: CY - 132 }];
+  }
+  BOSS.c = BOSS.c || makeBoss();
+  daisC = makeDais();
+  drawBg();
+  placeParty();
+  drawFx(performance.now());
 }
 
 /* ================= design-note links (the Telegram build drops the notes) ================= */
 document.querySelectorAll("[data-dev]").forEach(b => b.addEventListener("click", () => {
   const d = b.dataset.dev;
   try {
-    const dropOnce = pre => localStorage.setItem("gamey.once", JSON.stringify(readJSON("gamey.once", []).filter(k => !pre.some(x => k.startsWith(x)))));
-    if (d === "clear" || d === "tg") { ["gamey.save", "gamey.once", "gamey.tab"].forEach(k => localStorage.removeItem(k)); sessionStorage.removeItem("gamey.sid"); }
-    if (d === "demo") { localStorage.setItem("gamey.save", JSON.stringify(DEMO_SAVE)); GATED.forEach(k => once.add("unlock:" + k)); }
-    if (d === "unlocks") { localStorage.setItem("gamey.save", JSON.stringify(save || DEMO_SAVE)); dropOnce(["unlock:", "home.open:"]); localStorage.setItem("gamey.tab", "game"); }
-    if (d === "make") { const s = save || DEMO_SAVE; s.makeable = (s.makeable | 0) + 1; localStorage.setItem("gamey.save", JSON.stringify(s)); }
+    if (d === "clear") { ["gamey.save", "gamey.once", "gamey.tab"].forEach(k => localStorage.removeItem(k)); sessionStorage.removeItem("gamey.sid"); }
+    if (d === "demo") localStorage.setItem("gamey.save", JSON.stringify(DEMO_SAVE));
+    if (d === "vet") localStorage.setItem("gamey.save", JSON.stringify(VET_SAVE));
   } catch (e) {}
-  if (d === "tg") history.replaceState(null, "", "#tg");   // opened as if inside Telegram
   location.reload();
 }));
 
-/* ================= session ================= */
+/* ================= PixelLab art: swapped in once it loads; if it can't load, the code-drawn scene stays ================= */
+function loadArt(src, use) {
+  const im = new Image();
+  im.onload = () => { try { use(im); } catch (e) { console.warn("[art] kept the code version:", src, e.message); return; } if (daisC) layout(); };
+  im.onerror = () => console.warn("[art] missing, kept the code version:", src);
+  im.src = src;
+}
+/* the nine HUD icons redrawn by PixelLab from SPR (states/img/hud-icons.png, a 16×16 strip in this order);
+   a key left out of `keys` keeps its hand-drawn icon: the redrawn map's red marks read as a face, the gift lost its teal */
+const ICON_ART = { src: "img/hud-icons.png", order: ["gift", "map", "scroll", "sack", "chest", "helm", "tower", "book", "fire"],
+  keys: ["scroll", "sack", "chest", "helm", "tower", "book", "fire"] };
+loadArt(ICON_ART.src, im => {
+  const next = {};
+  ICON_ART.keys.forEach(k => { const c = cnv(16, 16); c.getContext("2d").drawImage(im, ICON_ART.order.indexOf(k) * 16, 0, 16, 16, 0, 0, 16, 16); next[k] = c.toDataURL(); });   // throws on file://
+  Object.assign(urls, next);
+  document.querySelectorAll("img[data-spr]").forEach(i => { if (next[i.dataset.spr]) i.src = next[i.dataset.spr]; });
+});
+loadArt(BOSS_ART.src, im => { BOSS = bossFromSprite(im); });
+loadArt(BG_ART.src, im => { ART_BG = im; });
+loadArt(BG_ART.torch.src, im => { TORCH = torchFromArt(im); });
+
+document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t(el.dataset.t); });
+document.querySelectorAll("[data-ta]").forEach(el => el.setAttribute("aria-label", t(el.dataset.ta)));
+renderMe(); renderTop(); renderStars(); renderFloors(); tickTimer(); setInterval(tickTimer, 30e3); paintSnd();
+buildParty();
 startSession();
-show();
-if (tab === "almanac" && !locked.has("almanac")) almView();
-playUnlocks();
+if (new URLSearchParams(location.search).get("tab") === "almanac") openAlm();   // the camp's and the shop's tab bars link here with ?tab=
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+  new ResizeObserver(() => layout()).observe(app);
+  layout();
+  if (!reduce) requestAnimationFrame(loop);
+});
 })();
 </script>
 
