@@ -304,7 +304,7 @@ html.tg .nav{height:auto;padding-bottom:calc(var(--tg-safe-area-inset-bottom, 0p
 
       <nav class="nav hud" data-ta="aria.sections">
         <button class="nt" type="button" data-go="shop" data-ta="tab.shop"><img data-spr="chest" alt=""></button>
-        <button class="nt" type="button" data-go="camp" data-ta="tab.heroes"><img data-spr="helm" alt=""></button>
+        <button class="nt" type="button" data-go="heroes" data-ta="tab.heroes"><img data-spr="helm" alt=""></button>
         <a class="nt cur" aria-current="page"><img data-spr="tower" alt=""><span data-t="tab.tower"></span></a>
         <button class="nt" type="button" data-go="almanac" data-ta="tab.almanac"><img data-spr="book" alt=""></button>
         <button class="nt" type="button" data-go="camp" id="campTab"><img data-spr="fire" alt=""><b class="dot num" id="campDot" hidden></b></button>
@@ -681,7 +681,7 @@ $("#mapBtn").addEventListener("click", () => { track("lobby_tap", { target: "map
 $("#floors").addEventListener("click", e => { const li = e.target.closest("[data-floor]"); if (li) climb(+li.dataset.floor); });
 $("#floors").addEventListener("keydown", e => { const li = e.target.closest("[data-floor]"); if (li && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); climb(+li.dataset.floor); } });
 $("#menuBtn").addEventListener("click", () => openSheet("#menuSheet"));
-$("#me").addEventListener("click", () => { track("lobby_tap", { target: "hero" }); go(LINK.camp); });
+$("#me").addEventListener("click", () => { track("lobby_tap", { target: "hero" }); go(LINK.camp + "?hero"); });
 $("#go").addEventListener("click", () => climb(NEXT));
 $("#gift").addEventListener("click", () => toShop("?daily", "gift"));
 $("#heir").addEventListener("click", () => toShop("", "banner"));
@@ -689,6 +689,7 @@ $("#gems").addEventListener("click", () => toShop("?gems", "gems"));
 document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => {
   const k = b.dataset.go;
   if (k === "almanac") { openAlm(); return; }
+  if (k === "heroes") { track("lobby_tap", { target: "tab:heroes" }); go(LINK.camp + "?hero"); return; }   // the camp opens the lead's build
   track("lobby_tap", { target: "tab:" + (b.dataset.ta || "tab.camp").slice(4) }); go(LINK[k]);
 }));
 const snd = $("#snd");
@@ -757,7 +758,7 @@ function buildParty() {
 }
 const BUILD = ["hand", "gear", "moves", "belt"];   // CONTRACT: the top-level build is always a copy of heroes[active]
 function pick(id) {
-  if (id === lead) { track("lobby_tap", { target: "hero" }); go(LINK.camp); return; }
+  if (id === lead) { track("lobby_tap", { target: "hero" }); go(LINK.camp + "?hero"); return; }
   const s = validSave(readJSON("gamey.save", null)), prev = (s && s.active) || "ari";
   if (!s || !s.heroes || !s.heroes[id] || !s.heroes[prev]) { track("lobby_tap", { target: "hero" }); go(LINK.camp); return; }   // no build yet: the camp sets one up
   BUILD.forEach(k => { if (k in s) s.heroes[prev][k] = s[k]; if (k in s.heroes[id]) s[k] = s.heroes[id][k]; });

@@ -31,7 +31,7 @@ img{max-width:100%}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Golos+Text:wght@400;500;600&display=swap">
 <style>
 /* Layout: desktop = phone frame with design notes beside it; phone = the app itself, edge to edge.
-   Camp, as an experienced player sees it: top bar / scrolling view / tab bar Play · Camp · Almanac · Shop, as in state 1.
+   Camp, as an experienced player sees it: top bar / scrolling view / the lobby's tab bar Shop · Heroes · Tower · Almanac · Camp (since 01.12; ?hero opens the lead's build).
    The alchemy table (recipes, free fusion, feeding) is a sub-screen; weapon, gear, creature, item and floor-star cards open as bottom sheets.
    Same single dark world and palette as the other states; sprites 16×16. */
 :root{
@@ -420,12 +420,18 @@ button.entry{cursor:pointer}
 .mini .op{margin:0}
 
 /* ---------- tab bar, toast, sheet ---------- */
-.tabbar{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-block:6px 26px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));border-top:1px solid var(--line);background:var(--bg)}
-.tab{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 0 4px;border:0;background:transparent;color:var(--muted);font:500 11px/1 var(--display);letter-spacing:.03em;text-transform:uppercase;text-decoration:none;cursor:pointer}   /* five tabs, as in the bot: "Campaigns" has to fit */
-.tab .ico{width:30px;height:30px}
-.tab[aria-current="page"]{color:var(--torch)}
-.tab[aria-current="page"]::before{content:"";position:absolute;top:-7px;left:50%;width:22px;height:3px;margin-left:-11px;background:var(--torch)}
-.tab .dot{position:absolute;top:4px;left:50%;width:6px;height:6px;margin-left:12px;background:var(--torch)}
+/* tab bar as in the lobby (01): Shop · Heroes · Tower · Almanac · Camp, the current one raised; icons from img/hud-icons.png */
+.tabbar{--nt-plate:#191322;--nt-plate-hi:#251d33;--nt-edge:#3d3154;--nt-ink:#0e0a15;--nt-cream:#fff4dc;flex:none;position:relative;z-index:2;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;min-height:74px;padding:0 6px 24px;background:linear-gradient(var(--nt-plate-hi),var(--nt-plate));box-shadow:0 -2px var(--nt-ink), inset 0 2px var(--nt-edge)}
+.nt{position:relative;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nt + .nt::before{content:"";position:absolute;left:0;top:12px;bottom:10px;width:2px;background:var(--nt-ink)}
+.nt .hi{display:block;width:48px;height:48px;background:url(img/hud-icons.png) calc(var(--i) * -48px) 0/432px 48px no-repeat;image-rendering:pixelated;filter:drop-shadow(0 3px 0 rgba(14,10,21,.7))}
+.nt > span{display:none}
+.nt.cur{height:86px;margin:0 -4px;justify-content:flex-start;padding-top:6px;background:linear-gradient(#3a2e5a,#241b38);box-shadow:inset 0 0 0 2px var(--nt-ink), inset 0 4px #5a4a86;clip-path:polygon(0 8px,8px 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+.nt.cur::before,.nt.cur + .nt::before{display:none}
+.nt.cur .hi{width:64px;height:64px;background-size:576px 64px;background-position:calc(var(--i) * -64px) 0}
+.nt.cur > span{display:block;position:absolute;bottom:6px;left:0;right:0;text-align:center;font:700 15px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--nt-cream);text-shadow:2px 0 var(--nt-ink),-2px 0 var(--nt-ink),0 2px var(--nt-ink),0 -2px var(--nt-ink)}
+.nt .dot{position:absolute;top:6px;right:calc(50% - 30px);min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:#cf4656;box-shadow:0 0 0 2px var(--nt-ink)}
+.nt:active{transform:translateY(2px)}
 .toast{position:absolute;left:16px;right:16px;top:10px;z-index:30;padding:11px 14px;border:1px solid var(--line);border-left-width:4px;border-radius:6px;background:var(--panel-hi);font:500 14px/1.25 var(--body);box-shadow:0 10px 30px var(--bezel);pointer-events:none;animation:toast .2s ease-out}
 .toast.recipe{border-left-color:var(--torch)}
 .toast.almanac{border-left-color:var(--arcane)}
@@ -532,11 +538,11 @@ button.entry{cursor:pointer}
       </div>
 
       <nav class="tabbar" data-ta="aria.sections">
-        <a class="tab" data-home="lobby"><i class="ico" data-ico="home"></i><span data-t="tab.lobby"></span></a>
-        <a class="tab" data-home="game"><i class="ico" data-ico="tower"></i><span data-t="tab.campaigns"></span></a>
-        <button class="tab" type="button" data-tab="camp"><i class="ico" data-ico="fire"></i><span data-t="tab.camp"></span></button>
-        <button class="tab" type="button" data-tab="almanac" id="almTab"><i class="ico" data-ico="book"></i><span data-t="tab.almanac"></span></button>
-        <a class="tab" href="shop.html"><i class="ico" data-ico="bag"></i><span data-t="tab.shop"></span></a>
+        <a class="nt" href="shop.html" data-ta="tab.shop"><i class="hi" style="--i:4" aria-hidden="true"></i><span data-t="tab.shop"></span></a>
+        <button class="nt" type="button" data-nav="heroes" data-ta="tab.heroes"><i class="hi" style="--i:5" aria-hidden="true"></i><span data-t="tab.heroes"></span></button>
+        <a class="nt" data-home="lobby" data-ta="tab.tower"><i class="hi" style="--i:6" aria-hidden="true"></i><span data-t="tab.tower"></span></a>
+        <button class="nt" type="button" data-tab="almanac" id="almTab" data-ta="tab.almanac"><i class="hi" style="--i:7" aria-hidden="true"></i><span data-t="tab.almanac"></span></button>
+        <button class="nt cur" type="button" data-tab="camp" data-ta="tab.camp"><i class="hi" style="--i:8" aria-hidden="true"></i><span data-t="tab.camp"></span></button>
       </nav>
 
       <div class="backdrop" id="backdrop" hidden></div>
@@ -566,7 +572,7 @@ const STR = {
   "move.thrust": "Thrust", "move.cleave": "Cleave", "move.smash": "Smash", "move.shot": "Shot", "move.spark": "Spark", "move.spell": "Spell",
   "move.reflex": "Viper reflex", "move.block": "Block", "move.dash": "Dash", "move.envenom": "Envenom", "build.title": "Build", "build.take": "Take to floor {n}",
   "aria.hero": "{name}: build", "aria.lead": "{name}, goes to floor {n}: build", "aria.slotFree": "Free hero slot",
-  "tab.lobby": "Lobby", "tab.campaigns": "Campaigns", "tab.camp": "Camp", "tab.almanac": "Almanac", "tab.shop": "Shop",
+  "tab.lobby": "Lobby", "tab.heroes": "Heroes", "tab.tower": "Tower", "tab.campaigns": "Campaigns", "tab.camp": "Camp", "tab.almanac": "Almanac", "tab.shop": "Shop",
   "aria.back": "Back", "aria.sections": "Sections", "aria.stage": "Stage {n} of 4", "aria.coins": "Coins: {n}", "aria.gems": "Crystals: {n}. Get more",
   "aria.stars": "Floor stars: {n} of 3", "aria.empty": "{slot}, empty",
   "camp.basement": "Basement", "camp.landing": "Stair landing", "camp.shelter": "Shelter",
@@ -2269,7 +2275,8 @@ function show(dir) {
     $("tbTitle").textContent = t(sub === "table" ? "table.title" : sub === "tree" ? "tree.title" : "build.title");
     $("tbSubt").textContent = sub === "tree" ? t("hero." + bh) : t(save.floor >= SHELTER ? "camp.shelter" : "camp.landing");
   }
-  document.querySelectorAll(".tab[data-tab]").forEach(b => b.setAttribute("aria-current", b.dataset.tab === tab ? "page" : "false"));
+  const navOn = sub === "build" || sub === "tree" ? "heroes" : tab;   // the raised tab: Heroes over a hero's build, else the tab on screen
+  document.querySelectorAll(".tabbar .nt").forEach(b => { const on = (b.dataset.tab || b.dataset.nav) === navOn; b.classList.toggle("cur", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   tip = { key: null };
   renderTop();
   if (id === "camp") renderCamp();
@@ -2311,6 +2318,7 @@ document.addEventListener("click", e => {
   if (!el) return;
   const d = el.dataset;
   if (d.go) go(d.go);
+  else if (d.nav === "heroes") { if (sub !== "build" || bh !== save.active) go("build", { hero: save.active }); }   // Heroes: the build of the hero who goes next
   else if (d.tab) {
     if (d.tab === tab && !sub) { viewsEl.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" }); return; }
     tab = d.tab; sub = null; subFrom = null;
@@ -2392,6 +2400,7 @@ const from = /03-run|run\.html/.test(document.referrer) ? "run" : /01-|index\.ht
 document.querySelectorAll("[data-home]").forEach(a => { a.href = HOME + "?tab=" + a.dataset.home; });   // the lobby's own tabs; a link with a parameter is built from the name (CONTRACT)
 track("camp_open", { tab: "camp", entry: from });
 show();
+if (/[?&]hero\b/.test(location.search)) go("build", { hero: save.active });   // the Heroes tab of the lobby and the shop
 })();
 </script>
 

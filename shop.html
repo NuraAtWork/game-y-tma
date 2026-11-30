@@ -263,11 +263,18 @@ img.art{image-rendering:auto}   /* painted art, not pixels */
 .drop img.art{border-radius:3px}
 
 /* ---------- tab bar: the lobby's five tabs; Shop is this page ---------- */
-.tabbar{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-block:6px 26px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));border-top:1px solid var(--line);background:var(--bg)}
-.tab{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 0 4px;border:0;background:transparent;color:var(--muted);font:500 11px/1 var(--display);letter-spacing:.03em;text-transform:uppercase;text-decoration:none;cursor:pointer}
-.tab .ico{width:30px;height:30px}
-.tab[aria-current="page"]{color:var(--torch)}
-.tab[aria-current="page"]::before{content:"";position:absolute;top:-7px;left:50%;width:22px;height:3px;margin-left:-11px;background:var(--torch)}
+/* tab bar as in the lobby (01): Shop · Heroes · Tower · Almanac · Camp, the current one raised; icons from img/hud-icons.png */
+.tabbar{--nt-plate:#191322;--nt-plate-hi:#251d33;--nt-edge:#3d3154;--nt-ink:#0e0a15;--nt-cream:#fff4dc;flex:none;position:relative;z-index:2;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;min-height:74px;padding:0 6px 24px;background:linear-gradient(var(--nt-plate-hi),var(--nt-plate));box-shadow:0 -2px var(--nt-ink), inset 0 2px var(--nt-edge)}
+.nt{position:relative;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nt + .nt::before{content:"";position:absolute;left:0;top:12px;bottom:10px;width:2px;background:var(--nt-ink)}
+.nt .hi{display:block;width:48px;height:48px;background:url(img/hud-icons.png) calc(var(--i) * -48px) 0/432px 48px no-repeat;image-rendering:pixelated;filter:drop-shadow(0 3px 0 rgba(14,10,21,.7))}
+.nt > span{display:none}
+.nt.cur{height:86px;margin:0 -4px;justify-content:flex-start;padding-top:6px;background:linear-gradient(#3a2e5a,#241b38);box-shadow:inset 0 0 0 2px var(--nt-ink), inset 0 4px #5a4a86;clip-path:polygon(0 8px,8px 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+.nt.cur::before,.nt.cur + .nt::before{display:none}
+.nt.cur .hi{width:64px;height:64px;background-size:576px 64px;background-position:calc(var(--i) * -64px) 0}
+.nt.cur > span{display:block;position:absolute;bottom:6px;left:0;right:0;text-align:center;font:700 15px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--nt-cream);text-shadow:2px 0 var(--nt-ink),-2px 0 var(--nt-ink),0 2px var(--nt-ink),0 -2px var(--nt-ink)}
+.nt .dot{position:absolute;top:6px;right:calc(50% - 30px);min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:#cf4656;box-shadow:0 0 0 2px var(--nt-ink)}
+.nt:active{transform:translateY(2px)}
 
 /* ---------- toast, sheet ---------- */
 .toast{position:absolute;left:16px;right:16px;top:10px;z-index:30;padding:11px 14px;border:1px solid var(--line);border-left-width:4px;border-radius:6px;background:var(--panel-hi);font:500 14px/1.25 var(--body);box-shadow:0 10px 30px var(--bezel);pointer-events:none;animation:toast .2s ease-out}
@@ -408,11 +415,11 @@ img.art{image-rendering:auto}   /* painted art, not pixels */
       </div>
 
       <nav class="tabbar" data-ta="aria.sections">
-        <a class="tab" data-home="lobby"><i class="ico" data-ico="home"></i><span data-t="tab.lobby"></span></a>
-        <a class="tab" data-home="game"><i class="ico" data-ico="tower"></i><span data-t="tab.campaigns"></span></a>
-        <a class="tab" href="camp.html"><i class="ico" data-ico="fire"></i><span data-t="tab.camp"></span></a>
-        <a class="tab" data-home="almanac"><i class="ico" data-ico="book"></i><span data-t="tab.almanac"></span></a>
-        <button class="tab" type="button" id="shopTab" aria-current="page"><i class="ico" data-ico="bag"></i><span data-t="tab.shop"></span></button>
+        <button class="nt cur" type="button" id="shopTab" aria-current="page" data-ta="tab.shop"><i class="hi" style="--i:4" aria-hidden="true"></i><span data-t="tab.shop"></span></button>
+        <a class="nt" data-camp="hero" data-ta="tab.heroes"><i class="hi" style="--i:5" aria-hidden="true"></i><span data-t="tab.heroes"></span></a>
+        <a class="nt" data-home="lobby" data-ta="tab.tower"><i class="hi" style="--i:6" aria-hidden="true"></i><span data-t="tab.tower"></span></a>
+        <a class="nt" data-home="almanac" data-ta="tab.almanac"><i class="hi" style="--i:7" aria-hidden="true"></i><span data-t="tab.almanac"></span></a>
+        <a class="nt" data-camp="" data-ta="tab.camp"><i class="hi" style="--i:8" aria-hidden="true"></i><span data-t="tab.camp"></span></a>
       </nav>
 
       <div class="backdrop" id="backdrop" hidden></div>
@@ -485,7 +492,7 @@ const STR = {
   "item.pouch_super": "Super rare pouch", "item.bonecrown": "Bone crown",
   "item.dagger": "Blunt dagger", "item.sharp": "Sharp dagger", "item.viper": "Viper dagger", "item.jacket": "Leather jacket",
   "item.scroll": "Scroll", "item.spear": "Spear", "item.book": "Book", "item.vspear": "Viper spear",
-  "aria.sections": "Sections", "tab.lobby": "Lobby", "tab.campaigns": "Campaigns", "tab.camp": "Camp", "tab.almanac": "Almanac", "tab.shop": "Shop",
+  "aria.sections": "Sections", "tab.lobby": "Lobby", "tab.heroes": "Heroes", "tab.tower": "Tower", "tab.campaigns": "Campaigns", "tab.camp": "Camp", "tab.almanac": "Almanac", "tab.shop": "Shop",
   "close": "Close"
 };
 const t = (k, v) => (STR[k] || k).replace(/\{(\w+)\}/g, (m, p) => (v && p in v ? v[p] : m));
@@ -1952,7 +1959,9 @@ function watchAd() {
 }
 
 /* ================= navigation and input ================= */
-document.querySelectorAll("[data-home]").forEach(a => { a.href = LOBBY + "?tab=" + a.dataset.home; });   // the lobby's own tabs; a link with a parameter is built from the name (CONTRACT)
+document.querySelectorAll("[data-home]").forEach(a => { a.href = LOBBY + "?tab=" + a.dataset.home; });
+const CAMP = "camp.html";   // the camp; the Telegram build maps it to camp.html
+document.querySelectorAll("[data-camp]").forEach(a => { a.href = CAMP + (a.dataset.camp ? "?" + a.dataset.camp : ""); });   // Heroes opens the lead's build there   // the lobby's own tabs; a link with a parameter is built from the name (CONTRACT)
 function syncBack() {   // Telegram's own back button: a sheet first, then home
   if (window.GY) window.GY.back($("sheet").hidden ? null : closeSheet);   // a tab like the lobby's: Telegram's back only closes a sheet
 }
