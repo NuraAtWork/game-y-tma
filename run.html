@@ -464,6 +464,10 @@ function loadSprite(id, file, flash) {
   im.src = `img/${file}.png`;
 }
 loadSprite("hero", "ari-skin", "#e0565a");
+// the room's stone (floor, back wall, side walls) is a PixelLab redraw of what buildRoom paints (img/room-floor.png, 180×160);
+// doors, torches and things stay in code. Until it loads, or if it can't, the code paints the stone
+let roomArt = null;
+{ const im = new Image(); im.onload = () => { roomArt = im; for (const k in BG) delete BG[k]; }; im.src = "img/room-floor.png"; }
 
 /* ================= floor 1: the rooms and the ways between them ================= */
 const NODES = {
@@ -535,6 +539,8 @@ function buildRoom(id) {
   const scratch = (sx, sy, n = 3) => { for (let k = 0; k < n; k++) for (let i = 0; i < 7; i++) { px("#4d5258", sx + k * 3 + i, sy + i); px("#1d1f23", sx + k * 3 + i + 1, sy + i); } };
   const bone = (bx, by) => { px("#d9d2c0", bx, by, 5, 1); px("#d9d2c0", bx - 1, by - 1, 2, 1); px("#d9d2c0", bx + 4, by + 1, 2, 1); px("#9f988a", bx, by + 1, 4, 1); };
 
+  if (roomArt) x.drawImage(roomArt, 0, 0);
+  else {
   // floor: big slabs in rooms, small cobbles in the corridors
   if (N.kind === "room") {
     px("#1c1e22", 0, 0, VW, VH);
@@ -575,13 +581,16 @@ function buildRoom(id) {
   for (let i = 12; i < VW - 12; i++) if (rnd() < moss) px(rnd() < .5 ? "#3d5a3a" : "#33492f", i, FLOOR_Y - 3 + (rnd() * 3 | 0), 1 + (rnd() * 2 | 0), 1);
   x.fillStyle = "rgba(0,0,0,.45)"; x.fillRect(0, FLOOR_Y, VW, 1);
   x.fillStyle = "rgba(0,0,0,.22)"; x.fillRect(0, FLOOR_Y + 1, VW, 2);
-  // side walls, with a doorway where the floor goes on
+  }
+  // side walls (in the picture too), with a doorway where the floor goes on
   for (const [side, wx, edge] of [["W", 0, 7], ["E", VW - 9, VW - 8]]) {
-    px("#141518", wx, 0, 9, VH);
-    for (let y = -6; y < VH; y += 13) {
-      px("#3b3f46", wx + 1, y + 1, 7, 12);
-      px("#4a4f56", edge, y + 1, 1, 12);
-      px("#30343a", wx + 1, y + 12, 7, 1);
+    if (!roomArt) {
+      px("#141518", wx, 0, 9, VH);
+      for (let y = -6; y < VH; y += 13) {
+        px("#3b3f46", wx + 1, y + 1, 7, 12);
+        px("#4a4f56", edge, y + 1, 1, 12);
+        px("#30343a", wx + 1, y + 12, 7, 1);
+      }
     }
     if (N.doors[side]) {
       const dx = side === "W" ? 0 : VW - 12;
@@ -591,7 +600,7 @@ function buildRoom(id) {
       px("#161719", dx, 88 + SIDE_Y, 12, 4);
     }
   }
-  x.fillStyle = "rgba(0,0,0,.35)"; x.fillRect(9, FLOOR_Y, 2, VH); x.fillRect(VW - 11, FLOOR_Y, 2, VH);
+  if (!roomArt) { x.fillStyle = "rgba(0,0,0,.35)"; x.fillRect(9, FLOOR_Y, 2, VH); x.fillRect(VW - 11, FLOOR_Y, 2, VH); }
 
   // the north side: an arch into a short corridor, the heavy door's frame (the door is drawn each frame), or the stairs up;
   // drawn around x 160 and moved to the middle of the room
