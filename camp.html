@@ -211,6 +211,8 @@ img{image-rendering:pixelated}
 .hname .stars{font-size:9px;letter-spacing:0}
 .torch{position:absolute;top:6px;left:6px;z-index:2;width:22px;height:22px;display:grid;place-items:center;border-radius:3px;background:var(--torch);color:var(--torch-ink)}
 .torch .ico{width:10px;height:10px}
+.hcard .farm{position:absolute;top:6px;left:6px;z-index:2}   /* out on the map (01): busy, not the lead */
+.hcard.away .hsk img{filter:grayscale(.55) brightness(.6)}
 .hcard.free{display:grid;place-items:center;border-style:dashed;background:transparent;color:var(--muted)}
 .hcard.free .ico{width:18px;height:18px}
 /* a hero's build as a paper doll: the full-height skin in the middle, gear on both sides */
@@ -573,6 +575,8 @@ const STR = {
   "move.thrust": "Thrust", "move.cleave": "Cleave", "move.smash": "Smash", "move.shot": "Shot", "move.spark": "Spark", "move.spell": "Spell",
   "move.reflex": "Viper reflex", "move.block": "Block", "move.dash": "Dash", "move.envenom": "Envenom", "build.title": "Build", "build.take": "Take to floor {n}",
   "aria.hero": "{name}: build", "aria.lead": "{name}, goes to floor {n}: build", "aria.slotFree": "Free hero slot",
+  "aria.farm": "{name}, farming in {place}: build", "build.farm": "Farming · {place}", "hero.farming": "Farming",
+  "loc.forest": "Forest", "loc.cave": "Cave", "loc.swamp": "Swamp", "loc.ruins": "Ruins",
   "tab.lobby": "Lobby", "tab.heroes": "Heroes", "tab.tower": "Tower", "tab.campaigns": "Campaigns", "tab.camp": "Camp", "tab.almanac": "Almanac", "tab.shop": "Shop",
   "aria.back": "Back", "aria.sections": "Sections", "aria.stage": "Stage {n} of 4", "aria.coins": "Coins: {n}", "aria.gems": "Crystals: {n}. Get more",
   "aria.stars": "Floor stars: {n} of 3", "aria.empty": "{slot}, empty",
@@ -821,6 +825,9 @@ function normParty(s) {   // a loadout per hero; the top-level hand / gear / bel
 let save = wantSave ? readSave() : null, demo = !save;
 if (demo) save = clone(VET_SAVE);
 normParty(save);
+const FARM = (() => { const s = readJSON("gamey.save", null), f = s && s.v === 1 && s.farm; return f && typeof f === "object" ? f : {}; })();   // 01's map: { place: { hero, since } }; read even in the demo, written only by 01
+const farmAt = h => Object.keys(FARM).find(k => FARM[k] && FARM[k].hero === h);   // the place a hero is farming, or undefined
+if (farmAt(save.active)) save.active = Object.keys(save.heroes).find(h => !farmAt(h)) || save.active;   // a hero out on the map can't climb
 const syncTop = () => { const a = save.heroes[save.active]; save.hand = a.hand; save.gear = a.gear; save.belt = a.belt; save.moves = a.moves; };   // 03 reads these: the hero who goes to the floor
 syncTop();
 const persist = () => { syncTop(); if (!demo) writeJSON("gamey.save", save); };
@@ -1681,9 +1688,10 @@ function renderTop() {
 function rosterHTML() {   // the heroes the player has; the one with the torch goes to the next floor. A tap opens the hero's build
   const ids = Object.keys(save.heroes), nf = save.floor + 1;
   const cards = ids.map(h => {
-    const on = h === save.active, hd = HEROES[h];
-    return `<button class="hcard${on ? " on" : ""}" type="button" data-hero="${h}" aria-label="${t(on ? "aria.lead" : "aria.hero", { name: t("hero." + h), n: nf })}">
-      <span class="hsk"><img src="${hd.skin}" alt="" onerror="this.onerror=null;this.src='${hd.bust}';this.className='paint'"></span>${on ? `<span class="torch">${ico("fire", "", 1)}</span>` : ""}
+    const on = h === save.active, hd = HEROES[h], away = farmAt(h);
+    const aria = away ? t("aria.farm", { name: t("hero." + h), place: t("loc." + away) }) : t(on ? "aria.lead" : "aria.hero", { name: t("hero." + h), n: nf });
+    return `<button class="hcard${on ? " on" : ""}${away ? " away" : ""}" type="button" data-hero="${h}" aria-label="${aria}">
+      <span class="hsk"><img src="${hd.skin}" alt="" onerror="this.onerror=null;this.src='${hd.bust}';this.className='paint'"></span>${on ? `<span class="torch">${ico("fire", "", 1)}</span>` : ""}${away ? `<span class="farm pill ok">${t("hero.farming")}</span>` : ""}
       <span class="hname"><b>${firstName(h)}</b><span>${hd.rar ? rarity(hd.rar) : ""}${t("hero.lvShort", { n: save.heroes[h].lv })}</span></span>
     </button>`;
   });
@@ -1740,7 +1748,8 @@ function renderBuild() {
       <div class="dcol">${["artifact", "ring", "pet"].map(cell).join("")}</div>
     </div>
     ${heroHTML(me)}
-    ${lead ? "" : `<button class="btn wide" type="button" data-lead="${bh}">${t("build.take", { n: N(nf) })}</button>`}`;
+    ${lead ? "" : farmAt(bh) ? `<button class="btn wide off" type="button" aria-disabled="true">${t("build.farm", { place: t("loc." + farmAt(bh)) })}</button>`
+      : `<button class="btn wide" type="button" data-lead="${bh}">${t("build.take", { n: N(nf) })}</button>`}`;
 }
 function heroHTML(me) {   // race and class tiles, the hero's level, nine stats with what the gear adds, the four moves
   const race = HEROES[bh].race, c = me.cls[0] || null, lo = loadout(bh), need = xpNext(me.lv), xp = Math.min(me.xp | 0, need);
@@ -1885,7 +1894,7 @@ function learn(id) {
   haptic("ok"); renderTree(); openNode(id);
 }
 function lead(h) {
-  if (h === save.active) return;
+  if (h === save.active || farmAt(h)) return;
   save.active = h; persist();
   track("hero_pick", { hero: h });
   haptic("ok"); renderTop(); renderBuild();
