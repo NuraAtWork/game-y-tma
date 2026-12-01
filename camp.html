@@ -31,7 +31,7 @@ img{max-width:100%}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Golos+Text:wght@400;500;600&display=swap">
 <style>
 /* Layout: desktop = phone frame with design notes beside it; phone = the app itself, edge to edge.
-   Camp, as an experienced player sees it: top bar / scrolling view / the lobby's tab bar Shop · Heroes · Tower · Almanac · Camp (since 01.12; ?hero opens the lead's build).
+   Camp, as an experienced player sees it: top bar / scrolling view / the lobby's tab bar Heroes · Camp · Tower · Campaigns · Shop (since 02.12). Heroes and Camp are this page's tabs; ?tab=heroes opens the roster, ?hero=<id> a hero's build.
    The alchemy table (recipes, free fusion, feeding) is a sub-screen; weapon, gear, creature, item and floor-star cards open as bottom sheets.
    Same single dark world and palette as the other states; sprites 16×16. */
 :root{
@@ -529,6 +529,7 @@ button.entry{cursor:pointer}
       <div class="main">
         <div class="views" id="views">
           <section class="view" data-view="camp" id="camp"></section>
+          <section class="view" data-view="heroes" id="heroes" hidden></section>
           <section class="view" data-view="build" id="build" hidden></section>
           <section class="view" data-view="tree" id="tree" hidden></section>
           <section class="view" data-view="table" id="table" hidden></section>
@@ -538,11 +539,11 @@ button.entry{cursor:pointer}
       </div>
 
       <nav class="tabbar" data-ta="aria.sections">
-        <a class="nt" href="shop.html" data-ta="tab.shop"><i class="hi" style="--i:4" aria-hidden="true"></i><span data-t="tab.shop"></span></a>
-        <button class="nt" type="button" data-nav="heroes" data-ta="tab.heroes"><i class="hi" style="--i:5" aria-hidden="true"></i><span data-t="tab.heroes"></span></button>
-        <a class="nt" data-home="lobby" data-ta="tab.tower"><i class="hi" style="--i:6" aria-hidden="true"></i><span data-t="tab.tower"></span></a>
-        <button class="nt" type="button" data-tab="almanac" id="almTab" data-ta="tab.almanac"><i class="hi" style="--i:7" aria-hidden="true"></i><span data-t="tab.almanac"></span></button>
+        <button class="nt" type="button" data-tab="heroes" data-ta="tab.heroes"><i class="hi" style="--i:5" aria-hidden="true"></i><span data-t="tab.heroes"></span></button>
         <button class="nt cur" type="button" data-tab="camp" data-ta="tab.camp"><i class="hi" style="--i:8" aria-hidden="true"></i><span data-t="tab.camp"></span></button>
+        <a class="nt" data-home="lobby" data-ta="tab.tower"><i class="hi" style="--i:6" aria-hidden="true"></i><span data-t="tab.tower"></span></a>
+        <a class="nt" data-home="campaigns" data-ta="tab.campaigns"><i class="hi" style="--i:2" aria-hidden="true"></i><span data-t="tab.campaigns"></span></a>
+        <a class="nt" href="shop.html" data-ta="tab.shop"><i class="hi" style="--i:4" aria-hidden="true"></i><span data-t="tab.shop"></span></a>
       </nav>
 
       <div class="backdrop" id="backdrop" hidden></div>
@@ -1670,9 +1671,12 @@ function renderTop() {
   $("coins").setAttribute("aria-label", t("aria.coins", { n: c }));
   $("gems").setAttribute("aria-label", t("aria.gems", { n: g }));
   $("topFace").src = HEROES[a].face; $("topName").textContent = t("hero." + a); $("topLine").textContent = heroLine(a);   // the hero who goes to the next floor
-  const tabEl = $("almTab"), dot = tabEl.querySelector(".dot"), fresh = freshNow().length > 0;
-  if (fresh && !dot) tabEl.insertAdjacentHTML("beforeend", '<i class="dot"></i>');
-  else if (!fresh && dot) dot.remove();
+  const tabEl = $("almTab");
+  if (tabEl) {
+    const dot = tabEl.querySelector(".dot"), fresh = freshNow().length > 0;
+    if (fresh && !dot) tabEl.insertAdjacentHTML("beforeend", '<i class="dot"></i>');
+    else if (!fresh && dot) dot.remove();
+  }
 }
 function rosterHTML() {   // the heroes the player has; the one with the torch goes to the next floor. A tap opens the hero's build
   const ids = Object.keys(save.heroes), nf = save.floor + 1;
@@ -1686,6 +1690,7 @@ function rosterHTML() {   // the heroes the player has; the one with the torch g
   for (let i = ids.length; i < HERO_SLOTS; i++) cards.push(`<a class="hcard free" href="${SHOP}" aria-label="${t("aria.slotFree")}">${ico("plus", "", 3)}</a>`);   // a free slot: the summon in the shop
   return `<h3 class="sec">${t("camp.heroes")} <span>${ids.length}/${HERO_SLOTS}</span></h3><div class="roster">${cards.join("")}</div>`;
 }
+function renderHeroes() { $("heroes").innerHTML = rosterHTML(); }   // the Heroes tab: the roster; a tap opens a hero's build
 function renderCamp() {
   const f = save.floor, shelter = f >= SHELTER, b = book(), n = b.can.length;
   const time = save.time && save.time[f] > 0 ? ` · ${N(mmss(save.time[f] | 0))}` : "";
@@ -1704,7 +1709,6 @@ function renderCamp() {
       <span class="meta">${t("camp.cleared", { n: f })}${time}</span>
       ${starBtn}
     </div>
-    ${rosterHTML()}
     <button class="tile" type="button" data-go="table">
       <span class="tface">${ico("flask")}</span>
       <span class="tbody"><b>${t("camp.table")}</b>${n ? `<span class="outs">${b.can.slice(0, 5).map(r => img(item(r.out).spr)).join("")}</span>` : ""}</span>
@@ -2257,13 +2261,13 @@ function openItem(k) {
 }
 
 /* ================= navigation ================= */
-let tab = "camp", sub = null, subFrom = null;   // subFrom: a table opened from a build goes back to it
+let tab = new URLSearchParams(location.search).get("tab") === "heroes" ? "heroes" : "camp", sub = null, subFrom = null;   // subFrom: a table opened from a build goes back to it
 const views = [...document.querySelectorAll(".view")], viewsEl = $("views");
 function syncBack() {   // Telegram's own back button: sheet → sub-screen → almanac → home
   if (!window.GY) return;
   if (!$("sheet").hidden) window.GY.back(closeSheet);
   else if (sub) window.GY.back(back);
-  else if (tab !== "camp") window.GY.back(() => { tab = "camp"; show("rev"); });
+  else if (tab !== "camp" && tab !== "heroes") window.GY.back(() => { tab = "camp"; show("rev"); });   // Heroes and Camp are tabs: no back at their root
   else window.GY.back(null);   // Camp is a tab like the lobby's: no back at its root
 }
 function show(dir) {
@@ -2275,11 +2279,12 @@ function show(dir) {
     $("tbTitle").textContent = t(sub === "table" ? "table.title" : sub === "tree" ? "tree.title" : "build.title");
     $("tbSubt").textContent = sub === "tree" ? t("hero." + bh) : t(save.floor >= SHELTER ? "camp.shelter" : "camp.landing");
   }
-  const navOn = sub === "build" || sub === "tree" ? "heroes" : tab;   // the raised tab: Heroes over a hero's build, else the tab on screen
+  const navOn = sub === "build" || sub === "tree" ? "heroes" : sub === "table" ? "camp" : tab;   // the raised tab: Heroes over a build, Camp over the table
   document.querySelectorAll(".tabbar .nt").forEach(b => { const on = (b.dataset.tab || b.dataset.nav) === navOn; b.classList.toggle("cur", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   tip = { key: null };
   renderTop();
   if (id === "camp") renderCamp();
+  if (id === "heroes") renderHeroes();
   if (id === "build") renderBuild();
   if (id === "tree") renderTree();
   if (id === "table") renderTable();
@@ -2318,7 +2323,6 @@ document.addEventListener("click", e => {
   if (!el) return;
   const d = el.dataset;
   if (d.go) go(d.go);
-  else if (d.nav === "heroes") { if (sub !== "build" || bh !== save.active) go("build", { hero: save.active }); }   // Heroes: the build of the hero who goes next
   else if (d.tab) {
     if (d.tab === tab && !sub) { viewsEl.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" }); return; }
     tab = d.tab; sub = null; subFrom = null;
@@ -2400,7 +2404,8 @@ const from = /03-run|run\.html/.test(document.referrer) ? "run" : /01-|index\.ht
 document.querySelectorAll("[data-home]").forEach(a => { a.href = HOME + "?tab=" + a.dataset.home; });   // the lobby's own tabs; a link with a parameter is built from the name (CONTRACT)
 track("camp_open", { tab: "camp", entry: from });
 show();
-if (/[?&]hero\b/.test(location.search)) go("build", { hero: save.active });   // the Heroes tab of the lobby and the shop
+{ const qh = new URLSearchParams(location.search).get("hero");   // ?hero=<id> from the lobby: that hero's build, over the Heroes tab
+  if (qh !== null) { tab = "heroes"; go("build", { hero: save.heroes[qh] ? qh : save.active }); } }
 })();
 </script>
 

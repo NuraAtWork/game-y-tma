@@ -415,11 +415,11 @@ img.art{image-rendering:auto}   /* painted art, not pixels */
       </div>
 
       <nav class="tabbar" data-ta="aria.sections">
-        <button class="nt cur" type="button" id="shopTab" aria-current="page" data-ta="tab.shop"><i class="hi" style="--i:4" aria-hidden="true"></i><span data-t="tab.shop"></span></button>
-        <a class="nt" data-camp="hero" data-ta="tab.heroes"><i class="hi" style="--i:5" aria-hidden="true"></i><span data-t="tab.heroes"></span></a>
-        <a class="nt" data-home="lobby" data-ta="tab.tower"><i class="hi" style="--i:6" aria-hidden="true"></i><span data-t="tab.tower"></span></a>
-        <a class="nt" data-home="almanac" data-ta="tab.almanac"><i class="hi" style="--i:7" aria-hidden="true"></i><span data-t="tab.almanac"></span></a>
+        <a class="nt" data-camp="tab=heroes" data-ta="tab.heroes"><i class="hi" style="--i:5" aria-hidden="true"></i><span data-t="tab.heroes"></span></a>
         <a class="nt" data-camp="" data-ta="tab.camp"><i class="hi" style="--i:8" aria-hidden="true"></i><span data-t="tab.camp"></span></a>
+        <a class="nt" data-home="lobby" data-ta="tab.tower"><i class="hi" style="--i:6" aria-hidden="true"></i><span data-t="tab.tower"></span></a>
+        <a class="nt" data-home="campaigns" data-ta="tab.campaigns"><i class="hi" style="--i:2" aria-hidden="true"></i><span data-t="tab.campaigns"></span></a>
+        <button class="nt cur" type="button" id="shopTab" aria-current="page" data-ta="tab.shop"><i class="hi" style="--i:4" aria-hidden="true"></i><span data-t="tab.shop"></span></button>
       </nav>
 
       <div class="backdrop" id="backdrop" hidden></div>
@@ -1961,7 +1961,7 @@ function watchAd() {
 /* ================= navigation and input ================= */
 document.querySelectorAll("[data-home]").forEach(a => { a.href = LOBBY + "?tab=" + a.dataset.home; });
 const CAMP = "camp.html";   // the camp; the Telegram build maps it to camp.html
-document.querySelectorAll("[data-camp]").forEach(a => { a.href = CAMP + (a.dataset.camp ? "?" + a.dataset.camp : ""); });   // Heroes opens the lead's build there   // the lobby's own tabs; a link with a parameter is built from the name (CONTRACT)
+document.querySelectorAll("[data-camp]").forEach(a => { a.href = CAMP + (a.dataset.camp ? "?" + a.dataset.camp : ""); });   // Heroes opens the camp's roster   // the lobby's own tabs; a link with a parameter is built from the name (CONTRACT)
 function syncBack() {   // Telegram's own back button: a sheet first, then home
   if (window.GY) window.GY.back($("sheet").hidden ? null : closeSheet);   // a tab like the lobby's: Telegram's back only closes a sheet
 }

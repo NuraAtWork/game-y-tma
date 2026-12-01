@@ -129,8 +129,8 @@ img{image-rendering:pixelated}
 .sb img{width:48px;height:48px;filter:drop-shadow(0 3px 0 rgba(14,10,21,.6))}
 .sb > span{font:500 14px/1 var(--display);letter-spacing:.03em;text-transform:uppercase;color:var(--cream);text-shadow:var(--o2);white-space:nowrap}
 .sb .tag{position:absolute;top:36px;left:50%;transform:translateX(-50%);padding:3px 6px 2px;background:var(--ink);box-shadow:inset 0 0 0 1px var(--plate-edge);font:700 11px/1 var(--body);color:var(--gem);white-space:nowrap;text-shadow:none}
-.sb .face{position:relative;width:48px;height:48px;padding:3px;background:var(--arcane);clip-path:var(--notch)}
-.sb .face img{width:100%;height:100%;object-fit:cover;image-rendering:auto;filter:none;clip-path:var(--notch)}
+.sb .face{position:relative;width:54px;height:54px;padding:3px;background:var(--arcane);clip-path:var(--notch)}   /* 48 inside: the 24×24 pixel head at 2× */
+.sb .face img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated;filter:none;clip-path:var(--notch);background:radial-gradient(circle at 50% 35%, #4a2a3a, #1a0f18 80%)}
 .sb .timer{display:flex;align-items:center;gap:3px;margin-top:1px;padding:3px 6px;background:rgba(14,10,21,.85);box-shadow:inset 0 0 0 1px var(--plate-edge);font:700 12px/1 var(--body);color:var(--cream);text-shadow:none}
 .sb .timer::before{content:"";width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--gem)}
 .dot{position:absolute;top:2px;right:12px;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:var(--blood);box-shadow:0 0 0 2px var(--ink);font:700 10px/14px var(--body);color:#fff;text-align:center}
@@ -175,7 +175,7 @@ img{image-rendering:pixelated}
 .app.short .col{gap:2px}
 .app.short .sb img{width:32px;height:32px}
 .app.short .sb > span{font-size:12px}
-.app.short .sb .face{width:36px;height:36px;padding:2px}
+.app.short .sb .face{width:30px;height:30px;padding:3px}   /* 24 inside: the head at 1× */
 .app.short .menu{width:36px;height:36px;margin-bottom:2px}
 .app.short .flank{height:62px}
 .app.short .flank img{width:32px;height:32px;margin-top:-12px}
@@ -224,6 +224,33 @@ button.nt{border:0;padding:0;background:none;font:inherit;color:inherit;cursor:p
 .entry.unk i{display:grid;place-items:center;width:48px;height:48px;font:700 26px/1 var(--display);font-style:normal;color:var(--plate-edge)}
 .entry.unk span{color:var(--muted)}
 html.tg .nav{height:auto;padding-bottom:calc(var(--tg-safe-area-inset-bottom, 0px) + 8px)}
+/* the launch row keeps Climb alone: errands, farm and the rest live in Campaigns */
+.launch{display:flex;justify-content:center}
+.launch .gowrap{width:min(64%,280px)}
+/* every tab carries its label; only the raised one shows it */
+.nt > span{display:none}
+.nt.cur > span{display:block}
+.nt.cur[data-view="campaigns"] > span{font-size:12px;letter-spacing:.02em}   /* the long label fits the raised tab */
+/* Campaigns: a view over the scene, between the top bar and the tab bar */
+.camps{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding:6px 12px 14px;background:linear-gradient(rgba(15,11,22,.95),rgba(15,11,22,.99))}
+.camps > h2{margin:4px 2px 2px;font:700 24px/1 var(--display);color:var(--cream);text-shadow:var(--o2)}
+.cm{flex:none;display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:68px;padding:8px 12px;border:0;background:var(--plate);box-shadow:inset 0 0 0 2px var(--plate-edge);clip-path:var(--notch);color:var(--fg);text-align:left;cursor:pointer}
+.cm img{width:48px;height:48px}
+.cm.main{cursor:default;background:linear-gradient(#3a2e5a,#241b38);box-shadow:inset 0 0 0 2px var(--arcane)}
+.cmb{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cmb small{font:500 12px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--gem)}
+.cmb b{font:700 19px/1.05 var(--display);color:var(--cream)}
+.cmb span{font:500 13px/1.2 var(--body);color:var(--muted)}
+.cmgo{height:40px;padding:0 14px;border:0;background:linear-gradient(#f3cf6e,var(--torch) 45%,var(--torch-deep));box-shadow:inset 0 -3px var(--torch-deep);clip-path:var(--notch);font:700 16px/1 var(--display);letter-spacing:.05em;text-transform:uppercase;color:var(--torch-ink);cursor:pointer}
+.cmgo:active{transform:translateY(2px)}
+.cmtag{padding:5px 8px;box-shadow:inset 0 0 0 1px var(--plate-edge);font:500 12px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.camps .floors{flex:none;overflow:visible}
+/* the profile sheet: the lead's head, then almanac, mail, sound */
+.pf{gap:6px}
+.pfhead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.pfhead .who b{font:700 21px/1 var(--display);color:var(--cream);text-shadow:var(--o2)}
+.pfhead .who span{font:500 13px/1 var(--body);color:var(--muted)}
+.pf .row img{width:32px;height:32px}
 
 /* ---------- notes beside the phone ---------- */
 .notes{display:none;flex:0 1 300px;max-width:300px;max-height:calc(100vh - 48px);overflow-y:auto;scrollbar-width:thin;flex-direction:column;gap:22px}
@@ -288,35 +315,39 @@ html.tg .nav{height:auto;padding-bottom:calc(var(--tg-safe-area-inset-bottom, 0p
       <div class="stage-ui" id="stageUi">
         <div class="col l">
           <button class="sb" type="button" id="gift"><img data-spr="gift" alt=""><span data-t="lobby.gift"></span><i class="dot" aria-hidden="true"></i></button>
-          <button class="sb" type="button" id="mapBtn"><img data-spr="map" alt=""><span data-t="lobby.map"></span></button>
         </div>
         <div class="col r">
-          <button class="menu" type="button" id="menuBtn" data-ta="lobby.settings"><i></i></button>
-          <button class="sb" type="button" id="heir"><span class="face"><img src="img/heir-face.jpg" alt=""></span><span class="timer num" id="heirLeft"></span><span data-t="lobby.heir"></span></button>
+          <button class="sb" type="button" id="heir"><span class="face"><img src="img/heir-head.png" alt=""></span><span class="timer num" id="heirLeft"></span><span data-t="lobby.heir"></span></button>
         </div>
       </div>
 
       <div class="launch hud">
-        <button class="flank" type="button" data-stub="errands"><img data-spr="scroll" alt=""><span data-t="lobby.errands"></span></button>
         <div class="gowrap"><button class="go" type="button" id="go"><i class="in"></i><b data-t="lobby.climb"></b><small id="goFloor"></small></button></div>
-        <button class="flank" type="button" data-stub="farm"><img data-spr="sack" alt=""><span data-t="lobby.farm"></span></button>
       </div>
+
+      <!-- CAMPAIGNS: the story (the tower's floors), then the other ways to fight; over the scene, the tab bar stays -->
+      <section class="camps hud" id="camps" hidden>
+        <h2 data-t="tab.campaigns"></h2>
+        <div class="cm main">
+          <img data-spr="tower" alt="">
+          <span class="cmb"><small data-t="cm.story"></small><b data-t="tower.name"></b><span id="cmSub"></span></span>
+          <button class="cmgo" type="button" id="cmGo" data-t="lobby.climb"></button>
+        </div>
+        <ol class="floors" id="floors"></ol>
+        <button class="cm" type="button" data-stub="errands"><img data-spr="scroll" alt=""><span class="cmb"><b data-t="lobby.errands"></b><span data-t="cm.errands"></span></span><span class="cmtag" data-t="cm.soon"></span></button>
+        <button class="cm" type="button" data-stub="farm"><img data-spr="sack" alt=""><span class="cmb"><b data-t="lobby.farm"></b><span data-t="cm.farm"></span></span><span class="cmtag" data-t="cm.soon"></span></button>
+        <button class="cm" type="button" data-stub="trial"><img data-spr="star" alt=""><span class="cmb"><b data-t="lobby.trial"></b><span data-t="cm.trial"></span></span><span class="cmtag" data-t="cm.soon"></span></button>
+        <button class="cm" type="button" data-stub="events"><img data-spr="chest" alt=""><span class="cmb"><b data-t="lobby.events"></b><span data-t="cm.events"></span></span><span class="cmtag" data-t="cm.soon"></span></button>
+      </section>
 
       <nav class="nav hud" data-ta="aria.sections">
-        <button class="nt" type="button" data-go="shop" data-ta="tab.shop"><img data-spr="chest" alt=""></button>
-        <button class="nt" type="button" data-go="heroes" data-ta="tab.heroes"><img data-spr="helm" alt=""></button>
-        <a class="nt cur" aria-current="page"><img data-spr="tower" alt=""><span data-t="tab.tower"></span></a>
-        <button class="nt" type="button" data-go="almanac" data-ta="tab.almanac"><img data-spr="book" alt=""></button>
-        <button class="nt" type="button" data-go="camp" id="campTab"><img data-spr="fire" alt=""><b class="dot num" id="campDot" hidden></b></button>
+        <button class="nt" type="button" data-go="heroes" data-ta="tab.heroes"><img data-spr="helm" alt=""><span data-t="tab.heroes"></span></button>
+        <button class="nt" type="button" data-go="camp" id="campTab"><img data-spr="fire" alt=""><span data-t="tab.camp"></span><b class="dot num" id="campDot" hidden></b></button>
+        <button class="nt cur" type="button" data-view="tower" data-ta="tab.tower" aria-current="page"><img data-spr="tower" alt=""><span data-t="tab.tower"></span></button>
+        <button class="nt" type="button" data-view="campaigns" data-ta="tab.campaigns"><img data-spr="scroll" alt=""><span data-t="tab.campaigns"></span></button>
+        <button class="nt" type="button" data-go="shop" data-ta="tab.shop"><img data-spr="chest" alt=""><span data-t="tab.shop"></span></button>
       </nav>
 
-      <div class="sheet" id="mapSheet" hidden>
-        <button class="scrim" type="button" data-close data-ta="aria.close"></button>
-        <div class="panel">
-          <h2><span data-t="biome.basement"></span><small class="num"><img data-spr="star" alt=""><span id="starSum"></span></small></h2>
-          <ol class="floors" id="floors"></ol>
-        </div>
-      </div>
       <div class="sheet" id="almSheet" hidden>
         <button class="scrim" type="button" data-close data-ta="aria.close"></button>
         <div class="panel alm">
@@ -329,10 +360,13 @@ html.tg .nav{height:auto;padding-bottom:calc(var(--tg-safe-area-inset-bottom, 0p
           <div class="cards" id="almCards"></div>
         </div>
       </div>
-      <div class="sheet" id="menuSheet" hidden>
+      <div class="sheet" id="meSheet" hidden>
         <button class="scrim" type="button" data-close data-ta="aria.close"></button>
-        <div class="panel">
-          <h2 data-t="lobby.settings"></h2>
+        <div class="panel pf">
+          <div class="pfhead"><span class="port"><img id="pfFace" src="img/ari-head.png" alt=""></span><span class="who"><b id="pfName"></b><span id="pfLine"></span></span></div>
+          <button class="row" type="button" id="pfHero"><span data-t="pf.hero"></span><img data-spr="helm" alt=""></button>
+          <button class="row" type="button" id="pfAlm"><span data-t="alm.title"></span><img data-spr="book" alt=""></button>
+          <button class="row" type="button" data-stub="mail"><span data-t="lobby.mail"></span><span class="cmtag" data-t="cm.soon"></span></button>
           <button class="row" type="button" id="snd" aria-pressed="true"><span data-t="lobby.sound"></span><span class="sw"><i></i></span></button>
         </div>
       </div>
@@ -362,6 +396,9 @@ const STR = {
   "aria.empty": "Empty slot. Shop", "aria.boss": "Floor boss",
   "aria.coins": "Coins: {n}", "aria.gems": "Crystals: {n}. Get more", "aria.gift": "Gift", "aria.giftNew": "Gift, new",
   "stub.floor": "Floor {n} is not built yet.",
+  "tab.campaigns": "Campaigns", "cm.story": "Story", "cm.sub": "Basement · floor {n} · ★ {s}/45", "cm.soon": "Soon",
+  "cm.errands": "Four a day", "cm.farm": "Cleared floors, again", "cm.trial": "One try a week", "cm.events": "For a while only",
+  "lobby.trial": "Weekly trial", "lobby.events": "Dungeons", "lobby.mail": "Mail", "pf.hero": "Hero card", "pf.line": "Lv {n} · lead",
   "hero.ari": "Ari", "hero.heir": "Corvin",
   "alm.title": "Almanac", "alm.sections": "Almanac sections", "alm.weapons": "Weapons", "alm.creatures": "Creatures", "alm.items": "Items",
   "alm.found": "{n} found", "alm.met": "{n} met", "alm.notFound": "Not found", "alm.notMet": "Not met",
@@ -635,7 +672,6 @@ function renderStars() {
 }
 function renderFloors() {   // the map: the next floor on top, the cleared ones under it; a cleared floor the build has can be replayed
   let sum = 0; for (let f = 1; f <= 15; f++) sum += starsOf(f);
-  $("#starSum").textContent = `${sum}/45`;
   let html = `<li class="cur"><b class="num">${NEXT}</b><span class="st">${starImgs(starsOf(NEXT))}</span><em>${t("lobby.next")}</em></li>`;
   for (let f = NEXT - 1; f >= 1; f--) {
     const play = f <= BUILT ? ` class="play" role="button" tabindex="0" data-floor="${f}"` : "";
@@ -665,11 +701,35 @@ let sheetOpen = null;
 function closeSheet() {
   if (!sheetOpen) return;
   sheetOpen.hidden = true; sheetOpen = null;
-  if (window.GY) window.GY.back(null);
+  syncBack();
+}
+const syncBack = () => { if (window.GY) window.GY.back(sheetOpen ? closeSheet : view === "campaigns" ? () => showView("tower") : null); };
+function renderProfile() {
+  const h = heroOf(lead);
+  $("#pfFace").src = h.face; $("#pfName").textContent = h.name; $("#pfLine").textContent = t("pf.line", { n: h.lv });
+}
+
+/* the two views of this page: the tower scene and Campaigns over it; the other tabs are pages of their own */
+let view = "tower";
+function showView(v) {
+  if (v === view) { if (v === "campaigns") $("#camps").scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); return; }
+  view = v;
+  const camp = v === "campaigns";
+  $("#camps").hidden = !camp; party.hidden = camp;
+  document.querySelectorAll(".title, .stage-ui, .launch").forEach(el => { el.hidden = camp; });
+  document.querySelectorAll(".nt[data-view]").forEach(b => { const on = b.dataset.view === v; b.classList.toggle("cur", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  if (camp) { renderCamps(); track("lobby_tap", { target: "tab:campaigns" }); } else layout();
+  syncBack();
+}
+function renderCamps() {
+  let sum = 0; for (let f = 1; f <= 15; f++) sum += starsOf(f);
+  $("#cmSub").textContent = t("cm.sub", { n: NEXT, s: sum });
+  $("#cmGo").textContent = t("lobby.climb");
+  renderFloors();
 }
 function openSheet(id) {
   closeSheet(); sheetOpen = $(id); sheetOpen.hidden = false;
-  if (window.GY) window.GY.back(closeSheet);
+  syncBack();
 }
 document.querySelectorAll(".sheet [data-close]").forEach(b => b.addEventListener("click", closeSheet));
 addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
@@ -677,20 +737,21 @@ addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
 document.querySelectorAll("[data-stub]").forEach(b => b.addEventListener("click", () => {
   track("lobby_tap", { target: b.dataset.stub }); toast(t("lobby.soon", { what: t("lobby." + b.dataset.stub) }));
 }));
-$("#mapBtn").addEventListener("click", () => { track("lobby_tap", { target: "map" }); openSheet("#mapSheet"); });
 $("#floors").addEventListener("click", e => { const li = e.target.closest("[data-floor]"); if (li) climb(+li.dataset.floor); });
 $("#floors").addEventListener("keydown", e => { const li = e.target.closest("[data-floor]"); if (li && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); climb(+li.dataset.floor); } });
-$("#menuBtn").addEventListener("click", () => openSheet("#menuSheet"));
-$("#me").addEventListener("click", () => { track("lobby_tap", { target: "hero" }); go(LINK.camp + "?hero"); });
+$("#me").addEventListener("click", () => { track("lobby_tap", { target: "profile" }); renderProfile(); openSheet("#meSheet"); });
+$("#pfHero").addEventListener("click", () => { track("lobby_tap", { target: "hero" }); go(LINK.camp + "?hero=" + lead); });
+$("#pfAlm").addEventListener("click", () => openAlm());
+$("#cmGo").addEventListener("click", () => climb(NEXT));
+document.querySelectorAll(".nt[data-view]").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
 $("#go").addEventListener("click", () => climb(NEXT));
 $("#gift").addEventListener("click", () => toShop("?daily", "gift"));
 $("#heir").addEventListener("click", () => toShop("", "banner"));
 $("#gems").addEventListener("click", () => toShop("?gems", "gems"));
 document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => {
   const k = b.dataset.go;
-  if (k === "almanac") { openAlm(); return; }
-  if (k === "heroes") { track("lobby_tap", { target: "tab:heroes" }); go(LINK.camp + "?hero"); return; }   // the camp opens the lead's build
-  track("lobby_tap", { target: "tab:" + (b.dataset.ta || "tab.camp").slice(4) }); go(LINK[k]);
+  track("lobby_tap", { target: "tab:" + k });
+  go(k === "heroes" ? LINK.camp + "?tab=heroes" : LINK[k]);   // Heroes and Camp are the camp's two tabs
 }));
 const snd = $("#snd");
 const paintSnd = () => snd.setAttribute("aria-pressed", String(SND.isOn()));
@@ -758,7 +819,7 @@ function buildParty() {
 }
 const BUILD = ["hand", "gear", "moves", "belt"];   // CONTRACT: the top-level build is always a copy of heroes[active]
 function pick(id) {
-  if (id === lead) { track("lobby_tap", { target: "hero" }); go(LINK.camp + "?hero"); return; }
+  if (id === lead) { track("lobby_tap", { target: "hero" }); go(LINK.camp + "?hero=" + id); return; }   // the lead's card in Heroes
   const s = validSave(readJSON("gamey.save", null)), prev = (s && s.active) || "ari";
   if (!s || !s.heroes || !s.heroes[id] || !s.heroes[prev]) { track("lobby_tap", { target: "hero" }); go(LINK.camp); return; }   // no build yet: the camp sets one up
   BUILD.forEach(k => { if (k in s) s.heroes[prev][k] = s[k]; if (k in s.heroes[id]) s[k] = s.heroes[id][k]; });
@@ -1072,7 +1133,7 @@ function drawFx(now) {
 }
 function loop(now) {
   requestAnimationFrame(loop);
-  if (document.hidden || !daisC || now - last < 80) return;
+  if (document.hidden || !daisC || view !== "tower" || now - last < 80) return;
   last = now; frame++; drawFx(now);
 }
 
@@ -1119,7 +1180,7 @@ function hangTorches(ar) {
   return out;
 }
 function layout() {
-  if (!app.clientWidth || !app.clientHeight) return;                 // a hidden tab has no size yet; the observer calls again
+  if (!app.clientWidth || !app.clientHeight || view !== "tower") return;   // Campaigns hides the stage; the scene is laid out again on the way back                 // a hidden tab has no size yet; the observer calls again
   app.classList.toggle("short", app.clientHeight < 760);
   const ar = app.getBoundingClientRect(), sr = stageUi.getBoundingClientRect();
   AW = app.clientWidth;
@@ -1182,7 +1243,10 @@ document.querySelectorAll("[data-ta]").forEach(el => el.setAttribute("aria-label
 renderMe(); renderTop(); renderStars(); renderFloors(); tickTimer(); setInterval(tickTimer, 30e3); paintSnd();
 buildParty();
 startSession();
-if (new URLSearchParams(location.search).get("tab") === "almanac") openAlm();   // the camp's and the shop's tab bars link here with ?tab=
+{ const q = new URLSearchParams(location.search).get("tab");   // the camp's and the shop's tab bars link here with ?tab=
+  if (q === "campaigns" || q === "game") showView("campaigns");
+  else if (q === "almanac") openAlm();
+  else if (q === "profile") { renderProfile(); openSheet("#meSheet"); } }
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
   new ResizeObserver(() => layout()).observe(app);
   layout();
