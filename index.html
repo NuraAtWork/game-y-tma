@@ -224,9 +224,43 @@ button.nt{border:0;padding:0;background:none;font:inherit;color:inherit;cursor:p
 .entry.unk i{display:grid;place-items:center;width:48px;height:48px;font:700 26px/1 var(--display);font-style:normal;color:var(--plate-edge)}
 .entry.unk span{color:var(--muted)}
 html.tg .nav{height:auto;padding-bottom:calc(var(--tg-safe-area-inset-bottom, 0px) + 8px)}
-/* the launch row keeps Climb alone: errands, farm and the rest live in Campaigns */
-.launch{display:flex;justify-content:center}
-.launch .gowrap{width:min(64%,280px)}
+/* the launch row: Map · Climb · Errands; the map's dot counts places with loot to take */
+.flank .dot{top:6px;right:14px}
+/* the map view: the surroundings at the scene's whole scale, scrolled when the screen is short; pins stand on their places */
+.mapv{flex:1;min-height:0;display:flex;flex-direction:column;background:#0f0b16}
+.mapbar{flex:none;display:flex;align-items:center;gap:10px;padding:4px 12px 6px}
+.mback{width:36px;height:36px;padding:0;border:0;background:var(--plate);box-shadow:inset 0 0 0 2px var(--plate-edge);clip-path:var(--notch);font:700 26px/1 var(--display);color:var(--cream);cursor:pointer}
+.mapbar b{font:700 24px/1 var(--display);color:var(--cream);text-shadow:var(--o2)}
+.mapbar span{margin-left:auto;font:500 13px/1 var(--body);color:var(--muted)}
+.mapscroll{flex:1;min-height:0;overflow:auto;display:flex;justify-content:center;scrollbar-width:none}
+.mapart{position:relative;flex:none;margin:0 auto}
+.mapart > img{display:block;width:100%;height:100%;image-rendering:pixelated}
+.pin{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;border:0;background:none;cursor:pointer}
+.pin .slot{position:relative;display:grid;place-items:center;width:52px;height:52px;background:rgba(14,10,21,.82);box-shadow:inset 0 0 0 2px var(--arcane);clip-path:var(--notch);font:700 30px/1 var(--display);color:var(--gem)}
+.pin .slot img{width:48px;height:48px;image-rendering:pixelated}
+.pin .slot.lock{width:auto;height:26px;padding:0 8px;font:500 12px/1 var(--display);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);box-shadow:inset 0 0 0 2px var(--plate-edge)}
+.pin .bar{width:48px;height:6px;background:#120e1b;box-shadow:0 0 0 2px var(--ink)}
+.pin .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--arcane),var(--gem))}
+.pin .pname{padding:3px 7px;background:rgba(14,10,21,.88);box-shadow:inset 0 0 0 2px var(--plate-edge);clip-path:var(--notch);font:500 13px/1 var(--display);letter-spacing:.05em;text-transform:uppercase;color:var(--cream);white-space:nowrap}
+.pin.full .slot{box-shadow:inset 0 0 0 2px var(--torch);animation:pinglow 1.6s ease-in-out infinite}
+.pin.full .bar i{background:var(--torch)}
+@keyframes pinglow{50%{box-shadow:inset 0 0 0 2px var(--torch), 0 0 12px rgba(226,178,76,.55)}}
+.pin.locked .pname{color:var(--muted)}
+.pin:active{transform:translate(-50%,-50%) translateY(2px)}
+/* the farm sheet: who stands there, what has piled up, collect or recall */
+.fm{gap:8px}
+.fmnote{margin:0;font:500 14px/1.35 var(--body);color:var(--muted)}
+.fmloot{display:flex;flex-wrap:wrap;gap:6px}
+.fmloot .li{display:flex;align-items:center;gap:4px;padding:4px 8px 4px 4px;background:var(--plate-hi);clip-path:var(--notch);font:700 14px/1 var(--body);color:var(--cream)}
+.fmloot .li img{width:32px;height:32px}
+.fmh{gap:10px;justify-content:flex-start}
+.fmh > span:nth-child(2){flex:1;text-align:left}
+.fmface{display:grid;place-items:center;width:40px;height:40px;background:radial-gradient(circle at 50% 35%, #3a2e5a, #120e1b 80%);clip-path:var(--notch)}
+.fmface img{width:24px;height:24px;image-rendering:pixelated;transform:scale(1.5)}
+.fmbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.fmbtns .cmgo{height:48px}
+.fmbtns .cmgo:disabled{opacity:.45;cursor:default}
+.fmrecall{justify-content:center}
 /* every tab carries its label; only the raised one shows it */
 .nt > span{display:none}
 .nt.cur > span{display:block}
@@ -322,7 +356,9 @@ html.tg .nav{height:auto;padding-bottom:calc(var(--tg-safe-area-inset-bottom, 0p
       </div>
 
       <div class="launch hud">
+        <button class="flank" type="button" id="mapGo"><img data-spr="map" alt=""><span data-t="lobby.map"></span><i class="dot num" id="mapDot" hidden></i></button>
         <div class="gowrap"><button class="go" type="button" id="go"><i class="in"></i><b data-t="lobby.climb"></b><small id="goFloor"></small></button></div>
+        <button class="flank" type="button" data-stub="errands"><img data-spr="scroll" alt=""><span data-t="lobby.errands"></span></button>
       </div>
 
       <!-- CAMPAIGNS: the story (the tower's floors), then the other ways to fight; over the scene, the tab bar stays -->
@@ -338,6 +374,12 @@ html.tg .nav{height:auto;padding-bottom:calc(var(--tg-safe-area-inset-bottom, 0p
         <button class="cm" type="button" data-stub="farm"><img data-spr="sack" alt=""><span class="cmb"><b data-t="lobby.farm"></b><span data-t="cm.farm"></span></span><span class="cmtag" data-t="cm.soon"></span></button>
         <button class="cm" type="button" data-stub="trial"><img data-spr="star" alt=""><span class="cmb"><b data-t="lobby.trial"></b><span data-t="cm.trial"></span></span><span class="cmtag" data-t="cm.soon"></span></button>
         <button class="cm" type="button" data-stub="events"><img data-spr="chest" alt=""><span class="cmb"><b data-t="lobby.events"></b><span data-t="cm.events"></span></span><span class="cmtag" data-t="cm.soon"></span></button>
+      </section>
+
+      <!-- MAP: the tower's surroundings (img/world-map.png, PixelLab). A hero on a place farms its loot by the hour, up to 8 h (save.farm) -->
+      <section class="mapv hud" id="mapv" hidden>
+        <div class="mapbar"><button class="mback" type="button" id="mapBack" data-ta="aria.back">&lsaquo;</button><b data-t="lobby.map"></b><span id="mapNote"></span></div>
+        <div class="mapscroll" id="mapScroll"><div class="mapart" id="mapArt"><img src="img/world-map.png" alt=""></div></div>
       </section>
 
       <nav class="nav hud" data-ta="aria.sections">
@@ -370,6 +412,10 @@ html.tg .nav{height:auto;padding-bottom:calc(var(--tg-safe-area-inset-bottom, 0p
           <button class="row" type="button" id="snd" aria-pressed="true"><span data-t="lobby.sound"></span><span class="sw"><i></i></span></button>
         </div>
       </div>
+      <div class="sheet" id="farmSheet" hidden>
+        <button class="scrim" type="button" data-close data-ta="aria.close"></button>
+        <div class="panel fm"><h2 id="fmTitle"></h2><div id="fmBody"></div></div>
+      </div>
       <span class="homebar" aria-hidden="true"></span>
     </div>
   </div>
@@ -398,7 +444,14 @@ const STR = {
   "stub.floor": "Floor {n} is not built yet.",
   "tab.campaigns": "Campaigns", "cm.story": "Story", "cm.sub": "Basement · floor {n} · ★ {s}/45", "cm.soon": "Soon",
   "cm.errands": "Four a day", "cm.farm": "Cleared floors, again", "cm.trial": "One try a week", "cm.events": "For a while only",
-  "lobby.trial": "Weekly trial", "lobby.events": "Dungeons", "lobby.mail": "Mail", "pf.hero": "Hero card", "pf.line": "Lv {n} · lead",
+  "lobby.trial": "Weekly trial",
+  "loc.forest": "Forest", "loc.cave": "Cave", "loc.swamp": "Swamp", "loc.ruins": "Ruins",
+  "map.floor": "Floor {n}", "map.opens": "Opens after floor {n}", "map.send": "Send", "map.yield": "In 8 hours:",
+  "map.none": "No free hero: the lead climbs.", "map.summon": "Summon", "map.collect": "Collect", "map.recall": "Recall",
+  "map.time": "{h}h {m}m / 8h", "map.full": "Full", "map.got": "+{n} items · +{c} coins", "map.busy": "{n} farming",
+  "aria.back": "Back", "aria.pin": "{place}: {state}", "aria.free": "free", "aria.locked": "locked",
+  "item.sticks": "Sticks", "item.rose": "Wild rose", "item.wing": "Bat wing", "item.crystal": "Crystal shard", "item.chitin": "Chitin",
+  "item.gland": "Venom gland", "item.scrap": "Scrap iron", "item.paper": "Paper", "item.silk": "Spider silk", "lobby.events": "Dungeons", "lobby.mail": "Mail", "pf.hero": "Hero card", "pf.line": "Lv {n} · lead",
   "hero.ari": "Ari", "hero.heir": "Corvin",
   "alm.title": "Almanac", "alm.sections": "Almanac sections", "alm.weapons": "Weapons", "alm.creatures": "Creatures", "alm.items": "Items",
   "alm.found": "{n} found", "alm.met": "{n} met", "alm.notFound": "Not found", "alm.notMet": "Not met",
@@ -456,6 +509,18 @@ const bought = (save && save.shop && save.shop.heroes) || {};
 const HEROES = ["ari", ...Object.keys(bought).filter(k => k !== "ari" && LOOK[k] && bought[k] > 0)]
   .map(id => ({ id, name: t("hero." + id), lv: Math.max(1, ((save && save.heroes && save.heroes[id]) || {}).lv | 0), ...LOOK[id] }));
 let lead = save && HEROES.some(h => h.id === save.active) ? save.active : "ari";
+/* the map's places (art px on img/world-map.png), the floor that opens each, coins and loot per hour (CONTRACT keys) */
+const LOCS = [
+  { id: "forest", at: [22, 58],  floor: 1, coins: 10, loot: { sticks: 1, pelt: .25, rose: .13 } },
+  { id: "cave",   at: [101, 46], floor: 3, coins: 12, loot: { stone: .5, wing: .3, crystal: .13 } },
+  { id: "swamp",  at: [34, 148], floor: 6, coins: 14, loot: { chitin: .5, fang: .3, gland: .25 } },
+  { id: "ruins",  at: [100, 124], floor: 9, coins: 20, loot: { scrap: 1, paper: .6, silk: .13 } }
+];
+const FARM_CAP = 8;   // hours of loot a place holds before the hero just waits
+let FARM = (save && save.farm) || {};
+const farmOf = id => Object.keys(FARM).find(k => FARM[k] && FARM[k].hero === id);
+let PARTY = HEROES.filter(h => !farmOf(h.id));   // on the dais: the heroes not out farming
+if (!PARTY.some(h => h.id === lead)) lead = (PARTY[0] || HEROES[0]).id;
 const wallet = { coins: Math.max(0, ((save && save.wallet) || {}).coins | 0), gems: Math.max(0, ((save && save.wallet) || {}).gems | 0) };
 const makeable = Math.max(0, (save && save.makeable) | 0);
 const today = (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`)(new Date());   // the shop's local day
@@ -643,7 +708,16 @@ const ASPR = {
   jacket: mk(["................", ".....SS..SS.....", "...yySSjjSSyY...", "..yyyySjjSyyYY..", ".SyyyyySYyyyYYY.", ".SyyyyytYyyyYYY.", ".Syy.yytYyy.YYY.", ".Syy.yytYyy.YYY.", ".Syy.yytYyy.YYY.", ".Syy.yykYyy.YYY.", ".Syy.wwtYhh.YYY.", ".Syy.yytYyy.YYY.", ".www.yytYyy.hhh.", ".....yytYyy.....", ".....wwtYhh.....", "................"], PA),
   snake: mk(["........GGG.....", ".......GggGGG...", ".......GggxggGG.", ".......GggGGGGG.", ".......GgRRRe...", ".......GgRe.....", ".......GgaaaG...", "........GaaG....", ".......GgaG.....", "......GgaG......", "......GGgaG.....", "..GGGGGGGgaGG...", ".GgggggGGgggGG..", "GggGGGGGGGGGggG.", "GgaaGGGGGGGGaagG", ".GGGaaaaaaaaGG.G"], PA),
   wolf: mk(["................", "....n.n.........", "....nMn........m", "..nMMMMnn.....mM", ".nMxMMMnnnnnnnMn", "nMMMMMMnMMMMMMn.", "qeqeMMMnMMMMMMn.", ".nMMmMnMMMMMMMn.", "...nmMnmMMMMMMn.", "....mmmmmmmmMn..", "....Mn.Mn..Mn.Mn", "....Mn.Mn..Mn.Mn", "....Mn.Mn..Mn.Mn", "....Mn.Mn..Mn.Mn", "...nn.nn..nn.nn.", "................"], PA),
-  rat: mk(["................", "................", "................", "................", "................", "..........mM....", ".........miiM...", ".....mmmmmiiMn..", "...mmMMMMMMMMMn.", "..mMMMMMMMMMxMMn", "..MMMMMMMMMMMMMi", ".nMMMMMMMMMMMnn.", "inMMMMMMMMMnn...", "i.nnnnnnnnnn....", ".i..ii...ii.....", "..ii............"], PA)
+  rat: mk(["................", "................", "................", "................", "................", "..........mM....", ".........miiM...", ".....mmmmmiiMn..", "...mmMMMMMMMMMn.", "..mMMMMMMMMMxMMn", "..MMMMMMMMMMMMMi", ".nMMMMMMMMMMMnn.", "inMMMMMMMMMnn...", "i.nnnnnnnnnn....", ".i..ii...ii.....", "..ii............"], PA),
+  sticks: mk(["...............S", ".hY...........SY", "..wY.........yY.", "...wY.......yY..", "....wY.....yY...", ".....wYsS.yY....", "......wstyY.....", ".....sssSSt.....", ".....SSSttt.Y...", "...y..yStwYw....", "....YyYSt.wY....", "....yY.....wY...", "...yY.......wY..", "..yY.........wY.", ".SY...........wY", "................"], PA),
+  rose: mk(["......rrrr......", "....rrRrrrrr....", "...rRrrRRrrRr...", "...rrRRrrRrRR...", "...RrrrrrRRRR...", "....RRrRRRRR....", ".....RRRRRR.....", "......GgG.......", "......gGR.......", "..ggg.gG........", ".gGGGGgG........", "..GG..gG..ggg...", ".....RgGgGGGG...", "......gG..GG....", "......gGR.......", "......gG........"], PA),
+  wing: mk(["................", "..........e.....", "..........mm....", ".......mmenmm...", "......mnmmnmnm..", ".....mnmnmnmnnm.", "....mnmnnmnmnnnm", "..mmLLmLLmLLmLL.", ".mLLLmLLmLLLmL..", "mLLLmLLLmLLLmL..", "LLLmLLLLmLLLm...", "LLLmLLLLmL..Lm..", "..mL..LmL....m..", ".......m........", ".......m........", "................"], PA),
+  crystal: mk(["..e.....f.......", ".eee...eff......", "..e...effFF.....", "......eeffFb....", ".....eeffFFb....", ".....efefFFb....", ".....fffeFFb....", ".....fffeffb....", ".....ffffeFb....", "..f..ffffFFb....", "..ef.ffffFFb....", "..eff.ffFFb.....", "...fF.ffFFb.....", "...fFb.fFF......", "....FF..F.......", "................"], PA),
+  chitin: mk(["................", "................", ".....JJJJJJ.....", "...JeeeJJJJJJ...", "..JeeeJJJJJJJJ..", ".JjjjjjjjjjjjjJ.", ".JJaaJJJJJJJJJJ.", ".JJJJJJJJJJJJJJ.", ".JjjjjjjjjjjjjJ.", "..JJJJJJJJJJjJ..", "..JJJJJJJJJJJj..", "..jjjjjjjjjjjj..", ".....JJJJJJ.....", "................", "................", "................"], PA),
+  gland: mk([".......G........", "........g.......", "........G.......", "......gggg......", "....gggggggg....", "...ggeegggggg...", "...ggegggGGGg...", "..ggVgggggGGGg..", "..ggggggggGGGg..", "..gggggggggGGG..", "...ggggggggGGG..", "...gggggggGGG...", "....gggggGGG....", "......GGGG......", ".......g........", ".......G........"], PA),
+  scrap: mk(["................", "................", "............e.e.", "...........emmMn", "..........emmtMn", ".........emmmMn.", "........emmtHMn.", ".......emmmmMn..", ".eeeeeemmmmMMn..", ".mmmmmmmmmMMn...", "emmtmmmmmMMn....", ".mmHtmmmmMn.....", ".MMMMMMtMMn.....", ".nnnnnnnnn......", "................", "................"], PA),
+  paper: mk(["................", "..eeeeeeeem.....", "..eeeeeeeemm....", "..eeMMMMMemmm...", "..eeeeeeeMMMMm..", "..eeeeeeeeeeem..", "..eeMMMMMMMMem..", "..eeeeeeeeeeem..", "..eeMMMMMMMeem..", "..eeeeeeeeeeem..", "..eeMMMMMMMMem..", "..eeeeeeeeeeem..", "..eeMMMMMeeeem..", "..eeeeeeeeeeem..", "..mmmmmmmmmmmm..", "................"], PA),
+  silk: mk([".......m........", ".......m........", "......mem.......", "......eeM.......", ".....eeemM......", ".....mmeeM......", "....eeemmmM.....", "....eeeeemM.....", "....mmeeemmM....", "....eemmeemM....", "....eeeemmmM....", "....emeeeemM....", ".....emmeemM....", ".....eeemmM.....", "......eemM......", "........m......."], PA)
 };
 
 /* ================= HUD: all from the save ================= */
@@ -664,6 +738,7 @@ function renderTop() {
   $("#gift .dot").hidden = !giftNew; $("#gift").setAttribute("aria-label", t(giftNew ? "aria.giftNew" : "aria.gift"));
   $("#campDot").textContent = makeable; $("#campDot").hidden = !makeable;
   $("#campTab").setAttribute("aria-label", makeable ? t("aria.campMake", { n: makeable }) : t("tab.camp"));
+  renderMapDot();
 }
 function renderStars() {
   const n = starsOf(NEXT);
@@ -703,7 +778,7 @@ function closeSheet() {
   sheetOpen.hidden = true; sheetOpen = null;
   syncBack();
 }
-const syncBack = () => { if (window.GY) window.GY.back(sheetOpen ? closeSheet : view === "campaigns" ? () => showView("tower") : null); };
+const syncBack = () => { if (window.GY) window.GY.back(sheetOpen ? closeSheet : view !== "tower" ? () => showView("tower") : null); };
 function renderProfile() {
   const h = heroOf(lead);
   $("#pfFace").src = h.face; $("#pfName").textContent = h.name; $("#pfLine").textContent = t("pf.line", { n: h.lv });
@@ -712,14 +787,105 @@ function renderProfile() {
 /* the two views of this page: the tower scene and Campaigns over it; the other tabs are pages of their own */
 let view = "tower";
 function showView(v) {
-  if (v === view) { if (v === "campaigns") $("#camps").scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); return; }
+  if (v === view) { if (v !== "tower") $(v === "map" ? "#mapScroll" : "#camps").scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); return; }
   view = v;
-  const camp = v === "campaigns";
-  $("#camps").hidden = !camp; party.hidden = camp;
-  document.querySelectorAll(".title, .stage-ui, .launch").forEach(el => { el.hidden = camp; });
-  document.querySelectorAll(".nt[data-view]").forEach(b => { const on = b.dataset.view === v; b.classList.toggle("cur", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-  if (camp) { renderCamps(); track("lobby_tap", { target: "tab:campaigns" }); } else layout();
+  const over = v !== "tower", tab = v === "map" ? "tower" : v;   // the map hangs off the tower: Tower stays raised
+  $("#camps").hidden = v !== "campaigns"; $("#mapv").hidden = v !== "map"; party.hidden = over;
+  document.querySelectorAll(".title, .stage-ui, .launch").forEach(el => { el.hidden = over; });
+  document.querySelectorAll(".nt[data-view]").forEach(b => { const on = b.dataset.view === tab; b.classList.toggle("cur", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  if (v === "campaigns") { renderCamps(); track("lobby_tap", { target: "tab:campaigns" }); }
+  else if (v === "map") { renderMap(); track("lobby_tap", { target: "map" }); }
+  else layout();
   syncBack();
+}
+
+/* ================= the map: places, heroes on them, loot by the hour ================= */
+const hoursAt = spot => Math.max(0, Math.min(FARM_CAP, Math.floor((Date.now() - spot.since) / 36e5)));
+function lootOf(L, h) {   // whole items per hour; a rarer one comes once a full stay
+  const items = {}; for (const k in L.loot) { const n = Math.floor(L.loot[k] * h); if (n) items[k] = n; }
+  return { items, coins: L.coins * h };
+}
+const lootHTML = got => Object.entries(got.items).map(([k, n]) => `<span class="li"><img src="${aURL(k)}" alt="${t("item." + k)}">×${n}</span>`).join("")
+  + (got.coins ? `<span class="li"><img src="${sprURL("coin")}" alt="">${got.coins}</span>` : "");
+function timeText(spot) {
+  const ms = Date.now() - spot.since;
+  if (ms >= FARM_CAP * 36e5) return t("map.full");
+  const m = Math.floor(ms / 6e4); return t("map.time", { h: Math.floor(m / 60), m: m % 60 });
+}
+function renderMap() {
+  const S = Math.max(2, Math.round(app.clientWidth / 130)), art = $("#mapArt");
+  art.style.width = 128 * S + "px"; art.style.height = 192 * S + "px";
+  art.querySelectorAll(".pin").forEach(p => p.remove());
+  LOCS.forEach(L => {
+    const spot = FARM[L.id], open = DONE >= L.floor, full = spot && hoursAt(spot) >= FARM_CAP;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "pin" + (open ? "" : " locked") + (full ? " full" : ""); b.dataset.loc = L.id;
+    b.style.left = L.at[0] * S + "px"; b.style.top = L.at[1] * S + "px";
+    const slot = !open ? `<span class="slot lock">${t("map.floor", { n: L.floor })}</span>`
+      : spot ? `<span class="slot"><img src="${heroOf(spot.hero).face}" alt=""></span><span class="bar"><i style="width:${Math.min(100, (Date.now() - spot.since) / (FARM_CAP * 36e3))}%"></i></span>`
+      : `<span class="slot">+</span>`;
+    b.innerHTML = slot + `<span class="pname">${t("loc." + L.id)}</span>`;
+    b.setAttribute("aria-label", t("aria.pin", { place: t("loc." + L.id), state: !open ? t("aria.locked") : spot ? `${heroOf(spot.hero).name}, ${timeText(spot)}` : t("aria.free") }));
+    art.appendChild(b);
+  });
+  const n = Object.keys(FARM).length;
+  $("#mapNote").textContent = n ? t("map.busy", { n }) : "";
+}
+function renderMapDot() {   // places with at least an hour of loot waiting
+  const n = Object.values(FARM).filter(sp => sp && hoursAt(sp) >= 1).length;
+  $("#mapDot").textContent = n; $("#mapDot").hidden = !n;
+}
+function writeSave(fn) {   // change the save on disk and in memory; other screens' fields stay as they are (CONTRACT)
+  const sv = validSave(readJSON("gamey.save", null)); if (!sv) return false;
+  fn(sv);
+  try { localStorage.setItem("gamey.save", JSON.stringify(sv)); } catch (e) { return false; }
+  save = sv; return true;
+}
+function refreshFarm() {
+  FARM = (save && save.farm) || {};
+  PARTY = HEROES.filter(h => !farmOf(h.id));
+  if (!PARTY.some(h => h.id === lead)) lead = (PARTY[0] || HEROES[0]).id;
+  wallet.coins = Math.max(0, ((save && save.wallet) || {}).coins | 0);
+  buildParty(); placeParty(); renderMe(); renderTop();
+  if (view === "map") renderMap();
+}
+function openSpot(loc) {
+  const L = LOCS.find(l => l.id === loc), spot = FARM[loc];
+  if (DONE < L.floor) { toast(t("map.opens", { n: L.floor })); return; }
+  $("#fmTitle").textContent = t("loc." + loc); $("#fmTitle").dataset.loc = loc;
+  if (!spot) {
+    const free = PARTY.filter(h => h.id !== lead);   // the lead climbs; everyone else may go
+    $("#fmBody").innerHTML = `<p class="fmnote">${t("map.yield")}</p><div class="fmloot">${lootHTML(lootOf(L, FARM_CAP))}</div>`
+      + (free.length ? free.map(h => `<button class="row fmh" type="button" data-send="${h.id}"><span class="fmface"><img src="${h.face}" alt=""></span><span>${h.name} · ${t("lobby.lv", { n: h.lv })}</span><span class="cmtag">${t("map.send")}</span></button>`).join("")
+        : `<p class="fmnote">${t("map.none")}</p><button class="cmgo" type="button" data-summon>${t("map.summon")}</button>`);
+  } else {
+    const h = hoursAt(spot), hero = heroOf(spot.hero);
+    $("#fmBody").innerHTML = `<div class="row fmh"><span class="fmface"><img src="${hero.face}" alt=""></span><span>${hero.name}</span><span class="cmtag">${timeText(spot)}</span></div>
+      ${h ? "" : `<p class="fmnote">${t("map.yield")}</p>`}<div class="fmloot">${lootHTML(lootOf(L, h || FARM_CAP))}</div>
+      <div class="fmbtns"><button class="cmgo" type="button" data-collect="${loc}"${h ? "" : " disabled"}>${t("map.collect")}</button><button class="row fmrecall" type="button" data-recall="${loc}">${t("map.recall")}</button></div>`;
+  }
+  openSheet("#farmSheet");
+}
+function sendHero(loc, id) {
+  if (id === lead || farmOf(id)) return;
+  if (!writeSave(sv => { sv.farm = sv.farm || {}; sv.farm[loc] = { hero: id, since: Date.now() }; })) return;
+  track("farm_send", { loc, hero: id });
+  closeSheet(); refreshFarm();
+}
+function collect(loc, recall) {
+  const L = LOCS.find(l => l.id === loc), spot = FARM[loc]; if (!spot) return;
+  const h = hoursAt(spot), got = lootOf(L, h);
+  if (!writeSave(sv => {
+    sv.bag = sv.bag || [];
+    for (const k in got.items) { const e = sv.bag.find(x => x && x.key === k); if (e) e.n = (e.n | 0) + got.items[k]; else sv.bag.push({ key: k, n: got.items[k] }); }
+    sv.wallet = sv.wallet || {}; sv.wallet.coins = (sv.wallet.coins | 0) + got.coins;
+    if (recall) delete sv.farm[loc];
+    else sv.farm[loc].since = h >= FARM_CAP ? Date.now() : sv.farm[loc].since + h * 36e5;   // a full place starts over; otherwise the started hour keeps counting
+  })) return;
+  for (const k in got.items) found.add(k);
+  track("farm_collect", { loc, hours: h, recall: !!recall });
+  if (h) toast(t("map.got", { n: Object.values(got.items).reduce((a, b) => a + b, 0), c: got.coins }));
+  closeSheet(); refreshFarm();
 }
 function renderCamps() {
   let sum = 0; for (let f = 1; f <= 15; f++) sum += starsOf(f);
@@ -743,6 +909,17 @@ $("#me").addEventListener("click", () => { track("lobby_tap", { target: "profile
 $("#pfHero").addEventListener("click", () => { track("lobby_tap", { target: "hero" }); go(LINK.camp + "?hero=" + lead); });
 $("#pfAlm").addEventListener("click", () => openAlm());
 $("#cmGo").addEventListener("click", () => climb(NEXT));
+$("#mapGo").addEventListener("click", () => showView("map"));
+$("#mapBack").addEventListener("click", () => showView("tower"));
+$("#mapArt").addEventListener("click", e => { const p = e.target.closest(".pin"); if (p) openSpot(p.dataset.loc); });
+$("#fmBody").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.send) sendHero(sheetOpen && $("#fmTitle").dataset.loc, b.dataset.send);
+  else if (b.dataset.collect) collect(b.dataset.collect, false);
+  else if (b.dataset.recall) collect(b.dataset.recall, true);
+  else if ("summon" in b.dataset) toShop("", "farm");
+});
+setInterval(() => { renderMapDot(); if (view === "map") renderMap(); }, 30e3);   // the bars and the dot move on
 document.querySelectorAll(".nt[data-view]").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
 $("#go").addEventListener("click", () => climb(NEXT));
 $("#gift").addEventListener("click", () => toShop("?daily", "gift"));
@@ -799,13 +976,13 @@ document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click"
 const slotEl = {};
 function buildParty() {
   party.innerHTML = ""; for (const k in slotEl) delete slotEl[k];
-  HEROES.forEach(h => {
+  PARTY.forEach(h => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "hs"; b.innerHTML = `<img src="${h.skin}" alt="">`;
     b.addEventListener("click", () => pick(h.id));
     party.appendChild(b); slotEl[h.id] = b;
   });
-  if (HEROES.length < 3) {
+  if (PARTY.length < 3) {
     const a = document.createElement("button");
     a.type = "button"; a.className = "hs empty"; a.setAttribute("aria-label", t("aria.empty"));
     a.innerHTML = `<span class="ghost">+</span>`;
@@ -1139,7 +1316,7 @@ function loop(now) {
 
 /* ================= layout: pick a whole scale, put the floor right above the launch row ================= */
 function placeParty() {
-  const order = [lead, ...HEROES.map(h => h.id).filter(id => id !== lead)];
+  const order = [lead, ...PARTY.map(h => h.id).filter(id => id !== lead)];
   const pos = [{ x: .5, dy: 3, k: S }, { x: .2, dy: -5, k: S - 1 }, { x: .8, dy: -5, k: S - 1 }];
   feet = [];
   order.forEach((id, i) => {
@@ -1180,6 +1357,7 @@ function hangTorches(ar) {
   return out;
 }
 function layout() {
+  if (view === "map") renderMap();
   if (!app.clientWidth || !app.clientHeight || view !== "tower") return;   // Campaigns hides the stage; the scene is laid out again on the way back                 // a hidden tab has no size yet; the observer calls again
   app.classList.toggle("short", app.clientHeight < 760);
   const ar = app.getBoundingClientRect(), sr = stageUi.getBoundingClientRect();
@@ -1213,6 +1391,7 @@ document.querySelectorAll("[data-dev]").forEach(b => b.addEventListener("click",
     if (d === "clear") { ["gamey.save", "gamey.once", "gamey.tab"].forEach(k => localStorage.removeItem(k)); sessionStorage.removeItem("gamey.sid"); }
     if (d === "demo") localStorage.setItem("gamey.save", JSON.stringify(DEMO_SAVE));
     if (d === "vet") localStorage.setItem("gamey.save", JSON.stringify(VET_SAVE));
+    if (d === "farm8") { const sv = readJSON("gamey.save", null); if (sv && sv.farm) { for (const k in sv.farm) sv.farm[k].since -= FARM_CAP * 36e5; localStorage.setItem("gamey.save", JSON.stringify(sv)); } }
   } catch (e) {}
   location.reload();
 }));
@@ -1257,6 +1436,7 @@ startSession();
 { const q = new URLSearchParams(location.search).get("tab");   // the camp's and the shop's tab bars link here with ?tab=
   if (q === "campaigns" || q === "game") showView("campaigns");
   else if (q === "almanac") openAlm();
+  else if (q === "map") showView("map");
   else if (q === "profile") { renderProfile(); openSheet("#meSheet"); } }
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
   new ResizeObserver(() => layout()).observe(app);
