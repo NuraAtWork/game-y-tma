@@ -769,8 +769,12 @@ function drawHeavy(lift) {
   px("#9d742c", 154, y + 14, 4, 4); px("#2a1d10", 155, y + 15, 2, 2); px("#9d742c", 163, y + 14, 4, 4); px("#2a1d10", 164, y + 15, 2, 2);
   g.restore();
 }
+// the chest is PixelLab art (img/chest-shut.png, img/chest-open.png), stood on the code chest's spot; until both load the code draws it
+let chestArt = null;
+{ const a = new Image(), b = new Image(); let n = 0; const ok = () => { if (++n === 2) chestArt = { shut: a, open: b }; }; a.onload = ok; b.onload = ok; a.src = "img/chest-shut.png"; b.src = "img/chest-open.png"; }
 function drawChest(x, y, open) {
   g.drawImage(SHADOWS.item, x + 7, y + 19);
+  if (chestArt) { const im = open ? chestArt.open : chestArt.shut; g.drawImage(im, x + 14 - (im.width >> 1), y + 22 - im.height); return; }
   const band = (top, h) => { for (const bx of [x + 4, x + 22]) { px("#5d6168", bx, top, 2, h); px("#8a8f96", bx, top, 1, h); } };
   if (open) {
     px(OUT, x + 1, y - 5, 26, 1); px(OUT, x, y - 4, 28, 26);

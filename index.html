@@ -1234,6 +1234,17 @@ loadArt(ICON_ART.src, im => {
   Object.assign(urls, next);
   document.querySelectorAll("img[data-spr]").forEach(i => { if (next[i.dataset.spr]) i.src = next[i.dataset.spr]; });
 });
+/* the header icons redrawn the same way (img/hud-icons-2.png, 02.12): gift, coin, gem, star, sword; the map is left out, the lobby has none.
+   The empty star is the new star darkened, so a floor's three stars still match */
+loadArt("img/hud-icons-2.png", im => {
+  const order = ["map", "gift", "coin", "gem", "star", "sword"], next = {};
+  const cut = k => { const c = cnv(16, 16); c.getContext("2d").drawImage(im, order.indexOf(k) * 16, 0, 16, 16, 0, 0, 16, 16); return c; };
+  ["gift", "coin", "gem", "star", "sword"].forEach(k => { next[k] = cut(k).toDataURL(); });   // throws on file://
+  { const c = cut("star"), g = c.getContext("2d"); g.globalCompositeOperation = "source-atop"; g.fillStyle = "rgba(30,22,52,.78)"; g.fillRect(0, 0, 16, 16); next.starE = c.toDataURL(); }
+  Object.assign(urls, next);
+  document.querySelectorAll("img[data-spr]").forEach(i => { if (next[i.dataset.spr]) i.src = next[i.dataset.spr]; });
+  renderStars(); renderFloors();
+});
 loadArt(BOSS_ART.src, im => { BOSS = bossFromSprite(im); });
 loadArt(BG_ART.src, im => { ART_BG = im; });
 loadArt(BG_ART.torch.src, im => { TORCH = torchFromArt(im); });
