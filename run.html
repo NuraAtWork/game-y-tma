@@ -413,20 +413,48 @@ const P = { h:"#5c3a26", s:"#d9ad86", b:"#3f6f7a", l:"#241f28", w:"#6e4426", y:"
   q:"#120e14", H:"#7a4e33", S:"#b8865f", Y:"#7d5228", L:"#3a3340",
   i:"#c98a8a", j:"#3d2f1c", J:"#6e5530", a:"#8c7a3a", A:"#5c4f22" };
 const ITEM = {
-  dagger:  mk(["................", "................", "................", "...........MM...", "..........mMn...", "........M.M.....", ".......MmMn.....", ".....kMMMnn.....",
-               ".....AaMn.......", "......Aan.......", ".....hjAa.......", "....Jj..........", "...aJ...........", "...A............", "................", "................"], P),
-  sharp:   mk(["................", "................", ".............m..", "...........em...", "..........emM...", "........eemM....", ".......eemM.....", ".....ueemMn.....",
-               ".....akmMn......", "......akn.......", ".....Hjak.......", "....hh..........", "..ukj...........", "...a............", "................", "................"], P),
-  viper:   mk(["..............me", ".............mgG", "............mgG.", "...........mgG..", "..........mGG...", "...G.....mgG....", "....k...mGG.....", "....yk.mgG......",
-               ".....yx.........", "......yk........", ".....w.yk.......", "....hh..yk......", "...ww.....G.....", "..kh............", ".kky............", "..y............."], P),
-  stone:   mk(["................", "................", "................", "................", ".....mmmmmmmmm..", "...mmeeemmmmmmMn", "..mmmmmmmmmMmMMn", ".MmmmmmmmmmmMMnn",
-               ".MMMMMMMMMMMMnnL", ".MMnMMMMMMnMMnnL", ".nMMMMMMMMMMnnL.", ".nnMMMMnMMMnnLL.", "..nnnnnnnnnnLL..", "................", "................", "................"], P),
-  fang:    mk([".....tttt.......", "....tSSSSt......", "....tttttt......", ".....eeeeem.....", ".....eeeeem.....", "......eeeem.....", "......eeeem.....", ".......eeem.....",
-               ".......eeem.....", "........eem.....", "........eem.....", ".........em.....", ".........em.....", "..........m.....", "..........g.....", "................"], P),
-  pelt:    mk(["................", ".mm..........Mn.", ".mMM...mm...MMn.", "..mMMmmMMMnMMn..", "...mMMMMMMMMMn..", "...mMmmMMMMMMn..", "..mMMMMmMMMMMMn.", "..mMMMMMMMMMnMn.",
-               "..mMmmMMMMMMMMn.", "...mMMmMMMMnMn..", "...mMMMMMMMMMn..", "..mMMMMMMMMnMMn.", ".mMMn.nMMMn.nMn.", ".mMn...nMn...nn.", "........Mn......", ".........m......"], P),
-  lockbox: mk(["................", "................", "................", "................", "..hHHHHHHHHHHh..", "..HyyyyyyyyyyH..", "..nYYYYYYYYYYn..", "..nwwwwmmwwwwn..",
-               "..nwywmwwmwywn..", "..nwywMMMMwywn..", "..nwywMmmMwywn..", "..nwywMddMwywn..", "..nwywMMMMwywn..", "..nwwwwwwwwwwn..", "..nnnnnnnnnnnn..", "................"], P)
+  dagger:  mk([
+      "................", "...........aa...", "..........bccd..", ".........acebf..",
+      "........acgbh...", ".......deebd....", "...ijdbegdh.....", "...klbggdbf.....",
+      "....klgbdff.....", "....mkjdf.......", "...mimkjln......", "..nikookkn......",
+      ".nijm...........", ".njnn...........", "..mm............", "................"
+    ], { a:"#384c86", b:"#515673", c:"#f6f6f8", d:"#444763", e:"#a7aecb", f:"#252538", g:"#84869d", h:"#383649", i:"#985310", j:"#ad6e0e", k:"#733a0f", l:"#de9a19", m:"#371609", n:"#56230a", o:"#141017" }),
+  sharp:   mk([
+      "................", "............abc.", "...........adae.", ".........aadae..",
+      "........addae...", ".......abdbeb...", "....fgaddach....", "....ffadach.....",
+      "....ifjach......", ".....gkfh.......", "....lmmffk......", "...limniik......",
+      ".kkfm...........", ".ifkm...........", "..ll............", "................"
+    ], { a:"#8694c4", b:"#a7aecb", c:"#58689f", d:"#f6f6f8", e:"#384c86", f:"#de9a19", g:"#d47e16", h:"#20346e", i:"#985310", j:"#fde159", k:"#ad6e0e", l:"#733a0f", m:"#371609", n:"#141017" }),
+  viper:   mk([
+      "..............aa", "............bbcd", "...........bceba", "..........bebaff",
+      "...b.....bebaff.", "..ghi...bebaff..", "..gjkj.bebaff...", "...ljkaebaf.....",
+      "....ghkdaf......", ".....mnnl.......", "....opomni......", "...qlorljni.....",
+      "..qmos..gmni....", ".joos....qqt....", "jkhs............", "qhil............"
+    ], { a:"#074d17", b:"#106d26", c:"#25aa49", d:"#7a7b44", e:"#59d174", f:"#042d0a", g:"#64570a", h:"#de9a19", i:"#ad6e0e", j:"#d47e16", k:"#fde159", l:"#985310", m:"#bf552e", n:"#fbc43b", o:"#56230a", p:"#a41b22", q:"#733a0f", r:"#141017", s:"#371609", t:"#95846c" }),
+  stone:   mk([
+      "................", "................", "................", "....abbbaaaaac..",
+      "...bdeeeeeffgfh.", "..bdgddgffffigjk", ".adggfffffligmjk", "cfeegggggggejnak",
+      "olmmmmmmmmmmjbbk", "olmnmmmmmjjmmbbk", "hpmmmmmmmmmmbbhk", "onnmmmjnmmjnnok.",
+      ".hnbnnnnnnnnhk..", "..kkhhhhhhkkhk..", "................", "................"
+    ], { a:"#404558", b:"#484f63", c:"#373b4d", d:"#fafafa", e:"#ededed", f:"#bfc7d4", g:"#d2d9e2", h:"#242531", i:"#95a2b7", j:"#656f85", k:"#1d1b25", l:"#a8b2c3", m:"#788198", n:"#545c72", o:"#2f3041", p:"#8791a7" }),
+  fang:    mk([
+      "....abbbc.......", "....bbbbcd......", "....ccccee......", "....fffaaag.....",
+      ".....fffaag.....", "......ffaag.....", "......fffag.....", "......affag.....",
+      ".......ffag.....", ".......afag.....", "........aag.....", ".........ag.....",
+      ".........ag.....", "..........g.....", "..........h.....", "................"
+    ], { a:"#dfd6ca", b:"#c89768", c:"#ac7447", d:"#7b4829", e:"#a0673d", f:"#f6f1e7", g:"#beac9c", h:"#668337" }),
+  pelt:    mk([
+      ".ab..........bbc", ".bba...ad...beec", ".febb..ad...bebc", "..fgabbeabhbgbc.",
+      "...fggiiigdgajj.", "...bgklgegggafj.", "..aeigglgggeeafj", "..bggegggeeebeac",
+      "..hdmlggeeeeeanj", "...beimgeeeaenc.", "...hieeeeeeagbc.", "..bodnaeeeacaehc",
+      ".bgac.ndeaj.jbdj", ".acc...ndn...jcc", "........bj......", "........jb......"
+    ], { a:"#535469", b:"#484759", c:"#0d0a18", d:"#5f5e75", e:"#727489", f:"#392e43", g:"#8a8ba2", h:"#43394f", i:"#9e9eb1", j:"#13101e", k:"#fcfbf9", l:"#e0e2e6", m:"#d7cec7", n:"#1d1929", o:"#b3b2bf" }),
+  lockbox: mk([
+      "................", "................", "................", "................",
+      "..abbbccbccccd..", "..efggggggggfa..", "..hiiiiiiiiibj..", "..hcccckkdcccj..",
+      "..hbfclibmcfcj..", "..hbfennnodfcj..", "..hbfcnlloafcj..", "..hbfcoppoafcj..",
+      "..hbqdrnoodqcj..", "..hbccccccccch..", "..jjhhhhhhhhhh..", "................"
+    ], { a:"#43240b", b:"#744116", c:"#643410", d:"#4e2a0d", e:"#53240d", f:"#b26923", g:"#d3842b", h:"#3b1c09", i:"#864c19", j:"#331909", k:"#d7cec7", l:"#e0e2e6", m:"#b3b2bf", n:"#9e9eb1", o:"#8a8ba2", p:"#0d0a18", q:"#9e561c", r:"#727489" })
 };
 const ICON_URL = Object.fromEntries(Object.entries(ITEM).map(([k, c]) => [k, c.toDataURL()]));
 // no descriptions: what fuses into what is for the player to find out

@@ -697,27 +697,132 @@ const PA = { h:"#5c3a26", s:"#d9ad86", b:"#3f6f7a", l:"#241f28", w:"#6e4426", y:
   V:"#c9bdf2", u:"#f3d36b", q:"#120e14", H:"#7a4e33", S:"#b8865f", Y:"#7d5228", L:"#3a3340", i:"#c98a8a",
   j:"#3d2f1c", J:"#6e5530", a:"#8c7a3a", A:"#5c4f22" };
 const ASPR = {
-  dagger: mk(["................", "................", "................", "...........MM...", "..........mMn...", "........M.M.....", ".......MmMn.....", ".....kMMMnn.....", ".....AaMn.......", "......Aan.......", ".....hjAa.......", "....Jj..........", "...aJ...........", "...A............", "................", "................"], PA),
-  sharp: mk(["................", "................", ".............m..", "...........em...", "..........emM...", "........eemM....", ".......eemM.....", ".....ueemMn.....", ".....akmMn......", "......akn.......", ".....Hjak.......", "....hh..........", "..ukj...........", "...a............", "................", "................"], PA),
-  viper: mk(["..............me", ".............mgG", "............mgG.", "...........mgG..", "..........mGG...", "...G.....mgG....", "....k...mGG.....", "....yk.mgG......", ".....yx.........", "......yk........", ".....w.yk.......", "....hh..yk......", "...ww.....G.....", "..kh............", ".kky............", "..y............."], PA),
-  stone: mk(["................", "................", "................", "................", ".....mmmmmmmmm..", "...mmeeemmmmmmMn", "..mmmmmmmmmMmMMn", ".MmmmmmmmmmmMMnn", ".MMMMMMMMMMMMnnL", ".MMnMMMMMMnMMnnL", ".nMMMMMMMMMMnnL.", ".nnMMMMnMMMnnLL.", "..nnnnnnnnnnLL..", "................", "................", "................"], PA),
-  fang: mk([".....tttt.......", "....tSSSSt......", "....tttttt......", ".....eeeeem.....", ".....eeeeem.....", "......eeeem.....", "......eeeem.....", ".......eeem.....", ".......eeem.....", "........eem.....", "........eem.....", ".........em.....", ".........em.....", "..........m.....", "..........g.....", "................"], PA),
-  pelt: mk(["................", ".mm..........Mn.", ".mMM...mm...MMn.", "..mMMmmMMMnMMn..", "...mMMMMMMMMMn..", "...mMmmMMMMMMn..", "..mMMMMmMMMMMMn.", "..mMMMMMMMMMnMn.", "..mMmmMMMMMMMMn.", "...mMMmMMMMnMn..", "...mMMMMMMMMMn..", "..mMMMMMMMMnMMn.", ".mMMn.nMMMn.nMn.", ".mMn...nMn...nn.", "........Mn......", ".........m......"], PA),
-  lockbox: mk(["................", "................", "................", "................", "..hHHHHHHHHHHh..", "..HyyyyyyyyyyH..", "..nYYYYYYYYYYn..", "..nwwwwmmwwwwn..", "..nwywmwwmwywn..", "..nwywMMMMwywn..", "..nwywMmmMwywn..", "..nwywMddMwywn..", "..nwywMMMMwywn..", "..nwwwwwwwwwwn..", "..nnnnnnnnnnnn..", "................"], PA),
-  tail: mk(["................", "............ii..", "..............ip", ".............ii.", "...........iiip.", "..........ii....", ".........ii.....", ".........ii.....", "..........ii....", "..........iip...", ".........ii.....", ".......iii......", "...nMnni........", "..nMnnn.........", "...nnn..........", "................"], PA),
-  jacket: mk(["................", ".....SS..SS.....", "...yySSjjSSyY...", "..yyyySjjSyyYY..", ".SyyyyySYyyyYYY.", ".SyyyyytYyyyYYY.", ".Syy.yytYyy.YYY.", ".Syy.yytYyy.YYY.", ".Syy.yytYyy.YYY.", ".Syy.yykYyy.YYY.", ".Syy.wwtYhh.YYY.", ".Syy.yytYyy.YYY.", ".www.yytYyy.hhh.", ".....yytYyy.....", ".....wwtYhh.....", "................"], PA),
-  snake: mk(["........GGG.....", ".......GggGGG...", ".......GggxggGG.", ".......GggGGGGG.", ".......GgRRRe...", ".......GgRe.....", ".......GgaaaG...", "........GaaG....", ".......GgaG.....", "......GgaG......", "......GGgaG.....", "..GGGGGGGgaGG...", ".GgggggGGgggGG..", "GggGGGGGGGGGggG.", "GgaaGGGGGGGGaagG", ".GGGaaaaaaaaGG.G"], PA),
-  wolf: mk(["................", "....n.n.........", "....nMn........m", "..nMMMMnn.....mM", ".nMxMMMnnnnnnnMn", "nMMMMMMnMMMMMMn.", "qeqeMMMnMMMMMMn.", ".nMMmMnMMMMMMMn.", "...nmMnmMMMMMMn.", "....mmmmmmmmMn..", "....Mn.Mn..Mn.Mn", "....Mn.Mn..Mn.Mn", "....Mn.Mn..Mn.Mn", "....Mn.Mn..Mn.Mn", "...nn.nn..nn.nn.", "................"], PA),
-  rat: mk(["................", "................", "................", "................", "................", "..........mM....", ".........miiM...", ".....mmmmmiiMn..", "...mmMMMMMMMMMn.", "..mMMMMMMMMMxMMn", "..MMMMMMMMMMMMMi", ".nMMMMMMMMMMMnn.", "inMMMMMMMMMnn...", "i.nnnnnnnnnn....", ".i..ii...ii.....", "..ii............"], PA),
-  sticks: mk(["...............S", ".hY...........SY", "..wY.........yY.", "...wY.......yY..", "....wY.....yY...", ".....wYsS.yY....", "......wstyY.....", ".....sssSSt.....", ".....SSSttt.Y...", "...y..yStwYw....", "....YyYSt.wY....", "....yY.....wY...", "...yY.......wY..", "..yY.........wY.", ".SY...........wY", "................"], PA),
-  rose: mk(["......rrrr......", "....rrRrrrrr....", "...rRrrRRrrRr...", "...rrRRrrRrRR...", "...RrrrrrRRRR...", "....RRrRRRRR....", ".....RRRRRR.....", "......GgG.......", "......gGR.......", "..ggg.gG........", ".gGGGGgG........", "..GG..gG..ggg...", ".....RgGgGGGG...", "......gG..GG....", "......gGR.......", "......gG........"], PA),
-  wing: mk(["................", "..........e.....", "..........mm....", ".......mmenmm...", "......mnmmnmnm..", ".....mnmnmnmnnm.", "....mnmnnmnmnnnm", "..mmLLmLLmLLmLL.", ".mLLLmLLmLLLmL..", "mLLLmLLLmLLLmL..", "LLLmLLLLmLLLm...", "LLLmLLLLmL..Lm..", "..mL..LmL....m..", ".......m........", ".......m........", "................"], PA),
-  crystal: mk(["..e.....f.......", ".eee...eff......", "..e...effFF.....", "......eeffFb....", ".....eeffFFb....", ".....efefFFb....", ".....fffeFFb....", ".....fffeffb....", ".....ffffeFb....", "..f..ffffFFb....", "..ef.ffffFFb....", "..eff.ffFFb.....", "...fF.ffFFb.....", "...fFb.fFF......", "....FF..F.......", "................"], PA),
-  chitin: mk(["................", "................", ".....JJJJJJ.....", "...JeeeJJJJJJ...", "..JeeeJJJJJJJJ..", ".JjjjjjjjjjjjjJ.", ".JJaaJJJJJJJJJJ.", ".JJJJJJJJJJJJJJ.", ".JjjjjjjjjjjjjJ.", "..JJJJJJJJJJjJ..", "..JJJJJJJJJJJj..", "..jjjjjjjjjjjj..", ".....JJJJJJ.....", "................", "................", "................"], PA),
-  gland: mk([".......G........", "........g.......", "........G.......", "......gggg......", "....gggggggg....", "...ggeegggggg...", "...ggegggGGGg...", "..ggVgggggGGGg..", "..ggggggggGGGg..", "..gggggggggGGG..", "...ggggggggGGG..", "...gggggggGGG...", "....gggggGGG....", "......GGGG......", ".......g........", ".......G........"], PA),
-  scrap: mk(["................", "................", "............e.e.", "...........emmMn", "..........emmtMn", ".........emmmMn.", "........emmtHMn.", ".......emmmmMn..", ".eeeeeemmmmMMn..", ".mmmmmmmmmMMn...", "emmtmmmmmMMn....", ".mmHtmmmmMn.....", ".MMMMMMtMMn.....", ".nnnnnnnnn......", "................", "................"], PA),
-  paper: mk(["................", "..eeeeeeeem.....", "..eeeeeeeemm....", "..eeMMMMMemmm...", "..eeeeeeeMMMMm..", "..eeeeeeeeeeem..", "..eeMMMMMMMMem..", "..eeeeeeeeeeem..", "..eeMMMMMMMeem..", "..eeeeeeeeeeem..", "..eeMMMMMMMMem..", "..eeeeeeeeeeem..", "..eeMMMMMeeeem..", "..eeeeeeeeeeem..", "..mmmmmmmmmmmm..", "................"], PA),
-  silk: mk([".......m........", ".......m........", "......mem.......", "......eeM.......", ".....eeemM......", ".....mmeeM......", "....eeemmmM.....", "....eeeeemM.....", "....mmeeemmM....", "....eemmeemM....", "....eeeemmmM....", "....emeeeemM....", ".....emmeemM....", ".....eeemmM.....", "......eemM......", "........m......."], PA)
+  dagger: mk([
+      "................", "...........aa...", "..........bccd..", ".........acebf..",
+      "........acgbh...", ".......deebd....", "...ijdbegdh.....", "...klbggdbf.....",
+      "....klgbdff.....", "....mkjdf.......", "...mimkjln......", "..nikookkn......",
+      ".nijm...........", ".njnn...........", "..mm............", "................"
+    ], { a:"#384c86", b:"#515673", c:"#f6f6f8", d:"#444763", e:"#a7aecb", f:"#252538", g:"#84869d", h:"#383649", i:"#985310", j:"#ad6e0e", k:"#733a0f", l:"#de9a19", m:"#371609", n:"#56230a", o:"#141017" }),
+  sharp: mk([
+      "................", "............abc.", "...........adae.", ".........aadae..",
+      "........addae...", ".......abdbeb...", "....fgaddach....", "....ffadach.....",
+      "....ifjach......", ".....gkfh.......", "....lmmffk......", "...limniik......",
+      ".kkfm...........", ".ifkm...........", "..ll............", "................"
+    ], { a:"#8694c4", b:"#a7aecb", c:"#58689f", d:"#f6f6f8", e:"#384c86", f:"#de9a19", g:"#d47e16", h:"#20346e", i:"#985310", j:"#fde159", k:"#ad6e0e", l:"#733a0f", m:"#371609", n:"#141017" }),
+  viper: mk([
+      "..............aa", "............bbcd", "...........bceba", "..........bebaff",
+      "...b.....bebaff.", "..ghi...bebaff..", "..gjkj.bebaff...", "...ljkaebaf.....",
+      "....ghkdaf......", ".....mnnl.......", "....opomni......", "...qlorljni.....",
+      "..qmos..gmni....", ".joos....qqt....", "jkhs............", "qhil............"
+    ], { a:"#074d17", b:"#106d26", c:"#25aa49", d:"#7a7b44", e:"#59d174", f:"#042d0a", g:"#64570a", h:"#de9a19", i:"#ad6e0e", j:"#d47e16", k:"#fde159", l:"#985310", m:"#bf552e", n:"#fbc43b", o:"#56230a", p:"#a41b22", q:"#733a0f", r:"#141017", s:"#371609", t:"#95846c" }),
+  stone: mk([
+      "................", "................", "................", "....abbbaaaaac..",
+      "...bdeeeeeffgfh.", "..bdgddgffffigjk", ".adggfffffligmjk", "cfeegggggggejnak",
+      "olmmmmmmmmmmjbbk", "olmnmmmmmjjmmbbk", "hpmmmmmmmmmmbbhk", "onnmmmjnmmjnnok.",
+      ".hnbnnnnnnnnhk..", "..kkhhhhhhkkhk..", "................", "................"
+    ], { a:"#404558", b:"#484f63", c:"#373b4d", d:"#fafafa", e:"#ededed", f:"#bfc7d4", g:"#d2d9e2", h:"#242531", i:"#95a2b7", j:"#656f85", k:"#1d1b25", l:"#a8b2c3", m:"#788198", n:"#545c72", o:"#2f3041", p:"#8791a7" }),
+  fang: mk([
+      "....abbbc.......", "....bbbbcd......", "....ccccee......", "....fffaaag.....",
+      ".....fffaag.....", "......ffaag.....", "......fffag.....", "......affag.....",
+      ".......ffag.....", ".......afag.....", "........aag.....", ".........ag.....",
+      ".........ag.....", "..........g.....", "..........h.....", "................"
+    ], { a:"#dfd6ca", b:"#c89768", c:"#ac7447", d:"#7b4829", e:"#a0673d", f:"#f6f1e7", g:"#beac9c", h:"#668337" }),
+  pelt: mk([
+      ".ab..........bbc", ".bba...ad...beec", ".febb..ad...bebc", "..fgabbeabhbgbc.",
+      "...fggiiigdgajj.", "...bgklgegggafj.", "..aeigglgggeeafj", "..bggegggeeebeac",
+      "..hdmlggeeeeeanj", "...beimgeeeaenc.", "...hieeeeeeagbc.", "..bodnaeeeacaehc",
+      ".bgac.ndeaj.jbdj", ".acc...ndn...jcc", "........bj......", "........jb......"
+    ], { a:"#535469", b:"#484759", c:"#0d0a18", d:"#5f5e75", e:"#727489", f:"#392e43", g:"#8a8ba2", h:"#43394f", i:"#9e9eb1", j:"#13101e", k:"#fcfbf9", l:"#e0e2e6", m:"#d7cec7", n:"#1d1929", o:"#b3b2bf" }),
+  lockbox: mk([
+      "................", "................", "................", "................",
+      "..abbbccbccccd..", "..efggggggggfa..", "..hiiiiiiiiibj..", "..hcccckkdcccj..",
+      "..hbfclibmcfcj..", "..hbfennnodfcj..", "..hbfcnlloafcj..", "..hbfcoppoafcj..",
+      "..hbqdrnoodqcj..", "..hbccccccccch..", "..jjhhhhhhhhhh..", "................"
+    ], { a:"#43240b", b:"#744116", c:"#643410", d:"#4e2a0d", e:"#53240d", f:"#b26923", g:"#d3842b", h:"#3b1c09", i:"#864c19", j:"#331909", k:"#d7cec7", l:"#e0e2e6", m:"#b3b2bf", n:"#9e9eb1", o:"#8a8ba2", p:"#0d0a18", q:"#9e561c", r:"#727489" }),
+  tail: mk([
+      "............ab..", ".............cd.", "..............be", "............cabe",
+      "..........afbae.", ".........afaggh.", "........abag....", "........idg.....",
+      ".........cbe....", ".........abce...", "........abag....", "..jkllkbbae.....",
+      "..kjmmnbg.......", ".kopqrsg........", ".ssnrt..........", "...ut..........."
+    ], { a:"#c7435e", b:"#ee7383", c:"#b82045", d:"#f9929f", e:"#770a2c", f:"#fdb7b4", g:"#911b3b", h:"#61071f", i:"#b12f54", j:"#bfc7d4", k:"#373b4d", l:"#404558", m:"#95a2b7", n:"#545c72", o:"#ededed", p:"#8791a7", q:"#656f85", r:"#484f63", s:"#2f3041", t:"#1d1b25", u:"#242531" }),
+  jacket: mk([
+      "................", "....abcddbd.....", "..ebfghihbjkh...", "..jjgjdhhjbkgh..",
+      ".ejglglhibbgabc.", "efgbalgiebakbai.", "ejgemnledakibli.", "ejgconledae.eli.",
+      "ejacollkege.eli.", "ejac.pjjdkj.eni.", "enac.fkiifk.eli.", "dngc.ggkiai.gnc.",
+      ".ccc.llkdge.cc..", "....cjledgc.....", ".....ccdchc.....", "................"
+    ], { a:"#8d4b1a", b:"#814213", c:"#38190e", d:"#452213", e:"#643113", f:"#da9220", g:"#97531c", h:"#271312", i:"#512714", j:"#c77d23", k:"#723a16", l:"#a45d1e", m:"#8b6447", n:"#b4681a", o:"#dbd3c7", p:"#f1af15" }),
+  snake: mk([
+      ".......abcdeaa..", ".......fbcghije.", ".......fcckicdle", ".......fchmneeae",
+      ".......fbonn....", ".......aco.gg...", ".......aipqgm...", "........frse....",
+      ".......abtf.....", "......fcta......", "..fffffdcua.....", ".fbbbcdadcvaa...",
+      "abiiiiidfdicifa.", "bblldddddffldbda", "ejpplllfflllvpje", ".faessssssswaaa."
+    ], { a:"#063308", b:"#88bd1c", c:"#61a318", d:"#17660e", e:"#09230b", f:"#06400c", g:"#94312d", h:"#646b09", i:"#338a13", j:"#7e890d", k:"#ef0e08", l:"#094f0a", m:"#552609", n:"#540405", o:"#731618", p:"#764507", q:"#955010", r:"#b1740c", s:"#5b3406", t:"#884e06", u:"#81410e", v:"#9e5e0c", w:"#6c350a" }),
+  wolf: mk([
+      "...a.b..........", "..bcdcb........a", ".ebfcggh......ba", "eaccijgekeeeeech",
+      "acliiigbgmmmmmb.", "iiiiijafijiijfb.", ".noiijajjjjjjfe.", "hejpiamjjjjjjfe.",
+      "..eqmbpjjjjjmfe.", "...eqqqqqqqjfbb.", "...bmomefrjaepfe", "...bmrfk..je.gse",
+      "...bfofh.mse.ace", "...eojghapmh..gh", "..keehk.hkn.nhn.", "................"
+    ], { a:"#3b3a4c", b:"#2d2c3e", c:"#797d92", d:"#2d2632", e:"#232335", f:"#4a4d63", g:"#434559", h:"#1a151f", i:"#6e7188", j:"#63667d", k:"#221d29", l:"#ef0e08", m:"#54576d", n:"#0f0a11", o:"#e8e1da", p:"#b3b7c5", q:"#9da0b1", r:"#f9f8f7", s:"#8a8ea2" }),
+  rat: mk([
+      "................", "................", "................", "................",
+      "...........a....", "..........bca...", ".........defag..", "....bbbdbdhfgi..",
+      "...bjckcckllllm.", "..bekkllllklnkli", ".mekclllllllllai", "opkglllllllgdii.",
+      "hqgggggggllarj..", "f.mmmmmmmmmi....", "oh.hfop.mhfs....", ".oofto...ms....."
+    ], { a:"#3b3a4c", b:"#434559", c:"#797d92", d:"#4a4d63", e:"#8a8ea2", f:"#c35b58", g:"#54576d", h:"#de7e78", i:"#232335", j:"#9da0b1", k:"#6e7188", l:"#63667d", m:"#2d2c3e", n:"#ef0e08", o:"#94312d", p:"#744546", q:"#2d2632", r:"#221d29", s:"#4a2733", t:"#731618" }),
+  sticks: mk([
+      "...............a", ".ba...........cd", "..ef.........ceb", "...da.......ce..",
+      "....gc....hcf...", ".....bccabifg...", "......gijjak....", ".....fjlicg.....",
+      ".....aiijcd.f...", "...bcmcjcdcg....", "....gcfdg.da....", "....cbe....db...",
+      "...cad......gg..", "..acg........kg.", ".bgg..........gk", "................"
+    ], { a:"#864c19", b:"#643410", c:"#9e561c", d:"#3b1c09", e:"#331909", f:"#744116", g:"#53240d", h:"#95693e", i:"#d3842b", j:"#b26923", k:"#43240b", l:"#f8ae52", m:"#fcfbf9" }),
+  rose: mk([
+      "......aaab......", "....babccdbe....", "...bbcdeedcae...", "...edeeadbdbf...",
+      "...eaddcdbbef...", "....ebdbbbef....", ".....feeeff.....", "......ghg.......",
+      "......hij.......", "..iii.ki........", ".lkkllki........", "..ll..kh..iii...",
+      ".....mkhhlkig...", "......khk.gg....", "......iif.......", "......ig........"
+    ], { a:"#cd1e31", b:"#b2122a", c:"#f75536", d:"#ee3d34", e:"#950b23", f:"#6a0b1a", g:"#123e14", h:"#235a27", i:"#317032", j:"#43240b", k:"#499642", l:"#184a1c", m:"#53240d" }),
+  wing: mk([
+      "................", "..........a.....", ".........aab....", ".......cadecf...",
+      "......ghaficjf..", ".....fhaececihf.", "....bhcieaicikeb", "...jhkchkceigiej",
+      "..jkkaekckiicel.", ".hkiaeiigkiicl..", "jkkghiiiceijch..", "jjjgjjiicjjkji..",
+      "...j..jcjj...j..", ".......m........", ".......h........", "................"
+    ], { a:"#b3b2bf", b:"#535469", c:"#9e9eb1", d:"#d7cec7", e:"#2b2137", f:"#727489", g:"#8a8ba2", h:"#1d1929", i:"#392e43", j:"#13101e", k:"#43394f", l:"#0d0a18", m:"#484759" }),
+  crystal: mk([
+      "..a.....bb......", ".cdc...efgb.....", "..c...ehhgib....", "......ejhhkil...",
+      ".....ejhkiigb...", ".....ehjkiigb...", ".....ehkfiigb...", ".....ehkfkkgb...",
+      ".....ehkgfigb...", "..mb.ehkgiig....", "..fkbehkgigib...", "..efgbkkiigb....",
+      "..mhgbgkigib....", "..bkgebkgib.....", "...bgi.bgb......", "....bb..b......."
+    ], { a:"#f6c54e", b:"#1b2848", c:"#e5ac44", d:"#fbdd9b", e:"#2c517d", f:"#b1f0f1", g:"#037cc4", h:"#1ed9eb", i:"#0455a2", j:"#fcfcfd", k:"#05ace0", l:"#241b27", m:"#474559" }),
+  chitin: mk([
+      "................", ".....aaaaaa.....", ".....bccaad.....", "...aefghiijdk...",
+      "..clfliiijjjcd..", ".aaddddddddddmm.", ".diehiiiiiiijjd.", ".djiiijjjjjjjam.",
+      ".dddddddddddddm.", "..dnhnniiiijak..", "..ajjjjjjjjjjk..", "..mkkaaaaaakkk..",
+      ".....kkkkkk.....", "................", "................", "................"
+    ], { a:"#4e2a0d", b:"#53240d", c:"#643410", d:"#43240b", e:"#daa637", f:"#fcfbf9", g:"#f6eacd", h:"#b26923", i:"#864c19", j:"#744116", k:"#331909", l:"#f6d884", m:"#3b1c09", n:"#9e561c" }),
+  gland: mk([
+      ".......a........", "........b.......", "........b.......", "......aacb......",
+      "....cadeecbb....", "...adfgeeddcb...", "...aefheecccab..", "..adieeeeecacbj.",
+      "..aeeeeeeecabaj.", "..adeeeeeddabbj.", "...adeeedddabjj.", "...acdddddaajj..",
+      "....bbcccajj....", "......jbjj......", ".......b........", ".......j........"
+    ], { a:"#235a27", b:"#184a1c", c:"#317032", d:"#499642", e:"#5eb045", f:"#fcfbf9", g:"#fdfae7", h:"#7eca49", i:"#e0e2e6", j:"#123e14" }),
+  scrap: mk([
+      "................", "................", "............aab.", "...........acdeb",
+      "..........afdgeb", ".........acddehb", "........accigeb.", ".......accddeb..",
+      "..aaaaaccddeeb..", ".aecccccddeeb...", ".ecgdccddeea....", ".edjgddddeab....",
+      ".baeeeeeeeb.....", "..bbbbbbbb......", "................", "................"
+    ], { a:"#474559", b:"#241b27", c:"#b8bec9", d:"#8e95aa", e:"#646578", f:"#dedddd", g:"#803e1d", h:"#372f37", i:"#a85f25", j:"#592314" }),
+  paper: mk([
+      "..aaaaaaaab.....", "..acccccccdb....", "..aceeeecedab...", "..acaaaaaedddb..",
+      "..accccceaaaba..", "..aceeeeeeeeea..", "..acaaaaaaaaea..", "..aceeeeeeeeea..",
+      "..acaaaaaaacea..", "..aceeeeeeeeea..", "..acaaaaaaaaea..", "..aceeeeeeeeea..",
+      "..acaaaaaeeefa..", "..aeeeeeeeeffa..", "..baaaaaaaaabb..", "................"
+    ], { a:"#646578", b:"#474559", c:"#f3eee6", d:"#8e95aa", e:"#dedddd", f:"#b8bec9" }),
+  silk: mk([
+      ".......a........", ".......b........", "......cdb.......", "......dde.......",
+      ".....fgghe......", "....chhdde......", "....fggdhce.....", "...adgggdhef....",
+      "...ahhggghhie...", "...addhhgghje...", "...adkgghhhbe...", "...acdgggdcie...",
+      "....bhhhddae....", ".....fhdhal.....", "......ahbl......", ".......be......."
+    ], { a:"#9e9eb1", b:"#8a8ba2", c:"#b3b2bf", d:"#f6eacd", e:"#5f5a80", f:"#9e949e", g:"#fdfae7", h:"#d7cec7", i:"#5f5e75", j:"#727489", k:"#fcfbf9", l:"#535469" })
 };
 
 /* ================= HUD: all from the save ================= */
