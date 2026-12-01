@@ -100,7 +100,7 @@ img{image-rendering:pixelated}
 .me{display:flex;align-items:center;gap:9px;min-width:0;padding:0;border:0;background:none;cursor:pointer;text-align:left}
 .port{position:relative;flex:none;width:56px;height:56px;padding:4px;background:var(--plate-edge);clip-path:var(--notch)}
 .port::before{content:"";position:absolute;inset:2px;background:var(--ink);clip-path:var(--notch)}
-.port img{position:relative;display:block;width:100%;height:100%;object-fit:cover;image-rendering:auto;clip-path:var(--notch)}
+.port img{position:relative;display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;clip-path:var(--notch);background:radial-gradient(circle at 50% 35%, #3a2e5a, #120e1b 80%)}   /* a 24x24 head from the pixel skin at 2x (art/pixellab/heads.py) */
 .who{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
 .who b{font:700 21px/1 var(--display);color:var(--cream);text-shadow:var(--o2);white-space:nowrap}
 .lv{display:inline-flex;white-space:nowrap;align-items:center;gap:5px;height:22px;padding:0 9px 0 6px;background:var(--plate);box-shadow:inset 0 0 0 2px var(--plate-edge);clip-path:var(--notch);font:700 13px/1 var(--body);color:var(--gem)}
@@ -270,7 +270,7 @@ html.tg .nav{height:auto;padding-bottom:calc(var(--tg-safe-area-inset-bottom, 0p
 
       <header class="top hud">
         <button class="me" type="button" id="me">
-          <span class="port"><img id="meFace" src="img/ari-face.jpg" alt=""></span>
+          <span class="port"><img id="meFace" src="img/ari-head.png" alt=""></span>
           <span class="who"><b id="meName">Ari</b><span class="lv"><img data-spr="sword" alt=""><span id="meLv"></span></span></span>
         </button>
         <div class="purse">
@@ -411,9 +411,9 @@ const DONE = save ? Math.max(0, Math.min(15, save.floor | 0)) : 0;   // floors c
 const NEXT = Math.min(15, DONE + 1);                                   // the floor Climb goes to
 const BUILT = 1;                                                       // floors the build can play: only floor 1 for now
 const starsOf = f => { const a = save && save.stars && save.stars[f]; return Array.isArray(a) ? a.filter(Boolean).length : 0; };
-const LOOK = {   // heroes the lobby has art for: painted face, 48×64 pixel skin
-  ari:  { face: "img/ari-face.jpg",  skin: "img/ari-skin.png" },
-  heir: { face: "img/heir-face.jpg", skin: "img/heir-skin.png" }
+const LOOK = {   // heroes the lobby has art for: a 24×24 head for the top bar and the 48×64 skin, both pixel art
+  ari:  { face: "img/ari-head.png",  skin: "img/ari-skin.png" },
+  heir: { face: "img/heir-head.png", skin: "img/heir-skin.png" }
 };
 const bought = (save && save.shop && save.shop.heroes) || {};
 const HEROES = ["ari", ...Object.keys(bought).filter(k => k !== "ari" && LOOK[k] && bought[k] > 0)]
