@@ -499,7 +499,7 @@ function startSession() {   // once per sid, whichever screen made it
 /* ================= what the save says (CONTRACT: floor, stars, wallet, makeable, shop.heroes, heroes, active) ================= */
 const DONE = save ? Math.max(0, Math.min(15, save.floor | 0)) : 0;   // floors cleared
 const NEXT = Math.min(15, DONE + 1);                                   // the floor Climb goes to
-const BUILT = 5;   // the last floor the run can play (FLOORS in 03-run-floor-1.html): raise it when a batch adds floors there
+const BUILT = 10;   // the last floor the run can play (FLOORS in 03-run-floor-1.html): raise it when a batch adds floors there
 const starsOf = f => { const a = save && save.stars && save.stars[f]; return Array.isArray(a) ? a.filter(Boolean).length : 0; };
 const LOOK = {   // heroes the lobby has art for: a 24×24 head for the top bar and the 48×64 skin, both pixel art
   ari:  { face: "img/ari-head.png",  skin: "img/ari-skin.png" },

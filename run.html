@@ -112,6 +112,18 @@ a{color:inherit}
 .mmap{position:absolute;right:6px;top:54px;z-index:1;width:60px;padding:4px;background:rgba(10,11,13,.78);border:1px solid #2c3036;border-radius:5px;pointer-events:none}
 .mmap svg{width:100%;height:auto}
 .mmap.off{display:none}
+/* the turn's order in a fight (from floor 7): who acts first at the top; Ari's face, the foes' sprites */
+.queue{position:absolute;right:6px;top:54px;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px;background:rgba(10,11,13,.78);border:1px solid #2c3036;border-radius:5px;pointer-events:none}
+.queue img{display:block;width:26px;height:26px;object-fit:contain;image-rendering:pixelated;opacity:.6;border-radius:3px;transition:opacity .15s}
+.queue img.me{background:#1e2228}
+.queue img.now{opacity:1;box-shadow:0 0 0 1px var(--gold)}
+/* Ari's statuses (doc §1): chips at the foot of the room, over the health bar; an icon and a number, no words */
+.achips{position:absolute;left:8px;bottom:8px;z-index:2;display:flex;gap:6px;pointer-events:none}
+.ach{display:flex;align-items:center;gap:5px;padding:5px 8px;background:rgba(14,16,19,.92);border:1px solid #4a4a58;border-radius:4px;font:700 12.5px/1 var(--mono);color:#dcdce6;animation:toastin .25s ease-out}
+.ach svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.ach.psn{border-color:#3c5232;color:#f09595}   /* the number is what it costs Ari: red, the drop stays green */
+.ach.psn .drop{background:var(--venom)}
+.scene.st .narr{bottom:44px}
 .flabel{display:flex;flex-direction:column;align-items:center;gap:.45em;transition:opacity .4s}
 .flabel .nm,.olabel{display:flex;align-items:center;font:600 max(12px,calc(var(--px)*5))/1 var(--sans);color:#efebe4;text-shadow:0 1px 0 #000,0 0 4px #000}
 .olabel{transition:opacity .3s}
@@ -119,7 +131,12 @@ a{color:inherit}
 .flabel .nm em,.flabel .nm u{display:flex;align-items:center;gap:.25em;margin-left:.55em;font:700 .85em/1 var(--mono);font-style:normal;text-decoration:none}
 .flabel .nm em{color:var(--venom)}
 .flabel .nm em .drop{background:var(--venom)}
+.flabel .nm em.fire{color:#f7a85c}
+.flabel .nm em.fire svg{width:1em;height:1em;fill:#e57c32;stroke:none}
 .flabel .nm u{color:#c4c8ce}
+.flabel .nm u.imm{position:relative;color:var(--dim)}
+.flabel .nm u.imm .drop{background:#6a7078}
+.flabel .nm u.imm::after{content:"";position:absolute;left:-2px;right:-2px;top:45%;height:2px;background:#e0565a;rotate:-40deg}
 .flabel .nm u svg,.hstat svg{width:1.05em;height:1.05em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .flabel.sel .nm{color:var(--gold)}
 .fbar{position:relative;width:calc(var(--px)*30);height:max(4px,calc(var(--px)*1.1));background:#4b2f31;border-radius:2px;overflow:hidden}
@@ -137,6 +154,8 @@ a{color:inherit}
 .chip.prep{border-color:#6b5a2c;color:var(--gold-soft)}
 .chip.miss{border-color:var(--teal-line);color:var(--teal-hi);text-decoration:line-through}
 .chip.act{border-color:var(--gold);scale:1.12}
+.chip.stance{border-color:var(--teal-line);color:var(--teal-hi)}
+.chip .drop{width:.62em;height:.62em;background:var(--venom)}
 .say{position:absolute;translate:-50% 0;max-width:46%;padding:.55em .8em;background:#efe9de;color:#1d1915;border-radius:6px;font:500 max(12.5px,calc(var(--px)*4.3))/1.3 var(--sans);text-align:center;pointer-events:none;animation:sayin .2s ease-out}
 .say::after{content:"";position:absolute;left:50%;bottom:-5px;translate:-50% 0;border:5px solid transparent;border-bottom:0;border-top-color:#efe9de}
 @keyframes sayin{from{opacity:0;transform:translateY(4px)}}
@@ -154,6 +173,7 @@ a{color:inherit}
 .float.miss{color:var(--teal-hi);font-family:var(--sans);font-size:max(13px,calc(var(--px)*5))}
 .float.psn{color:var(--venom);font-size:max(13px,calc(var(--px)*5.2))}
 .float.heal{color:#9be0a2}
+.float.burn{color:#f7a85c;font-size:max(13px,calc(var(--px)*5.2))}
 .float.lvl{font:700 max(16px,calc(var(--px)*6.5))/1 var(--sans);color:var(--gold);animation-duration:1.9s}
 .float.torch{color:#f7c35c}
 .float.item{font:600 max(12.5px,calc(var(--px)*4.6))/1 var(--sans);color:var(--gold-soft);animation-duration:1.6s}
@@ -185,6 +205,7 @@ a{color:inherit}
 .bar s{background:var(--hp-trail);border-radius:4px;transition:width .55s ease .35s}
 .bar i{background:var(--hp);border-radius:4px;transition:width .25s}
 .bar b{background:repeating-linear-gradient(-45deg,#ffb0b0 0 3px,#a8484e 3px 6px);animation:blink 1.1s infinite}
+.bar.psn i{background:linear-gradient(90deg,var(--hp) 55%,#a9c28a)}
 .pips{display:flex;gap:8px;align-items:center;height:12px;padding:0 3px}
 .pips i{width:11px;height:11px;border:1.5px solid var(--vita-off);border-radius:50% 0 50% 50%;rotate:-45deg;transition:background .25s,border-color .25s}
 .pips i.on{background:var(--vita);border-color:var(--vita)}
@@ -300,6 +321,16 @@ button.ccard:hover{background:#25221c}
 /* the vita wakes: the room jerks back a few frames and a violet flash goes round Ari */
 .vflash{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle at var(--fx,50%) var(--fy,70%),rgba(201,189,242,.75),rgba(143,122,209,.25) 30%,transparent 62%);opacity:0}
 .vflash.on{animation:vflash 1.1s ease-out}
+.vflash.gold{background:radial-gradient(circle at var(--fx,50%) var(--fy,70%),rgba(255,236,170,.85),rgba(227,181,95,.3) 30%,transparent 62%)}
+/* a level up (03.12: it has to be seen): a plate over the room, the gold flash round Ari, the health bar lights up */
+.lvup{position:absolute;left:50%;top:16%;z-index:3;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 20px;background:rgba(20,16,8,.92);border:1px solid var(--gold);border-radius:8px;box-shadow:0 0 28px rgba(227,181,95,.45);pointer-events:none;opacity:0}
+.lvup b{font:700 20px/1 var(--sans);color:var(--gold);white-space:nowrap}
+.lvup span{display:flex;align-items:center;gap:5px;font:700 14px/1 var(--mono);color:#9be0a2}
+.lvup svg{width:14px;height:14px;fill:var(--hp)}
+.lvup.on{animation:lvin 2.4s ease-out forwards}
+@keyframes lvin{0%{opacity:0;transform:scale(.6)}10%{opacity:1;transform:scale(1.1)}18%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+.hpw.up .bar{animation:hpup 1.4s ease-out}
+@keyframes hpup{0%,45%{box-shadow:0 0 0 2px #9be0a2,0 0 12px #9be0a2}100%{box-shadow:0 0 0 0 transparent}}
 @keyframes vflash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
 /* the floor's first Shadow (floor 4): the edges close in */
 .dusk{position:absolute;inset:0;z-index:1;pointer-events:none;box-shadow:inset 0 0 calc(var(--px)*40) calc(var(--px)*8) rgba(3,3,6,.9);opacity:0;transition:opacity .8s}
@@ -327,6 +358,10 @@ button.ccard:hover{background:#25221c}
 .btn:disabled{opacity:.35;cursor:default;filter:none}
 .btn.ghost{margin-top:14px;height:44px;background:none;border:1px solid var(--line-hi);color:var(--soft)}
 .btn.ghost.sure{border-color:#7a3c40;color:#f4b9b9}
+/* the end of a floor: the next floor first, the camp and the lobby under it (room for a third below) */
+.btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:8px}
+.btn.alt{position:relative;height:44px;background:none;border:1px solid var(--line-hi);color:var(--soft)}
+.btn.alt .dot{position:absolute;top:8px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
 .craft .slots{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 14px}
 .craft .slots>i{font:500 18px/1 var(--mono);font-style:normal;color:var(--muted)}
 .craft .slot{display:grid;place-items:center;width:60px;height:60px;background:var(--panel-hi);border:1px dashed var(--line-hi);border-radius:8px;font:700 22px/1 var(--mono);color:var(--muted)}
@@ -338,6 +373,23 @@ button.ccard:hover{background:#25221c}
 .craft .made small{display:block;font-weight:500;font-size:12.5px;color:var(--muted)}
 .craft .grid{margin-top:14px}
 .craft .cell.fit{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.craft .cell.worn>u{background:var(--teal)}
+/* a hint at a place where Ari does something (doc v2 §1): the narrator's line, once */
+.tip{margin:0 0 12px;font:italic 400 14px/1.4 var(--sans);color:#d6cfc0}
+/* the bench: the recipes from the pages found, with what is short; a tap lights their parts */
+.rlist{display:flex;flex-direction:column;gap:6px;margin:0 0 14px}
+.rrow{display:flex;align-items:center;gap:10px;padding:6px 10px;background:var(--panel-hi);border:1px solid var(--line);border-radius:8px;text-align:left}
+.rrow.on{border-color:var(--gold)}
+.rrow .res{display:grid;place-items:center;width:32px;height:32px;font:700 16px/1 var(--mono);color:var(--muted)}
+.rrow .res img{width:32px;height:32px}
+.rrow .parts{display:flex;flex-wrap:wrap;gap:8px}
+.rrow .parts span{display:flex;align-items:center;gap:3px;font:600 12.5px/1 var(--mono);color:#f4b9b9}
+.rrow .parts span.ok{color:var(--teal-hi)}
+.rrow .parts img{width:20px;height:20px}
+/* a recipe page: the scientist's hand and a sketch of the parts */
+.note.page{background:#ded3b8}
+.note .sketch{display:flex;align-items:center;gap:8px;margin-top:10px;font:600 18px/1 var(--mono);color:#5a4a34}
+.note .sketch img{width:32px;height:32px;opacity:.75;filter:sepia(.6)}
 
 @media (hover:none){.mv kbd{display:none}}
 @media (max-height:700px){.mv{height:60px}.flee{height:46px}}
@@ -346,8 +398,12 @@ button.ccard:hover{background:#25221c}
   .scene{margin:0 -16px;border-inline:0;border-radius:0}
   .modal{place-items:end center;padding:0}
   .sheet{width:100%;max-height:82vh;border-radius:14px 14px 0 0;border-bottom:0}
-  .stats{gap:14px}
+  .stats{gap:10px}
+  .st{gap:6px}
+  .bar{min-width:24px}
+  .pips{gap:5px;padding:0 1px}
   .val em{margin-right:4px}
+  .val u{margin-left:5px}
   .moves{gap:8px}
   .mv{height:68px;gap:8px;padding:0 8px}
   .mv img{width:26px;height:26px}
@@ -366,15 +422,18 @@ button.ccard:hover{background:#25221c}
     <ul class="goals" id="goals" hidden></ul>
     <button class="sbtn" id="chron" data-sl="log"><svg class="ic" viewBox="0 0 24 24"><path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></svg></button>
     <div class="mmap" id="mmap" aria-hidden="true"></div>
+    <div class="queue" id="queue" aria-hidden="true" hidden></div>
+    <div class="achips" id="achips"></div>
     <p class="narr" id="narr" aria-live="polite"></p>
     <div class="dusk" id="dusk"></div>
     <div class="vflash" id="vflash"></div>
+    <div class="lvup" id="lvup" aria-live="polite"></div>
     <div class="hurtfx" id="hurtfx"></div>
     <div class="fade" id="fade"></div>
   </div>
 
   <section class="stats" id="stats">
-    <div class="st hpw" data-sl="health"><svg class="heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><div class="bar"><s id="hpTrail"></s><i id="hpBar"></i><b id="hpGhost"></b></div><span class="val"><em id="inc" hidden></em><b id="hp"></b>/<span id="hpMax"></span><u id="arm" hidden></u></span></div>
+    <div class="st hpw" data-sl="health"><svg class="heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><div class="bar" id="hpBarW"><s id="hpTrail"></s><i id="hpBar"></i><b id="hpGhost"></b></div><span class="val"><em id="inc" hidden></em><b id="hp"></b>/<span id="hpMax"></span><u id="arm" hidden></u></span></div>
     <div class="st tc" id="tcw" data-sl="torch" hidden><svg viewBox="0 0 24 24"><path d="M12 2c1 3 4.5 5.2 4.5 9.6A4.5 4.5 0 0 1 12 16a4.5 4.5 0 0 1-4.5-4.4c0-2.2 1.3-3.4 2.2-4.6.4 1.4 1.2 2.2 2 2.4C11.3 7.6 11 4.8 12 2Z"/><path d="M10 17h4l-.8 5h-2.4Z"/></svg><span class="val"><b id="torch"></b></span></div>
     <div class="st vt" data-sl="vita"><div class="pips" id="pips"></div><span class="val"><b id="vita"></b>/<span id="vitaMax"></span></span></div>
   </section>
@@ -420,20 +479,37 @@ const STR = {
           fang: "Клык змеи", pelt: "Волчья шкура", lockbox: "Запертая шкатулка", tail: "Крысиный хвост",
           paper: "Бумага", bentbar: "Согнутый прут", pet: "Подвальная крыса", knife: "Нож", scroll: "Свиток", scrap: "Железный лом",
           chitin: "Хитин", potion: "Зелье лечения", sling: "Праща", rose: "Дикая роза", ring: "Кольцо мимика", hatchet: "Топорик",
-          sticks: "Хворост", jacket: "Кожаная куртка", shortsword: "Короткий меч", vial: "Яд" },
-  foe: { snake: "Змея", wolf: "Грозный волк", rat: "Крыса", roach: "Таракан", shadow: "Тень", mimic: "Мимик", swarm: "Крысиный рой", ratlord: "Вожак" },
-  move: { strike: "Удар кинжалом", hit: "Удар", reflex: "Рефлекс гадюки", envenom: "Яд" },
+          sticks: "Хворост", jacket: "Кожаная куртка", shortsword: "Короткий меч", vial: "Яд",
+          wand: "Жезл", silk: "Паучий шёлк", gland: "Ядовитая железа", oldboots: "Старые ботинки", boots: "Лёгкие ботинки",
+          crystal: "Осколок кристалла", wing: "Крыло мыши", spear: "Копьё", ember: "Уголёк", spore: "Споры", antidote: "Противоядие", key: "Ключ",
+          herb: "Травы", brand: "Факел", trap: "Крысоловка", staff: "Посох", shaft: "Древко" },
+  foe: { snake: "Змея", wolf: "Грозный волк", rat: "Крыса", roach: "Таракан", shadow: "Тень", mimic: "Мимик", swarm: "Крысиный рой", ratlord: "Вожак",
+         spider: "Паук", bat: "Летучая мышь", elf: "Эльф", mold: "Плесень" },
+  move: { strike: "Удар кинжалом", hit: "Удар", reflex: "Рефлекс гадюки", envenom: "Яд",
+          twin: "Два удара", block: "Блок", sparks: "Искры", rage: "Ярость", flame: "Пламя" },
   intent: { bite: "Укус", coil: "Свивается", growl: "Рычит", prep: "Готовит прыжок", lunge: "Прыжок", squeak: "Пищит",
             prepDash: "Готовит рывок", dash: "Рывок", rustle: "Шуршит", rear: "Встаёт на дыбы", ram: "Таран",
-            reach: "Тянется", grab: "Хватает", snap: "Щёлкает", gape: "Разевает пасть", swallow: "Глотает", bites: "Кусают", call: "Зовёт" },
-  obj: { chest: "Сундук", table: "Стол алхимика", stairs: "Лестница", torch: "Факел" },
+            reach: "Тянется", grab: "Хватает", snap: "Щёлкает", gape: "Разевает пасть", swallow: "Глотает", bites: "Кусают", call: "Зовёт",
+            weave: "Плетёт", web: "Паутина", raise: "Поднимает жало", sting: "Жалит", circle: "Кружит", dive: "Пикирует",
+            soar: "Набирает высоту", drop: "Падает камнем", shoot: "Стреляет", evade: "Уклон", aim: "Целится", shot: "Выстрел",
+            spores: "Споры", swell: "Пухнет", bloat: "Набухает", burst: "Лопается", howl: "Воет" },
+  obj: { chest: "Сундук", table: "Стол алхимика", stairs: "Лестница", torch: "Факел", npc: "Клетка", bench: "Верстак", stove: "Плита" },
+  benchTitle: "Верстак", build: "Собрать", page: "Страница", newPage: "Рецепт записан", trapped: "попался", burning: "Горит",
+  // the hints (doc v2 §1): one line, only where Ari does something, once a player
+  tip: { table: "Стол алхимика. Положи на него два предмета — посмотрим, что выйдет.",
+         bench: "Верстак. Разложи части по рецепту со страницы — посмотрим, что соберётся." },
   // who talks: the plate over the portrait (names not decided yet stay as roles, doc §9)
-  speaker: { ari: "Ари", pipe: "Голос из трубы", helper: "Помощница", student: "Ученик" },
-  cls: { rogue: "Разбойник", warrior: "Воин", mage: "Маг" }, sub: { poisoner: "Отравитель", archer: "Стрелок" },
+  speaker: { ari: "Ари", pipe: "Голос из трубы", helper: "Помощница", student: "Ученик", elf: "Эльф", scientist: "Учёный" },
+  // Ari's statuses (doc §1): chips over the health bar, no words on them; the names are for screen readers
+  status: { tangle: "Спутан", psn: "Яд" },
+  missed: "мимо", immune: "иммунитет", locked2: "Заперто", gaveUp: "сдаётся",
+  cls: { rogue: "Разбойник", warrior: "Воин", mage: "Маг" },
+  sub: { poisoner: "Отравитель", archer: "Стрелок", berserker: "Берсерк", duelist: "Дуэлянт", alchemist: "Алхимик", elementalist: "Стихийник" },
   pickCls: "Класс", pickSub: "Подкласс", locked: "закрыт",
   wake: "Пробуждение", getUp: "Встать", floorN: n => `Этаж ${n}`, go: "Идти",
   lvlUp: n => `Уровень ${n}`, level: "Уровень", stars: "Звёзды", trial: "проба",
-  slotRing: "Надето: кольцо", called: "Зовёт свиту", venomOn: "Яд на клинке",
+  next: "Дальше", toCamp: "Стоянка", toLobby: "Лобби", toShelter: "В убежище",
+  slot: { ring: "Надето: кольцо", boots: "Надето: ботинки" }, called: "Зовёт свиту", venomOn: "Яд на клинке",
   // the narrator lines that belong to no floor, each once per player (drafts, GDE-03 §10)
   narr: { dagger: "Тупой, но хоть что-то.", leap: "Сейчас прыгнет.", vita: "Что‑то внутри щёлкнуло. Как будто это уже было." },
   // the fall (brief §6): who meets Ari says one line; each line once (gamey.once), then the pool
@@ -445,17 +521,22 @@ const STR = {
     shadow: "Не жди её. Она не устаёт. Она… помнит запах.",
     helper: [["helper", "Я тебя вытащила. Не спрашивай как."], ["ari", "Как?"], ["helper", "Я сказала: не спрашивай."]],
     third: "Посиди. Выпей. Этаж никуда не денется.",
+    wolf: "Опять волк? …Ну, ему ты тоже нравишься.",
+    elf: "Он не убийца. Он просто ненавидит, когда кто‑то выше него.",
+    mold: "Учёный выращивал её для меня. Ну, для таких, как я. Ешь противоядие.",
     pool: ["Встань.", "Ещё раз.", "Медленнее в этот раз.", "Я видела и хуже."]
   },
   cleared: n => `Этаж ${n} пройден`, time: "Время", found: "Найдено", almanac: "Альманах", cont: "Дальше",
   tableTitle: "Стол алхимика", mix: "Смешать", discovered: "Рецепт открыт",
   newAlmanac: n => `Новое в альманахе: ${n}`, newRecipe: n => `Новый рецепт: ??? (${n} ✓)`,
-  chestOpen: "Сундук открыт", fled: "Побег", beaten: n => `${n}: победа`, made: n => `Стол: ${n}`, drank: "Зелье"
+  chestOpen: "Сундук открыт", fled: "Побег", beaten: n => `${n}: победа`, made: n => `Стол: ${n}`, built: n => `Верстак: ${n}`, drank: "Зелье", cured: "Противоядие"
 };
 document.documentElement.lang = STR.lang;
 
 /* ================= shared with the other screens (GDE-00, docs/GDE/CONTRACT.md): storage, analytics, once ================= */
 const $ = id => document.getElementById(id);
+// the other screens, by file name: the Telegram build maps them to index.html / run.html / camp.html (CONTRACT)
+const LINK = { lobby: "index.html", run: "run.html", camp: "camp.html" };
 function load(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; } }
 function store(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
 const list = key => { const v = load(key, []); return Array.isArray(v) ? v : []; };
@@ -692,6 +773,148 @@ const ITEM = {
     ], { a:"#7a3016", b:"#ed821f", c:"#9c4416", d:"#cc615c", e:"#f9eac4", f:"#fbc52c", g:"#f9a42b", h:"#c9611f", i:"#0a0908", j:"#5b271b", k:"#fbf9f6", l:"#181834", m:"#c97e4e", n:"#292946", o:"#347379", p:"#25535e", q:"#331a21", r:"#837244", s:"#0b2821", t:"#0e1322", u:"#494666", v:"#353352", w:"#575673" }),
   vial:    mk(["................", "......SyyY......", "......yYYw......", "......mmmM......", "......mLLM......", ".....mLLLLM.....", ".....meLLLM.....", ".....mggggM.....",
                ".....mgggGM.....", ".....mgegGM.....", ".....mgggGM.....", ".....mggeGM.....", ".....mgggGM.....", ".....MgGGGM.....", "......MGGM......", ".......MM......."], P),
+  // floors 6–10: the 16×16 set of mockups/05-almanac.html; spore, antidote and key as mockups/08-camp.html drew them (02.12)
+  wand:    mk([
+      ".............aa.", "............aaa.", "...........bcdb.", "..........addbae",
+      ".........ebbabe.", ".........aaeee..", "........faee....", ".......ghei.....",
+      "......jhk.......", ".....jhjf.......", "....khjf........", "...khjf.........",
+      "..khkg..........", ".lmkg...........", ".nlm............", ".mm............."
+    ], { a:"#0c6c79", b:"#0ba0a9", c:"#faf9f4", d:"#59e2e4", e:"#083b4d", f:"#110909", g:"#1c0b07", h:"#aa5a1b", i:"#131730", j:"#3a1706", k:"#280f07", l:"#925d0b", m:"#62310c", n:"#fce73a" }),
+  silk:    mk([
+      ".......a........", ".......b........", "......cdb.......", "......dde.......",
+      ".....fgghe......", "....chhdde......", "....fggdhce.....", "...adgggdhef....",
+      "...ahhggghhie...", "...addhhgghje...", "...adkgghhhbe...", "...acdgggdcie...",
+      "....bhhhddae....", ".....fhdhal.....", "......ahbl......", ".......be......."
+    ], { a:"#9e9eb1", b:"#8a8ba2", c:"#b3b2bf", d:"#f6eacd", e:"#5f5a80", f:"#9e949e", g:"#fdfae7", h:"#d7cec7", i:"#5f5e75", j:"#727489", k:"#fcfbf9", l:"#535469" }),
+  gland:   mk([
+      ".......a........", "........b.......", "........b.......", "......aacb......",
+      "....cadeecbb....", "...adfgeeddcb...", "...aefheecccab..", "..adieeeeecacbj.",
+      "..aeeeeeeecabaj.", "..adeeeeeddabbj.", "...adeeedddabjj.", "...acdddddaajj..",
+      "....bbcccajj....", "......jbjj......", ".......b........", ".......j........"
+    ], { a:"#235a27", b:"#184a1c", c:"#317032", d:"#499642", e:"#5eb045", f:"#fcfbf9", g:"#fdfae7", h:"#7eca49", i:"#e0e2e6", j:"#123e14" }),
+  oldboots: mk([
+      ".........aabac..", "..db....befghc..", "ieeeda..bidjdk..", "dehfjc..bldfdk..",
+      "jmmmdc..afijdk..", "dnopjc..aqjjdk..", "dnrojc..aifjdk..", "jnmhdc..asjjdk..",
+      "dnhfjc..ftfjddk.", "dnhhmsactfjjbfbc", "dnmhsshhiddbbbbc", "bmssfffffjakcccc",
+      "uqttibbbbcc.....", "ttvcvvvvvak.....", "................", "................"
+    ], { a:"#38190e", b:"#452213", c:"#271312", d:"#512714", e:"#c77d23", f:"#723a16", g:"#b4681a", h:"#8d4b1a", i:"#5b3829", j:"#643113", k:"#180d10", l:"#8b6447", m:"#97531c", n:"#a45d1e", o:"#242531", p:"#08080e", q:"#685e57", r:"#1d1b25", s:"#814213", t:"#543f3d", u:"#aa998a", v:"#3d2b2b" }),
+  crystal: mk([
+      "..a.....bb......", ".cdc...efgb.....", "..c...ehhgib....", "......ejhhkil...",
+      ".....ejhkiigb...", ".....ehjkiigb...", ".....ehkfiigb...", ".....ehkfkkgb...",
+      ".....ehkgfigb...", "..mb.ehkgiig....", "..fkbehkgigib...", "..efgbkkiigb....",
+      "..mhgbgkigib....", "..bkgebkgib.....", "...bgi.bgb......", "....bb..b......."
+    ], { a:"#f6c54e", b:"#1b2848", c:"#e5ac44", d:"#fbdd9b", e:"#2c517d", f:"#b1f0f1", g:"#037cc4", h:"#1ed9eb", i:"#0455a2", j:"#fcfcfd", k:"#05ace0", l:"#241b27", m:"#474559" }),
+  wing:    mk([
+      "................", "..........a.....", ".........aab....", ".......cadecf...",
+      "......ghaficjf..", ".....fhaececihf.", "....bhcieaicikeb", "...jhkchkceigiej",
+      "..jkkaekckiicel.", ".hkiaeiigkiicl..", "jkkghiiiceijch..", "jjjgjjiicjjkji..",
+      "...j..jcjj...j..", ".......m........", ".......h........", "................"
+    ], { a:"#b3b2bf", b:"#535469", c:"#9e9eb1", d:"#d7cec7", e:"#2b2137", f:"#727489", g:"#8a8ba2", h:"#1d1929", i:"#392e43", j:"#13101e", k:"#43394f", l:"#0d0a18", m:"#484759" }),
+  spear:   mk([
+      "..............ab", "............acbd", "...........abbae", "...........dbafe",
+      "..........ghiie.", ".........jcfke..", "........lmnk....", ".......lmn......",
+      "......lojj......", ".....lonp.......", "....ponq........", "...lonr.........",
+      "..stup..........", ".lour...........", "tvwr............", "lwr............."
+    ], { a:"#627796", b:"#faf9f9", c:"#a5b5ca", d:"#8da1bc", e:"#0e1027", f:"#475978", g:"#364665", h:"#bbc5d7", i:"#50678b", j:"#4c1d0b", k:"#14192e", l:"#3f0f06", m:"#9d550f", n:"#552208", o:"#8b480b", p:"#320b06", q:"#1b0202", r:"#1f0809", s:"#451707", t:"#6f3207", u:"#5c2308", v:"#fdf996", w:"#bc720c" }),
+  ember:   mk([
+      "................", "........a.......", ".......abb......", "......abcd......",
+      "......dceb......", ".....dbeeca.....", ".....aceeca.....", "...fghgbcafgii..",
+      "..jkklhjajllhfm.", ".jkhjjhadjjhjhfi", ".jljdnhhhdjhhjfi", ".gjohhjjhbojfffi",
+      ".ifhhjjdjhjoffmi", "..ifjjfnfjjgfii.", "...ifffgffffii..", "...giiiiiiii...."
+    ], { a:"#f56013", b:"#fc9725", c:"#feca29", d:"#fa7118", e:"#fff35f", f:"#2b2137", g:"#1d1929", h:"#43394f", i:"#0d0a18", j:"#392e43", k:"#727489", l:"#484759", m:"#13101e", n:"#ee3d34", o:"#f75536" }),
+  spore:   mk([
+      "................", "................", "...........oo...", "..........ollo..",
+      "....ooooo.oggo..", "...ollgggo.oo...", "..olggggggo.....", "..oggggggdo.....",
+      "..ogggggddo..o..", "...oggdddo..olo.", "....ooooo...odo.", ".............o..",
+      "..y.....y.......", "......y.........", "................", "................"
+    ], { o:"#304e1d", g:"#7eca49", l:"#d8f07a", d:"#499642", y:"#c8d86a" }),
+  antidote: mk([
+      "......aaaa......", "......bcad......", ".....efghij.....", ".....ehkljk.....",
+      "....emjjllik....", "...ehjjekllil...", "..khgikkklllie..", ".eimejkkkllllik.",
+      ".ehnomooonnnpie.", ".ehnmfnnnnppqie.", ".ehnonnnnpppqie.", ".ehnnnnnpppqqie.",
+      ".ehpnnnnpppqqil.", "..khppppppqqik..", "...kiqqqqqqik...", "....kiiiiiik...."
+    ], { a:"#803e1d", b:"#a85f25", c:"#e5ac44", d:"#592314", e:"#474559", f:"#dedddd", g:"#fcfcfd", h:"#b8bec9", i:"#8e95aa", j:"#646578", k:"#372f37", l:"#241b27", m:"#f3eee6", n:"#5eb045", o:"#9be05a", p:"#317032", q:"#235a27" }),
+  key:     mk([
+      "................", "......oooo......", ".....oylyyo.....", "....oyoooodo....",
+      "....oyo..odo....", "....oyoooodo....", ".....oyyddo.....", "......oyyo......",
+      "......oyyo......", "......oyyo......", "......oyyooo....", "......oyyyyo....",
+      "......oyyooo....", "......oyyyo.....", "......oddo......", ".......oo......."
+    ], { o:"#331a21", y:"#e5ac44", l:"#fbdd9b", d:"#a85f25" }),
+  // the elf and the fishfolk are the almanac's race icons, drawn 2× until their PixelLab sprites (docs/Game_Y_pixellab_queue.md)
+  elf:     mk([
+      ".....aaaab......", "....aacddda.....", "..e.dcdddadbee..", ".afbaaffbfbbfb..",
+      "..bfafgffgfbbh..", "..fbafffffbie...", "....bbbfbbij....", "...klmkkknkn....",
+      "..nlkllmmknkn...", "..nmnmmmmknnn...", "..hfhhhhhjjbh...", "..ejnmkkkknj....",
+      "....nmnnnkn.....", "....nkn..nn.....", "....jhj..jj.....", "...jhhj..jhj...."
+    ], { a:"#eca21f", b:"#d37c2e", c:"#efeee9", d:"#fdd654", e:"#bb977e", f:"#ecb38d", g:"#1b161b", h:"#7c441b", i:"#a25616", j:"#4f3424", k:"#486f25", l:"#9bc455", m:"#6e9a36", n:"#304e1d" }),
+  fish:    mk([
+      "......aaaa......", ".....bcddea.....", ".bebbddeeebaaea.", ".bbfeceeeefafag.",
+      "..abhieeeeiabg..", "...gbeeeeeaag...", "....gaaaaaag....", "...adbcccfabg...",
+      "..adbcfffcfabb..", "..aeaecccfbgbg..", "..acgecffeageg..", "...gadbagbbag...",
+      "....aea..gbg....", "....gba..gbg....", "....gba..aag....", "...gaag..aaag..."
+    ], { a:"#18525d", b:"#32737d", c:"#efeee9", d:"#7dc4c4", e:"#53999f", f:"#c9c8c6", g:"#103842", h:"#ecb38d", i:"#1b161b" }),
+  // the scientist: a figure in a long coat, the face never seen (brief §9); behind the grate he is this, darker
+  scientist: mk([
+      "......oooo......", ".....oddddo.....", ".....odddddo....", "......oddo......",
+      "....ooddddoo....", "...oddddddddo...", "..oddddddddddo..", "..oddrddddrddo..",
+      "..odo.dddd.odo..", "..oo..ddddo.oo..", "......ddddd.....", ".....odddddo....",
+      ".....oddddddo...", ".....oddoddo....", ".....odo.odo....", ".....oo...oo...."
+    ], { o:"#2a2630", d:"#100e14", r:"#3a3644" }),
+  shaft:   mk([
+      ".............abc", "............dead", "...........decdf", "..........deadf.",
+      ".........decdf..", "........deagf...", ".......aecgf....", "......decdf.....",
+      ".....aecgf......", "....decdf.......", "...deadh........", "..deadf.........",
+      ".deagh..........", "deadf...........", "dagh............", "fhf............."
+    ], { a:"#7c3b0a", b:"#e4a016", c:"#9d550b", d:"#662d06", e:"#cb7f17", f:"#290904", g:"#4c1b05", h:"#370e08" }),
+  // 03.12, drawn here until PixelLab: herbs (floor 3), a torch for the belt (4), a rat trap (5); the class moves' icons
+  herb:    mk([
+      "................", "......g.g.......", ".....gGg.g.g....", "....g.gGgGgG....",
+      "...gGg.gGGg.g...", "....gGgGgGgG....", ".....gGGgGg.....", "......GgGG......",
+      ".......bb.......", "......bccb......", ".......bb.......", "......Gbb.......",
+      ".....G.bb.G.....", "........b.......", "................", "................"
+    ], { g:"#7aa266", G:"#4a6e3e", b:"#8a6a3a", c:"#c9a24a" }),
+  brand:   mk([
+      "................", "......r.........", ".....oor........", "....ooyo........",
+      "....oyyoo.......", "...ooywyo.......", "....oyyo........", ".....aa.........",
+      "....aAAa........", ".....aA.........", "......aA........", ".......aA.......",
+      "........aA......", ".........aA.....", "..........a.....", "................"
+    ], { o:"#e57c32", y:"#f7c35c", w:"#fff2c0", r:"#b8462a", a:"#7a5838", A:"#5a3e26" }),
+  trap:    mk([
+      "................", "................", "................", "................",
+      "...mmmmmmmmmm...", "...m........m...", "...m..MMMM..m...", "...mMMMssMMMm...",
+      "..wwwwwwwwwwww..", "..wWWWWWWWWWWw..", "..wWWWWWWWWWWw..", "..wwwwwwwwwwww..",
+      "...dd......dd...", "................", "................", "................"
+    ], { m:"#c4c6cf", M:"#83869a", s:"#e3b55f", w:"#9a7a52", W:"#6e5338", d:"#4f3b28" }),
+  mv_twin: mk([
+      "................", "..a..........a..", "..ab........ba..", "...ab......ba...",
+      "....ab....ba....", ".....ab..ba.....", "......abba......", ".......aa.......",
+      "......baab......", ".....ba..ab.....", "....hh....hh....", "...hkh....hkh...",
+      "..hk........kh..", ".hk..........kh.", "................", "................"
+    ], { a:"#f6f6f8", b:"#a7aecb", h:"#985310", k:"#de9a19" }),
+  mv_block: mk([
+      "................", "....mmmmmmmm....", "...mWWWWWWWWm...", "..mWWwWWWWwWWm..",
+      "..mWWWWrrWWWWm..", "..mWWWrRRrWWWm..", "..mWWWWrrWWWWm..", "..mWWWWWWWWWWm..",
+      "...mWWWWWWWWm...", "...mWWWWWWWWm...", "....mWWWWWWm....", ".....mWWWWm.....",
+      "......mWWm......", ".......mm.......", "................", "................"
+    ], { m:"#c4c6cf", W:"#6e5338", w:"#9a7a52", r:"#cf4656", R:"#922838" }),
+  mv_sparks: mk([
+      "................", "....v...........", "...vVv......v...", "....v......vVv..",
+      ".......u....v...", "......uWu.......", ".......u........", "..v.........v...",
+      ".vVv.......vVv..", "..v.....u...v...", ".......uWu......", "........u.......",
+      "....v...........", "...vVv......u...", "....v......uWu..", "............u..."
+    ], { v:"#8f7ad1", V:"#c9bdf2", u:"#f3d36b", W:"#fff6d8" }),
+  mv_rage: mk([
+      "................", ".......r........", "...r...R...r....", "....r..R..r.....",
+      ".....rRRRr......", "..rrRRrrrRRrr...", ".....rRRRr......", "....rRWWRr......",
+      "...rRWWWWRr.....", "....rRWWRr......", ".....rRRRr......", "..rrRRrrrRRrr...",
+      ".....rRRRr......", "....r..R..r.....", "...r...R...r....", "................"
+    ], { r:"#922838", R:"#cf4656", W:"#ffb0a0" }),
+  mv_flame: mk([
+      "................", ".......o........", "......oo........", "......ooo....o..",
+      ".....oyoo...oo..", "....ooyyo..ooo..", "...ooyyyoooyo...", "...oyywyyooyoo..",
+      "..ooywwyyyyyoo..", "..oyywwwyywyyo..", "..oyywwwwywwyo..", "..ooyywwwwwyoo..",
+      "...ooyywwyyoo...", "....oooyyooo....", "......oooo......", "................"
+    ], { o:"#e57c32", y:"#f7c35c", w:"#fff2c0" }),
   // speakers drawn in code until their portraits come (docs/Game_Y_pixellab_queue.md): the vent grate and the helper
   grate:   mk([
       "................", ".AAAAAAAAAAAAAA.", ".ArccccccccccrA.", ".AcddddddddddcA.",
@@ -713,36 +936,73 @@ const ICON_URL = Object.fromEntries(Object.entries(ITEM).map(([k, c]) => [k, c.t
 const DEF = {
   dagger: { weapon: "dagger", dmg: 2 }, sharp: { weapon: "dagger", dmg: 3 }, viper: { weapon: "dagger", dmg: 3, up: 4, reflex: true },
   knife: { weapon: "dagger", dmg: 2 }, sling: { weapon: "other", dmg: 2 }, hatchet: { weapon: "other", dmg: 2 }, scroll: { weapon: "other", dmg: 2 },
-  shortsword: { weapon: "other", dmg: 3 }
+  shortsword: { weapon: "other", dmg: 3 }, wand: { weapon: "other", dmg: 2 }, spear: { weapon: "other", dmg: 2 }
 };
 const isWeapon = k => !!(k && DEF[k] && DEF[k].weapon);
 const NAME = k => STR.item[k] || k;
-const RECIPES = [["dagger", "stone", "sharp"], ["sharp", "fang", "viper"]];   // base + modifier → result
+// base + modifier → result; the antidote is the floor 9 table's (doc §4)
+const RECIPES = [["dagger", "stone", "sharp"], ["sharp", "fang", "viper"], ["herb", "chitin", "potion"], ["spore", "rose", "antidote"]];
 const HINTS = { pelt: "jacket" };   // a find that goes into a camp recipe: picking it up hints at that recipe
 // specials that exist once (doc §1): a replay drops scrap iron instead, and the saved bag never holds two
 const UNIQUE = ["lockbox", "bentbar", "pet", "ring", "oldboots", "lid", "key", "badge", "crown"];
-// what a worn thing gives (doc §2): the jacket and the lid add HP and armour; the ring and boots add speed from batch 6–10 on
-const GEAR = { jacket: { hp: 6, arm: 1 }, lid: { hp: 5, arm: 1 } };
+// what a worn thing gives (doc §2): the jacket and the lid add HP and armour, the ring and boots +1 speed each
+// (the light boots' own speed isn't designed: as the old ones for now)
+const GEAR = { jacket: { hp: 6, arm: 1 }, lid: { hp: 5, arm: 1 }, ring: { spd: 1 }, oldboots: { spd: 1 }, boots: { spd: 2 } };   // light boots +2 (doc v2)
 // a find that goes on by itself into its slot if that slot is empty (doc §7); a companion waits for the shelter
-const AUTO = { ring: "ring" };
-// The camp's recipe book, copied from RECIPES in mockups/08-camp.html (the source of truth): here only to count
-// makeable for the Camp badge, by the camp's own rule (every ingredient in the bag in the needed count).
-// The ones that need a weapon at its level cap (up) or make nothing yet (stub) are left out
+const AUTO = { ring: "ring", oldboots: "boots", jacket: "armor", boots: "boots" };   // the jacket and light boots come off the bench
+// what goes in the belt: used from there, in a fight it takes the turn. brand: +10 to the torch; trap: the target misses its next turn
+const BELT = ["potion", "antidote", "brand", "trap"];
+const BRAND = 10;
+// the scientist's recipe pages (doc v2 §1, §4): found in rooms (a note with recipe), the recipe goes to the book (save.recipes).
+// where: "bench" — made on a workbench, here and at the camp; "table" — the alchemy table's pair; "camp" — only at the camp
+const PAGES = {
+  jacket:   { in: [["pelt", 1], ["tail", 3]], where: "bench" },
+  potion:   { in: [["herb", 1], ["chitin", 1]], where: "table" },
+  brand:    { in: [["sticks", 1], ["paper", 1]], where: "bench" },
+  trap:     { in: [["scrap", 1], ["tail", 1]], where: "bench" },
+  boots:    { in: [["oldboots", 1], ["wing", 1]], where: "bench" },
+  antidote: { in: [["spore", 1], ["rose", 1]], where: "table" },
+  staff:    { in: [["shaft", 1], ["ember", 1]], where: "camp" }
+};
+// the classes (doc v2 §1): every class gives its move at Lv 2, its subclass the fourth at Lv 5 (the second subclass is ★, shut)
+const CLASS_MOVE = { rogue: "twin", warrior: "block", mage: "sparks" };
+const SUB_MOVE = { poisoner: "envenom", berserker: "rage", alchemist: "flame" };
+const SUBS = { rogue: ["poisoner", "archer"], warrior: ["berserker", "duelist"], mage: ["alchemist", "elementalist"] };
+const SUB_SHUT = { archer: "sling", duelist: "shortsword", elementalist: "crystal" };   // the shut ★ card's silhouette
+const RAGE_HITS = 2, BURN = 3;
+// The camp's recipe book, copied from RECIPES in mockups/08-camp.html (the source of truth, 02.12): here only to count
+// makeable for the Camp badge, by the camp's own rule (canMake there): a recipe counts when it is shown (known, or it
+// has no clue) and nothing is short, a weapon to ascend (up) at its level cap. stub makes nothing yet: never counted.
+// page (doc v2, 03.12): a recipe from a scientist's page counts only once the page is found (it is in save.recipes)
 const CAMP_RECIPES = [
-  { out: "sharp",  in: [["dagger", 1], ["stone", 1]] },
-  { out: "viper",  in: [["sharp", 1], ["fang", 1]] },
-  { out: "jacket", in: [["pelt", 1], ["tail", 3]] },
-  { out: "knife",  in: [["scrap", 1], ["sticks", 1]] },
-  { out: "spear",  in: [["knife", 1], ["shaft", 1]] },
-  { out: "club",   in: [["chitin", 1], ["shaft", 1]] },
-  { out: "wand",   in: [["crystal", 1], ["sticks", 1]] },
-  { out: "scroll", in: [["crystal", 1], ["paper", 1]] },
-  { out: "boots",  in: [["oldboots", 1], ["wing", 1]] },
-  { out: "antidote", in: [["spore", 1], ["rose", 1]] },
-  { out: "staff",  in: [["shaft", 1], ["ember", 1]] },
-  { out: "vspear", in: [["spear", 1], ["fang", 1]] },
-  { out: "bonecrown", in: [["crown", 1], ["skull", 1]] }
+  { id: "sharp",   out: "sharp",   in: [["dagger", 1], ["stone", 1]] },
+  { id: "viper",   out: "viper",   in: [["sharp", 1], ["fang", 1]] },
+  { id: "jacket",  out: "jacket",  in: [["pelt", 1], ["tail", 3]], page: true },
+  { id: "knife",   out: "knife",   in: [["scrap", 1], ["sticks", 1]] },
+  { id: "spear",   out: "spear",   in: [["knife", 1], ["shaft", 1]], page: true },
+  { id: "club",    out: "club",    in: [["chitin", 1], ["shaft", 1]], page: true },
+  { id: "wand",    out: "wand",    in: [["crystal", 1], ["sticks", 1]] },
+  { id: "scroll",  out: "scroll",  in: [["crystal", 1], ["paper", 1]] },
+  { id: "boots",   out: "boots",   in: [["oldboots", 1], ["wing", 1]], page: true },
+  { id: "antidote", out: "antidote", in: [["spore", 1], ["rose", 1]], page: true },
+  { id: "staff",   out: "staff",   in: [["shaft", 1], ["ember", 1]], page: true },
+  { id: "potion",  out: "potion",  in: [["herb", 1], ["chitin", 1]], page: true },
+  { id: "brand",   out: "brand",   in: [["sticks", 1], ["paper", 1]], page: true },
+  { id: "trap",    out: "trap",    in: [["scrap", 1], ["tail", 1]], page: true },
+  { id: "dagger2", out: "sharp",   in: [["knife", 1], ["scrap", 1]], up: "knife" },
+  { id: "handaxe", out: "handaxe", in: [["hatchet", 1], ["shaft", 1]], up: "hatchet" },
+  { id: "mace",    out: "mace",    in: [["club", 1], ["scrap", 1]], up: "club" },
+  { id: "staff2",  out: "staff",   in: [["wand", 1], ["shaft", 1]], up: "wand" },
+  { id: "sword",   out: "sword",   in: [["shortsword", 1], ["scrap", 1]], up: "shortsword" },
+  { id: "book",    out: "book",    in: [["scroll", 1], ["pelt", 1]], up: "scroll", clue: "pelt" },
+  { id: "vspear",  out: "vspear",  in: [["spear", 1], ["fang", 1]], clue: "fang" },
+  { id: "bonecrown", out: "bonecrown", in: [["crown", 1], ["skull", 1]], clue: "skull" },
+  { id: "box",     out: "tbd",     in: [["lockbox", 1], ["key", 1]], clue: "key", stub: true }
 ];
+// a weapon's level from save.levels ({ lv, xp }, CONTRACT; a bare number from older saves); no entry = its tier's first level.
+// The weapons to ascend in the book are all T1 (cap 10); the viper is T2 (11–20)
+const TIER = { viper: 2 };
+const weaponLv = k => { const l = ((SAVE && SAVE.levels) || {})[k], n = l && typeof l === "object" ? l.lv | 0 : +l || 0; return n > 0 ? n : ((TIER[k] || 1) - 1) * 10 + 1; };
 const VENOM_HITS = 3, VENOM_STACKS = 3, POTION = .3;   // the Poisoner's Яд (as in mockups/10-room.html); a potion heals 30 % of max HP
 const xpNext = lv => 20 * lv * lv + 80;                 // to the next hero level (CONTRACT); a level gives +6 max HP
 
@@ -778,7 +1038,13 @@ const BEASTS = {
   shadow:  { img: "foe-shadow", w: 30, h: 40, split: 18, bits: ["#2d2632", "#0f0a11", "#ef0e08"], shadow: [12, 3, .55], ghost: true },
   mimic:   { img: "foe-mimic",  w: 42, h: 39, split: 20, bits: ["#9e5e0c", "#ebad15", "#dc3238"], shadow: [17, 3, .45] },
   swarm:   { img: "foe-swarm",  w: 42, h: 29, split: 12, bits: ["#54576d", "#2d2c3e", "#de7e78"], shadow: [18, 3, .42] },
-  ratlord: { img: "foe-rat",    w: 39, h: 21, split: 10, bits: ["#75665d", "#2c2b2b", "#cf4656"], shadow: [16, 3, .45] }
+  ratlord: { img: "foe-rat",    w: 39, h: 21, split: 10, bits: ["#75665d", "#2c2b2b", "#cf4656"], shadow: [16, 3, .45] },
+  // floors 6–10. fly: drawn that many px over its shadow (the bat hangs in the air). icon: no PNG yet, an ITEM sprite
+  // stands in, drawn at scale (the elf: the almanac's race icon 2×, its PixelLab sprite is queued)
+  spider:  { img: "foe-spider", w: 40, h: 35, split: 14, bits: ["#2d2a2f", "#151417", "#a83236"], shadow: [17, 3, .45] },
+  bat:     { img: "foe-bat",    w: 38, h: 22, split: 11, bits: ["#38363d", "#2a292f", "#6f5d6d"], shadow: [11, 2, .3], fly: 22 },
+  mold:    { img: "foe-mold",   w: 37, h: 33, split: 16, bits: ["#7d8335", "#525a29", "#c8d86a"], shadow: [17, 3, .4] },
+  elf:     { icon: "elf",       w: 16, h: 16, split: 8, scale: 2, bits: ["#486f25", "#eca21f", "#ecb38d"], shadow: [11, 3, .42] }
 };
 // the room's stone (floor, back wall, side walls) is a PixelLab redraw of what buildRoom paints (img/room-floor.png, 180×160);
 // doors, torches and things stay in code. Until it loads, or if it can't, the code paints the stone
@@ -810,28 +1076,50 @@ let roomArt = null;
         "stairs" (the way up, in the exit room; it opens once no foe is left in that room);
         box = the tap area in art px [x0, y0, x1, y1], at = the label's spot (items, props and wall torches have none).
       - foes: id → beast (a BEASTS key), max, xp (doc §2; none for a summoned one), moves ([{ k: a STR.intent key, dmg,
-        prep?, lunge? (⟲: the Reflex dodges it), swarm? (bites = HP ÷ the foe's swarm, rounded up, each dmg), grab? (¼ of
-        Ari's max HP, past armour), summon? (a foe id: it comes in if it isn't here) }], played in turn), i0 (where in its
-        moves it starts: a pair takes turns), armor, loot (an item, a list, or null), home (its room), at (room → [x, y] of
-        its sprite; without it the foe takes a spot away from the door Ari came in by), scale (2 = twice the sprite),
-        look ([colour, strength] washed over the sprite), follows (floor 1: when Ari flees it waits in the next room),
-        roar, free (fleeing from it costs no star), summoned (not on the floor until a summon move calls it; no xp, no loot),
-        hidden (in a chest until the chest is opened: see mimic), ambush (what it bites for as the chest opens).
+        prep?, lunge? (⟲: the Reflex dodges it, and with it whatever status the move carries), swarm? (bites = HP ÷ the
+        foe's swarm, rounded up, each dmg), grab? (¼ of Ari's max HP, past armour), summon? (a foe id or a list: they come in
+        if they aren't here; once: true — only the first time in a fight), tangle? (Ari is tangled that many of his turns:
+        no Flee, no Reflex), poison? (stacks on Ari: each turn's end hurts that much, then one less), stance? ("evade":
+        at the start of the turn, before anyone, Ari's strikes miss it this turn; Яд still works) }], played in turn),
+        i0 (where in its moves it starts: a pair takes turns), spd (speed, default 1: the faster acts first in a turn,
+        Ari wins a tie; stances go first at any speed), armor, immune (["poison"]: Яд doesn't take), phases ([{ below: HP,
+        moves }]: at that HP or less it plays those moves from the first), runs (a ring of room ids: the foe moves one room
+        along it each time Ari changes rooms; Ari catches it by walking into the room it goes to, or by meeting it in a
+        door; it leaves by the stairs when the torch is out), yield (at that HP or less it gives up: the fight is won, xp
+        and loot are given, str.scene.caught plays), bark (a str.bark key: its bubble once a fight), loot (an item, a list,
+        or null), home (its room), at (room → [x, y] of its sprite; without it the foe takes a spot away from the door Ari
+        came in by), scale (2 = twice the sprite), look ([colour, strength] washed over the sprite), follows (floor 1: when
+        Ari flees it waits in the next room), roar, free (fleeing from it costs no star), summoned (not on the floor until a
+        summon move calls it; no xp, no loot), hidden (in a chest until the chest is opened: see mimic), ambush (what it
+        bites for as the chest opens).
+      - more objects from floor 6 on: "chest" with thief (a scene id: someone takes the chest in that scene and it is gone,
+        on every later pass too), "npc" (img: an ITEM key drawn 2× in a cage, plate: [x, y] of the cage's number; a tap and
+        it points at the number, then at Ari; nothing is said), "bench" (a workbench: the recipes from the pages found, drawn
+        into the room at its box), a note with recipe (a key of PAGES: the scientist's page, the recipe goes to the book),
+        a table with label ("stove": named so), an item with n (that many at once). A room's lock ({ side: foe id }): that door stays shut while
+        the foe is on the floor. reveal (floor): the whole map is on the minimap from the start, a runner's dot always.
       - goals: foe ids and "climb", in the order of str.goals. camp: what clearing it opens at the camp (GDE-04, doc §5).
       - str: goal, goals, room (id → name), wakeText, ari (Ari's first lines, once), narr (the floor's narrator lines,
         once per player; floor 1 keeps its old once keys, other floors get "n." in front), foe (names of the floor's own
         variants: id → name), note (id → { title, lines }: ~~crossed out~~, [[another hand]]), scene (id → [[who, text,
-        pause before it in ms?]], who = ari, pipe, helper, student or narr), hook (the floor's last narrator line, on the
-        summary), cleared (optional title).
+        pause before it in ms?, if?]], who = ari, pipe, helper, student, elf, scientist or narr; if = "has:<item>" or
+        "read:<note id>": the line is said only then, a scene with no line left isn't played), bark (key → a foe's words in
+        a fight), hook (the floor's last narrator line, on the summary), cleared (optional title).
+      - actors (FL.actors[scene]) may also: off "N" (leave by the north door), walk (cross the room while the scene plays,
+        to off), behind (seen only through the back wall's grate: deco "gate"), met (a creature key: the almanac meets it).
    2. New creature: a BEASTS entry and STR.foe; new move: STR.intent; new item: its 16×16 sprite in ITEM (copied from
       mockups/05-almanac.html), DEF if it is a weapon, and STR.item. A new speaker: SPEAKER and STR.speaker.
-   3. If a floor's build differs from the one the save gives (a floor jumped to with ?floor=n), add ENTRY[n] (doc §2 table).
+   3. If a floor's build differs from the one the save gives (a floor jumped to with ?floor=n), add ENTRY[n] (doc §2 table;
+      wlv = the weapon's level there, it decides the viper's strike).
    4. Raise BUILT in states/01-lobby.html to n: Climb and the floor list there send ?floor=n here.
    5. Check it at 03-run-floor-1.html?floor=n. "dev" is the test floor: ?floor=dev only, never built, writes no save. */
 const RAT2 = [{ k: "bite", dmg: 2 }, { k: "squeak", dmg: 0 }, { k: "bite", dmg: 2 }];
 const RAT3 = [{ k: "bite", dmg: 3 }, { k: "squeak", dmg: 0 }];
 const ROACH = [{ k: "bite", dmg: 3 }, { k: "rustle", dmg: 0 }];
 const BITES = [{ k: "bites", dmg: 1, swarm: true }];
+const SPIDER = [{ k: "bite", dmg: 4 }, { k: "weave", dmg: 0, prep: true }, { k: "web", dmg: 0, lunge: true, tangle: 1 }, { k: "bite", dmg: 4 }];
+const BAT = [{ k: "circle", dmg: 0 }, { k: "dive", dmg: 4 }];
+const MOLD = [{ k: "spores", dmg: 0, poison: 2 }, { k: "swell", dmg: 0 }];
 const FLOORS = {
   1: {
     start: "A", par: 10,
@@ -888,7 +1176,7 @@ const FLOORS = {
       G: { at: [3, 2], kind: "hall", torches: [30], seed: 63, deco: "vent", scene: "pipe" },
       H: { at: [4, 3], kind: "room", torches: [], seed: 65, deco: "crates", dark: .44 },
       I: { at: [4, 2], kind: "hall", torches: [124], seed: 67, deco: "drain" },
-      K: { at: [4, 1], kind: "hall", torches: [30, 124], seed: 69, deco: "cracks" },
+      K: { at: [4, 1], kind: "room", torches: [30, 124], seed: 69, deco: "cracks" },
       L: { at: [4, 0], kind: "room", torches: [30], seed: 71, deco: "tracks", exit: true }
     },
     edges: ["AB", "BC", "BE", "ED", "EF", "FG", "FH", "HI", "GI", "IK", "KL"],
@@ -899,6 +1187,9 @@ const FLOORS = {
       pet:   { type: "item",   room: "D", box: [24, 132, 40, 148],   item: "pet", line: "pet", live: true },
       list:  { type: "note",   room: "F", box: [26, 40, 54, 58],     at: [40, 31], note: "list", after: "me" },
       chest: { type: "chest",  room: "H", box: [118, 40, 145, 61],   at: [132, 29], loot: ["paper", "stone"] },
+      // doc v2: the workshop — a bench and the scientist's page «jacket»; the rats on the way give the three tails
+      bench: { type: "bench",  room: "K", box: [60, 58, 119, 91],    at: [90, 47] },
+      page:  { type: "note",   room: "K", box: [128, 118, 156, 136], note: "jacket", recipe: "jacket" },
       climb: { type: "stairs", room: "L", box: [60, 0, 120, 44],     at: [90, 49] }
     },
     foes: {
@@ -913,14 +1204,15 @@ const FLOORS = {
     str: {
       goal: "Найди путь наверх", goals: ["Старая крыса", "Лестница"],
       room: { A: "Лестничная клетка", B: "Коридор камер", C: "Пустая камера", D: "Камера образца 4", E: "Пост охраны",
-              F: "Стол дежурного", G: "Вентиляция", H: "Кладовая", I: "Сток", K: "Подъём", L: "Лестница" },
+              F: "Стол дежурного", G: "Вентиляция", H: "Кладовая", I: "Сток", K: "Мастерская", L: "Лестница" },
       foe: { oldrat: "Старая крыса" },
       wakeText: "Ступени вывели в коридор с камерами. Здесь кого‑то держали.",
       narr: { cell: "Чужая камера. Здесь жили долго.", bowl: "Миска. Пустая. Давно.", bar: "Прут выгнут изнутри.",
               pet: "Крыса не убегает. Будто ждала." },
       note: {
         day14: { title: "Надпись", lines: ["день 14…", "они не придут"] },
-        list:  { title: "Список", lines: ["Претенденты:", "Борн", "Иса Кель", "~~Ари~~ [[не претендент]]", "Тамир"] }
+        list:  { title: "Список", lines: ["Претенденты:", "Борн", "Иса Кель", "~~Ари~~ [[не претендент]]", "Тамир"] },
+        jacket: { title: "Страница", lines: ["Шкуру — внутрь, хвосты — на швы."] }
       },
       scene: {
         me:   [["ari", "…Это я?"]],
@@ -949,6 +1241,10 @@ const FLOORS = {
     objects: {
       chest:  { type: "chest",  room: "B", box: [24, 40, 51, 61],    at: [38, 29], loot: ["knife", "scroll", "scrap"] },
       potion: { type: "item",   room: "D", box: [146, 136, 162, 152], item: "potion", after: "student" },
+      // doc v2: the kitchen's stove is the table: herbs + chitin (from the roaches here) make a potion
+      stove:  { type: "table",  room: "C", box: [14, 4, 56, 44],     at: [35, 50], label: "stove" },
+      herb:   { type: "item",   room: "C", box: [60, 40, 76, 56],     item: "herb", n: 2 },
+      page:   { type: "note",   room: "C", box: [128, 118, 156, 136], note: "potion", recipe: "potion" },
       books:  { type: "prop",   room: "E", box: [12, 126, 42, 154],   line: "books" },
       climb:  { type: "stairs", room: "K", box: [60, 0, 120, 44],     at: [90, 49] }
     },
@@ -969,6 +1265,7 @@ const FLOORS = {
       foe: { oldroach: "Старый таракан" },
       wakeText: "Пахнет едой. Давно остывшей.",
       narr: { books: "Учебники. Зачитаны до дыр." },
+      note: { potion: { title: "Страница", lines: ["Травы и хитин — на огонь. Не пробовать."] } },
       scene: {
         student: [["student", "ПРИЗРАК! Сюда сбрасывают мёртвых! Я знаю, я тут уже три раза умирал!"], ["ari", "…Три раза?"],
                   ["narr", "Он уронил зелье. Призракам зелья не нужны. Тебе — пригодится."]],
@@ -998,7 +1295,9 @@ const FLOORS = {
     objects: {
       torch: { type: "torch",  room: "C", box: [22, 22, 40, 50],   x: 30, n: 10 },
       mimic: { type: "chest",  room: "D", box: [118, 40, 145, 61], at: [132, 29], mimic: "mimic" },
-      chest: { type: "chest",  room: "E", box: [24, 40, 51, 61],   at: [38, 29], loot: ["sling", "rose"] },
+      chest: { type: "chest",  room: "E", box: [24, 40, 51, 61],   at: [38, 29], loot: ["sling", "rose", "sticks"] },
+      bench: { type: "bench",  room: "E", box: [60, 58, 119, 91],  at: [90, 47] },   // doc v2: sticks + paper (floor 2) make a torch
+      page:  { type: "note",   room: "E", box: [128, 118, 156, 136], note: "brand", recipe: "brand" },
       climb: { type: "stairs", room: "M", box: [60, 0, 120, 44],   at: [90, 49] }
     },
     foes: {
@@ -1018,6 +1317,7 @@ const FLOORS = {
               H: "Коридор", I: "Дальний зал", J: "Проход", K: "Подсобка", L: "Подъём", M: "Лестница" },
       wakeText: "Бумага, пыль и тишина. Факел в руке разгорается.",
       narr: { stage: "Там кто‑то стоит. Уже нет." },
+      note: { brand: { title: "Страница", lines: ["Хворост в бумагу. Туго."] } },
       scene: {
         academy: [["pipe", "Это подвал академии. Наверху — экзамен. Внизу — те, кого экзамен не взял."],
                   ["pipe", "Когда факел гаснет, приходит Тень. Не дерись с ней. Просто уходи."],
@@ -1046,7 +1346,9 @@ const FLOORS = {
     objects: {
       torch: { type: "torch",  room: "C", box: [22, 22, 40, 50],    x: 30, n: 10 },
       chest: { type: "chest",  room: "E", box: [24, 40, 51, 61],    at: [38, 29], loot: ["hatchet", "sticks"] },
+      bench: { type: "bench",  room: "E", box: [60, 58, 119, 91],   at: [90, 47] },   // doc v2: scrap (floor 3) + a tail make a rat trap
       bones: { type: "prop",   room: "F", box: [60, 130, 96, 152],  line: "bones" },
+      page:  { type: "note",   room: "F", box: [110, 118, 138, 136], note: "trap", recipe: "trap" },
       climb: { type: "stairs", room: "J", box: [60, 0, 120, 44],    at: [90, 49] }
     },
     foes: {
@@ -1065,6 +1367,7 @@ const FLOORS = {
               H: "Логово вожака", I: "Решётка", J: "Убежище" },
       wakeText: "Сток. Вода по щиколотку. Впереди пищат.",
       narr: { bones: "Кости. Мелкие. Крысы своих не хоронят." },
+      note: { trap: { title: "Страница", lines: ["Лом и хвост. Пусть приходят сами."] } },
       scene: {
         face:    [["helper", "…Ну. Выглядишь хуже, чем по голосу.", 1200], ["ari", "Спасибо."]],
         shelter: [["helper", "Это моё. Ну, теперь наше. Здесь Тень не ходит."], ["helper", "Учёный не знает про это место. Пусть так и останется."]]
@@ -1073,6 +1376,237 @@ const FLOORS = {
     },
     after: "shelter",
     actors: { face: { img: "helper", at: [74, 30], off: "E" } }
+  },
+  // floor 6, «грусть»: the web tangles (no Flee, no Reflex); sample 4 counted his days here
+  6: {
+    start: "A", par: 16, flee: "any", torch: 40,
+    rooms: {
+      A: { at: [0, 2], kind: "room", torches: [124], seed: 161, deco: "steps" },
+      B: { at: [1, 2], kind: "hall", torches: [30], seed: 163, deco: "webs" },
+      C: { at: [2, 2], kind: "room", torches: [124], seed: 165, deco: "count", narr: "count" },
+      D: { at: [1, 3], kind: "room", torches: [124], seed: 167, deco: "cocoon", dark: .44 },
+      E: { at: [2, 3], kind: "room", torches: [30, 124], seed: 169, deco: "drying" },
+      F: { at: [3, 3], kind: "room", torches: [30], seed: 171, deco: "crates" },
+      G: { at: [3, 2], kind: "hall", torches: [124], seed: 173, deco: "cracks" },
+      H: { at: [1, 1], kind: "room", torches: [], seed: 175, deco: "webBones", dark: .5 },
+      I: { at: [2, 1], kind: "hall", torches: [30], seed: 177, deco: "webs" },
+      J: { at: [3, 1], kind: "room", torches: [], seed: 179, deco: "nest", dark: .48 },
+      K: { at: [3, 0], kind: "room", torches: [30], seed: 181, deco: "tracks", exit: true }
+    },
+    edges: ["AB", "BD", "DE", "EF", "BC", "CG", "FG", "CI", "BH", "HI", "IJ", "GJ", "JK"],
+    objects: {
+      note:  { type: "note",   room: "C", box: [120, 124, 148, 142], note: "bars" },
+      chest: { type: "chest",  room: "D", box: [118, 40, 145, 61],   at: [132, 29], loot: ["wand", "silk"] },
+      torch: { type: "torch",  room: "F", box: [22, 22, 40, 50],     x: 30, n: 10 },
+      climb: { type: "stairs", room: "K", box: [60, 0, 120, 44],     at: [90, 49] }
+    },
+    foes: {
+      spider1:   { beast: "spider", max: 16, xp: 35, loot: "silk", home: "B", moves: SPIDER },
+      spider2:   { beast: "spider", max: 16, xp: 35, loot: "silk", home: "E", moves: SPIDER },
+      oldspider: { beast: "spider", max: 40, xp: 90, loot: "gland", home: "J", look: ["#d8cdb4", .22],
+                   moves: [{ k: "bite", dmg: 4 }, { k: "weave", dmg: 0, prep: true }, { k: "web", dmg: 0, lunge: true, tangle: 2 },
+                           { k: "raise", dmg: 0, prep: true }, { k: "sting", dmg: 12, lunge: true }] }
+    },
+    goals: ["oldspider", "climb"],
+    camp: [],
+    str: {
+      goal: "Пройди паучьи ходы", goals: ["Старая паучиха", "Лестница"],
+      room: { A: "Нижняя галерея", B: "Паутинный ход", C: "Камера счёта", D: "Кокон", E: "Сушильня", F: "Кладовая",
+              G: "Развилка", H: "Тупик", I: "Проход", J: "Гнездо", K: "Лестница" },
+      foe: { oldspider: "Старая паучиха" },
+      wakeText: "Паутина от стены до стены. Здесь давно никто не ходил.",
+      narr: { count: "Сорок две черты. Потом — ничего." },
+      note: { bars: { title: "Записка", lines: ["прутья держат", "лучше любого железа"] } },
+      scene: {
+        shelter: [["helper", "Где ты это нашёл?", 0, "has:bentbar"], ["helper", "…Неважно. Неси дальше. Пригодится.", 0, "has:bentbar"],
+                  ["helper", "Если найдёшь ещё такие записки — приноси мне. Все."]]
+      }
+    },
+    after: "shelter"
+  },
+  // floor 7, «злость, азарт»: speed and the order of a turn (the strip), the old boots; an elf runs off with a chest
+  7: {
+    start: "A", par: 15, flee: "any", torch: 40, queue: true,
+    rooms: {
+      A: { at: [0, 2], kind: "room", torches: [124], seed: 191, deco: "well" },
+      B: { at: [1, 2], kind: "hall", torches: [30], seed: 193, deco: "shaft" },
+      E: { at: [1, 3], kind: "room", torches: [124], seed: 195, deco: "closet", dark: .44 },
+      F: { at: [2, 3], kind: "room", torches: [30], seed: 197, deco: "crates" },
+      C: { at: [2, 2], kind: "room", torches: [30, 124], seed: 199, deco: "beams" },
+      D: { at: [3, 2], kind: "room", torches: [30], seed: 201, deco: "belfry", scene: "thief" },
+      L: { at: [3, 1], kind: "hall", torches: [124], seed: 203, deco: "beams" },
+      G: { at: [1, 1], kind: "hall", torches: [], seed: 205, deco: "shaft", dark: .46 },
+      H: { at: [2, 1], kind: "room", torches: [124], seed: 207, deco: "attic" },
+      I: { at: [2, 0], kind: "hall", torches: [30], seed: 209, deco: "beams" },
+      J: { at: [3, 0], kind: "room", torches: [], seed: 211, deco: "bell", dark: .44 },
+      K: { at: [4, 0], kind: "room", torches: [30], seed: 213, deco: "tracks", exit: true }
+    },
+    edges: ["AB", "BE", "EF", "BC", "CF", "CD", "DL", "LJ", "BG", "GH", "CH", "HI", "IJ", "JK"],
+    objects: {
+      boots: { type: "chest",  room: "E", box: [24, 40, 51, 61],   at: [38, 29], loot: ["oldboots"] },
+      torch: { type: "torch",  room: "F", box: [22, 22, 40, 50],   x: 30, n: 10 },
+      bench: { type: "bench",  room: "F", box: [60, 58, 119, 91],  at: [90, 47] },   // doc v2: old boots + a wing — light boots
+      page:  { type: "note",   room: "F", box: [128, 118, 156, 136], note: "boots", recipe: "boots" },
+      stolen: { type: "chest", room: "D", box: [118, 40, 145, 61], at: [132, 29], loot: ["crystal"], thief: "thief" },
+      climb: { type: "stairs", room: "K", box: [60, 0, 120, 44],   at: [90, 49] }
+    },
+    foes: {
+      bat1:     { beast: "bat", max: 12, spd: 4, xp: 25, loot: "wing", home: "B", moves: BAT },
+      bat2:     { beast: "bat", max: 12, spd: 4, xp: 25, loot: "wing", home: "C", moves: BAT },
+      bat3:     { beast: "bat", max: 12, spd: 4, xp: 25, loot: "wing", home: "C", moves: BAT, i0: 1 },
+      bat4:     { beast: "bat", max: 12, spd: 4, xp: 25, loot: "wing", home: "H", moves: BAT },
+      nightbat: { beast: "bat", max: 30, spd: 5, xp: 80, loot: ["wing", "wing"], home: "J", look: ["#3a1830", .35],
+                  moves: [{ k: "circle", dmg: 0 }, { k: "dive", dmg: 5 }, { k: "soar", dmg: 0, prep: true }, { k: "drop", dmg: 12, lunge: true }] }
+    },
+    goals: ["nightbat", "climb"],
+    camp: [],
+    str: {
+      goal: "Поднимись по звоннице", goals: ["Ночница", "Лестница"],
+      room: { A: "Колодец", B: "Шахта", E: "Ниша", F: "Каморка", C: "Галерея", D: "Звонница", L: "Лестничный пролёт",
+              G: "Карниз", H: "Чердак", I: "Балка", J: "Верх звонницы", K: "Лестница" },
+      foe: { nightbat: "Ночница" },
+      wakeText: "Колодец уходит вверх. Над головой шуршат крылья.",
+      note: { boots: { title: "Страница", lines: ["Крыло пришить к подошве. Ниток не жалеть."] } },
+      scene: { thief: [["elf", "Моё!"], ["narr", "Сундук уходит. На двух ногах."]] }
+    },
+    actors: { thief: { img: "elf", at: [100, 30], off: "N", met: "elf" } }
+  },
+  // floor 8, «погоня»: the elf runs round the ring, one room for each of Ari's; head him off. The stairs are shut while he's here
+  8: {
+    start: "A", par: 12, flee: "any", torch: 30, queue: true, reveal: true,
+    rooms: {
+      A: { at: [0, 2], kind: "room", torches: [124], seed: 221, deco: "beams" },
+      B: { at: [1, 2], kind: "hall", torches: [30], seed: 223, deco: "shaft" },
+      C: { at: [2, 2], kind: "hall", torches: [124], seed: 225, deco: "beams" },
+      D: { at: [3, 2], kind: "room", torches: [30], seed: 227, deco: "belfry" },
+      E: { at: [3, 1], kind: "hall", torches: [124], seed: 229, deco: "shaft" },
+      K: { at: [3, 0], kind: "room", torches: [30], seed: 231, deco: "beams", lock: { E: "elf" } },
+      J: { at: [2, 0], kind: "hall", torches: [124], seed: 233, deco: "beams" },
+      I: { at: [1, 0], kind: "room", torches: [30], seed: 235, deco: "attic" },
+      H: { at: [1, 1], kind: "hall", torches: [124], seed: 237, deco: "shaft" },
+      F: { at: [2, 3], kind: "room", torches: [30], seed: 239, deco: "crates" },
+      G: { at: [1, 3], kind: "room", torches: [], seed: 241, deco: "closet", dark: .48 },
+      L: { at: [4, 0], kind: "room", torches: [124], seed: 243, deco: "tracks", exit: true }
+    },
+    edges: ["AB", "BC", "CD", "DE", "EK", "KJ", "JI", "IH", "HB", "CF", "BG", "KL"],
+    objects: {
+      chest: { type: "chest",  room: "F", box: [118, 40, 145, 61], at: [132, 29], loot: ["spear", "potion"] },
+      torch: { type: "torch",  room: "F", box: [22, 22, 40, 50],   x: 30, n: 8 },
+      climb: { type: "stairs", room: "L", box: [60, 0, 120, 44],   at: [90, 49] }
+    },
+    foes: {
+      bat1: { beast: "bat", max: 12, spd: 4, xp: 25, loot: "wing", home: "G", moves: BAT },
+      bat2: { beast: "bat", max: 12, spd: 4, xp: 25, loot: "wing", home: "G", moves: BAT, i0: 1 },
+      // 36 HP, gives up at 12: only the duel gives his xp; caught, he hands the crystal back
+      elf:  { beast: "elf", max: 36, spd: 6, xp: 170, loot: "crystal", home: "D", runs: ["B", "C", "D", "E", "K", "J", "I", "H"], yield: 12, bark: "slow",
+              moves: [{ k: "shoot", dmg: 4 }, { k: "evade", dmg: 0, stance: "evade" }, { k: "aim", dmg: 0, prep: true }, { k: "shot", dmg: 10, lunge: true }] }
+    },
+    goals: ["elf", "climb"],
+    camp: [],
+    str: {
+      goal: "Догони эльфа", goals: ["Эльф", "Лестница"],
+      room: { A: "Площадка", B: "Пролёт", C: "Перекрёсток", D: "Колокольня", E: "Карниз", K: "Верхняя площадка",
+              J: "Переход", I: "Балкон", H: "Галерея", F: "Кладовая", G: "Ниша", L: "Лестница" },
+      wakeText: "Впереди мелькнул эльф. С твоим сундуком.",
+      bark: { slow: "Медленно!" },
+      scene: {
+        caught: [["elf", "Ладно, твоё. Ты странный."], ["elf", "От тебя пахнет… как от старого заклинания."], ["elf", "Увидимся наверху."]],
+        gone:   [["elf", "Увидимся наверху, мертвец."]]
+      }
+    }
+  },
+  // floor 9, «холод, страх»: poison on Ari, a foe that poison doesn't take, the antidote from the table; the scientist walks by
+  9: {
+    start: "A", par: 16, flee: "any", torch: 40, queue: true,
+    rooms: {
+      A: { at: [0, 2], kind: "room", torches: [124], seed: 251, deco: "steps" },
+      B: { at: [1, 2], kind: "room", torches: [30, 124], seed: 253, deco: "vivarium" },
+      F: { at: [1, 3], kind: "room", torches: [124], seed: 255, deco: "cages" },
+      C: { at: [2, 2], kind: "hall", torches: [30], seed: 257, deco: "cracks" },
+      D: { at: [3, 2], kind: "hall", torches: [30], seed: 259, deco: "gate", scene: "scientist" },
+      E: { at: [4, 2], kind: "room", torches: [124], seed: 261, deco: "crates" },
+      L: { at: [4, 1], kind: "room", torches: [30], seed: 263, deco: "closet" },
+      H: { at: [2, 1], kind: "room", torches: [30], seed: 265, deco: "alchemy" },
+      G: { at: [1, 1], kind: "room", torches: [], seed: 267, deco: "moldy", dark: .46 },
+      I: { at: [2, 0], kind: "hall", torches: [124], seed: 269, deco: "cracks" },
+      J: { at: [3, 0], kind: "room", torches: [30, 124], seed: 271, deco: "greenhouse" },
+      K: { at: [4, 0], kind: "room", torches: [30], seed: 273, deco: "moldy", exit: true }
+    },
+    edges: ["AB", "BF", "BC", "CD", "DE", "EL", "LK", "CH", "HG", "GB", "HI", "IJ", "JK"],
+    objects: {
+      fish:  { type: "npc",    room: "F", box: [16, 92, 58, 148],    img: "fish", plate: [37, 92] },
+      chest: { type: "chest",  room: "E", box: [24, 40, 51, 61],     at: [38, 29], loot: ["rose", "paper"] },
+      torch: { type: "torch",  room: "L", box: [22, 22, 40, 50],     x: 30, n: 10 },
+      table: { type: "table",  room: "H", box: [60, 58, 119, 91],    at: [90, 47] },
+      page:  { type: "note",   room: "H", box: [128, 118, 156, 136], note: "antidote", recipe: "antidote" },
+      climb: { type: "stairs", room: "K", box: [60, 0, 120, 44],     at: [90, 49] }
+    },
+    foes: {
+      mold1: { beast: "mold", max: 20, spd: 0, xp: 40, loot: "spore", home: "B", immune: ["poison"], moves: MOLD },
+      mold2: { beast: "mold", max: 20, spd: 0, xp: 40, loot: "spore", home: "G", immune: ["poison"], moves: MOLD },
+      mold3: { beast: "mold", max: 20, spd: 0, xp: 40, loot: "spore", home: "J", immune: ["poison"], moves: MOLD, i0: 1 },
+      clump: { beast: "mold", max: 44, spd: 0, xp: 80, loot: ["spore", "spore"], home: "K", immune: ["poison"], look: ["#5a7a1a", .3],
+               moves: [{ k: "spores", dmg: 0, poison: 3 }, { k: "swell", dmg: 0 }, { k: "bloat", dmg: 0, prep: true }, { k: "burst", dmg: 12, poison: 3, lunge: true }] }
+    },
+    goals: ["clump", "climb"],
+    camp: [],
+    str: {
+      goal: "Выберись из вивария", goals: ["Плесневый ком", "Лестница"],
+      room: { A: "Вход в виварий", B: "Виварий", F: "Клетки", C: "Коридор", D: "Решётка", E: "Склад", L: "Подсобка",
+              H: "Лаборантская", G: "Тупик", I: "Проход", J: "Оранжерея", K: "Лестница" },
+      foe: { clump: "Плесневый ком" },
+      wakeText: "Пахнет сыростью и чем‑то сладким. Здесь что‑то выращивают.",
+      note: { antidote: { title: "Страница", lines: ["Споры к розе. Пропорция — на глаз."] } },
+      scene: { scientist: [["scientist", "Три… четыре… а, нет, четвёртого уже нет. Не путаться."]] }
+    },
+    actors: { scientist: { img: "scientist", at: [40, 0], off: "E", walk: true, behind: true } }
+  },
+  // floor 10, «холод, страх»: the mini-boss — the wolf-guard, sample 3; the scientist's journal; the key
+  10: {
+    start: "A", par: 13, flee: "any", torch: 40, queue: true,
+    rooms: {
+      A: { at: [0, 2], kind: "room", torches: [124], seed: 281, deco: "steps" },
+      B: { at: [1, 2], kind: "room", torches: [30, 124], seed: 283, deco: "reception" },
+      D: { at: [1, 3], kind: "room", torches: [124], seed: 285, deco: "archive", dark: .42 },
+      C: { at: [2, 2], kind: "room", torches: [124], seed: 287, deco: "study" },
+      E: { at: [1, 1], kind: "room", torches: [124], seed: 289, deco: "crates" },
+      F: { at: [2, 1], kind: "hall", torches: [30, 124], seed: 291, deco: "claws", heavy: true },
+      G: { at: [3, 1], kind: "room", torches: [124], seed: 293, deco: "kennel" },
+      H: { at: [2, 0], kind: "room", torches: [], seed: 295, deco: "lab", dark: .44 },
+      I: { at: [3, 0], kind: "room", torches: [30], seed: 297, deco: "tracks", exit: true }
+    },
+    edges: ["AB", "BD", "BC", "BE", "EF", "CF", "FG", "FH", "HI"],
+    objects: {
+      journal: { type: "note",   room: "D", box: [26, 40, 54, 58],    at: [40, 31], note: "journal", recipe: "staff" },   // made at the camp
+      key:     { type: "item",   room: "C", box: [40, 34, 56, 50],    item: "key" },
+      chest:   { type: "chest",  room: "E", box: [118, 40, 145, 61],  at: [132, 29], loot: ["ember"] },
+      bowl:    { type: "prop",   room: "G", box: [130, 132, 160, 152], line: "bowl" },
+      climb:   { type: "stairs", room: "I", box: [60, 0, 120, 44],    at: [90, 49] }
+    },
+    foes: {
+      rat1:  { beast: "rat", max: 8, xp: 30, loot: "tail", home: "B", moves: RAT3 },
+      rat2:  { beast: "rat", max: 8, xp: 30, loot: "tail", home: "B", moves: RAT3, i0: 1 },
+      // sample 3 (brief): the floor 1 wolf's sprite, twice the size; at 40 HP the second phase. Its howl calls two rats, once
+      guard: { beast: "wolf", max: 80, xp: 200, loot: ["pelt", "pelt"], home: "H", at: { H: [40, 22] }, scale: 2, look: ["#2a2230", .3], roar: true,
+               moves: [{ k: "bite", dmg: 5 }, { k: "growl", dmg: 0 }, { k: "howl", dmg: 0, summon: ["pup1", "pup2"], once: true },
+                       { k: "bite", dmg: 5 }, { k: "prep", dmg: 0, prep: true }, { k: "lunge", dmg: 14, lunge: true }],
+               phases: [{ below: 40, moves: [{ k: "bite", dmg: 6 }, { k: "prep", dmg: 0, prep: true }, { k: "lunge", dmg: 14, lunge: true }] }] },
+      pup1:  { beast: "rat", max: 8, xp: 0, loot: null, home: "H", at: { H: [12, 104] }, summoned: true, moves: RAT3 },
+      pup2:  { beast: "rat", max: 8, xp: 0, loot: null, home: "H", at: { H: [129, 104] }, summoned: true, moves: RAT3, i0: 1 }
+    },
+    goals: ["guard", "climb"],
+    camp: ["key"],
+    str: {
+      goal: "Дойди до лаборатории", goals: ["Волк-сторож", "Лестница"],
+      room: { A: "Лестница приёмной", B: "Приёмная", D: "Архив опытов", C: "Кабинет", E: "Склад", F: "Коридор лаборатории",
+              G: "Псарня", H: "Дверь лаборатории", I: "Лестница" },
+      foe: { guard: "Волк-сторож" },
+      wakeText: "Приёмная. Таблички, двери, тишина. За стеной рычат.",
+      narr: { bowl: "На миске выцарапано: 3." },
+      note: { journal: { title: "Журнал опытов", lines: ["…уголёк — в древко. Держать сухим.", "Образец 3 — сторож. Послушный.", "Образец 4 — ~~отдан~~ сбежал. Упрямый."] } },
+      scene: { shelter: [["helper", "«Сбежал». Конечно. Он всегда пишет «сбежал».", 0, "read:journal"]] }
+    },
+    after: "shelter"
   },
   // the test floor: a chest with a dagger, a rat in the corridor, the stairs; only at ?floor=dev, writes no save
   dev: {
@@ -1098,17 +1632,36 @@ const FLOORS = {
   }
 };
 // the build Ari enters a floor with on a first pass (doc §2), used when the save hasn't reached the floor (?floor=n by hand):
-// that run is a trial and writes no save. Without heroes in the save the level comes from here too (a save from before 02.12)
+// that run is a trial and writes no save. Without heroes in the save the level comes from here too (a save from before 02.12).
+// Levels by the placeholder curve of 03.12: a level a floor, floor n entered at Lv n. The class is ?cls= (Rogue by default)
 const ENTRY = {
   1: { lv: 1, xp: 0, hand: null, gear: {}, belt: [null, null, null], bag: [] },
   2: { lv: 2, xp: 0, hand: "viper", gear: {}, belt: [null, null, null], bag: [["pelt", 1], ["lockbox", 1]] },
   3: { lv: 3, xp: 0, hand: "viper", gear: { armor: "jacket" }, belt: [null, null, null],
        bag: [["jacket", 1], ["lockbox", 1], ["bentbar", 1], ["pet", 1], ["paper", 1], ["stone", 1], ["tail", 1]] },
-  4: { lv: 3, xp: 200, hand: "viper", gear: { armor: "jacket" }, belt: [null, null, null],
+  4: { lv: 4, xp: 0, hand: "viper", gear: { armor: "jacket" }, belt: ["potion", "potion", null],
        bag: [["jacket", 1], ["lockbox", 1], ["bentbar", 1], ["pet", 1], ["paper", 1], ["stone", 1], ["knife", 1], ["scroll", 1], ["scrap", 1], ["chitin", 6]] },
-  5: { lv: 4, xp: 160, hand: "viper", gear: { armor: "jacket", ring: "ring" }, belt: [null, null, null],
+  5: { lv: 5, xp: 0, hand: "viper", gear: { armor: "jacket", ring: "ring" }, belt: ["potion", null, null],
        bag: [["jacket", 1], ["ring", 1], ["lockbox", 1], ["bentbar", 1], ["pet", 1], ["paper", 1], ["stone", 1], ["knife", 1], ["scroll", 1],
-             ["scrap", 1], ["chitin", 6], ["sling", 1], ["rose", 1], ["tail", 4]] }
+             ["scrap", 1], ["chitin", 6], ["sling", 1], ["rose", 1], ["tail", 4]] },
+  // from floor 6: the Poisoner, the viper fed at the camp (Lv 12 by floor 7, 13 by floor 9: it strikes 4 from there)
+  6: { lv: 6, xp: 0, sub: "poisoner", hand: "viper", wlv: 11, gear: { armor: "jacket", ring: "ring", pet: "pet" }, belt: [null, null, null],
+       bag: [["jacket", 1], ["ring", 1], ["pet", 1], ["lockbox", 1], ["bentbar", 1], ["paper", 1], ["stone", 1], ["knife", 1], ["scroll", 1],
+             ["scrap", 1], ["chitin", 6], ["sling", 1], ["rose", 1], ["tail", 6], ["hatchet", 1], ["sticks", 1]] },
+  7: { lv: 7, xp: 0, sub: "poisoner", hand: "viper", wlv: 12, gear: { armor: "jacket", ring: "ring", pet: "pet" }, belt: [null, null, null],
+       bag: [["jacket", 1], ["ring", 1], ["pet", 1], ["lockbox", 1], ["bentbar", 1], ["paper", 1], ["knife", 1], ["scroll", 1], ["scrap", 1],
+             ["chitin", 6], ["sling", 1], ["rose", 1], ["tail", 6], ["hatchet", 1], ["sticks", 1], ["wand", 1], ["silk", 3], ["gland", 1]] },
+  8: { lv: 8, xp: 0, sub: "poisoner", hand: "viper", wlv: 12, gear: { armor: "jacket", ring: "ring", pet: "pet", boots: "oldboots" }, belt: [null, null, null],
+       bag: [["jacket", 1], ["ring", 1], ["pet", 1], ["oldboots", 1], ["lockbox", 1], ["bentbar", 1], ["paper", 1], ["knife", 1], ["scroll", 1],
+             ["scrap", 1], ["chitin", 6], ["sling", 1], ["rose", 1], ["tail", 6], ["hatchet", 1], ["sticks", 1], ["wand", 1], ["silk", 3], ["gland", 1], ["wing", 5]] },
+  9: { lv: 9, xp: 0, sub: "poisoner", hand: "viper", wlv: 13, gear: { armor: "jacket", ring: "ring", pet: "pet", boots: "oldboots" }, belt: ["potion", null, null],
+       bag: [["jacket", 1], ["ring", 1], ["pet", 1], ["oldboots", 1], ["lockbox", 1], ["bentbar", 1], ["paper", 1], ["knife", 1], ["scroll", 1],
+             ["scrap", 1], ["chitin", 6], ["sling", 1], ["rose", 1], ["tail", 6], ["hatchet", 1], ["sticks", 1], ["wand", 1], ["silk", 3], ["gland", 1],
+             ["wing", 7], ["spear", 1], ["crystal", 1]] },
+  10: { lv: 10, xp: 0, sub: "poisoner", hand: "viper", wlv: 13, gear: { armor: "jacket", ring: "ring", pet: "pet", boots: "oldboots" }, belt: ["antidote", null, null],
+        bag: [["jacket", 1], ["ring", 1], ["pet", 1], ["oldboots", 1], ["lockbox", 1], ["bentbar", 1], ["paper", 2], ["knife", 1], ["scroll", 1],
+              ["scrap", 1], ["chitin", 6], ["sling", 1], ["tail", 6], ["hatchet", 1], ["sticks", 1], ["wand", 1], ["silk", 3], ["gland", 1],
+              ["wing", 7], ["spear", 1], ["crystal", 1], ["spore", 3], ["rose", 1]] }
 };
 
 // which floor: ?floor=N, else the one after the saved floor; never past the last one built. ?floor=dev is the test floor
@@ -1129,16 +1682,18 @@ const WRITES = typeof FN === "number" && !TRIAL;
 /* the build Ari comes in with (doc §1, CONTRACT): heroes[active] — hand, moves, gear, belt, level, xp, class — or the
    top fields without heroes; the bag is the saved bag, finds go on top of it. Floor 1 for the first time: empty hands */
 const HID = (SAVE && typeof SAVE.active === "string" && SAVE.active) || "ari";
+const QCLS = new URLSearchParams(location.search).get("cls");   // a trial's class (?cls=warrior / mage), Rogue by default
 const BUILD = (() => {
-  const blank = { lv: 1, xp: 0, cls: [], sub: null, open: [], hand: null, moves: [], gear: {}, belt: [null, null, null], bag: [] };
+  const blank = { lv: 1, xp: 0, cls: [], sub: null, open: [], hand: null, moves: [], gear: {}, belt: [null, null, null], bag: [], wlv: 0 };
   if (FN === "dev" || (!SAVE && FN === 1)) return blank;
   if (TRIAL) {
-    const E = ENTRY[FN];
-    return { ...blank, ...E, cls: [["rogue", E.lv]], open: ["rogue"], moves: ["strike", "reflex"], bag: E.bag.map(([k, n]) => ({ k, n })) };
+    const E = ENTRY[FN], c = CLASS_MOVE[QCLS] ? QCLS : "rogue";
+    return { ...blank, ...E, cls: E.lv >= 2 ? [[c, E.lv]] : [], sub: E.lv >= 5 ? SUBS[c][0] : null, open: Object.keys(CLASS_MOVE),
+             moves: ["strike", "reflex"], bag: E.bag.map(([k, n]) => ({ k, n })) };
   }
   const h = (SAVE.heroes && SAVE.heroes[HID]) || {}, top = k => h[k] != null ? h[k] : SAVE[k];
   const cls = Array.isArray(h.cls) ? h.cls.filter(c => Array.isArray(c) && typeof c[0] === "string").map(c => [c[0], c[1] | 0]) : [];
-  const was = ENTRY[Math.min((SAVE.floor | 0) + 1, 5)] || ENTRY[1];   // a save from before 02.12 has no level: the doc's
+  const was = ENTRY[Math.min((SAVE.floor | 0) + 1, 10)] || ENTRY[1];   // a save from before 02.12 has no level: the doc's
   const lv = Math.max(1, (h.lv | 0) || cls.reduce((n, c) => n + c[1], 0) || was.lv);
   const belt = Array.isArray(top("belt")) ? top("belt").slice(0, 3) : [];
   while (belt.length < 3) belt.push(null);
@@ -1148,12 +1703,17 @@ const BUILD = (() => {
     hand: typeof top("hand") === "string" ? top("hand") : null,
     moves: Array.isArray(top("moves")) ? top("moves").filter(m => typeof m === "string") : [],
     gear: top("gear") && typeof top("gear") === "object" ? { ...top("gear") } : {},
-    belt: belt.map(b => b === "potion" ? "potion" : null),
+    belt: belt.map(b => BELT.includes(b) ? b : null),
     bag: (Array.isArray(SAVE.bag) ? SAVE.bag : []).filter(x => x && typeof x.key === "string" && x.n > 0).map(x => ({ k: x.key, n: x.n | 0 }))
   };
 })();
 // Ari, or the hero who leads (a skin the lobby knows), stands in a 48×64 frame
 loadSprite("hero", HID === "heir" ? "heir-skin" : "ari-skin", "#e0565a");
+// Ari walking (PixelLab 03.12, docs/Game_Y_pixellab_queue.md): 6 frames of 48×64 a row; rows down, left, right, up. Without
+// it (another hero, or the file didn't load) the standing sprite bobs and turns
+if (HID !== "heir") { const im = new Image(); im.onload = () => SPR.walk = im; im.src = "img/ari-walk.png"; }
+// actors drawn full size instead of their 16×16 icon, once loaded
+const ACTOR = { helper: Object.assign(new Image(), { src: "img/helper-skin.png" }) };
 const FOE = {};   // the floor's foes with their creature's look
 for (const k in FL.foes) {
   const B = BEASTS[FL.foes[k].beast], F = FOE[k] = { ...B, ...FL.foes[k] }, sc = F.scale || 1;
@@ -1161,7 +1721,7 @@ for (const k in FL.foes) {
 }
 // the Shadow (doc §1): on every floor with a torch, it comes when the torch is out. Not killed, not targeted; only Flee.
 // Faster than anyone: it reaches as it comes in, so its first move is the grab
-if (FL.torch) FOE.shadow = { ...BEASTS.shadow, beast: "shadow", max: 1, xp: 0, loot: null, home: null, immortal: true, free: true,
+if (FL.torch) FOE.shadow = { ...BEASTS.shadow, beast: "shadow", max: 1, xp: 0, loot: null, home: null, immortal: true, free: true, spd: 9,
   moves: [{ k: "reach", dmg: 0 }, { k: "grab", dmg: 0, grab: true }] };
 const foeName = k => (FS.foe && FS.foe[k]) || STR.foe[FOE[k].beast];
 // a floor's own narrator line, once per player; floor 1 keeps the keys it had before the table
@@ -1197,28 +1757,33 @@ SLOTS.start = SLOTS.S;
 // shadow by foe, since a foe may be bigger (scale)
 const FSPR = {}, FFLASH = {}, FLOOK = {}, FSHADOW = {};
 for (const b of new Set(Object.values(FOE).map(F => F.beast))) {
-  loadSprite(b, BEASTS[b].img, "#fff", FSPR, FFLASH, im => { for (const k in FOE) if (FOE[k].beast === b && FOE[k].look) FLOOK[k] = wash(im, FOE[k].look); });
+  const looks = im => { for (const k in FOE) if (FOE[k].beast === b && FOE[k].look) FLOOK[k] = wash(im, FOE[k].look); };
+  if (BEASTS[b].icon) { const im = ITEM[BEASTS[b].icon]; FSPR[b] = im; FFLASH[b] = tint(im, "#fff"); looks(im); }
+  else loadSprite(b, BEASTS[b].img, "#fff", FSPR, FFLASH, looks);
 }
 for (const k in FOE) { const F = FOE[k], sc = F.scale || 1; FSHADOW[k] = blob(F.shadow[0] * sc, F.shadow[1], `rgba(0,0,0,${F.shadow[2]})`); }
 const foeImg = k => FLOOK[k] || FSPR[FOE[k].beast];
+// a flier (fly) hangs that many px over the spot its shadow lies on
 function geom(k) {
-  const F = FOE[k], f = S.foes[k], [sx, sy] = (F.at && F.at[f.at]) || f.pos || [MID - (F.w >> 1), 50];
-  return { sx, sy, cx: sx + (F.w >> 1), foot: sy + F.h - 1, top: sy - 3, mid: sy + (F.h >> 1), box: [sx - 1, sy - 1, sx + F.w, sy + F.h], labelY: sy - 15 };
+  const F = FOE[k], f = S.foes[k], [sx, gy] = (F.at && F.at[f.at]) || f.pos || [MID - (F.w >> 1), 50], sy = gy - (F.fly || 0);
+  return { sx, sy, cx: sx + (F.w >> 1), foot: gy + F.h - 1, top: sy - 3, mid: sy + (F.h >> 1), box: [sx - 1, sy - 1, sx + F.w, sy + F.h], labelY: sy - 15 };
 }
 // spots for whoever is in Ari's room without a fixed one: the ones that can be called in keep a spot, the Shadow goes last
 function layoutFoes() {
   const id = S.room;
   const ks = Object.keys(FOE).filter(k => { const f = S.foes[k], F = FOE[k]; return f.at === id && !f.dead && !f.hid && !(F.at && F.at[id]); });
   const calls = new Set();
-  for (const k of ks) for (const mv of FOE[k].moves) if (mv.summon && FOE[mv.summon] && FOE[mv.summon].home === id) calls.add(mv.summon);
+  for (const k of ks) for (const mv of [...FOE[k].moves, ...(FOE[k].phases || []).flatMap(p => p.moves)])
+    for (const c of [].concat(mv.summon || [])) if (FOE[c] && FOE[c].home === id && !(FOE[c].at && FOE[c].at[id])) calls.add(c);
   const order = [...ks.filter(k => k !== "shadow" && !calls.has(k)), ...calls, ...ks.filter(k => k === "shadow")];
   const set = SLOTS[S.spot] || SLOTS.S, row = set[Math.min(order.length, set.length) - 1] || set[0];
   order.forEach((k, i) => {
     const F = FOE[k], [cx, foot] = row[i % row.length];
-    S.foes[k].pos = [Math.round(clamp(cx - F.w / 2, 12, VW - 12 - F.w)), Math.round(clamp(foot - F.h + 1, FLOOR_Y + 2, VH - F.h - 2))];
+    S.foes[k].pos = [Math.round(clamp(cx - F.w / 2, 12, VW - 12 - F.w)), Math.round(clamp(foot - F.h + 1, FLOOR_Y + 2 + Math.max(0, (F.fly || 0) - 6), VH - F.h - 2))];
   });
 }
 const SHADOWS = { hero: blob(11, 3, "rgba(0,0,0,.45)"), item: blob(7, 2, "rgba(0,0,0,.4)") };
+const HEART = "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z";
 const HERO_RING = ring(15, 4, "rgba(134,208,176,.55)");
 const FLAMES = [
   ["...r..", "..oo..", ".ooo..", ".oyoo.", "ooyyoo", "oywwyo", ".oyyo."],
@@ -1423,7 +1988,45 @@ function buildRoom(id) {
     for (let y = t; y < t + h; y++) { px("#121a20", l, y, w, 1); if (rnd() < .35) px(rnd() < .5 ? "#2a3a44" : "#34505e", l + 2 + (rnd() * (w - 6) | 0), y, 2 + (rnd() * 4 | 0), 1); }
   };
 
-  if (N.deco) DECO[N.deco]({ x, px, rnd, crate, put, rubble, straw, shelf, scratch, bone, bars, vent, tally, scrawl, table, puddle, books, hole, stream, N });
+  // floors 6–10: webs, beams, bells, glass tanks
+  const cobweb = (cx, cy, r, sx, sy) => {   // a web in a corner: strands from it, rings across; sx, sy = which way it opens
+    x.save(); x.globalAlpha = .5;
+    for (let a = 0; a <= 4; a++) { const t = a / 4 * Math.PI / 2; for (let i = 0; i < r; i++) px("#b9b9c6", cx + Math.round(Math.cos(t) * i) * sx, cy + Math.round(Math.sin(t) * i) * sy); }
+    for (const q of [.35, .65, .95]) for (let a = 0; a <= 24; a++) { const t = a / 24 * Math.PI / 2, rr = r * q * (1 - .06 * Math.sin(a * 1.3)); px("#9c9caa", cx + Math.round(Math.cos(t) * rr) * sx, cy + Math.round(Math.sin(t) * rr) * sy); }
+    x.restore();
+  };
+  const cocoon = (cx, t, h) => {   // a cocoon on its thread, wrapped round and round
+    px("#9c9caa", cx, 0, 1, t);
+    for (let j = 0; j < h; j++) { const w = Math.round(3.2 * Math.sin(Math.PI * (j + .5) / h)); px(OUT, cx - w - 1, t + j, w * 2 + 3, 1); px(j % 3 ? "#d4d0c4" : "#a8a498", cx - w, t + j, w * 2 + 1, 1); }
+  };
+  const beam = (l, t, w, h) => { px(OUT, l - 1, t - 1, w + 2, h + 2); px("#6e4a2a", l, t, w, h); px("#8a6038", l, t, w, 1); px("#4a3020", l, t + h - 1, w, 1); };
+  const bell = (cx, t, sz) => {   // a bronze bell on its yoke
+    px(OUT, cx - 1, t - 4, 3, 4); px("#5a3e26", cx, t - 4, 1, 4);
+    for (let j = 0; j < sz; j++) {
+      const w = Math.round(sz * .22 + j * .42 + (j > sz - 3 ? 2 : 0));
+      px(OUT, cx - w - 1, t + j, w * 2 + 3, 1); px(j % 5 === 2 ? "#e0c070" : j > sz - 3 ? "#8a6a2a" : "#b8913a", cx - w, t + j, w * 2 + 1, 1); px("#d9b45a", cx - w + 1, t + j, 1, 1);
+    }
+    px(OUT, cx - 2, t + sz, 5, 3); px("#6e5530", cx - 1, t + sz, 3, 2);
+  };
+  const tank = (l, t, w, h, col) => {   // a glass tank on the wall: something grows at its bottom
+    px(OUT, l - 1, t - 1, w + 2, h + 2); px("#141c1a", l, t, w, h); px(col, l + 1, t + h - 5, w - 2, 4);
+    for (let i = l + 2; i < l + w - 2; i += 3) px(col, i, t + h - 6 - (rnd() * 3 | 0), 1, 2);
+    px("#7fa098", l, t, w, 1); px("#4d6a62", l, t, 1, h); px("#cfe8e0", l + 2, t + 2, 1, 3);
+  };
+  const MOLD = ["#525a29", "#6a712e", "#7d8335", "#3b462a", "#919840"];
+  const workbench = (l, t, r, b) => {   // doc v2: a workbench, where a bench object stands
+    const w = r - l, top = t + 12;
+    x.fillStyle = "rgba(0,0,0,.35)"; x.fillRect(l + 2, b - 1, w, 2);
+    for (const lx of [l + 2, r - 6]) { px(OUT, lx - 1, top + 7, 6, b - top - 7); px("#4a3020", lx, top + 7, 4, b - top - 8); }
+    px("#3e2a18", l + 6, b - 10, w - 12, 2);
+    px(OUT, l - 1, top - 1, w + 2, 9); px("#8a6038", l, top, w, 6); px("#a8784a", l, top, w, 1); px("#5a3e26", l, top + 6, w, 1);
+    px(OUT, l + 3, top - 7, 9, 8); px("#6e747c", l + 4, top - 6, 7, 6); px("#8a8f96", l + 4, top - 6, 7, 1);
+    px(OUT, l + 20, top - 3, 14, 4); px("#7a5838", l + 21, top - 2, 12, 2); px(OUT, l + 30, top - 6, 6, 7); px("#8a8f96", l + 31, top - 5, 4, 5);
+    px(OUT, r - 26, top - 4, 18, 5); px("#c4c6cf", r - 25, top - 3, 12, 3); px("#7a5838", r - 13, top - 3, 4, 3);
+  };
+  for (const k of objsIn(id, "bench")) workbench(...OBJ[k].box);
+  if (N.deco) DECO[N.deco]({ x, px, rnd, crate, put, rubble, straw, shelf, scratch, bone, bars, vent, tally, scrawl, table, puddle, books, hole, stream, N,
+                             cobweb, cocoon, beam, bell, tank, MOLD });
   return c;
 }
 // what a room has in it besides the stone, by name (a room's deco in FLOORS); drawn once into the room's picture.
@@ -1568,9 +2171,95 @@ const DECO = {
   },
   gate({ px }) {   // a grate across the back wall; behind it, someone's way
     px("#07080a", 56, 0, 68, 27);
-    for (let bx = 58; bx < 122; bx += 6) { px(OUT, bx - 1, 0, 3, 27); px("#7d838b", bx, 0, 1, 27); }
-    for (const y of [6, 18]) { px(OUT, 56, y - 1, 68, 3); px("#6e747c", 56, y, 68, 1); }
-    px("#4a4f56", 54, 0, 2, 27); px("#4a4f56", 124, 0, 2, 27);
+    gateBars(px);
+  },
+  // floor 6: the spiders' galleries
+  webs({ cobweb, rubble }) { cobweb(10, 0, 26, 1, 1); cobweb(169, 0, 22, -1, 1); cobweb(10, 159, 18, 1, -1); rubble(130, 142, 4); },
+  count({ tally, straw, cobweb, scratch }) {   // sample 4's count: forty-two days on the wall, a bed of straw
+    tally(16, 4, 25); tally(16, 14, 17); straw(124, 96, 40, 14, ["#7d6228", "#9c7a2e", "#5e4a22"]); cobweb(169, 0, 16, -1, 1); scratch(30, 120);
+  },
+  cocoon({ cobweb, cocoon, straw }) {   // cocoons hang along the wall, wrapped in silk
+    cobweb(10, 0, 28, 1, 1); cobweb(169, 0, 24, -1, 1);
+    cocoon(28, 6, 14); cocoon(42, 10, 12); cocoon(156, 4, 16);
+    straw(20, 130, 36, 10, ["#cfcbc0", "#a8a498", "#8a8678"]);
+  },
+  drying({ px, rnd }) {   // ropes across the wall: bundles of silk and herbs hung to dry
+    for (const [l, r] of [[12, 70], [110, 168]]) {
+      const sag = i => 6 + Math.round(Math.sin((i - l) / (r - l) * Math.PI) * 3);
+      for (let i = l; i < r; i++) px("#7d6228", i, sag(i), 1, 1);
+      for (let i = l + 4; i < r - 4; i += 9) { const y = sag(i) + 1, h = 6 + (rnd() * 6 | 0); px(OUT, i - 1, y, 4, h + 1); px(rnd() < .5 ? "#d4d0c4" : "#6e8a4a", i, y, 2, h); }
+    }
+  },
+  webBones({ cobweb, bone, scratch }) { cobweb(10, 0, 34, 1, 1); cobweb(169, 0, 30, -1, 1); cobweb(169, 159, 26, -1, -1); bone(60, 130); bone(78, 138); bone(120, 118); scratch(30, 90); },
+  nest({ cobweb, straw, bone, px }) {   // the old spider's nest: webs from wall to wall, a mat of silk, egg sacs
+    cobweb(10, 0, 40, 1, 1); cobweb(169, 0, 40, -1, 1); cobweb(10, 159, 30, 1, -1); cobweb(169, 159, 30, -1, -1);
+    straw(50, 74, 80, 18, ["#cfcbc0", "#a8a498", "#8a8678", "#6e6a5e"]);
+    for (const [a, b] of [[30, 120], [36, 126], [148, 112]]) { px(OUT, a - 1, b - 1, 7, 6); px("#e8e2d0", a, b, 5, 4); px("#bdb6a4", a, b + 3, 5, 1); }
+    bone(150, 136); bone(24, 100);
+  },
+  // floors 7 and 8: the shaft, the bell tower
+  well({ px, rubble }) {   // a stone well in the floor: the way Ari came up
+    const cx = 120, cy = 112, rx = 24, ry = 10;
+    for (let j = -ry - 3; j <= ry + 3; j++) { const w = Math.round((rx + 3) * Math.sqrt(Math.max(0, 1 - (j / (ry + 3.5)) ** 2))); px(j < 0 ? "#6e747c" : "#4a4f56", cx - w, cy + j, w * 2 + 1, 1); }
+    for (let j = -ry; j <= ry; j++) { const w = Math.round(rx * Math.sqrt(1 - (j / (ry + .5)) ** 2)); px("#07080a", cx - w, cy + j, w * 2 + 1, 1); }
+    px("#2a3a44", cx - 8, cy + 5, 12, 1);
+    rubble(20, 140, 6);
+  },
+  shaft({ beam, rubble, N }) {   // posts and braces up the walls
+    for (const bx of [16, 50, 128, 160]) if (!N.doors.N || bx < 62 || bx > 116) beam(bx, 0, 4, 27);
+    beam(14, 6, 42, 3); beam(126, 6, 42, 3); rubble(20, 142, 5); rubble(130, 140, 4);
+  },
+  beams({ beam, crate, N }) {   // roof beams over the back wall, a crate of old ropes
+    if (N.doors.N) { beam(12, 4, 50, 4); beam(118, 4, 50, 4); } else beam(12, 4, 156, 4);
+    beam(24, 8, 4, 19); beam(152, 8, 4, 19);
+    crate(144, 138, 22, 18);
+  },
+  belfry({ bell, beam, rubble }) { beam(12, 2, 52, 3); bell(36, 8, 13); rubble(20, 142, 5); },
+  attic({ crate, straw, beam, put }) {
+    beam(12, 4, 50, 4); crate(14, 40, 22, 18); crate(38, 44, 18, 14);
+    straw(118, 118, 44, 14, ["#b8913a", "#9c7a2e", "#7d6228"]); put(SPR.sack, 150, 136);
+  },
+  bell({ bell, beam }) { beam(36, 0, 108, 3); bell(90, 5, 19); },   // the top of the tower: the great bell
+  // floor 9: the vivarium
+  vivarium({ tank, MOLD }) { tank(16, 5, 18, 17, MOLD[1]); tank(38, 8, 16, 14, MOLD[0]); tank(124, 5, 18, 17, MOLD[2]); tank(146, 8, 18, 14, MOLD[1]); },
+  cages({ px, straw }) { cageBars(px, 124, 92, 42, 56); straw(128, 128, 34, 10, ["#7d6228", "#5e4a22"]); },   // the fishfolk's cage is drawn each frame
+  moldy({ straw, MOLD }) { straw(14, 6, 30, 12, MOLD); straw(132, 4, 32, 10, MOLD); straw(20, 60, 30, 10, MOLD); straw(126, 120, 36, 12, MOLD); straw(40, 132, 24, 8, MOLD); },
+  greenhouse({ crate, px, MOLD, straw }) {   // planters along the wall, something pale growing in them
+    for (const l of [14, 122]) {
+      crate(l, 14, 44, 12);
+      for (let i = l + 3; i < l + 41; i += 5) { px("#4a6e3e", i, 6, 1, 8); px("#a9c28a", i - 1, 5, 3, 2); }
+    }
+    straw(60, 130, 30, 8, MOLD);
+  },
+  // floor 10: the scientist's rooms
+  reception({ table, px, put }) {   // the front desk with its bell, a board with names on the wall
+    table(16, 46, 44); px(OUT, 46, 40, 7, 6); px("#c9a24a", 47, 41, 5, 4); px("#f4d27c", 48, 41, 2, 1);
+    px(OUT, 123, 3, 42, 20); px("#4a3020", 124, 4, 40, 18);
+    for (let j = 0; j < 4; j++) px("#c9b98a", 127, 7 + j * 4, 18 + (j * 7) % 15, 1);
+    put(SPR.barrel, 154, 136);
+  },
+  study({ table, books, px }) {   // his desk: a lamp, papers; shelves of books
+    table(16, 46, 44);
+    px(OUT, 19, 34, 9, 13); px("#83869a", 22, 38, 3, 8); px("#f7c35c", 20, 35, 7, 3); px("#d98a3d", 20, 37, 7, 1);
+    px(OUT, 29, 42, 10, 5); px("#e6dcc6", 30, 43, 8, 3); px("#b8ae98", 31, 44, 6, 1);
+    books(122, 166, 10); books(122, 166, 21);
+  },
+  kennel({ px, crate, straw }) {   // an empty kennel by the back wall, a chain off the wall to it, a bowl with a number on it
+    const l = 112, t = 46, w = 48, h = 28, cx = l + (w >> 1);
+    crate(l, t, w, h);
+    for (let j = 0; j < 12; j++) { const hw = 4 + j * 2; px(OUT, cx - hw - 1, t - 12 + j, hw * 2 + 2, 1); px(j % 3 ? "#7a5838" : "#5a3e26", cx - hw, t - 12 + j, hw * 2, 1); }
+    px("#0b0c0e", cx - 7, t + 10, 14, h - 12); px("#1d1612", cx - 7, t + h - 3, 14, 1);
+    px(OUT, 86, 10, 5, 5); px("#8a8f96", 87, 11, 3, 3);
+    for (let i = 0; i < 12; i++) px(i % 2 ? "#5d6168" : "#8a8f96", 88 + i * 2, 15 + i * 4, 2, 2);
+    straw(116, 80, 40, 8, ["#5e5248", "#4f463e"]);
+    px(OUT, 137, 140, 16, 8); px("#6e747c", 138, 140, 14, 2); px("#4a4f56", 139, 142, 12, 5); px("#1d1f23", 140, 140, 10, 1);
+    ["###", "..#", ".##", "..#", "###"].forEach((r, j) => [...r].forEach((c, i) => { if (c === "#") px("#d9d2c0", 144 + i, 142 + j, 1, 1); }));
+  },
+  lab({ shelf, straw, bone, scratch, px }) {   // the lab door's room: jars, chains on the wall, a nest of old straw
+    shelf(14, 58, 9, .9); shelf(122, 166, 9, .9);
+    for (const cx of [78, 102]) for (let i = 0; i < 6; i++) { px(OUT, cx - 1, 2 + i * 4, 3, 4); px("#8a8f96", cx, 3 + i * 4, 1, 2); }
+    straw(52, 84, 84, 20, ["#4f463e", "#5e5248", "#3f3832", "#6e6258"]);
+    bone(20, 120); bone(150, 128); bone(28, 96); scratch(16, 58); scratch(140, 50, 4);
   },
   shelter({ px, straw, table, crate }) {   // someone lives here: a rug, a bed, a table with a candle, a frame's edge under it
     for (let j = 0; j < 26; j++) for (let i = 0; i < 70; i++) {
@@ -1587,11 +2276,11 @@ const BG = {}, roomBG = id => BG[id] || (BG[id] = buildRoom(id));
 
 // darkness over the stone, in dithered steps: pools of light at the torches, Ari's torch, the open ways
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-function buildShade(id, spot) {
-  const N = NODES[id], c = canvas(VW, VH), x = c.getContext("2d"), img = x.createImageData(VW, VH);
-  const [hx, hf] = SPOTS[spot];
-  const lights = litTorches(id).map(t => [t + 3, 28, 70, 1]);   // the room's torches that burn; Ari's own while it lasts
-  if (!torchOut()) lights.push([hx - 11, hf - 36, 80, .85]);
+// the room's darkness without Ari's own torch (its torches, the open ways), once per room; his light is added where he
+// stands each time he moves (shadeAt), so it walks with him
+function buildShade(id) {
+  const N = NODES[id], dark = new Float32Array(VW * VH);
+  const lights = litTorches(id).map(t => [t + 3, 28, 70, 1]);
   if (N.doors.N) lights.push([MID, 24, 46, .5]);
   if (N.exit) lights.push([MID, 10, 90, 1.2]);
   const base = N.dark || .36;
@@ -1599,15 +2288,26 @@ function buildShade(id, spot) {
     let lit = 0;
     for (const [lx, ly, r, k] of lights) { const d = Math.hypot(i - lx, (j - ly) * 1.6) / r; if (d < 1) lit += (1 - d) * k; }
     const ex = (i - VW / 2) / (VW / 2), ey = (j - VH / 2) / (VH / 2);
-    const dark = clamp(base + (ex ** 4 + ey ** 4) * .32 - lit * .5, 0, .74);
-    const q = Math.floor(dark * 8 + BAYER[(j & 3) * 4 + (i & 3)] / 16) / 8;
-    const o = (j * VW + i) * 4;
-    img.data[o] = 5; img.data[o + 1] = 6; img.data[o + 2] = 11; img.data[o + 3] = q * 255;
+    dark[j * VW + i] = base + (ex ** 4 + ey ** 4) * .32 - lit * .5;
   }
-  x.putImageData(img, 0, 0);
-  return c;
+  return dark;
 }
-const SHADE = {}, shadeFor = (id, spot) => { const k = id + spot + (torchOut() ? "o" : ""); return SHADE[k] || (SHADE[k] = buildShade(id, spot)); };
+const SHADE = {}, shadeCv = canvas(VW, VH), shadeX = shadeCv.getContext("2d"), shadeImg = shadeX.createImageData(VW, VH);
+let shadeKey = "", shadeOf = null;
+function shadeAt(id, hx, hf) {
+  const out = torchOut(), base = SHADE[id + (out ? "o" : "")] || (SHADE[id + (out ? "o" : "")] = buildShade(id)), key = `${hx},${hf},${out}`;
+  if (base === shadeOf && key === shadeKey) return shadeCv;
+  const lx = hx - 11, ly = hf - 36, d = shadeImg.data;
+  for (let j = 0; j < VH; j++) for (let i = 0; i < VW; i++) {
+    let dk = base[j * VW + i];
+    if (!out) { const r = Math.hypot(i - lx, (j - ly) * 1.6) / 80; if (r < 1) dk -= (1 - r) * .85 * .5; }
+    const q = Math.floor(clamp(dk, 0, .74) * 8 + BAYER[(j & 3) * 4 + (i & 3)] / 16) / 8, o = (j * VW + i) * 4;
+    d[o] = 5; d[o + 1] = 6; d[o + 2] = 11; d[o + 3] = q * 255;
+  }
+  shadeX.putImageData(shadeImg, 0, 0);
+  shadeOf = base; shadeKey = key;
+  return shadeCv;
+}
 
 /* ================= drawing ================= */
 const cv = $("cv"), g = cv.getContext("2d");
@@ -1625,6 +2325,34 @@ function drawHeavy(lift) {
   for (let sy = y + 3; sy < y + 30; sy += 7) for (const rx of [143, 157, 163, 177]) px("#8a8f96", rx, sy, 1, 1);
   px("#9d742c", 154, y + 14, 4, 4); px("#2a1d10", 155, y + 15, 2, 2); px("#9d742c", 163, y + 14, 4, 4); px("#2a1d10", 164, y + 15, 2, 2);
   g.restore();
+}
+// the grate across the back wall (deco "gate"): the dark behind it, bars and two rails; pxf draws one pixel run
+function gateBars(pxf) {
+  for (let bx = 58; bx < 122; bx += 6) { pxf(OUT, bx - 1, 0, 3, 27); pxf("#7d838b", bx, 0, 1, 27); }
+  for (const y of [6, 18]) { pxf(OUT, 56, y - 1, 68, 3); pxf("#6e747c", 56, y, 68, 1); }
+  pxf("#4a4f56", 54, 0, 2, 27); pxf("#4a4f56", 124, 0, 2, 27);
+}
+// someone walking past behind the grate (floor 9, the scientist): seen only between the bars, never the face
+function drawBehind(now) {
+  const A = V.actor, p = A.run ? clamp((now - A.run.t0) / A.run.dur, 0, 1) : 0;
+  if (p >= 1) { V.actor = null; return; }
+  const ax = Math.round(A.x + (A.run ? (A.run.x - A.x) * p : 0)), ay = A.y + (Math.floor(now / 260) % 2);
+  g.save(); g.beginPath(); g.rect(56, 0, 68, 27); g.clip();
+  // he carries a lamp: the corridor wall behind him lights up warm, he stays a dark shape against it
+  const gr = g.createRadialGradient(ax + 22, 14, 2, ax + 22, 14, 34);
+  gr.addColorStop(0, "rgba(150,110,64,.95)"); gr.addColorStop(.6, "rgba(70,50,32,.6)"); gr.addColorStop(1, "rgba(7,8,10,0)");
+  g.fillStyle = gr; g.fillRect(56, 0, 68, 27);
+  g.drawImage(A.img, ax, ay, A.img.width * A.sc, A.img.height * A.sc);
+  px("#f7c35c", ax + 26, 15 + ay, 2, 2); px("#fff2c0", ax + 26, 15 + ay, 1, 1);
+  g.restore();
+  gateBars(px);
+}
+// a door that stays shut (floor 8: the stairs while the elf is about): iron bars across the doorway
+function drawLock(d) {
+  const bars = (l, t, w, h) => { px("rgba(5,6,8,.55)", l, t, w, h); for (let bx = l + 1; bx < l + w; bx += 4) { px(OUT, bx - 1, t, 3, h); px("#7d838b", bx, t, 1, h); } px(OUT, l, t + (h >> 1) - 1, w, 3); px("#6e747c", l, t + (h >> 1), w, 1); };
+  if (d === "W") bars(0, 52 + SIDE_Y, 12, 40);
+  else if (d === "E") bars(VW - 12, 52 + SIDE_Y, 12, 40);
+  else if (d === "N") bars(71, 4, 39, 30);
 }
 // the chest is PixelLab art (img/chest-shut.png, img/chest-open.png), stood on the code chest's spot; until both load the code draws it
 let chestArt = null;
@@ -1646,6 +2374,28 @@ function drawChest(x, y, open, lift = 0) {   // lift: the mimic's lid rises a pi
   px("#6e4a2a", x + 1, y + 9, 26, 12); px("#5a3b20", x + 1, y + 13, 26, 1); px("#5a3b20", x + 1, y + 17, 26, 1); px("#4a3020", x + 1, y + 20, 26, 1);
   band(y + 9, 12);
   px("#2a1d10", x + 11, y + 6, 6, 7); px("#dcaa48", x + 12, y + 7, 4, 5); px("#f4d27c", x + 12, y + 7, 4, 1); px("#2a1d10", x + 13, y + 9, 2, 2);
+}
+// a cage on the floor (floor 9): bars over whoever is inside, a plate with its number on top. pxf draws one pixel run
+function cageBars(pxf, l, t, w, h) {
+  pxf(OUT, l - 1, t - 1, w + 2, 3); pxf("#6e747c", l, t, w, 1); pxf("#4a4f56", l, t + 1, w, 1);
+  for (let bx = l + 1; bx < l + w; bx += 5) { pxf(OUT, bx - 1, t + 2, 3, h - 4); pxf("#7d838b", bx, t + 2, 1, h - 4); }
+  pxf(OUT, l - 1, t + h - 3, w + 2, 3); pxf("#5a5f66", l, t + h - 2, w, 1);
+}
+const DIGIT = { 5: ["###", "#..", "##.", "..#", "##."] };
+function plate(pxf, cx, t, d) {   // a tin plate with a number scratched in
+  pxf(OUT, cx - 6, t - 1, 13, 9); pxf("#a8a08a", cx - 5, t, 11, 7); pxf("#cfc6aa", cx - 5, t, 11, 1);
+  DIGIT[d].forEach((r, j) => [...r].forEach((c, i) => { if (c === "#") pxf("#2a241c", cx - 1 + i, t + 1 + j, 1, 1); }));
+}
+function drawNpc(k, now) {
+  const O = OBJ[k], [x0, y0, x1, y1] = O.box, w = x1 - x0, h = y1 - y0, im = ITEM[O.img];
+  px("rgba(8,9,11,.55)", x0, y0 + 2, w, h - 4);
+  g.drawImage(SHADOWS.item, x0 + (w >> 1) - 8, y1 - 8);
+  const turn = V.gesture && V.gesture.k === k && now - V.gesture.t0 > 1000 && now - V.gesture.t0 < 2600;
+  const bob = Math.floor(now / 700) % 2, fx = x0 + (w >> 1) - 16, fy = y1 - 38 - bob;
+  if (turn && S.hx > x1) { g.save(); g.translate(fx + 32, fy); g.scale(-1, 1); g.drawImage(im, 0, 0, 32, 32); g.restore(); }
+  else g.drawImage(im, fx, fy, 32, 32);
+  cageBars(px, x0, y0, w, h);
+  plate(px, O.plate[0], O.plate[1] - 4, 5);
 }
 // water drips into the corridor's puddles: a drop falls, a ring spreads
 function drawDrips(now) {
@@ -1757,11 +2507,25 @@ function drawParticles(now, dt, lit, hx, hf, out) {
   }
   g.globalAlpha = 1;
 }
-function heroAt(now) {
+function heroAt(now) {   // steady steps: the walk cycle reads best at an even pace
   const w = V.walk;
   if (!w) return [S.hx, S.hf];
-  const p = clamp((now - w.t0) / w.dur, 0, 1), e = p < .5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;
-  return [w.from[0] + (w.to[0] - w.from[0]) * e, w.from[1] + (w.to[1] - w.from[1]) * e];
+  const p = clamp((now - w.t0) / w.dur, 0, 1);
+  return [w.from[0] + (w.to[0] - w.from[0]) * p, w.from[1] + (w.to[1] - w.from[1]) * p];
+}
+// Ari's body: standing (breathing), or a step of the walk cycle facing the way he goes
+function drawHero(hx, hf, now) {
+  const w = V.walk;
+  if (!w) return drawBody("hero", SPR.hero, FLASH.hero, hx - 23, hf - 61, 40, now, 1, false);
+  const dx = w.to[0] - w.from[0], dy = w.to[1] - w.from[1];
+  if (SPR.walk) {
+    const row = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 1 : 2) : dy < 0 ? 3 : 0, i = Math.floor((now - w.t0) / 115) % 6;
+    g.drawImage(SPR.walk, i * 48, row * 64, 48, 64, hx - 23, hf - 61, 48, 64);
+    return;
+  }
+  const bob = Math.floor((now - w.t0) / 140) % 2;
+  if (dx < 0) { g.save(); g.translate(hx + 25, 0); g.scale(-1, 1); g.drawImage(SPR.hero, 0, hf - 61 - bob); g.restore(); }
+  else g.drawImage(SPR.hero, hx - 23, hf - 61 - bob);
 }
 
 // 30 frames a second is plenty for the pixel art and kinder to a phone's battery
@@ -1779,7 +2543,9 @@ function frame(now) {
   g.drawImage(roomBG(id), 0, 0);
   if (N.heavy) { g.save(); g.translate(OX, 0); drawHeavy(S.heavy[id] ? Math.min(30, (now - S.heavy[id]) / 22) : 0); g.restore(); }
   if (ANIM[N.deco]) ANIM[N.deco](now);
-  g.drawImage(shadeFor(id, S.spot), 0, 0);
+  for (const d in N.doors) if (lockedBy(id, d)) drawLock(d);
+  g.drawImage(shadeAt(id, hx, hf), 0, 0);
+  if (V.actor && V.actor.behind) drawBehind(now);
   lit.forEach((t, i) => glow(t + 3, 29, 36 + Math.sin(now / 170 + i * 3) * 2, .12));
   if (!V.gone && !out) glow(hx - 11, hf - 36, 30 + Math.sin(now / 150) * 2, .1);
   if (N.exit) glow(MID, 8, 46, .14, "245,220,160");
@@ -1787,7 +2553,7 @@ function frame(now) {
   const here = foesHere();
   for (const k of here) {
     const G = geom(k);
-    if (landing(k) >= 5 && !S.foes[k].dodged) { g.globalAlpha = .55 + .3 * Math.sin(now / 160); dashes(G.cx - 10, G.foot + 1, hx + 8, hf - 2, "#e0565a", Math.floor(now / 90) % 6); g.globalAlpha = 1; }
+    if ((landing(k) >= 5 || intent(k).tangle) && !S.foes[k].dodged) { g.globalAlpha = .55 + .3 * Math.sin(now / 160); dashes(G.cx - 10, G.foot + 1, hx + 8, hf - 2, "#e0565a", Math.floor(now / 90) % 6); g.globalAlpha = 1; }
   }
 
   // everything that stands on the floor, back to front
@@ -1808,24 +2574,26 @@ function frame(now) {
   // chests stand where their tap area starts, an item to pick up lies there, a note on paper lies in the middle of its area;
   // all sort by the area's foot. A mimic's chest breathes, a little
   const things = objsIn(id, "chest", "item", "note");
+  for (const k of objsIn(id, "npc")) list.push([OBJ[k].box[3], () => drawNpc(k, now)]);
   for (const k of things) {
     const O = OBJ[k], [x0, y0, x1, y1] = O.box;
-    if (O.type === "chest") { if (!(O.mimic && S.used[k])) list.push([y1, () => drawChest(x0, y0, S.used[k], O.mimic && now % 2900 < 320 ? 1 : 0)]); }
+    if (O.type === "chest") { if (!((O.mimic || O.thief) && S.used[k])) list.push([y1, () => drawChest(x0, y0, S.used[k], O.mimic && now % 2900 < 320 ? 1 : 0)]); }
     else if (O.type === "item") {
       if (!S.used[k] && itemShown(k)) list.push([y1, () => { const b = O.live ? Math.floor(now / 520) % 2 : 0; g.drawImage(SHADOWS.item, x0 + 1, y0 + 13); g.drawImage(ITEM[O.item], x0, y0 - b); }]);
     } else if (!O.wall) list.push([y1, () => g.drawImage(ITEM.paper, ((x0 + x1) >> 1) - 8, ((y0 + y1) >> 1) - 8)]);
   }
   // someone in a scene: the student, the helper; they leave by a side
-  if (V.actor) {
+  if (V.actor && !V.actor.behind) {
     const A = V.actor, p = A.run ? clamp((now - A.run.t0) / A.run.dur, 0, 1) : 0, w = A.img.width * A.sc, h = A.img.height * A.sc;
-    const ax = Math.round(A.x + (A.run ? (A.run.x - A.x) * p : 0)), ay = A.y + (A.run ? -(Math.floor(now / 90) % 2) : Math.floor(now / 600) % 2);
+    const ax = Math.round(A.x + (A.run ? (A.run.x - A.x) * p : 0)), gy = Math.round(A.y + (A.run ? (A.run.y - A.y) * p : 0));
+    const ay = gy + (A.run ? -(Math.floor(now / 90) % 2) : Math.floor(now / 600) % 2), al = A.run && A.run.fade ? 1 - p : 1;
     if (p >= 1) V.actor = null;
-    else list.push([A.y + h, () => { g.drawImage(SHADOWS.hero, ax + (w >> 1) - 11, A.y + h - 3); g.drawImage(A.img, ax, ay, w, h); }]);
+    else list.push([gy + h, () => { g.globalAlpha = al; g.drawImage(SHADOWS.hero, ax + (w >> 1) - 11, gy + h - 3); g.drawImage(A.img, ax, ay, w, h); g.globalAlpha = 1; }]);
   }
   if (SPR.hero && !V.gone) list.push([hf, () => {
     g.drawImage(HERO_RING, hx - 15, hf - 4);
     g.drawImage(SHADOWS.hero, hx - 11, hf - 3);
-    drawBody("hero", SPR.hero, FLASH.hero, hx - 23, hf - 61, 40, now, 1, !!V.walk);
+    drawHero(hx, hf, now);
   }]);
   list.sort((a, b) => a[0] - b[0]).forEach(([, draw]) => draw());
 
@@ -1834,6 +2602,12 @@ function frame(now) {
     const p = (now - V.ghost.t0) / 1700;
     if (p >= 1) V.ghost = null;
     else if (FSPR.shadow) { g.globalAlpha = Math.max(0, (1 - p) * (.45 + .35 * Math.sin(now / 60))); g.drawImage(FSPR.shadow, V.ghost.x, V.ghost.y); g.globalAlpha = 1; }
+  }
+  if (V.gesture && OBJ[V.gesture.k].room === id) {
+    const t = now - V.gesture.t0, O = OBJ[V.gesture.k], [x0, y0, x1, y1] = O.box;
+    if (t > 2600) V.gesture = null;
+    else if (t < 1000) brackets([O.plate[0] - 7, O.plate[1] - 6, O.plate[0] + 7, O.plate[1] + 4], "#e3b55f", .6 + .4 * Math.sin(t / 90), 1);
+    else { g.globalAlpha = .7; dashes((x0 + x1) >> 1, y0 + 26, hx, hf - 30, "#a5e4c6", Math.floor(now / 90) % 6); g.globalAlpha = 1; }
   }
   lit.forEach((t, i) => drawFlame(t, now, i));
   drawParticles(now, dt, lit, hx, hf, out);
@@ -1908,20 +2682,21 @@ function mountRoom() {
     const F = FOE[k], G = geom(k), lx = clamp(G.cx, 30, VW - 30);
     // name, HP, poison and armour; the Shadow has a name only
     const label = place(el("div", "at flabel", F.immortal ? `<span class="nm">${foeName(k)}</span>`
-      : `<span class="nm">${foeName(k)}<span></span><em hidden><i class="drop"></i><b></b></em>${F.armor ? `<u>${ICON.shield}${F.armor}</u>` : ""}</span><span class="fbar"><s></s><i></i><b></b></span>`), lx, G.labelY);
+      : `<span class="nm">${foeName(k)}<span></span><em hidden><i class="drop"></i><b></b></em><em class="fire" hidden>${ICON.fire}<b></b></em>${F.armor ? `<u>${ICON.shield}${F.armor}</u>` : ""}<u class="imm" hidden><i class="drop"></i></u></span><span class="fbar"><s></s><i></i><b></b></span>`), lx, G.labelY);
     const chip = place(el("div", "at chip"), lx, G.foot + 5);
     const hit = hitbox(k, [G.sx - 6, G.labelY - 2, G.sx + F.w + 5, G.foot + 12], foeName(k), () => pick(k));
-    UI[k] = { label, chip, hit, hp: label.querySelector(".nm>span"), psn: label.querySelector("em"), psnN: label.querySelector("em b"),
+    UI[k] = { label, chip, hit, hp: label.querySelector(".nm>span"), psn: label.querySelector("em"), psnN: label.querySelector("em b"), imm: label.querySelector(".imm"),
+              fire: label.querySelector(".fire"), fireN: label.querySelector(".fire b"),
               fbar: label.querySelector(".fbar"), trail: label.querySelector("s"), bar: label.querySelector(".fbar i"), ghost: label.querySelector(".fbar b") };
   }
   for (const k in OBJ) {
     const O = OBJ[k];
     if (O.room !== id) continue;
     // chests, the table and the stairs have a label; an item, a note, a prop or a wall torch only a name for screen readers
-    const named = ["chest", "table", "stairs"].includes(O.type);
-    const name = named ? STR.obj[O.type] : O.type === "item" ? NAME(O.item) : O.type === "note" ? FS.note[O.note].title
-      : O.type === "torch" ? STR.obj.torch : (FS.narr && FS.narr[O.line]) || "";
-    OUI[k] = { hit: hitbox(k, O.box, name, () => useObj(k)), label: named && O.at && place(el("div", "at olabel" + (usableObj(k) ? "" : " gone"), name), ...O.at) };   // born hidden, no fade
+    const named = ["chest", "table", "stairs", "bench"].includes(O.type);
+    const name = named ? STR.obj[O.label || O.type] : O.type === "item" ? NAME(O.item) : O.type === "note" ? FS.note[O.note].title
+      : O.type === "torch" ? STR.obj.torch : O.type === "npc" ? STR.obj.npc : (FS.narr && FS.narr[O.line]) || "";
+    OUI[k] = { hit: hitbox(k, O.box, name, () => approach(k)), label: named && O.at && place(el("div", "at olabel" + (usableObj(k) ? "" : " gone"), name), ...O.at) };   // born hidden, no fade
   }
   OUI.doors = {};
   for (const d in N.doors) OUI.doors[d] = hitbox("door:" + d, DOORS[d], STR.door[d], () => go(d));
@@ -1985,7 +2760,7 @@ function calcStats() { S.max = 15 + 6 * (S.lv - 1) + gearSum("hp"); S.arm = gear
 function power() {
   const D = DEF[S.hand];
   if (!D || !D.weapon) return 0;
-  const wl = +(((SAVE && SAVE.levels) || {})[S.hand]) || 0;
+  const wl = TRIAL && BUILD.wlv ? BUILD.wlv : weaponLv(S.hand);
   return (D.up && wl >= 13 ? D.up : D.dmg) + Math.max(0, S.lv - 2);
 }
 // the moves Ari has: the weapon gives Strike (and the viper Reflex), the Poisoner gives Яд. The saved order stays,
@@ -1994,8 +2769,10 @@ function availMoves() {
   const D = DEF[S.hand], out = [];
   if (isWeapon(S.hand)) out.push("strike");
   if (D && D.reflex) out.push("reflex");
-  if (S.sub === "poisoner") out.push("envenom");
-  return out;
+  const c = S.cls[0] && CLASS_MOVE[S.cls[0][0]];
+  if (c) out.push(c);
+  if (SUB_MOVE[S.sub]) out.push(SUB_MOVE[S.sub]);
+  return out.slice(0, 4);
 }
 function syncMoves(quiet) {
   const av = availMoves();
@@ -2014,18 +2791,24 @@ function reset() {
   S = { room: FL.start, spot: "start", prev: null, hx: SPOTS.start[0], hf: SPOTS.start[1], visited: { [FL.start]: 1 }, t0: Date.now(),
         lv: BUILD.lv, xp: BUILD.xp, cls: BUILD.cls.map(c => c.slice()), sub: BUILD.sub, open: BUILD.open.slice(),
         hand: BUILD.hand, gear: { ...BUILD.gear }, belt: BUILD.belt.slice(), bag: runBag(), moves: BUILD.moves.slice(),
-        hp: 15, max: 15, arm: 0, vita: 3, vitaMax: 5, venom: 0, torch: FL.torch || 0, outN: 0,
+        hp: 15, max: 15, arm: 0, vita: 3, vitaMax: 5, venom: 0, torch: FL.torch || 0, outN: 0, st: { tangle: 0, psn: 0 }, psnBy: null, immune: new Set(),
+        rage: 0, blockUp: false, made2: [], pages: [], bench: { slots: [], sel: null, made: null },
         turn: 1, target: null, busy: true, over: false, fresh: null, newMoves: new Set(), found: [], met: new Set(), wins: {}, recipes: [], deaths: 0,
         used: {}, read: {}, heavy: {}, slots: [null, null], made: null, fight: null, fightFrom: null, killer: null, scenes: {}, playing: null,
         goals: FL.goals.map(() => 0), log: [], preview: null, acting: null, foes: {},
         acts: 0, died: false, fled: false };   // for the stars: moves made in fights, a death, a flight that counts
   calcStats(); S.hp = S.max; syncMoves(true);
+  S.lv0 = S.lv; XPK = FLOOR_XP ? Math.max(1, (xpNext(S.lv) - S.xp) / (.8 * FLOOR_XP)) : 1;
   for (const k in FOE) {
     const F = FOE[k];
     S.foes[k] = { at: F.home, here: !F.summoned && !F.hidden, out: !!F.summoned, hid: !!F.hidden, lurk: false,
-                  hp: F.max, i: F.i0 || 0, dead: false, dodged: false, psn: 0, pos: null };
+                  hp: F.max, i: F.i0 || 0, dead: false, dodged: false, psn: 0, pos: null, ph: 0, evade: false, called: false, barked: false, yielded: false, gone: false,
+                  burn: 0, trapped: false };
   }
-  V = { hit: {}, lunge: {}, die: {}, enter: {}, fx: [], walk: null, hover: null, gone: false, actor: null, ghost: null, rec: false };
+  // a chest someone ran off with on an earlier pass stays gone (floor 7)
+  for (const k in OBJ) if (OBJ[k].thief && ONCE.has(sceneKey(OBJ[k].thief))) S.used[k] = true;
+  beltFill();
+  V = { hit: {}, lunge: {}, die: {}, enter: {}, fx: [], walk: null, hover: null, gone: false, actor: null, ghost: null, rec: false, gesture: null };
   PARTS.length = 0; NQ.length = 0; clearTimeout(narrT);
   for (const k in SHADE) delete SHADE[k];
   for (const e of ["fade", "narr", "dusk"]) $(e).classList.remove("on");
@@ -2055,7 +2838,21 @@ const lurkers = () => Object.keys(FOE).filter(k => { const f = S.foes[k]; return
 const beastOf = k => k ? FOE[k].beast : null;
 const fight = () => foesHere().length > 0;
 const shadowHere = () => !!FOE.shadow && alive("shadow");
-const intent = k => FOE[k].moves[S.foes[k].i];
+// a foe's moves now: its phase's once its HP is that low (the wolf-guard), else its own
+const movesOf = k => { const F = FOE[k], p = S.foes[k].ph; return p ? F.phases[p - 1].moves : F.moves; };
+const intent = k => { const m = movesOf(k); return m[S.foes[k].i % m.length]; };
+// speed (doc §1): Ari 2, +1 for the ring and for boots; foes by their spd. The faster acts first, Ari wins a tie
+const spdOf = k => k === "ari" ? 2 + gearSum("spd") : FOE[k].spd ?? 1;
+function turnOrder() {
+  const me = spdOf("ari"), fs = foesHere().map((k, i) => [k, spdOf(k), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]);
+  const at = fs.findIndex(f => f[1] <= me), ks = fs.map(f => f[0]);
+  ks.splice(at < 0 ? ks.length : at, 0, "ari");
+  return ks;
+}
+// the floor 8 elf (runs) is on the floor until he gives up or leaves by the stairs
+const onFloor = k => !!FOE[k] && !S.foes[k].dead && !S.foes[k].gone;
+const lockedBy = (room, d) => { const L = NODES[room].lock, k = L && L[d]; return k && onFloor(k) ? k : null; };
+const fleeBlocked = () => S.st.tangle > 0 && targets().length > 0;   // tangled: no Flee, unless only the Shadow is left
 // what a foe's move lands on Ari (doc §1): each hit minus his armour, at least 1; the swarm bites once per 6 HP it has left;
 // the Shadow's grab takes a quarter of his max HP past the armour
 function hitsOf(k) {
@@ -2071,27 +2868,50 @@ function intentText(k) {
   return `${STR.intent[intent(k).k]}${n > 1 ? " ×" + n : ""}${sum ? " · " + sum : ""}`;
 }
 // moves: four slots, Pokémon-style; what they do is for the player to find out (no numbers on the buttons, doc §8)
+// doc v2 §1: twin — two strikes on the target; block — a stance: the first hit on Ari this turn is halved (none with the lid),
+// and the one who hit gets a strike back; sparks — every foe, the strike's worth, past armour, not a strike (no «Уклон», no
+// poison or rage on it); rage — the next 2 strikes ×2; flame — every foe burns 3
 const MOVE = {
   strike: () => ({ name: DEF[S.hand] && DEF[S.hand].weapon === "dagger" ? STR.move.strike : STR.move.hit, icon: S.hand, vita: 0, dmg: power() }),
   reflex: () => ({ name: STR.move.reflex, icon: "fang", vita: 2, dmg: power() * 2 }),
-  envenom: () => ({ name: STR.move.envenom, icon: "vial", vita: 2, dmg: 0 })
+  envenom: () => ({ name: STR.move.envenom, icon: "vial", vita: 2, dmg: 0 }),
+  twin: () => ({ name: STR.move.twin, icon: "mv_twin", vita: 2, dmg: power(), hits: 2 }),
+  block: () => ({ name: STR.move.block, icon: "mv_block", vita: 1, dmg: 0 }),
+  sparks: () => ({ name: STR.move.sparks, icon: "mv_sparks", vita: S.hand === "staff" ? 1 : 2, dmg: power(), all: true }),
+  rage: () => ({ name: STR.move.rage, icon: "mv_rage", vita: 2, dmg: 0 }),
+  flame: () => ({ name: STR.move.flame, icon: "mv_flame", vita: 2, dmg: 0 })
 };
 function usable(m) {
   if (!fight() || !S.moves.includes(m) || !MOVE[m] || S.vita < MOVE[m]().vita) return false;
+  if (m === "reflex" && S.st.tangle) return false;
   if (m === "envenom") return S.venom < VENOM_HITS;
+  if (m === "rage") return S.rage < RAGE_HITS;
+  if (m === "block") return true;
+  if (m === "sparks" || m === "flame") return targets().length > 0;
   return !!S.target && alive(S.target) && !FOE[S.target].immortal;
 }
+const takeRage = d => { if (!S.rage) return d; S.rage--; return d * 2; };   // a strike while rage lasts hits twice as hard
 // the reflex only answers a hit that was announced the turn before (a lunge: ⟲); against anything else it's wasted
 const counters = k => !!k && !!intent(k).lunge;
 const strikeOn = (k, dmg) => Math.max(1, dmg - (FOE[k].armor || 0));
 function incoming(pv) {
-  let sum = 0;
-  for (const k of foesHere()) {
-    if (S.foes[k].dodged || (pv === "reflex" && S.target === k && counters(k))) continue;
-    sum += landing(k);
+  let sum = 0, block = pv === "block" || S.blockUp;
+  for (const k of turnOrder().filter(w => w !== "ari")) {
+    if (S.foes[k].dodged || S.foes[k].trapped || (pv === "reflex" && S.target === k && counters(k))) continue;
+    const hs = hitsOf(k);
+    if (block && hs.length && !intent(k).pierce) { sum += blockedHit(k) - hs[0]; block = false; }
+    sum += hs.reduce((a, b) => a + b, 0);
   }
-  return sum;
+  return sum + S.st.psn;   // and Ari's own poison at the turn's end
 }
+// the Block (Warrior): the first hit on Ari this turn, halved and rounded up, then armour (at least 1); with the lid — nothing
+function blockedHit(k) {
+  if (S.gear.artifact === "lid") return 0;
+  const mv = intent(k), raw = mv.grab ? Math.floor(S.max / 4) : mv.dmg;
+  return Math.max(1, Math.ceil(raw / 2) - (mv.grab ? 0 : S.arm));
+}
+// a foe that evades this turn: Ari's strikes miss it (doc §1, «Уклон»)
+const evades = k => S.foes[k].evade || (!S.busy && !!intent(k).stance);
 function setHand(h) { S.hand = h; syncMoves(); }
 const ownedNow = k => S.hand === k || Object.values(S.gear).includes(k) || S.belt.includes(k) || S.bag.some(b => b.k === k);
 // loot: a potion to the belt, a ring onto the finger if its slot is empty, a weapon to an empty hand, the rest to the bag.
@@ -2099,7 +2919,7 @@ const ownedNow = k => S.hand === k || Object.values(S.gear).includes(k) || S.bel
 function addItem(k, source, x, y, delay = 0) {
   if (UNIQUE.includes(k) && ownedNow(k)) k = "scrap";
   let worn = false;
-  if (k === "potion" && S.belt.includes(null)) S.belt[S.belt.indexOf(null)] = k;
+  if (BELT.includes(k) && S.belt.includes(null)) S.belt[S.belt.indexOf(null)] = k;
   else if (AUTO[k] && !S.gear[AUTO[k]]) { S.gear[AUTO[k]] = k; worn = true; calcStats(); }
   else if (isWeapon(k) && !S.hand) setHand(k);
   else { const it = S.bag.find(b => b.k === k); if (it) it.n++; else S.bag.push({ k, n: 1 }); }
@@ -2108,20 +2928,63 @@ function addItem(k, source, x, y, delay = 0) {
   log("+ " + NAME(k));
   track("item_get", { item: k, source });
   if (x != null) setTimeout(() => { float(x, y, `${itemImg(k)}+ ${NAME(k)}`, "item"); buzz("light"); }, delay);
-  if (worn) setTimeout(() => toast(STR.slotRing), delay + 900);
+  if (worn) setTimeout(() => toast(STR.slot[AUTO[k]]), delay + 900);
   if (HINTS[k]) setTimeout(() => toast(STR.newRecipe(NAME(k)), "toast.recipe." + HINTS[k]), delay + 700);
+}
+// the belt from the bag: a potion or an antidote made at the camp waits in the bag until the run puts it on the belt
+function beltFill() {
+  for (const k of BELT) for (const b of S.bag.filter(x => x.k === k)) while (b.n > 0 && S.belt.includes(null)) { S.belt[S.belt.indexOf(null)] = k; b.n--; }
+  S.bag = S.bag.filter(b => b.n > 0);
 }
 const UNKNOWN = (() => { const c = canvas(16, 16); c.getContext("2d").drawImage(SPR.sack, 3, 3); return c.toDataURL(); })();
 const iconOf = k => ICON_URL[k] || UNKNOWN;   // a key the run has no picture for (from the farm, the shop) still shows
 const itemImg = k => `<img class="px" src="${iconOf(k)}" alt="">`;
 
 /* ================= walking between rooms ================= */
-function walk(to, dur) {
+function walk(to, dur) {   // a newer walk takes over: the older one only resolves
   return new Promise(res => {
-    V.walk = { from: [S.hx, S.hf], to, t0: performance.now(), dur };
-    setTimeout(() => { [S.hx, S.hf] = to; V.walk = null; res(); }, dur);
+    const w = V.walk = { from: [S.hx, S.hf], to, t0: performance.now(), dur };
+    setTimeout(() => { if (V.walk === w) { [S.hx, S.hf] = to; V.walk = null; } res(); }, dur);
   });
 }
+// walking by tap (03.12): a tap on the floor walks Ari there, a tap on a thing walks him up to it and uses it. Outside a
+// fight only; a new tap takes over a walk under way
+let strollN = 0;
+const WALKABLE = [18, 58, VW - 18, VH - 6];   // where his feet may go: off the back wall, inside the side walls
+function stopStroll() {
+  if (!V.stroll) return;
+  strollN++;
+  const [x, y] = heroAt(performance.now());
+  [S.hx, S.hf] = [Math.round(x), Math.round(y)];
+  V.walk = null; V.stroll = false; S.busy = false;
+}
+async function stroll(x, y) {
+  stopStroll();
+  if (S.busy || S.over || fight() || !$("modal").hidden || DLG.open) return false;
+  x = Math.round(clamp(x, WALKABLE[0], WALKABLE[2])); y = Math.round(clamp(y, WALKABLE[1], WALKABLE[3]));
+  const d = Math.hypot(x - S.hx, y - S.hf);
+  if (d < 4) return true;
+  const n = ++strollN;
+  S.busy = true; V.stroll = true; V.hover = null; render();
+  await walk([x, y], clamp(d * 11, 220, 1800));
+  if (n !== strollN) return false;
+  V.stroll = false; S.busy = false; render();
+  return true;
+}
+// a thing: Ari walks to stand by it (beside it, toward the middle), then uses it; the stairs walk him up by themselves
+async function approach(k) {
+  const O = OBJ[k];
+  if (V.stroll) stopStroll();
+  if (S.busy || S.over || !usableObj(k)) return;
+  if (O.type === "stairs" || fight()) return useObj(k);
+  const [x0, , x1, y1] = O.box, cx = (x0 + x1) >> 1;
+  if (await stroll(clamp(cx + (cx < MID ? 22 : -22), 24, VW - 24), clamp(y1 + 14, 66, 150))) useObj(k);
+}
+scene.addEventListener("click", e => {
+  if (e.target.closest("button, .goals, a")) return;
+  const r = world.getBoundingClientRect();
+  stroll((e.clientX - r.left) / r.width * VW, (e.clientY - r.top) / r.height * VH);
+});
 // the torch (doc §1): −1 for each way into a room and each move Ari makes in a fight
 function burn(n) {
   if (!FL.torch || S.torch <= 0) return;
@@ -2137,8 +3000,10 @@ function shadowDue() {
 }
 async function go(dir, fleeing) {
   const next = NODES[S.room].doors[dir];
+  if (V.stroll) stopStroll();
   if (S.busy || S.over || !next || (fight() && !fleeing)) return;
   if (lurkers().length) return lurkersArrive();
+  if (lockedBy(S.room, dir)) { const [x0, y0, x1, y1] = DOORS[dir]; float((x0 + x1) >> 1, (y0 + y1) >> 1, STR.locked2, "miss"); buzz("error"); return; }
   S.busy = true; S.preview = null; render();
   if (NODES[S.room].heavy && dir === "N" && !S.heavy[S.room]) { S.heavy[S.room] = performance.now(); buzz("medium"); await wait(750); }
   await walk(EXITS[dir], fleeing ? 380 : 520);
@@ -2146,6 +3011,7 @@ async function go(dir, fleeing) {
   await wait(260);
   const from = OPP[dir], due = fleeing !== "shadow" && shadowDue() && !NODES[next].safe;
   burn(1);
+  if (!fleeing) runOn(S.room, next);
   S.prev = S.room; S.room = next; S.visited[next] = 1; S.spot = from;
   [S.hx, S.hf] = EXITS[from];
   V.hover = null; V.actor = null; V.ghost = null;
@@ -2157,6 +3023,31 @@ async function go(dir, fleeing) {
   S.busy = false;
   render();
   await arrive();
+  if (torchOut()) await runnersLeave();
+}
+// a runner (doc §3, floor 8) moves one room along its ring each time Ari changes rooms. Ari catches it by walking into
+// the room it moves to, or by meeting it in a door (it was coming his way): then it stays and the duel is in that room
+function runOn(from, to) {
+  for (const k in FOE) {
+    const F = FOE[k], f = S.foes[k];
+    if (!F.runs || !onFloor(k) || !f.here) continue;
+    const i = F.runs.indexOf(f.at);
+    if (i < 0) continue;
+    const nx = F.runs[(i + 1) % F.runs.length];
+    if (to === f.at && nx === from) continue;
+    f.at = nx;
+  }
+}
+// with the torch out a runner Ari hasn't caught leaves by the stairs: the door opens, he has his last word
+async function runnersLeave() {
+  for (const k in FOE) {
+    if (!FOE[k].runs || !onFloor(k) || alive(k)) continue;
+    Object.assign(S.foes[k], { at: null, here: false, gone: true });
+    log(`${foeName(k)} · ${STR.obj.stairs.toLowerCase()}`);
+    S.busy = true; render();
+    await playScene("gone");
+    S.busy = false; render();
+  }
 }
 function shadowIn() {
   Object.assign(S.foes.shadow, { at: S.room, here: true, dead: false, hp: 1, i: 1, dodged: false, psn: 0 });   // it reached as it came
@@ -2188,6 +3079,7 @@ function startFight() {
   if (!S.fight) {
     S.turn = 1; S.vita = 3;
     S.fight = { foe: beastOf(here.find(k => !FOE[k].immortal) || here[0]), turns: 0 };
+    for (const k of here) S.foes[k].barked = false;
     track("combat_start", { floor: FN, foe: S.fight.foe, n: here.length });
   }
   if (!S.target || !alive(S.target) || FOE[S.target].immortal) S.target = targets()[0] || null;
@@ -2195,7 +3087,8 @@ function startFight() {
   render();
 }
 function endFight(result) {
-  S.venom = 0;
+  S.venom = 0; S.st = { tangle: 0, psn: 0 }; S.psnBy = null;   // poison and the web on Ari last as long as the fight
+  S.rage = 0; S.blockUp = false;
   if (!S.fight) return;
   track("combat_end", { floor: FN, foe: S.fight.foe, result, turns: S.fight.turns, hp_left: Math.max(0, S.hp) });
   S.fight = null;
@@ -2206,33 +3099,97 @@ function pick(k) {
   S.target = k; buzz("tick");
   render();
 }
-function hitFoe(k, dmg, big) {
+// spell: not a strike (Sparks) — the Poisoner's blade doesn't lay poison with it
+function hitFoe(k, dmg, big, spell) {
   const f = S.foes[k], G = geom(k);
   f.hp = Math.max(0, f.hp - dmg);
   V.hit[k] = performance.now();
-  V.fx.push({ t0: performance.now(), x: G.cx, y: G.mid, big, col: S.venom ? "#c9e8a8" : null });
+  V.fx.push({ t0: performance.now(), x: G.cx, y: G.mid, big, col: spell ? "#c9bdf2" : S.venom ? "#c9e8a8" : null });
   float(G.cx, G.top, "−" + dmg, big ? "big" : "");
   buzz(big ? "heavy" : "light");
-  if (S.venom) { f.psn += VENOM_STACKS; S.venom--; }   // the Poisoner's blade: each of the next hits lays poison
+  if (S.venom && !spell) {   // the Poisoner's blade: each of the next hits lays poison, unless poison doesn't take on it
+    S.venom--;
+    if ((FOE[k].immune || []).includes("poison")) { S.immune.add(k); setTimeout(() => float(G.cx + 10, G.top + 10, STR.immune, "psn"), 260); }
+    else f.psn += VENOM_STACKS;
+  }
+  phaseCheck(k);
+}
+// a foe with phases (doc §2, the wolf-guard): at that HP or less it plays the next set of moves from the first
+function phaseCheck(k) {
+  const F = FOE[k], f = S.foes[k];
+  if (!F.phases || !f.hp) return;
+  const ph = F.phases.filter(p => f.hp <= p.below).length;
+  if (ph <= f.ph) return;
+  f.ph = ph; f.i = 0;
+  replay(scene, "roar"); buzz("heavy");
+  log(`${foeName(k)} · !`);
 }
 // experience (doc §1): every foe killed but the called ones; a level gives +6 max HP and as much now
+// experience (doc v2 §1, 03.12): a level at least once a floor, from wherever Ari comes in. Placeholder numbers until §2 has
+// its own: each kill's xp (doc §2) is scaled by XPK so that 80 % of the floor's xp brings the next level; if the floor's foes
+// didn't bring one, the stairs do (levelAtStairs)
+const FLOOR_XP = typeof FN === "number" ? Object.values(FL.foes).reduce((n, F) => n + (F.summoned ? 0 : F.xp || 0), 0) : 0;
+let XPK = 1;
 function gainXP(n) {
   if (!n) return;
-  S.xp += n;
-  let up = false;
-  while (S.xp >= xpNext(S.lv)) { S.xp -= xpNext(S.lv); S.lv++; S.hp += 6; up = true; log(STR.lvlUp(S.lv)); track("level_up", { floor: FN, lv: S.lv }); }
-  if (!up) return;
+  S.xp += Math.round(n * XPK);
+  levelCheck();
+}
+function levelCheck() {
+  let up = 0;
+  while (S.xp >= xpNext(S.lv)) { S.xp -= xpNext(S.lv); S.lv++; S.hp += 6; up++; log(STR.lvlUp(S.lv)); track("level_up", { floor: FN, lv: S.lv }); }
+  if (!up) return false;
   calcStats(); S.hp = Math.min(S.hp, S.max);
-  setTimeout(() => { float(S.hx, S.hf - 70, STR.lvlUp(S.lv), "lvl"); buzz("ok"); burst(S.hx, S.hf - 30, ["#f4d27c", "#e3b55f", "#fff2c0"], 16, .05); }, 450);
+  setTimeout(() => levelFx(up), 450);
+  return true;
+}
+// what a level looks like: a plate over the room with the new level and the HP it gave, a gold flash round Ari, the bar glows
+function levelFx(up) {
+  const b = $("lvup");
+  b.innerHTML = `<b>${STR.lvlUp(S.lv)}</b><span><svg viewBox="0 0 24 24"><path d="${HEART}"/></svg>+${6 * up}</span>`;
+  replay(b, "on");
+  const fx = $("vflash");
+  fx.style.setProperty("--fx", S.hx / VW * 100 + "%"); fx.style.setProperty("--fy", (S.hf - 30) / VH * 100 + "%");
+  fx.classList.add("gold"); replay(fx, "on"); setTimeout(() => fx.classList.remove("gold"), 1200);
+  float(S.hx, S.hf - 46, "+" + 6 * up, "heal");
+  burst(S.hx, S.hf - 30, ["#f4d27c", "#e3b55f", "#fff2c0"], 22, .06);
+  replay(document.querySelector(".hpw"), "up");
+  buzz("ok"); chime();
+}
+// a short rising chime for the level (Web Audio, nothing to load); off with the lobby's sound switch (gamey.sound)
+let actx = null;
+function chime() {
+  try {
+    if (localStorage.getItem("gamey.sound") === "off") return;
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    const t = actx.currentTime + .02;
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      const o = actx.createOscillator(), v = actx.createGain(), at = t + i * .09;
+      o.type = "triangle"; o.frequency.value = f;
+      v.gain.setValueAtTime(0, at); v.gain.linearRampToValueAtTime(.12, at + .02); v.gain.exponentialRampToValueAtTime(.001, at + .55);
+      o.connect(v); v.connect(actx.destination); o.start(at); o.stop(at + .6);
+    });
+  } catch (e) {}
+}
+// the stairs bring the floor's level if nothing else did; the cards follow if that level opens them
+async function levelAtStairs() {
+  if (typeof FN !== "number" || S.lv > S.lv0) return;
+  S.xp = Math.max(S.xp, xpNext(S.lv));
+  levelCheck(); render();
+  await wait(1700);
+  if (cardsDue()) await showCards();
 }
 async function settleDeaths() {
   for (const k of foesHere()) {
     const f = S.foes[k], F = FOE[k];
-    if (f.hp || F.immortal) continue;
+    const gives = !!F.yield && f.hp > 0 && f.hp <= F.yield;   // it gives up (the elf): the fight is won, it stays standing
+    if ((f.hp && !gives) || F.immortal) continue;
     const G = geom(k);
-    f.dead = true; f.psn = 0; V.die[k] = performance.now();
+    f.dead = true; f.psn = 0; f.burn = 0;
+    if (gives) { f.yielded = true; float(G.cx, G.top, STR.gaveUp, "miss"); }
+    else { V.die[k] = performance.now(); burst(G.cx, G.mid, F.bits, 22); }
     S.wins[F.beast] = (S.wins[F.beast] || 0) + 1;
-    burst(G.cx, G.mid, F.bits, 22);
     if (FL.goals.includes(k)) S.goals[FL.goals.indexOf(k)] = 1;
     log(STR.beaten(foeName(k)));
     if (!F.summoned) {
@@ -2252,6 +3209,13 @@ async function settleDeaths() {
 }
 // after a won fight: the class cards when a level opens them, then the room's scene
 async function afterWin() {
+  // whoever gave up has its say (floor 8: the elf hands the crystal back) and leaves
+  const gave = Object.keys(FOE).filter(k => S.foes[k].yielded && !S.foes[k].gone && S.foes[k].at === S.room);
+  if (gave.length) {
+    await playScene("caught");
+    for (const k of gave) { S.foes[k].gone = true; V.die[k] = performance.now(); }
+    render();
+  }
   if (cardsDue()) await showCards();
   await maybeScene(S.room);
   S.busy = false;
@@ -2260,36 +3224,131 @@ async function afterWin() {
 }
 async function act(m) {
   if (S.busy || S.over || !usable(m)) return;
-  const M = MOVE[m](), k = S.target;
+  const M = MOVE[m](), k = S.target, counter = m === "reflex" && counters(k);
   S.busy = true; S.preview = null; S.newMoves.delete(m);
   S.vita -= M.vita; S.acts++; burn(1);
   if (S.fight) S.fight.turns++;
   track("move_used", { move: m, foe_intent: k ? intent(k).k : null });
+  if (m === "block") S.blockUp = true;   // a stance: up before anyone moves
+  await round(() => heroMove(m, k, counter), counter ? k : null);
+}
+// Ari's part of the turn, when his speed's turn comes. counter = the Reflex meets a ⟲ move (decided as the turn began)
+async function heroMove(m, k, counter) {
+  const M = MOVE[m]();
+  S.acting = "ari";
+  const done = async () => { render(); await wait(420); S.acting = null; };
   if (m === "envenom") {
     S.venom = VENOM_HITS;
     burst(S.hx, S.hf - 34, ["#8fc46f", "#5b8d50", "#c9e8a8"], 10, .03);
     log(STR.venomOn);
-    render(); await wait(420);
-  } else {
-    const G = geom(k), moment = m === "reflex" && counters(k) && !ONCE.has("narrate.vita");
-    if (moment) { V.rec = true; rewI = 0; }
-    V.lunge.hero = { t0: performance.now(), dx: Math.sign(G.cx - S.hx) * 6, dy: -3 };
-    render(); await wait(130);
-    if (m === "reflex" && !counters(k)) {
-      float(S.hx, S.hf - 46, STR.wasted, "miss");
-      log(`${M.name} · ${STR.wasted}`);
-    } else {
-      if (moment) await vitaMoment();
-      const dmg = strikeOn(k, M.dmg);
-      if (m === "reflex") { S.foes[k].dodged = true; replay(scene, "shake"); }
-      hitFoe(k, dmg, m === "reflex");
-      log(`${M.name} → ${foeName(k)} · −${dmg}`);
-    }
-    if (S.hand === "dagger") narrate("dagger", STR.narr.dagger);
-    render(); await wait(420);
+    return done();
   }
-  if (await settleDeaths()) return afterWin();
-  await foesTurn();
+  if (m === "rage") { S.rage = RAGE_HITS; burst(S.hx, S.hf - 34, ["#cf4656", "#922838", "#ffb0a0"], 14, .04); log(M.name); return done(); }
+  if (m === "block") { float(S.hx, S.hf - 46, M.name, "miss"); log(M.name); return done(); }
+  if (m === "flame" || m === "sparks") {   // every foe: fire on them, or sparks past their armour
+    V.lunge.hero = { t0: performance.now(), dx: 0, dy: -4 };
+    render(); await wait(160);
+    for (const t of targets()) {
+      const G = geom(t);
+      if (m === "flame") { S.foes[t].burn += BURN; burst(G.cx, G.mid, ["#e57c32", "#f7c35c", "#fff2c0"], 14, .04); }
+      else { burst(G.cx, G.mid, ["#c9bdf2", "#8f7ad1", "#f3d36b"], 12, .05); hitFoe(t, M.dmg, false, true); }
+    }
+    log(`${M.name} → ${targets().map(foeName).join(", ") || "—"}`);
+    return done();
+  }
+  if (m === "twin") {   // two strikes on one target, each through its armour; «Уклон» takes both
+    for (let h = 0; h < 2 && alive(k); h++) {
+      const G = geom(k);
+      V.lunge.hero = { t0: performance.now(), dx: Math.sign(G.cx - S.hx) * 6, dy: -3 };
+      render(); await wait(130);
+      if (S.foes[k].evade) { float(G.cx, G.top, STR.missed, "miss"); log(`${M.name} → ${foeName(k)} · ${STR.missed}`); }
+      else { const d = strikeOn(k, takeRage(M.dmg)); hitFoe(k, d, h === 1); log(`${M.name} → ${foeName(k)} · −${d}`); }
+      render(); await wait(240);
+    }
+    S.acting = null;
+    return;
+  }
+  if (!alive(k)) { S.acting = null; return; }
+  const G = geom(k), moment = counter && !ONCE.has("narrate.vita");
+  if (moment) { V.rec = true; rewI = 0; }
+  V.lunge.hero = { t0: performance.now(), dx: Math.sign(G.cx - S.hx) * 6, dy: -3 };
+  render(); await wait(130);
+  if (m === "reflex" && !counter) {
+    float(S.hx, S.hf - 46, STR.wasted, "miss");
+    log(`${M.name} · ${STR.wasted}`);
+  } else if (S.foes[k].evade) {   // «Уклон»: the strike goes wide, the blade's poison stays on it
+    float(G.cx, G.top, STR.missed, "miss");
+    log(`${M.name} → ${foeName(k)} · ${STR.missed}`);
+  } else {
+    if (moment) await vitaMoment();
+    const dmg = strikeOn(k, takeRage(M.dmg));
+    if (counter) replay(scene, "shake");
+    hitFoe(k, dmg, m === "reflex");
+    log(`${M.name} → ${foeName(k)} · −${dmg}`);
+  }
+  if (S.hand === "dagger") narrate("dagger", STR.narr.dagger);
+  S.acting = null;
+  render(); await wait(420);
+}
+// one turn of a fight (doc §1): stances first, before anyone and at any speed — Ari's Reflex, a foe's «Уклон»; then
+// everyone by speed, the faster first, Ari before a foe as fast as him; then poison, on the foes and on Ari
+async function round(heroAct, dodgeK) {
+  if (S.st.tangle) S.st.tangle--;   // the turn the web held Ari for is spent
+  if (dodgeK) S.foes[dodgeK].dodged = true;
+  for (const k of foesHere()) if (intent(k).stance) S.foes[k].evade = true;
+  const order = turnOrder();
+  render();
+  for (const who of order) {
+    if (who === "ari") {
+      await heroAct();
+      if (await settleDeaths()) return afterWin();
+      continue;
+    }
+    if (!alive(who)) continue;
+    await foeAct(who);
+    if (!S.hp) return fall();
+    if (await settleDeaths()) return afterWin();   // the Block's answer may have killed
+  }
+  await endRound();
+}
+async function endRound() {
+  // poison ticks at the end of the turn and fades by one (doc §1); it doesn't see armour. The foes' first, then Ari's
+  const sick = foesHere().filter(k => S.foes[k].psn && !FOE[k].immortal);
+  for (const k of sick) {
+    const f = S.foes[k], G = geom(k), d = Math.min(f.psn, f.hp);
+    f.hp -= d; f.psn--;
+    V.hit[k] = performance.now();
+    float(G.cx + 8, G.top + 4, "−" + d, "psn");
+    log(`${STR.move.envenom} → ${foeName(k)} · −${d}`);
+    phaseCheck(k);
+  }
+  if (sick.length) { render(); await wait(450); if (await settleDeaths()) return afterWin(); }
+  // burning (the Alchemist's flame) ticks like poison, and poison immunity doesn't stop it (doc v2 §1)
+  const hot = foesHere().filter(k => S.foes[k].burn && !FOE[k].immortal);
+  for (const k of hot) {
+    const f = S.foes[k], G = geom(k), d = Math.min(f.burn, f.hp);
+    f.hp -= d; f.burn--;
+    V.hit[k] = performance.now();
+    float(G.cx - 8, G.top + 4, "−" + d, "burn");
+    log(`${STR.burning} → ${foeName(k)} · −${d}`);
+    phaseCheck(k);
+  }
+  if (hot.length) { render(); await wait(450); if (await settleDeaths()) return afterWin(); }
+  if (S.st.psn) {
+    const d = Math.min(S.st.psn, S.hp);
+    S.hp -= d; S.st.psn--; S.killer = S.psnBy;
+    V.hit.hero = performance.now();
+    float(S.hx + 10, S.hf - 40, "−" + d, "psn"); buzz("light");
+    log(`${STR.status.psn} · −${d}`);
+    render(); await wait(450);
+    if (!S.hp) return fall();
+  }
+  for (const k in S.foes) { S.foes[k].dodged = false; S.foes[k].evade = false; }
+  S.blockUp = false;
+  S.turn++;
+  S.vita = Math.min(S.vitaMax, S.vita + 1);
+  S.busy = false;
+  render();
 }
 // the vita wakes (brief, floor 1): the first Reflex that lands stops the room, plays its last frames backwards, a flash
 async function vitaMoment() {
@@ -2303,85 +3362,116 @@ async function vitaMoment() {
   paused = false;
   narrate("vita", STR.narr.vita);
 }
-// the belt: a potion heals 30 % of max HP; outside a fight it's free, in one it takes the turn
+// the belt: a potion heals 30 % of max HP, the antidote takes all poison off; outside a fight it's free, in one it is
+// Ari's part of the turn
+const canDrink = it => it === "potion" ? S.hp < S.max : it === "antidote" ? S.st.psn > 0 : it === "brand" ? !!FL.torch
+  : it === "trap" ? fight() && !!S.target && alive(S.target) && !FOE[S.target].immortal && !S.foes[S.target].trapped : false;
 async function drink(i) {
-  if (S.busy || S.over || S.belt[i] !== "potion" || S.hp >= S.max) return;
-  const war = fight(), heal = Math.min(S.max - S.hp, Math.ceil(S.max * POTION));
-  S.belt[i] = null; S.hp += heal;
-  float(S.hx, S.hf - 46, "+" + heal, "heal"); buzz("light");
-  log(`${STR.drank} · +${heal}`);
-  track("item_use", { item: "potion", floor: FN, in_fight: war });
-  if (!war) return render();
+  const it = S.belt[i];
+  if (S.busy || S.over || !it || !canDrink(it)) return;
+  const war = fight();
+  const use = () => {
+    S.belt[i] = null;
+    if (it === "potion") {
+      const heal = Math.min(S.max - S.hp, Math.ceil(S.max * POTION));
+      S.hp += heal; float(S.hx, S.hf - 46, "+" + heal, "heal"); log(`${STR.drank} · +${heal}`);
+    } else if (it === "antidote") {
+      S.st.psn = 0; float(S.hx, S.hf - 46, NAME(it), "heal"); log(STR.cured);
+    } else if (it === "brand") {   // the torch from the bench: its fire goes into Ari's torch
+      if (torchOut()) S.outN = 0;
+      S.torch += BRAND; float(S.hx - 11, S.hf - 50, "+" + BRAND, "torch"); log(`${STR.torch} +${BRAND}`);
+    } else if (it === "trap") {
+      const t = S.target, G = geom(t);
+      S.foes[t].trapped = true; burst(G.cx, G.foot - 4, ["#c4c6cf", "#9a7a52"], 12, .04); log(`${NAME(it)} → ${foeName(t)}`);
+    }
+    buzz("light");
+    track("item_use", { item: it, floor: FN, in_fight: war });
+  };
+  if (!war) { use(); return render(); }
   S.busy = true; S.preview = null; S.acts++; burn(1);
   if (S.fight) S.fight.turns++;
-  render(); await wait(420);
-  await foesTurn();
+  await round(async () => { S.acting = "ari"; use(); render(); await wait(420); S.acting = null; }, null);
 }
-// a call (doc §1): the called foe comes in if it isn't here; it gives nothing when it dies
-function summon(id, by) {
-  const f = S.foes[id], F = FOE[id];
-  if (!F || alive(id)) return log(`${foeName(by)}: ${STR.intent.call.toLowerCase()}`);
-  Object.assign(f, { at: S.room, here: true, out: false, dead: false, hp: F.max, i: F.i0 || 0, dodged: false, psn: 0 });
-  V.enter[id] = performance.now(); delete V.die[id];
+// a call (doc §1): the called foes come in if they aren't here (once: only the first call of a fight does it); they give
+// nothing when they die
+function summon(mv, by) {
+  const f0 = S.foes[by], ids = mv.once && f0.called ? [] : [].concat(mv.summon).filter(id => FOE[id] && !alive(id));
+  if (!ids.length) return log(`${foeName(by)}: ${STR.intent[mv.k].toLowerCase()}`);
+  f0.called = true;
+  for (const id of ids) {
+    const F = FOE[id];
+    Object.assign(S.foes[id], { at: S.room, here: true, out: false, dead: false, hp: F.max, i: F.i0 || 0, dodged: false, psn: 0 });
+    V.enter[id] = performance.now(); delete V.die[id];
+  }
   layoutFoes(); mountRoom();
-  S.met.add(F.beast); toast(STR.newAlmanac(STR.foe[F.beast]), "toast.almanac." + F.beast);
+  for (const b of new Set(ids.map(beastOf))) { S.met.add(b); toast(STR.newAlmanac(STR.foe[b]), "toast.almanac." + b); }
   log(`${foeName(by)}: ${STR.called.toLowerCase()}`);
   buzz("medium");
 }
-async function foesTurn() {
-  render();
-  await wait(150);
-  for (const k of foesHere()) {
-    if (!alive(k)) continue;
-    const F = FOE[k], f = S.foes[k], mv = intent(k), G = geom(k), hits = hitsOf(k);
-    S.acting = k; render();
-    await wait(220);
-    if (mv.summon) summon(mv.summon, k);
-    else if (hits.length) {
-      V.lunge[k] = { t0: performance.now(), dx: Math.sign(S.hx - G.cx) * (mv.lunge ? 12 : 5), dy: mv.lunge ? 6 : 3 };
-      await wait(140);
-      if (f.dodged) {
-        float(S.hx, S.hf - 46, STR.dodge, "miss");
-        log(`${foeName(k)}: ${STR.intent[mv.k].toLowerCase()} · ${STR.dodge}`);
-      } else {
-        const d = hits.reduce((a, b) => a + b, 0);
+// a foe's words in a fight: a bubble over it, once a fight (brief §3)
+function bark(k, text) {
+  if (!text) return;
+  const G = geom(k), b = el("div", "say");
+  b.textContent = text;
+  [b.style.left, b.style.top] = toPct(clamp(G.cx, 30, VW - 30), Math.max(2, G.labelY - 16));
+  setTimeout(() => b.remove(), 1800);
+}
+// one foe's part of the turn: its stance is already up; a call, a hit, a status (the web, poison) — a dodge takes it all
+async function foeAct(k) {
+  const F = FOE[k], f = S.foes[k], mv = intent(k), G = geom(k), hits = hitsOf(k);
+  S.acting = k; render();
+  await wait(220);
+  if (f.trapped) {   // the rat trap: this turn is lost, its pattern goes on
+    f.trapped = false; float(G.cx, G.top, STR.trapped, "miss");
+    log(`${foeName(k)}: ${STR.trapped}`);
+    f.i = (f.i + 1) % movesOf(k).length;
+    S.acting = null; render(); await wait(380);
+    return;
+  }
+  if (F.bark && !f.barked && FS.bark) { f.barked = true; bark(k, FS.bark[F.bark]); }
+  if (mv.stance) log(`${foeName(k)}: ${STR.intent[mv.k].toLowerCase()}`);
+  else if (mv.summon) summon(mv, k);
+  else if (hits.length || mv.tangle || mv.poison) {
+    V.lunge[k] = { t0: performance.now(), dx: Math.sign(S.hx - G.cx) * (mv.lunge ? 12 : 5), dy: mv.lunge ? 6 : 3 };
+    await wait(140);
+    if (f.dodged) {
+      float(S.hx, S.hf - 46, STR.dodge, "miss");
+      log(`${foeName(k)}: ${STR.intent[mv.k].toLowerCase()} · ${STR.dodge}`);
+    } else {
+      let d = hits.reduce((a, b) => a + b, 0), held = false;
+      if (S.blockUp && hits.length && !mv.pierce) { d += blockedHit(k) - hits[0]; S.blockUp = false; held = true; float(S.hx - 14, S.hf - 60, STR.move.block, "miss"); }
+      if (d) {
         S.hp = Math.max(0, S.hp - d); S.killer = k;
-        V.hit.hero = performance.now();
         float(S.hx, S.hf - 46, "−" + d, "hurt");
         replay(scene, "shake"); replay($("hurtfx"), "on");
         buzz(d >= 5 ? "heavy" : "medium");
-        log(`${foeName(k)}: ${STR.intent[mv.k].toLowerCase()} · −${d}`);
+      } else buzz("medium");
+      V.hit.hero = performance.now();
+      if (mv.tangle) { S.st.tangle = Math.max(S.st.tangle, mv.tangle); burst(S.hx, S.hf - 30, ["#d8d8e4", "#9a9aa8"], 12, .03); }
+      if (mv.poison) { S.st.psn += mv.poison; S.psnBy = k; burst(S.hx, S.hf - 30, ["#a9d38a", "#7d8335"], 12, .03); }
+      log(`${foeName(k)}: ${STR.intent[mv.k].toLowerCase()}${d ? " · −" + d : ""}`);
+      if (held && S.hp > 0 && alive(k)) {   // the Block hits back: a strike (rage and the blade's poison count)
+        await wait(260);
+        V.lunge.hero = { t0: performance.now(), dx: Math.sign(G.cx - S.hx) * 6, dy: -3 };
+        const back = strikeOn(k, takeRage(power()));
+        hitFoe(k, back, false);
+        log(`${STR.move.block} → ${foeName(k)} · −${back}`);
       }
-    } else log(`${foeName(k)}: ${STR.intent[mv.k].toLowerCase()}`);
-    f.i = (f.i + 1) % F.moves.length;
-    f.dodged = false;
-    if (intent(k).prep) narrate("leap", STR.narr.leap);
-    S.acting = null; render();
-    await wait(420);
-    if (!S.hp) break;
-  }
-  if (!S.hp) return fall();
-  // poison ticks at the end of the turn and fades by one (doc §1); it doesn't see armour
-  const sick = foesHere().filter(k => S.foes[k].psn && !FOE[k].immortal);
-  for (const k of sick) {
-    const f = S.foes[k], G = geom(k), d = Math.min(f.psn, f.hp);
-    f.hp -= d; f.psn--;
-    V.hit[k] = performance.now();
-    float(G.cx + 8, G.top + 4, "−" + d, "psn");
-    log(`${STR.move.envenom} → ${foeName(k)} · −${d}`);
-  }
-  if (sick.length) { render(); await wait(450); if (await settleDeaths()) return afterWin(); }
-  S.turn++;
-  S.vita = Math.min(S.vitaMax, S.vita + 1);
-  S.busy = false;
-  render();
+    }
+  } else log(`${foeName(k)}: ${STR.intent[mv.k].toLowerCase()}`);
+  f.i = (f.i + 1) % movesOf(k).length;
+  f.dodged = false;
+  if (intent(k).prep) narrate("leap", STR.narr.leap);
+  S.acting = null; render();
+  await wait(420);
 }
 
 /* ================= falling and getting up ================= */
 // who meets Ari (doc §1, brief §6): floor 1 the narrator, 2–4 the voice from the pipe, 5+ the helper; each line once, then the pool
 function deathMeet() {
   const pool = (who, a, id) => { const i = Math.random() * a.length | 0; return { who, id: id + "." + i, lines: [[who, a[i]]] }; };
-  const killer = beastOf(S.killer);
+  const killer = beastOf(S.killer), wolfAgain = killer === "wolf" && ONCE.has("death.bywolf");
+  if (killer === "wolf") once("death.bywolf");   // the first fall to a wolf, on any floor: the next one is «опять»
   if (FN === 1 || FN === "dev") {
     if (once("death.first")) return { who: "narr", id: "first", lines: [["narr", STR.death.first]] };
     if (killer === "snake" && once("death.snake")) return { who: "narr", id: "snake", lines: [["narr", STR.death.snake]] };
@@ -2390,8 +3480,10 @@ function deathMeet() {
   const who = FN <= 4 ? "pipe" : "helper";
   if (killer === "shadow" && once("death.shadow")) return { who, id: "shadow", lines: [[who, STR.death.shadow]] };
   if (who === "pipe") return once("death.voice") ? { who, id: "voice", lines: [[who, STR.death.voice]] } : pool(who, STR.death.pool, "pool");
-  if (S.deaths >= 3 && once("death.third")) return { who, id: "third", lines: [[who, STR.death.third]] };
   if (once("death.helper")) return { who, id: "helper", lines: STR.death.helper };
+  for (const [hit, id] of [[wolfAgain, "wolf"], [killer === "elf", "elf"], [killer === "mold", "mold"]])
+    if (hit && once("death." + id)) return { who, id, lines: [[who, STR.death[id]]] };
+  if (S.deaths >= 3 && once("death.third")) return { who, id: "third", lines: [[who, STR.death.third]] };
   return pool(who, STR.death.pool, "pool");
 }
 function meetHTML(m) {
@@ -2422,7 +3514,7 @@ function getUp() {
     const f = S.foes[k], F = FOE[k];
     if (F.immortal) Object.assign(f, { at: null, here: false });
     else if (F.summoned) Object.assign(f, { at: F.home, here: false, out: true, dead: false, hp: F.max, psn: 0 });
-    else if (f.at === room && !f.dead) Object.assign(f, { hp: F.max, i: F.i0 || 0, dodged: false, psn: 0 });
+    else if (f.at === room && !f.dead) Object.assign(f, { hp: F.max, i: F.i0 || 0, dodged: false, psn: 0, ph: 0, evade: false, called: false, burn: 0, trapped: false });
   }
   $("dusk").classList.remove("on");
   for (const k in SHADE) delete SHADE[k];
@@ -2448,7 +3540,7 @@ function fleeDir() {
 const fleeFree = () => shadowHere() || foesHere().every(k => FOE[k].free);
 async function flee() {
   const dir = fleeDir();
-  if (S.busy || S.over || !fight() || !dir) return;
+  if (S.busy || S.over || !fight() || !dir || fleeBlocked()) return;
   const free = fleeFree(), shade = shadowHere();
   log(STR.fled); if (!free) S.fled = true;
   track("flee", { floor: FN, foe: beastOf(targets()[0] || foesHere()[0]), free });
@@ -2480,9 +3572,10 @@ async function lurkersArrive() {
 /* ================= class cards (doc §1) ================= */
 // Lv 2 with a dagger in hand: Rogue, and Warrior and Mage shut (the thing that opens them, as a silhouette);
 // Lv 5 as a Rogue: the Poisoner (Яд) and the Archer ★, paid, shut (doc §9: not decided)
+// doc v2 §1: Lv 2 — three open class cards, each with its move's icon; Lv 5 — the class's two subclass cards, the second ★ shut
 function cardsDue() {
-  if (!S.cls.length) return S.lv >= 2 && DEF[S.hand] && DEF[S.hand].weapon === "dagger" ? "cls" : null;
-  return S.cls[0][0] === "rogue" && !S.sub && S.lv >= 5 ? "sub" : null;
+  if (!S.cls.length) return S.lv >= 2 ? "cls" : null;
+  return !S.sub && S.lv >= 5 && SUBS[S.cls[0][0]] ? "sub" : null;
 }
 const SIL = k => tint(ITEM[k], "#2a2e34").toDataURL();
 const LOCK = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
@@ -2490,11 +3583,12 @@ function showCards() {
   const kind = cardsDue();
   if (!kind) return Promise.resolve();
   return new Promise(res => {
-    const open = (key, name, img) => `<button class="ccard" data-c="${key}"><img class="px" src="${img}" alt=""><b>${name}</b></button>`;
+    const open = (key, name, mv) => `<button class="ccard" data-c="${key}"><img class="px" src="${iconOf(MOVE[mv]().icon)}" alt=""><b>${name}</b><small>${STR.move[mv]}</small></button>`;
     const shut = (name, img, star) => `<div class="ccard off" data-no="1">${star ? '<span class="star">★</span>' : ""}<img class="px" src="${img}" alt=""><b>${name}</b><small>${LOCK}${STR.locked}</small></div>`;
+    const [sub1, sub2] = kind === "sub" ? SUBS[S.cls[0][0]] : [];
     const html = kind === "cls"
-      ? open("rogue", STR.cls.rogue, iconOf(S.hand)) + shut(STR.cls.warrior, SIL("lid")) + shut(STR.cls.mage, SIL("staff"))
-      : open("poisoner", STR.sub.poisoner, ICON_URL.vial) + shut(STR.sub.archer, SIL("sling"), true);
+      ? Object.keys(CLASS_MOVE).map(c => open(c, STR.cls[c], CLASS_MOVE[c])).join("")
+      : open(sub1, STR.sub[sub1], SUB_MOVE[sub1]) + shut(STR.sub[sub2], SIL(SUB_SHUT[sub2]), true);
     openModal(kind === "cls" ? STR.pickCls : STR.pickSub, `<p class="lead">${STR.lvlUp(S.lv)}</p><div class="cards">${html}</div>`, "cards");
     $("mBody").onclick = e => {
       const no = e.target.closest("[data-no]");
@@ -2503,8 +3597,9 @@ function showCards() {
       if (!c) return;
       $("mBody").onclick = null;
       const key = c.dataset.c;
-      if (kind === "cls") { S.cls = [[key, S.lv]]; if (!S.open.includes(key)) S.open.push(key); }
-      else { S.sub = key; syncMoves(); }
+      if (kind === "cls") { S.cls = [[key, S.lv]]; S.open = Object.keys(CLASS_MOVE); }
+      else S.sub = key;
+      syncMoves();
       track("class_pick", { floor: FN, lv: S.lv, [kind === "cls" ? "cls" : "sub"]: key });
       log(kind === "cls" ? STR.cls[key] : STR.sub[key]);
       buzz("ok"); closeModal(); render(); res();
@@ -2518,8 +3613,12 @@ function showCards() {
 const SPEAKER = {
   ari:     { img: HID === "heir" ? "img/heir-head.png" : "img/ari-head.png", col: "var(--gold)" },   // the lobby's head, not the older painted one
   pipe:    { img: ICON_URL.grate, col: "#9aa3ad", side: "right", cls: "pipe" },
-  helper:  { img: ICON_URL.helper, col: "#86d0b0", side: "right" },
+  helper:  { img: "img/helper-head.png", col: "#86d0b0", side: "right" },   // PixelLab 03.12: lab coat, braids, round glasses
   student: { img: ICON_URL.cat, col: "#d98a3d", side: "right" },
+  elf:     { img: ICON_URL.elf, col: "#9bc455", side: "right" },
+  // the scientist behind the grate: a silhouette and bars, the face never shown (brief §9)
+  scientist: { img: (() => { const c = canvas(16, 16), x = c.getContext("2d"); x.fillStyle = "#3a3430"; x.fillRect(0, 0, 16, 16); x.drawImage(ITEM.scientist, 0, 1);
+    for (const bx of [2, 6, 10, 14]) { x.fillStyle = OUT; x.fillRect(bx - 1, 0, 3, 16); x.fillStyle = "#7d838b"; x.fillRect(bx, 0, 1, 16); } return c.toDataURL(); })(), col: "#8a8f96", side: "right" },
   narr:    { cls: "tell" }   // not "narr": that is the line under the room
 };
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2578,17 +3677,34 @@ async function maybeScene(id) {
 }
 // a scene plays once per player; someone in it (FL.actors) stands in the room and leaves by a side when the narrator speaks
 // or when it ends
+// a scene's line with a condition (a 4th field): "has:<item>" — Ari carries it; "read:<note id>" — he has read it
+function sceneIf(c) {
+  const [t, v] = c.split(":");
+  return t === "has" ? ownedNow(v) : t === "read" ? Object.keys(S.read).some(k => OBJ[k].note === v) : true;
+}
+// where an actor runs off to: a side, or the north door (it fades as it goes)
+const runTo = A => A.off === "N" ? { x: MID - 16, y: A.at[1] - 26, fade: true } : A.behind ? { x: 132, y: A.at[1] } : { x: A.off === "W" ? -40 : VW + 8, y: A.at[1] };
 async function playScene(sc) {
   if (!FS.scene || !FS.scene[sc]) return;
+  const lines = FS.scene[sc].filter(l => !l[3] || sceneIf(l[3]));
+  if (!lines.length) return;   // nothing to say this time: the scene waits for a pass where it has
   if (!once(sceneKey(sc))) { S.scenes[sc] = 1; return; }
   const was = S.busy, A = FL.actors && FL.actors[sc];
   S.busy = true; S.preview = null; S.playing = sc; render();
   const leave = () => {
-    if (V.actor && !V.actor.run) V.actor.run = { t0: performance.now(), dur: 650, x: A.off === "W" ? -40 : VW + 8 };
+    if (V.actor && !V.actor.run) V.actor.run = { t0: performance.now(), dur: 650, ...runTo(A) };
     if (!S.scenes[sc]) { S.scenes[sc] = 1; for (const k of objsIn(S.room, "item")) if (OBJ[k].after === sc) { const [x0, y0] = OBJ[k].box; burst(x0 + 8, y0 + 8, ["#f4d27c", "#cf4656", "#fff2c0"], 10, .04); } }
+    for (const k of objsIn(S.room, "chest")) if (OBJ[k].thief === sc && !S.used[k]) { const [x0, y0] = OBJ[k].box; S.used[k] = true; burst(x0 + 14, y0 + 10, ["#9a6c40", "#5a3b20", "#dcaa48"], 14, .05); render(); }
   };
-  if (A && !V.gone) { V.actor = { img: ITEM[A.img], x: A.at[0], y: A.at[1], sc: 2 }; await wait(450); }
-  await talk(sc, FS.scene[sc], (i, who) => { if (who === "narr" && A) leave(); });
+  if (A && !V.gone) {
+    const big = ACTOR[A.img];   // a full-size skin when there is one (the helper): where the 2× icon's middle and feet were
+    V.actor = big && big.naturalWidth ? { img: big, x: A.at[0] + 16 - (big.width >> 1), y: A.at[1] + 32 - 62, sc: 1, behind: !!A.behind }
+      : { img: ITEM[A.img], x: A.at[0], y: A.at[1], sc: 2, behind: !!A.behind };
+    if (A.walk) V.actor.run = { t0: performance.now(), dur: 5200, ...runTo(A) };   // he doesn't stop (brief, floor 9)
+    if (A.met) { S.met.add(A.met); toast(STR.newAlmanac(STR.foe[A.met]), "toast.almanac." + A.met); }
+    await wait(450);
+  }
+  await talk(sc, lines, (i, who) => { if (who === "narr" && A) leave(); });
   if (A) leave();
   S.scenes[sc] = 1; S.playing = null;
   S.busy = was; render();
@@ -2599,6 +3715,8 @@ async function playScene(sc) {
 // the table, notes and props work outside a fight
 function usableObj(k) {
   const O = OBJ[k];
+  if (O.type === "chest" && O.thief) return false;
+  if (O.type === "bench") return !fight();
   if (O.type === "chest" || O.type === "torch") return !S.used[k];
   if (O.type === "item") return !S.used[k] && itemShown(k);
   if (O.type === "stairs") return !Object.keys(FOE).some(f => { const s = S.foes[f]; return s.at === O.room && !s.dead && !s.out && !FOE[f].immortal; });
@@ -2606,7 +3724,14 @@ function usableObj(k) {
 }
 function useObj(k) {
   if (S.busy || S.over || !usableObj(k)) return;
-  ({ chest: openChest, item: takeItem, table: openTable, stairs: climb, note: openNote, prop: useProp, torch: takeTorch })[OBJ[k].type](k);
+  ({ chest: openChest, item: takeItem, table: openTable, stairs: climb, note: openNote, prop: useProp, torch: takeTorch, npc: gesture, bench: openBench })[OBJ[k].type](k);
+}
+// the fishfolk in the cage (brief, floor 9): a tap and he points at his cage's number, then at Ari. Nothing is said
+function gesture(k) {
+  if (V.gesture && performance.now() - V.gesture.t0 < 2600) return;
+  V.gesture = { k, t0: performance.now() };
+  buzz("tick");
+  track("npc_tap", { id: k, floor: FN });
 }
 async function openChest(k) {
   const O = OBJ[k], [x0, y0] = O.box;
@@ -2650,7 +3775,7 @@ async function mimicBites(k) {
 function takeItem(k) {
   const O = OBJ[k], [x0, y0] = O.box;
   S.used[k] = true;
-  addItem(O.item, S.room, x0 + 8, y0 - 4);
+  for (let i = 0; i < (O.n || 1); i++) addItem(O.item, S.room, x0 + 8, y0 - 4, i * 500);
   if (O.line) narrate(null, FS.narr[O.line]);
   render();
 }
@@ -2669,12 +3794,20 @@ function takeTorch(k) {
 }
 // a note: a card in someone's hand; ~~crossed out~~, [[another hand]]. Its scene (after) plays the first time it's put down
 let noteAfter = null;
+// a recipe page (doc v2 §1): the scientist's line and a sketch of the parts; what they make stays a ? until it has been made
+const madeBefore = k => S.made2.includes(k) || ownedNow(k) || !!(SAVE && Array.isArray(SAVE.bag) && SAVE.bag.some(b => b && b.key === k));
 function openNote(k) {
-  const O = OBJ[k], N = FS.note[O.note];
+  const O = OBJ[k], N = FS.note[O.note], P = O.recipe && PAGES[O.recipe];
   const fmt = l => l.replace(/~~(.+?)~~/g, "<s>$1</s>").replace(/\[\[(.+?)\]\]/g, '<span class="alt">$1</span>');
+  const first = !S.read[k];
   S.read[k] = 1;
   track("note_open", { id: O.note, floor: FN });
-  openModal(N.title, `<div class="note${O.wall ? " wall" : ""}">${N.lines.map(l => `<p>${fmt(l)}</p>`).join("")}</div>`, "note");
+  const sketch = P ? `<div class="sketch">${P.in.map(([i, n]) => itemImg(i) + (n > 1 ? `×${n}` : "")).join("<span>+</span>")}<span>→</span>${madeBefore(O.recipe) ? itemImg(O.recipe) : "<span>?</span>"}</div>` : "";
+  openModal(N.title, `<div class="note${O.wall ? " wall" : ""}${P ? " page" : ""}">${N.lines.map(l => `<p>${fmt(l)}</p>`).join("")}${sketch}</div>`, "note");
+  if (P && first && !knownR(O.recipe)) {   // the recipe goes into the book (save.recipes) and the camp's
+    S.recipes.push(O.recipe); S.pages.push(O.recipe);
+    toast(STR.newPage);
+  }
   noteAfter = O.after || null;
   render();
 }
@@ -2704,8 +3837,9 @@ function writeSave(secs, prev) {
   const creatures = { ...(old.creatures || {}) };
   S.met.forEach(k => { const c = creatures[k] || { seen: 0, wins: 0 }; creatures[k] = { seen: c.seen + 1, wins: c.wins + (S.wins[k] || 0) }; });
   const stars = starsNow(old.stars && Array.isArray(old.stars[FN]) ? old.stars[FN] : null);   // a star once won stays
-  const moves = savedMoves(), heroes = { ...(old.heroes || {}) };
-  heroes[HID] = { ...(heroes[HID] || {}), cls: S.cls.map((c, i) => i ? c : [c[0], S.lv]), sub: S.sub, xp: S.xp, lv: S.lv, open: S.open.slice(),
+  const moves = savedMoves(), heroes = { ...(old.heroes || {}) }, recipes = [...new Set([...(old.recipes || []), ...S.recipes])];
+  heroes[HID] = { ...(heroes[HID] || {}), cls: S.cls.map((c, i) => i ? c : [c[0], S.lv]), sub: S.sub, xp: S.xp, lv: S.lv,
+                  open: S.cls.length ? [...new Set([...S.open, ...Object.keys(CLASS_MOVE)])] : S.open.slice(),   // all three from Lv 2 (doc v2)
                   hand: S.hand, moves, gear: { ...S.gear }, belt: S.belt.slice() };
   const save = {
     ...old,   // fields this file doesn't know stay as the camp wrote them
@@ -2715,9 +3849,10 @@ function writeSave(secs, prev) {
     hand: S.hand || null, moves, gear: { ...S.gear }, belt: S.belt.slice(),   // the leader's build, copied on top (CONTRACT)
     heroes,
     creatures,
-    recipes: [...new Set([...(old.recipes || []), ...S.recipes])],
+    recipes,
     camp: [...new Set([...(old.camp || []), ...(FL.camp || [])])],
-    makeable: CAMP_RECIPES.filter(r => r.in.every(([k, n]) => have(k) >= n)).length,   // the Camp badge in 01
+    makeable: CAMP_RECIPES.filter(r => !r.stub && (!(r.clue || r.page) || recipes.includes(r.out))
+      && r.in.every(([k, n]) => have(k) >= n && (k !== r.up || weaponLv(k) >= (TIER[k] || 1) * 10))).length,   // the Camp badge in 01
     time: { ...(old.time || {}), [FN]: secs },
     stars: { ...(old.stars || {}), [FN]: stars }
   };
@@ -2726,6 +3861,7 @@ function writeSave(secs, prev) {
 }
 async function climb() {
   S.busy = true; render();
+  await levelAtStairs();
   await walk([MID, 40], 700);
   V.gone = true;
   $("fade").classList.add("on");
@@ -2745,10 +3881,21 @@ async function climb() {
   buzz("ok");
   render();
   openModal(FS.cleared || STR.cleared(FN), `${FS.hook ? `<p class="lead hook">${FS.hook}</p>` : ""}<dl class="sum"><dt>${STR.time}</dt><dd>${pad2(secs / 60 | 0)}:${pad2(secs % 60)}</dd>
-    <dt>${STR.level}</dt><dd>${S.lv}</dd><dt>${STR.stars}</dt><dd>${stars.map(s => s ? "★" : "☆").join("")}${TRIAL ? ` · ${STR.trial}` : ""}</dd>
+    <dt>${STR.level}</dt><dd>${S.lv}${S.lv > S.lv0 ? " ↑" : ""}</dd><dt>${STR.stars}</dt><dd>${stars.map(s => s ? "★" : "☆").join("")}${TRIAL ? ` · ${STR.trial}` : ""}</dd>
     <dt>${STR.found}</dt><dd>${S.found.length}</dd>${fresh.length ? `<dt>${STR.almanac}</dt><dd>${fresh.map(k => STR.foe[k]).join(", ")}</dd>` : ""}</dl>
     <div class="loot">${S.found.map(k => `<span class="cell" title="${NAME(k)}">${itemImg(k)}</span>`).join("")}</div>
-    <a class="btn" href="index.html">${STR.cont}</a>`, "end");
+    ${endButtons(prev)}`, "end");
+}
+// after a floor (doc v2 §1): «Дальше» to the next floor if it is built, the camp (a dot when there is something new there)
+// and the lobby; after floor 5, once, only «В убежище». The save is already written when these show
+function endButtons(prev) {
+  const a = (to, href, text, cls = "") => `<a class="btn ${cls}" data-to="${to}" href="${href}">${text}</a>`;
+  if (FN === "dev") return a("lobby", LINK.lobby, STR.toLobby);
+  const camp = LINK.camp + "?save";
+  if (WRITES && (FL.camp || []).includes("shelter") && once("end.shelter")) return a("shelter", camp, STR.toShelter);
+  const now = loadSave(), more = WRITES && ((FL.camp || []).length > 0 || ((now && now.makeable) | 0) > ((prev && prev.makeable) | 0) || S.pages.length > 0);
+  const next = FLOORS[FN + 1] ? a("next", LINK.run + "?floor=" + (FN + 1), STR.next) : "";
+  return `${next}<div class="btns">${a("camp", camp, STR.toCamp + (more ? '<i class="dot"></i>' : ""), "alt")}${a("lobby", LINK.lobby, STR.toLobby, "alt")}</div>`;
 }
 
 /* the alchemy table: two cells; what fits something else in hand or in the bag is lit, what it makes stays hidden */
@@ -2756,10 +3903,70 @@ const owned = k => (S.hand === k ? 1 : 0) + (S.bag.find(b => b.k === k) || { n: 
 const free = k => owned(k) - S.slots.filter(s => s === k).length;
 const fits = k => RECIPES.some(r => r.slice(0, 2).includes(k) && r.slice(0, 2).every(i => owned(i) > 0));
 const match = () => RECIPES.find(([a, b]) => S.slots.includes(a) && S.slots.includes(b));
-function openTable() {
+// a hint where Ari does something (doc v2 §1): one narrator line on the sheet the first time, once a player
+function tipLine(id) {
+  if (!STR.tip[id] || !once("tip." + id)) return "";
+  track("tip_shown", { id, floor: FN });
+  return `<p class="tip">${STR.tip[id]}</p>`;
+}
+function openTable(k) {
   S.slots = [null, null]; S.made = null;
-  openModal(STR.tableTitle, `<div class="craft" id="craft"></div>`, "table");
+  openModal(STR.obj[(OBJ[k] && OBJ[k].label) || "table"], `${tipLine("table")}<div class="craft" id="craft"></div>`, "table");
   renderCraft();
+}
+/* the bench (doc v2 §1, §7): the recipes from the pages found, each with its parts and what is short; a tap on one lights its
+   parts and gives as many slots as it has parts. Ari lays them himself (rule 29.10), what he wears too; when they match a
+   recipe the thing is made: worn if its slot is free, to the belt if it goes there, else the bag */
+const knownR = r => S.recipes.includes(r) || !!(SAVE && Array.isArray(SAVE.recipes) && SAVE.recipes.includes(r));
+const benchRecipes = () => Object.keys(PAGES).filter(r => PAGES[r].where === "bench" && knownR(r));
+const worn = () => Object.values(S.gear).filter(Boolean);
+const own2 = k => owned(k) + worn().filter(v => v === k).length;
+const free2 = k => own2(k) - S.bench.slots.filter(v => v === k).length;
+const partsN = r => PAGES[r].in.reduce((n, [, c]) => n + c, 0);
+function benchMatch() {
+  const got = S.bench.slots.filter(Boolean).sort().join();
+  return benchRecipes().find(r => PAGES[r].in.flatMap(([k, c]) => Array(c).fill(k)).sort().join() === got) || null;
+}
+function openBench() {
+  S.bench = { slots: [], sel: null, made: null };
+  openModal(STR.benchTitle, `${tipLine("bench")}<div class="craft" id="bench"></div>`, "table");
+  renderBench();
+}
+function renderBench() {
+  const B = S.bench, rs = benchRecipes(), n = B.sel ? partsN(B.sel) : Math.max(2, B.slots.filter(Boolean).length);
+  while (B.slots.length < n) B.slots.push(null);
+  B.slots = B.slots.slice(0, Math.max(n, B.slots.filter(Boolean).length));
+  const m = benchMatch(), lit = B.sel ? PAGES[B.sel].in.map(([k]) => k) : [];
+  const items = [...(S.hand ? [S.hand] : []), ...worn(), ...S.bag.map(b => b.k)].filter((k, i, a) => a.indexOf(k) === i && free2(k) > 0);
+  const slot = (v, i) => `<button class="slot${v ? " full" : ""}" data-bs="${i}" aria-label="${v ? NAME(v) : STR.empty}">${v ? itemImg(v) : ""}</button>`;
+  const row = r => `<button class="rrow${B.sel === r ? " on" : ""}" data-r="${r}"><span class="res">${madeBefore(r) ? itemImg(r) : "?"}</span><span class="parts">${
+    PAGES[r].in.map(([k, c]) => { const h = own2(k); return `<span class="${h >= c ? "ok" : ""}" title="${NAME(k)}">${itemImg(k)}${c > 1 ? `${Math.min(h, c)}/${c}` : h ? "✓" : "0/1"}</span>`; }).join("")}</span></button>`;
+  $("bench").innerHTML = `${rs.length ? `<div class="rlist">${rs.map(row).join("")}</div>` : ""}
+    <div class="slots">${B.slots.map(slot).join("")}<i>=</i><div class="slot res${B.made ? " made" : m ? " ready" : ""}">${B.made ? itemImg(B.made) : m ? "?" : ""}</div></div>
+    ${B.made ? `<p class="made">${NAME(B.made)}<small>${STR.discovered}</small></p>` : ""}
+    <button class="btn" id="build"${m ? "" : " disabled"}>${STR.build}</button>
+    <div class="grid">${items.map(k => { const w = worn().includes(k) && !S.bag.some(b => b.k === k); return `<button class="cell${lit.includes(k) ? " fit" : ""}${w ? " worn" : ""}" data-bk="${k}" title="${NAME(k)}" aria-label="${NAME(k)}">${itemImg(k)}${
+      S.hand === k ? `<u>${STR.inHand}</u>` : w ? `<u>${STR.worn}</u>` : ""}${free2(k) > 1 ? `<b>${free2(k)}</b>` : ""}</button>`; }).join("")}</div>`;
+}
+function build() {
+  const r = benchMatch();
+  if (!r) return;
+  const discovered = !madeBefore(r);
+  for (const k of S.bench.slots.filter(Boolean)) {   // the bag first, then what is worn, then the hand
+    const it = S.bag.find(x => x.k === k);
+    if (it) { if (--it.n <= 0) S.bag.splice(S.bag.indexOf(it), 1); continue; }
+    const slot = Object.keys(S.gear).find(sl => S.gear[sl] === k);
+    if (slot) { delete S.gear[slot]; continue; }
+    if (S.hand === k) setHand(null);
+  }
+  calcStats(); S.hp = Math.min(S.hp, S.max);
+  S.bench = { slots: [], sel: null, made: r };
+  addItem(r, "bench");
+  S.made2.push(r);
+  log(STR.built(NAME(r)));
+  track("fuse", { recipe: r, auto: false, discovered, where: "bench" });
+  buzz("ok");
+  renderBench(); render();
 }
 function renderCraft() {
   const m = match();
@@ -2774,14 +3981,17 @@ function renderCraft() {
 function mix() {
   const r = match();
   if (!r) return;
-  const [a, b, out] = r, known = (loadSave() || {}).recipes || [], discovered = !known.includes(out) && !S.recipes.includes(out);
+  const [a, b, out] = r, discovered = !madeBefore(out);
+  S.made2.push(out);
   let toHand = false;
   for (const k of [a, b]) {
     if (S.hand === k) { S.hand = null; toHand = true; continue; }
     const it = S.bag.find(x => x.k === k); if (--it.n <= 0) S.bag.splice(S.bag.indexOf(it), 1);
   }
   S.slots = [null, null];
-  if (toHand) setHand(out); else { const it = S.bag.find(x => x.k === out); if (it) it.n++; else S.bag.push({ k: out, n: 1 }); }
+  if (toHand) setHand(out);
+  else if (BELT.includes(out) && S.belt.includes(null)) S.belt[S.belt.indexOf(null)] = out;
+  else { const it = S.bag.find(x => x.k === out); if (it) it.n++; else S.bag.push({ k: out, n: 1 }); }
   S.fresh = out;
   if (!S.recipes.includes(out)) S.recipes.push(out);
   log(STR.made(NAME(out)));
@@ -2791,6 +4001,16 @@ function mix() {
   renderCraft(); render();
 }
 $("mBody").addEventListener("click", e => {
+  const to = modalKind === "end" && e.target.closest("[data-to]");
+  if (to) track("floor_exit", { floor: FN, to: to.dataset.to });
+  if ($("bench")) {
+    const B = S.bench, r = e.target.closest("[data-r]"), c = e.target.closest("[data-bk]"), sl = e.target.closest("[data-bs]");
+    if (e.target.closest("#build")) return build();
+    if (r) { B.sel = B.sel === r.dataset.r ? null : r.dataset.r; B.made = null; buzz("tick"); }
+    if (c) { let i = B.slots.indexOf(null); if (i < 0) { B.slots.push(null); i = B.slots.length - 1; } B.slots[i] = c.dataset.bk; B.made = null; buzz("tick"); }
+    if (sl) B.slots[+sl.dataset.bs] = null;
+    return renderBench();
+  }
   if (!$("craft")) return;
   if (e.target.closest("#mix")) return mix();
   const c = e.target.closest("[data-k]"), s = e.target.closest("[data-s]");
@@ -2806,10 +4026,10 @@ function bar(trail, fill, ghost, now, max, lose) {
   ghost.style.width = lose / max * 100 + "%";
 }
 function renderMap() {
-  const known = id => S.visited[id] || Object.values(NODES[id].doors).some(o => S.visited[o]);
+  const known = id => FL.reveal || S.visited[id] || Object.values(NODES[id].doors).some(o => S.visited[o]);
   const cx = id => NODES[id].at[0] * 15 + 6, cy = id => NODES[id].at[1] * 12 + 4.5;
   let svg = "";
-  EDGES.forEach(([a, b]) => { if ((S.visited[a] || S.visited[b]) && known(a) && known(b)) svg += `<line x1="${cx(a)}" y1="${cy(a)}" x2="${cx(b)}" y2="${cy(b)}" stroke="#6a7078" stroke-width="1.4"/>`; });
+  EDGES.forEach(([a, b]) => { if ((FL.reveal || S.visited[a] || S.visited[b]) && known(a) && known(b)) svg += `<line x1="${cx(a)}" y1="${cy(a)}" x2="${cx(b)}" y2="${cy(b)}" stroke="#6a7078" stroke-width="1.4"/>`; });
   for (const id in NODES) {
     if (!known(id)) continue;
     const cur = id === S.room, seen = S.visited[id];
@@ -2817,7 +4037,8 @@ function renderMap() {
     // a dot: red for a foe, gold for something still to take or read, violet for the table, white for the way up
     const foe = Object.keys(FOE).some(k => { const f = S.foes[k]; return f.at === id && !f.dead && !f.hid && !f.out && !FOE[k].immortal; });
     const left = objsIn(id, "chest", "item", "torch").some(k => !S.used[k] && (OBJ[k].type !== "item" || itemShown(k))) || objsIn(id, "note").some(k => !S.read[k]);
-    const dot = seen && (foe ? "#cf4656" : left ? "#e3b55f" : objsIn(id, "table").length ? "#a08ce0" : NODES[id].exit ? "#efe9de" : null);
+    const runner = Object.keys(FOE).some(k => FOE[k].runs && onFloor(k) && S.foes[k].here && S.foes[k].at === id);
+    const dot = runner ? "#cf4656" : seen && (foe ? "#cf4656" : left ? "#e3b55f" : objsIn(id, "table", "bench").length ? "#a08ce0" : NODES[id].exit ? "#efe9de" : null);
     if (dot) svg += `<circle cx="${cx(id)}" cy="${cy(id)}" r="1.6" fill="${dot}"/>`;
   }
   $("mmap").innerHTML = `<svg viewBox="0 0 72 46">${svg}</svg>`;
@@ -2840,6 +4061,14 @@ function render() {
   bar($("hpTrail"), $("hpBar"), $("hpGhost"), S.hp, S.max, lose);
   $("inc").hidden = !lose; $("inc").innerHTML = ICON.bite + lose;   // what lands at the end of the turn, not what was taken
   $("arm").hidden = !S.arm; $("arm").innerHTML = ICON.shield + S.arm;
+  $("hpBarW").classList.toggle("psn", S.st.psn > 0);
+  const chips = [...(S.st.tangle ? [`<span class="ach" role="img" aria-label="${STR.status.tangle} ${S.st.tangle}">${ICON.web}${S.st.tangle}</span>`] : []),
+                 ...(S.st.psn ? [`<span class="ach psn" role="img" aria-label="${STR.status.psn} ${S.st.psn}"><i class="drop"></i>${S.st.psn}</span>`] : [])];
+  $("achips").innerHTML = chips.join(""); scene.classList.toggle("st", chips.length > 0);
+  // the turn's order, from floor 7: Ari's face and the foes' sprites, the one acting lit
+  const qOn = war && !!FL.queue && !S.over;
+  $("queue").hidden = !qOn;
+  if (qOn) $("queue").innerHTML = turnOrder().map(w => `<img class="${w === "ari" ? "me" : ""}${S.acting === w ? " now" : ""}" src="${w === "ari" ? SPEAKER.ari.img : qImg(w)}" alt="">`).join("");
   // the torch: a flame and what is left, from floor 4
   $("tcw").hidden = !FL.torch; $("stats").classList.toggle("lit", !!FL.torch);
   if (FL.torch) { $("torch").textContent = S.torch; $("tcw").classList.toggle("low", S.torch > 0 && S.torch <= 5); $("tcw").classList.toggle("out", S.torch <= 0); }
@@ -2851,16 +4080,21 @@ function render() {
     const F = FOE[k], f = S.foes[k], u = UI[k], mv = intent(k), n = landing(k);
     if (!u) continue;
     if (!F.immortal) {
-      const hitFor = M && M.dmg && S.target === k && (pv !== "reflex" || counters(k)) ? Math.min(strikeOn(k, M.dmg), f.hp) : 0;
+      const hitFor = !M || !M.dmg ? 0 : M.all ? Math.min(M.dmg, f.hp)   // Sparks: every foe, past armour and «Уклон»
+        : S.target === k && (pv !== "reflex" || counters(k)) && !evades(k) ? Math.min(strikeOn(k, (S.rage ? 2 : 1) * M.dmg) * (M.hits || 1), f.hp) : 0;
       u.hp.textContent = f.hp;
       bar(u.trail, u.bar, u.ghost, f.hp, F.max, hitFor);
       u.fbar.classList.toggle("psn", f.psn > 0);
       u.psn.hidden = !f.psn; u.psnN.textContent = f.psn;
+      u.fire.hidden = !f.burn; u.fireN.textContent = f.burn;
+      u.imm.hidden = !S.immune.has(k);
     }
-    u.chip.innerHTML = (n ? ICON.bite : ICON.wait) + `<span>${intentText(k)}</span>`;
-    u.chip.classList.toggle("warn", n >= 5 && !f.dodged);
+    const ic = mv.stance ? ICON.dodge : mv.tangle ? ICON.web : mv.poison && !n ? '<i class="drop"></i>' : n ? ICON.bite : ICON.wait;
+    u.chip.innerHTML = ic + `<span>${intentText(k)}</span>`;
+    u.chip.classList.toggle("warn", (n >= 5 || !!mv.tangle) && !f.dodged);
     u.chip.classList.toggle("prep", !!mv.prep);
-    u.chip.classList.toggle("miss", n > 0 && (f.dodged || (pv === "reflex" && S.target === k && counters(k))));
+    u.chip.classList.toggle("stance", !!mv.stance);
+    u.chip.classList.toggle("miss", f.trapped || (n > 0 || !!mv.tangle || !!mv.poison) && (f.dodged || (pv === "reflex" && S.target === k && counters(k))));
     u.chip.classList.toggle("act", S.acting === k);
     u.label.classList.toggle("sel", S.target === k && !S.over);
     u.hit.disabled = S.over;
@@ -2890,12 +4124,12 @@ function render() {
   const solo = war && (!list.length || !targets().length);   // nothing to strike (no weapon, or only the Shadow): Flee is the move
   $("fleeRow").hidden = !dir && !beltOn;
   $("flee").hidden = !dir;
-  $("flee").disabled = S.busy || S.over;
+  $("flee").disabled = S.busy || S.over || fleeBlocked();
   $("flee").classList.toggle("hot", solo && idle);
   $("flee").classList.toggle("solo", solo && !beltOn);
   $("belt").hidden = !beltOn;
-  const canDrink = !S.busy && !S.over && S.hp < S.max;
-  const bh = S.belt.map((b, i) => b ? `<button class="cell" data-b="${i}" title="${NAME(b)}" aria-label="${NAME(b)}"${canDrink ? "" : " disabled"}>${itemImg(b)}</button>`
+  const idleBelt = !S.busy && !S.over;
+  const bh = S.belt.map((b, i) => b ? `<button class="cell" data-b="${i}" title="${NAME(b)}" aria-label="${NAME(b)}"${idleBelt && canDrink(b) ? "" : " disabled"}>${itemImg(b)}</button>`
     : `<span class="cell empty"></span>`).join("");
   if (bh !== beltHTML) $("belt").innerHTML = beltHTML = bh;
   const worn = [...new Set(Object.values(S.gear).filter(Boolean))];
@@ -2910,8 +4144,14 @@ function render() {
 const ICON = {
   bite: '<svg viewBox="0 0 24 24"><polyline points="9.5 17.5 21 6 21 3 18 3 6.5 14.5"/><line x1="11" x2="5" y1="19" y2="13"/><line x1="8" x2="4" y1="16" y2="20"/></svg>',
   wait: '<svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>',
-  shield: '<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>'
+  shield: '<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  web: '<svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="7.5"/></svg>',
+  dodge: '<svg viewBox="0 0 24 24"><path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/></svg>',
+  fire: '<svg viewBox="0 0 24 24"><path d="M12 2c1 3 4.5 5.2 4.5 9.6A4.5 4.5 0 0 1 12 16a4.5 4.5 0 0 1-4.5-4.4c0-2.2 1.3-3.4 2.2-4.6.4 1.4 1.2 2.2 2 2.4C11.3 7.6 11 4.8 12 2Z"/></svg>'
 };
+// a foe's sprite for the order strip: its PNG, or its washed or stand-in canvas, made into a picture once
+const QIMG = {};
+const qImg = k => { const im = foeImg(k); return !im ? UNKNOWN : im.src || QIMG[k] || (QIMG[k] = im.toDataURL()); };
 
 // sheets: the chronicle, the table and notes close freely; waking, falling and the cards need their button
 let modalKind = null;
