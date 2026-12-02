@@ -484,6 +484,7 @@ button.entry{cursor:pointer}
 .lrow .msrc img{width:16px;height:16px}
 .lrow.off{border-style:dashed;background:transparent;cursor:default}   /* locked: another weapon, gear or level would give it */
 .lrow.off b,.lrow.off .face img{opacity:.55}
+.lrow>.ico{width:12px;height:12px;color:var(--muted)}   /* a closed class */
 /* floor stars: the three conditions */
 .srows{display:flex;flex-direction:column;gap:6px}
 .srow{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--muted)}
@@ -590,6 +591,7 @@ const STR = {
   "sub.poisoner": "Poisoner", "sub.archer": "Archer", "sub.berserker": "Berserker", "sub.duelist": "Duelist",
   "tree.title": "Skills", "tree.points": "Points {n}", "tree.learn": "Learn", "tree.max": "Max", "tree.rank": "Rank {a} / {b}",
   "tree.needs": "Needs {name}", "tree.closed": "Other subclass chosen", "tree.noPoints": "No points", "tree.secondAt": "A class at Lv {n}",
+  "tree.none": "No skills yet", "cls.change": "Change class", "toast.class": "New class: {name}",
   "stat.hp": "HP", "stat.patk": "Phys atk", "stat.pdef": "Phys def", "stat.matk": "Magic atk", "stat.mdef": "Magic def",
   "stat.spd": "Speed", "stat.crit": "Crit", "stat.cdmg": "Crit dmg", "stat.vita": "Vita",
   "move.strike": "Dagger strike", "move.feint": "Feint", "move.flurry": "Flurry", "move.slash": "Slash", "move.parry": "Parry", "move.whirl": "Whirl",
@@ -608,12 +610,12 @@ const STR = {
   "w.feed": "Feed", "w.ascend": "Ascend", "w.hold": "Hold",
   "slot.armor": "Armor", "slot.boots": "Boots", "slot.artifact": "Artifact", "slot.ring": "Ring", "slot.pet": "Companion",
   "gear.on": "On", "gear.wear": "Wear", "gear.off": "Take off",
-  "star.nohit": "No damage", "star.turns": "{n} turns or less", "star.noflee": "No flee",
+  "star.nodeath": "No death", "star.turns": "{n} turns or less", "star.noflee": "No flee",
   "table.title": "Alchemy table", "table.recipes": "Recipes", "table.feed": "Feed",
   "book.can": "Can make", "book.almost": "Almost", "book.unknown": "Unknown", "book.known": "Known",
   "book.new": "new", "book.floor": "Floor {n}", "book.sil": "???",
   "fuse.title": "Free fusion", "fuse.btn": "Fuse", "fuse.discovered": "Recipe discovered!", "fuse.wont": "Won't fuse",
-  "fuse.short": "Needs {name} ×{n}", "fuse.lv": "Needs {name} {a}/{b}",
+  "fuse.short": "Needs {name} ×{n}", "fuse.lv": "Needs {name} {a}/{b}", "fuse.stub": "Not built yet.",
   "feed.btn": "Feed", "feed.food": "Food",
   "bag.title": "Bag", "bag.hand": "IN HAND", "bag.on": "ON", "bag.inHand": "In hand · {name}", "bag.worn": "Worn · {name}", "bag.for": "For {n} recipe", "bag.forN": "For {n} recipes",
   "bag.spare": "Spare → feed", "bag.lv": "Lv {a}/{b}",
@@ -636,13 +638,17 @@ const STR = {
   "item.pelt": "Wolf pelt", "item.tail": "Rat tail", "item.chitin": "Chitin", "item.silk": "Spider silk", "item.shaft": "Shaft",
   "item.sticks": "Sticks", "item.scrap": "Scrap iron", "item.paper": "Paper", "item.crystal": "Crystal shard",
   "item.potion": "Healing potion", "item.lockbox": "Locked box", "item.bentbar": "Bent bar",
+  "item.spore": "Spores", "item.antidote": "Antidote", "item.key": "Key", "item.skull": "Skull", "item.badge": "Name badge",
+  "item.crown": "Rat King's crown", "item.bonecrown": "Bone crown",
   "at.dagger": "Chest · Floor 1", "at.shortsword": "Chest · Floor 14", "at.knife": "Chest · Floor 3", "at.hatchet": "Chest · Floor 5", "at.club": "Chest · Floor 11",
   "at.spear": "Chest · Floor 8", "at.sling": "Chest · Floor 4", "at.wand": "Chest · Floor 6", "at.scroll": "Chest · Floor 3",
   "at.oldboots": "Chest · Floor 7", "at.pet": "Basement · Floor 2", "at.stone": "Chest · Floor 1", "at.rose": "Chest · Floor 4",
   "at.ember": "Chest · Floor 10", "at.sticks": "Chest · Floor 5", "at.scrap": "Chest · Floor 3", "at.paper": "Chest · Floor 2",
-  "at.crystal": "Chest · Floor 7", "at.potion": "Chest · Floor 2", "at.lockbox": "Closet · Floor 1", "at.bentbar": "Cell · Floor 2",
+  "at.crystal": "Chest · Floor 7", "at.potion": "Dining hall · Floor 3", "at.lockbox": "Closet · Floor 1", "at.bentbar": "Cell · Floor 2",
+  "at.key": "Study · Floor 10",
   "foe.snake": "Snake", "foe.wolf": "Dire wolf", "foe.rat": "Rat", "foe.roach": "Cockroach", "foe.shadow": "Shadow", "foe.mimic": "Mimic",
   "foe.swarm": "Rat swarm", "foe.spider": "Spider", "foe.bat": "Bat", "foe.mold": "Mold", "foe.bucket": "Living bucket", "foe.mop": "Living mop",
+  "foe.ratlord": "Rat leader", "foe.elf": "Elf", "foe.cauldron": "Cauldron", "foe.skeleton": "Lab skeleton", "foe.expelled": "Dropout",
   "foe.ratking": "Rat King",
   "hero.dwarf": "Dwarf", "hero.next": "???", "later": "Later", "side": "Different, not stronger.",
   "shards.of": "{a} / {b} shards", "shards.spare": "Spare {n}", "shards.rateup": "Rate-up", "shards.joined": "Joined",
@@ -703,12 +709,20 @@ const ITEMS = {   // names and "found" lines live in STR (item.*, at.*); tier = 
   crystal:  { type:"mat", spr:"crystal", at:true },
   potion:   { type:"use",     spr:"potion",  at:true },
   lockbox:  { type:"special", spr:"lockbox", at:true },
-  bentbar:  { type:"quest",   spr:"bentbar", at:true }   // part 1 of the Sword of Iron Thorns
+  bentbar:  { type:"quest",   spr:"bentbar", at:true },  // part 1 of the Sword of Iron Thorns
+  // floors 9–15 (docs/Game_Y_basement_1-15.md §4); sprites are stand-ins until the almanac has them
+  spore:    { type:"mat",     spr:"spore",   from:"mold" },
+  antidote: { type:"use",     spr:"antidote" },
+  key:      { type:"special", spr:"key",     at:true },
+  skull:    { type:"mat",     spr:"skull",   from:"skeleton" },
+  badge:    { type:"quest",   spr:"badge",   from:"expelled" },
+  crown:    { type:"special", spr:"crown",   from:"ratking" },
+  bonecrown:{ type:"special", spr:"bonecrown" }   // the summoner's card in the shop (09) waits for it
 };
 for (const k in ITEMS) { ITEMS[k].name = t("item." + k); ITEMS[k].at = ITEMS[k].at ? t("at." + k) : ""; }
 const item = k => ITEMS[k] || { name:k[0].toUpperCase() + k.slice(1), type:"mat", spr:k };   // a key from a newer run still shows up
 const RECIPES = [   // two kinds of ingredient each: the bench has two cells. up = that weapon must be at its level cap (ascending);
-                    // keep = the level carries over from that weapon; clue = the one ingredient a ??? recipe shows
+                    // keep = the level carries over from that weapon; clue = the one ingredient a ??? recipe shows; stub = what it makes is not decided yet
   { id:"sharp",   out:"sharp",   in:[["dagger", 1], ["stone", 1]], keep:"dagger" },
   { id:"viper",   out:"viper",   in:[["sharp", 1], ["fang", 1]], keep:"sharp" },
   { id:"jacket",  out:"jacket",  in:[["pelt", 1], ["tail", 3]] },
@@ -718,13 +732,17 @@ const RECIPES = [   // two kinds of ingredient each: the bench has two cells. up
   { id:"wand",    out:"wand",    in:[["crystal", 1], ["sticks", 1]] },
   { id:"scroll",  out:"scroll",  in:[["crystal", 1], ["paper", 1]] },
   { id:"boots",   out:"boots",   in:[["oldboots", 1], ["wing", 1]] },
+  { id:"antidote",out:"antidote",in:[["spore", 1], ["rose", 1]] },   // also on the floor 9 table
+  { id:"staff",   out:"staff",   in:[["shaft", 1], ["ember", 1]] },  // opens the Mage (CLASSES.mage.key)
   { id:"dagger2", out:"sharp",   in:[["knife", 1], ["scrap", 1]], up:"knife" },
   { id:"handaxe", out:"handaxe", in:[["hatchet", 1], ["shaft", 1]], up:"hatchet" },
   { id:"mace",    out:"mace",    in:[["club", 1], ["scrap", 1]], up:"club" },
-  { id:"staff",   out:"staff",   in:[["wand", 1], ["shaft", 1]], up:"wand" },
+  { id:"staff2",  out:"staff",   in:[["wand", 1], ["shaft", 1]], up:"wand" },
   { id:"sword",   out:"sword",   in:[["shortsword", 1], ["scrap", 1]], up:"shortsword" },
   { id:"book",    out:"book",    in:[["scroll", 1], ["pelt", 1]], up:"scroll", clue:"pelt" },
-  { id:"vspear",  out:"vspear",  in:[["spear", 1], ["fang", 1]], keep:"spear", clue:"fang" }
+  { id:"vspear",  out:"vspear",  in:[["spear", 1], ["fang", 1]], keep:"spear", clue:"fang" },
+  { id:"bonecrown", out:"bonecrown", in:[["crown", 1], ["skull", 1]], clue:"skull" },
+  { id:"box",     out:"tbd",     in:[["lockbox", 1], ["key", 1]], clue:"key", stub:true }   // what is in the box: ____ (doc §9)
 ];
 const CREATURES = {   // hp and intents only where they are designed (floor 1)
   snake:  { spr:"snake",  floor:1,  hp:6,  loot:["fang"], intents:[["bite", 2], ["coil", 0]] },
@@ -734,12 +752,17 @@ const CREATURES = {   // hp and intents only where they are designed (floor 1)
   shadow: { spr:"shadow", floor:4,  loot:[] },
   mimic:  { spr:"mimic",  floor:4,  loot:["ring"] },
   swarm:  { spr:"swarm",  floor:5,  loot:["tail"] },
+  ratlord:{ spr:"rat",    floor:5,  loot:["tail"] },     // the rat's sprite until its own
   spider: { spr:"spider", floor:6,  loot:["silk", "gland"] },
   bat:    { spr:"bat",    floor:7,  loot:["wing"] },
-  mold:   { spr:"mold",   floor:9,  loot:[] },
+  elf:    { spr:"elf",    floor:7,  loot:[] },           // the elf race icon until the PixelLab sprite
+  mold:   { spr:"mold",   floor:9,  loot:["spore"] },
   bucket: { spr:"bucket", floor:11, loot:["lid"] },
+  cauldron:{ spr:"bucket", floor:11, loot:["scrap"] },   // the bucket's sprite until its own
   mop:    { spr:"mop",    floor:12, loot:["shaft"] },
-  ratking:{ floor:15, loot:[] }   // the basement's boss, not met yet
+  skeleton:{ spr:"skeleton", floor:13, loot:["skull"] }, // the exhibit drops the skull
+  expelled:{ spr:"expelled", floor:14, loot:["badge"] },
+  ratking:{ floor:15, loot:["crown"] }   // the basement's boss: its art is img/boss-15.png, no 16×16 sprite
 };
 for (const c in CREATURES) CREATURES[c].name = t("foe." + c);
 const TONE = { bite:"hit", lunge:"hit", coil:"calm", growl:"calm", prep:"warn" };
@@ -759,7 +782,8 @@ const RACES = {   // main stat and HP at Lv 1 (Notion "Расы")
   human:  { main:"even", hp:80 },
   dragon: { main:"cdmg", hp:92, of:"lizard" }
 };
-const CLASSES = { rogue:{ spr:"sharp" }, warrior:{ spr:"shield" }, mage:{ spr:"staff" } };
+const CLASSES = { rogue:{ spr:"sharp", key:"dagger" }, warrior:{ spr:"shield", key:"lid" }, mage:{ spr:"staff", key:"staff" } };   // key = the item that opens it
+                  // (doc §1: a dagger on floor 1, the bucket lid on floor 11, the staff from the table after floor 12); opened ones are in heroes.<id>.open
 const TREES = {   // class skill trees: PLACEHOLDERS "for the look" — names, effects and ranks are stand-ins, not design.
                   // col 0 / 1 / 2 = left / core / right; from = the node(s) it grows from; sub = a subclass (one of two, from Lv 5); branch = that subclass's own
   rogue: [
@@ -794,16 +818,18 @@ const xpNext = L => 20 * L * L + 80;               // xp to the next hero level 
 const KIND = { dagger:"daggers", sharp:"daggers", viper:"daggers", knife:"daggers", shortsword:"swords", sword:"swords", spear:"spears", vspear:"spears",
   hatchet:"axes", handaxe:"axes", club:"maces", mace:"maces", sling:"bows", bow:"bows", wand:"staffs", staff:"staffs", scroll:"tomes", book:"tomes" };
 const MOD_OF = { viper:"fang", vspear:"fang" };    // the modifier a weapon carries
-const KIND_MOVES = { daggers:[["strike", 1], ["feint", 10], ["flurry", 20]], swords:[["slash", 1], ["parry", 10], ["whirl", 20]], spears:[["thrust", 1]],
-  axes:[["cleave", 1]], maces:[["smash", 1]], bows:[["shot", 1]], staffs:[["spark", 1]], tomes:[["spell", 1]] };   // a weapon's own moves open by its level (06)
+const KIND_MOVES = { daggers:[["strike", 1], ["feint", 15], ["flurry", 20]], swords:[["slash", 1], ["parry", 15], ["whirl", 20]], spears:[["thrust", 1]],
+  axes:[["cleave", 1]], maces:[["smash", 1]], bows:[["shot", 1]], staffs:[["spark", 1]], tomes:[["spell", 1]] };   // a weapon's own moves open by its level (06); the second at 15 (user, 02.12):
+                                                                                                                  // the viper dagger ★2 starts at 11 and ends the basement at 14, so Feint comes after it
 const MOD_MOVES = { fang:"reflex" }, GEAR_MOVES = { lid:"block", boots:"dash" }, SUB_MOVES = { poisoner:"envenom" };   // a ring gives a passive, not a move (07)
 const MOVES = { strike:"sharp", feint:"sharp", flurry:"sharp", slash:"shortsword", parry:"shortsword", whirl:"shortsword", thrust:"spear", cleave:"hatchet",
   smash:"club", shot:"bow", spark:"wand", spell:"scroll", reflex:"fang", block:"lid", dash:"boots", envenom:"gland" };   // move → icon; names in STR (move.*)
 const GEAR_STATS = { jacket:{ hp:6, pdef:3, mdef:1 }, oldboots:{ spd:1 }, boots:{ spd:3 }, lid:{ hp:5, pdef:3 }, ring:{ spd:1 } };   // as in 07
 const WEAPON_EXTRA = { viper:{ crit:1, spd:2 } };   // a weapon's secondary stats (06)
 const STATS = ["hp", "patk", "pdef", "matk", "mdef", "spd", "crit", "cdmg", "vita"];
-const BELT = 3, TURNS = 12, SHELTER = 5;   // drafts: belt size, the star for turns
-const STAR_RULES = ["nohit", "turns", "noflee"];
+const BELT = 3, SHELTER = 5;   // drafts: belt size; the shelter (and the class change) from floor 5
+const STAR_RULES = ["nodeath", "turns", "noflee"];   // a floor's stars (doc §1): no death, fight turns within the floor's par, no flee
+const PAR = { 1:10, 2:12, 3:14, 4:14, 5:20, 6:16, 7:15, 8:12, 9:16, 10:13, 11:16, 12:16, 13:18, 14:20, 15:24 };   // a copy of FLOORS[n].par in 03 (doc §3)
 const FOOD_XP = { mat: 40, mod: 80, weapon: 120 };   // xp per piece (a weapon: × its tier); hidden, the bar shows it. 100 xp = 1 level
 
 /* ================= storage (CONTRACT: gamey.save v1, gamey.once, gamey.events; all in try/catch) ================= */
@@ -814,19 +840,21 @@ const VET_SAVE = { v: 1, floor: 14,   // Ari after floor 14 of the basement: eve
         { key:"jacket", n:1 }, { key:"oldboots", n:1 }, { key:"lid", n:1 }, { key:"ring", n:1 }, { key:"pet", n:1 },
         { key:"shaft", n:1 }, { key:"chitin", n:3 }, { key:"tail", n:2 }, { key:"sticks", n:4 }, { key:"scrap", n:1 },
         { key:"paper", n:2 }, { key:"silk", n:1 }, { key:"gland", n:1 }, { key:"rose", n:1 }, { key:"stone", n:2 },
-        { key:"fang", n:1 }, { key:"potion", n:1 }, { key:"bentbar", n:1 }, { key:"shortsword", n:1 }],
-  creatures: { snake:{ seen:9, wins:9 }, wolf:{ seen:3, wins:3 }, rat:{ seen:14, wins:14 }, roach:{ seen:7, wins:7 },
-    shadow:{ seen:2, wins:0 }, mimic:{ seen:1, wins:1 }, swarm:{ seen:1, wins:1 }, spider:{ seen:5, wins:5 }, bat:{ seen:4, wins:4 },
-    mold:{ seen:2, wins:2 }, bucket:{ seen:1, wins:1 }, mop:{ seen:3, wins:3 } },
-  recipes: ["sharp", "viper", "jacket", "knife", "spear", "club", "wand", "scroll"],
+        { key:"fang", n:1 }, { key:"potion", n:1 }, { key:"bentbar", n:1 }, { key:"shortsword", n:1 },
+        { key:"spore", n:2 }, { key:"ember", n:1 }, { key:"lockbox", n:1 }, { key:"key", n:1 }, { key:"skull", n:1 }, { key:"badge", n:1 }],
+  creatures: { snake:{ seen:9, wins:9 }, wolf:{ seen:3, wins:3 }, rat:{ seen:14, wins:14 }, roach:{ seen:7, wins:7 },   // first passes of floors 1–14 by the doc, plus replays
+    shadow:{ seen:2, wins:0 }, mimic:{ seen:1, wins:1 }, swarm:{ seen:1, wins:1 }, ratlord:{ seen:1, wins:1 }, spider:{ seen:5, wins:5 },
+    bat:{ seen:7, wins:7 }, elf:{ seen:2, wins:1 }, mold:{ seen:5, wins:5 }, bucket:{ seen:4, wins:4 }, cauldron:{ seen:1, wins:1 },
+    mop:{ seen:3, wins:3 }, skeleton:{ seen:5, wins:5 }, expelled:{ seen:1, wins:1 } },
+  recipes: ["sharp", "viper", "jacket", "knife", "spear", "club", "wand", "scroll", "antidote"],
   camp: ["table", "almanac", "armor", "belt", "feed", "key", "shelter", "stars"], makeable: 0,
   time: { 14: 252 }, wallet: { coins: 1240, gems: 420 },
   levels: { viper:{ lv:14, xp:40 }, hatchet:{ lv:10, xp:0 }, knife:{ lv:6, xp:20 }, wand:{ lv:3, xp:70 }, shortsword:{ lv:8, xp:30 } },
-  heroes: { ari:  { cls:[["rogue", 7]], sub:"poisoner", tree:{ rogue:{ r_hands:3, r_low:2, poisoner:1 } }, xp:610, hand:"viper", gear:{ armor:"jacket", boots:"oldboots", artifact:"lid", ring:"ring", pet:"pet" },
+  heroes: { ari:  { cls:[["rogue", 7]], sub:"poisoner", open:["rogue", "warrior"], tree:{ rogue:{ r_hands:3, r_low:2, poisoner:1 } }, xp:610, hand:"viper", gear:{ armor:"jacket", boots:"oldboots", artifact:"lid", ring:"ring", pet:"pet" },
                     moves:["strike", "reflex", "envenom", "block"], belt:["potion", "potion", null] },
             heir: { cls:[["warrior", 3]], tree:{ warrior:{ w_grip:2 } }, xp:120, hand:"shortsword", gear:{}, moves:["slash"], belt:[null, null, null] } },   // Corvin came from the banner: a short sword from floor 14, nothing worn yet
   active: "ari", shop: { heroes: { heir: 1 }, shards: { dwarf: 12 }, spare: 16 }, stars: { 14: [1, 0, 1] } };
-const VET_SEEN = ["snake", "wolf", "rat", "roach", "shadow", "mimic", "swarm", "spider", "bat", "mold", "bucket"];   // the demo has looked at these; the mop is new
+const VET_SEEN = ["snake", "wolf", "rat", "roach", "shadow", "mimic", "swarm", "ratlord", "spider", "bat", "elf", "mold", "bucket", "cauldron", "mop", "skeleton"];   // the demo has looked at these; the dropout (floor 14) is new
 const clone = o => JSON.parse(JSON.stringify(o));
 const obj = o => o && typeof o === "object" && !Array.isArray(o) ? o : {};
 function readSave() {   // anything the writer left out gets the empty shape; unknown fields are kept and written back
@@ -846,8 +874,11 @@ function normParty(s) {   // a loadout per hero; the top-level hand / gear / bel
   ids.forEach(h => {
     const x = obj(hs[h]), src = h === lead && top ? s : x;
     const belt = (Array.isArray(src.belt) ? src.belt : []).slice(0, BELT); while (belt.length < BELT) belt.push(null);
-    const cls = (Array.isArray(x.cls) ? x.cls : []).filter(c => Array.isArray(c) && CLASSES[c[0]]);
-    out[h] = { ...x, cls, tree: obj(x.tree), lv: cls.length ? cls.reduce((n, c) => n + (c[1] | 0), 0) : Math.max(1, x.lv | 0),   // the hero's level is the sum of class levels
+    const cls = (Array.isArray(x.cls) ? x.cls : []).filter(c => Array.isArray(c) && CLASSES[c[0]]), tree = obj(x.tree);
+    const sn = cls[0] && (TREES[cls[0][0]] || []).find(n => n.sub && n.sub === x.sub);   // a subclass picked in the run (03 writes only sub) takes its node in the tree
+    if (sn) { const r = tree[cls[0][0]] = obj(tree[cls[0][0]]); if (!(r[sn.id] > 0)) r[sn.id] = 1; }
+    out[h] = { ...x, cls, tree, lv: cls.length ? cls.reduce((n, c) => n + (c[1] | 0), 0) : Math.max(1, x.lv | 0),   // the hero's level is the sum of class levels
+      ...(Array.isArray(x.open) ? { open: x.open.filter(c => CLASSES[c]) } : {}),
       hand: src.hand || null, gear: { ...obj(src.gear) }, moves: (Array.isArray(src.moves) ? src.moves : []).slice(0, MOVE_SLOTS), belt };
   });
   s.heroes = out;
@@ -1489,6 +1520,59 @@ const SPR = {
       "....aea..gbg....", "....gba..gbg....", "....gba..aag....", "...gaag..aaag..."
     ], { a:"#18525d", b:"#32737d", c:"#efeee9", d:"#7dc4c4", e:"#53999f", f:"#c9c8c6", g:"#103842", h:"#ecb38d", i:"#1b161b" })
 };
+/* stand-ins drawn here until mockups/05-almanac.html has these (CONTRACT: own temporary sprites, replaced later):
+   the new items of floors 9–15, the skeleton and the dropout. The antidote is the potion, the dropout the human, the bone crown the crown — recoloured */
+const CROWN_ROWS = [
+  "................", "................", "................", "................",
+  "..o....oo....o..", ".oro..oyyo..oro.", ".olo..olyo..oyo.", ".olyooyyyyooyyo.",
+  ".olyyyyyyyyyyyo.", ".oyryyybbyyyryo.", ".oyyyyyyyyyyyyo.", ".oddddddddddddo.",
+  "..oooooooooooo..", "................", "................", "................"];
+Object.assign(SPR, {
+  spore:  mk([
+      "................", "................", "...........oo...", "..........ollo..",
+      "....ooooo.oggo..", "...ollgggo.oo...", "..olggggggo.....", "..oggggggdo.....",
+      "..ogggggddo..o..", "...oggdddo..olo.", "....ooooo...odo.", ".............o..",
+      "..y.....y.......", "......y.........", "................", "................"
+    ], { o:"#304e1d", g:"#7eca49", l:"#d8f07a", d:"#499642", y:"#c8d86a" }),
+  antidote: mk([
+      "......aaaa......", "......bcad......", ".....efghij.....", ".....ehkljk.....",
+      "....emjjllik....", "...ehjjekllil...", "..khgikkklllie..", ".eimejkkkllllik.",
+      ".ehnomooonnnpie.", ".ehnmfnnnnppqie.", ".ehnonnnnpppqie.", ".ehnnnnnpppqqie.",
+      ".ehpnnnnpppqqil.", "..khppppppqqik..", "...kiqqqqqqik...", "....kiiiiiik...."
+    ], { a:"#803e1d", b:"#a85f25", c:"#e5ac44", d:"#592314", e:"#474559", f:"#dedddd", g:"#fcfcfd", h:"#b8bec9", i:"#8e95aa", j:"#646578", k:"#372f37", l:"#241b27", m:"#f3eee6", n:"#5eb045", o:"#9be05a", p:"#317032", q:"#235a27" }),
+  key:    mk([
+      "................", "......oooo......", ".....oylyyo.....", "....oyoooodo....",
+      "....oyo..odo....", "....oyoooodo....", ".....oyyddo.....", "......oyyo......",
+      "......oyyo......", "......oyyo......", "......oyyooo....", "......oyyyyo....",
+      "......oyyooo....", "......oyyyo.....", "......oddo......", ".......oo......."
+    ], { o:"#331a21", y:"#e5ac44", l:"#fbdd9b", d:"#a85f25" }),
+  skull:  mk([
+      "................", "................", ".....oooooo.....", "....owwwwwwo....",
+      "...owlwwwwwwo...", "...owwwwwwwgo...", "...owkkwwkkgo...", "...owkkwwkkgo...",
+      "...owwwwwwwgo...", "....owwkkwgo....", "....oowwwwoo....", ".....owgwgo.....",
+      ".....oooooo.....", "................", "................", "................"
+    ], { o:"#292946", w:"#e8e2d0", l:"#fbf9f6", g:"#a7a0ad", k:"#0e1322" }),
+  badge:  mk([
+      "................", "................", "................", "....oooooooo....",
+      "...owwwwwwwwo...", "..owlwwwwwwwgo..", "..owkkkkkkkwgo..", "..owwwwwwwwwgo..",
+      "..owkkkkkwwwgo..", "..owwwwwwwwwgo..", "...oggggggggo...", "....oooooooo....",
+      "................", "................", "................", "................"
+    ], { o:"#43240b", w:"#e5ac44", l:"#fbdd9b", g:"#a85f25", k:"#592314" }),
+  crown:  mk(CROWN_ROWS, { o:"#5b271b", y:"#fbc52c", l:"#fee943", d:"#c9611f", r:"#f1282f", b:"#9355f0" }),
+  bonecrown: mk(CROWN_ROWS, { o:"#292946", y:"#dad8dd", l:"#fbf9f6", d:"#8b8ba2", r:"#0e1322", b:"#7038d7" }),
+  skeleton: mk([
+      "......oooo......", ".....owwwwo.....", ".....okwwko.....", ".....owwwwo.....",
+      "......owwo......", ".......oo.......", "...oooowwoooo...", "..ow.owwwwo.wo..",
+      "..ow.owkkwo.wo..", "..ow.owwwwo.wo..", "..oo..owwo..oo..", "......owwo......",
+      ".....ow..wo.....", ".....ow..wo.....", ".....ow..wo.....", "....oow..woo...."
+    ], { o:"#292946", w:"#dad8dd", k:"#0e1322" }),
+  expelled: mk([
+      "....abccbdef....", "....gdbbbebhf...", "....ijgiekjel...", "....mjnokkmmp...",
+      "....qoroorkqp...", "....fkooooqp....", "....fbqkkqha....", "...fcccokdsdf...",
+      "..hbcbccccgdgf..", "..ioggcccchibn..", "..ioqbdccdinkn..", "...ntumafupvn...",
+      "....vjavpuuv....", "....juv..luv....", "....wnv..wnw....", "....wpw..wwwp..."
+    ], { a:"#2a2526", b:"#6e6758", c:"#8a8170", d:"#7b7464", e:"#4a4540", f:"#292946", g:"#5f594c", h:"#4f4a42", i:"#585246", j:"#63627e", k:"#9c8466", l:"#1c1c3b", m:"#555371", n:"#5b271b", o:"#c9b49a", p:"#13132c", q:"#7a644e", r:"#0a0908", s:"#d8c8a8", t:"#0e1322", u:"#42415f", v:"#0c0b1c", w:"#331a21" })
+});
 const urls = {};
 const sprURL = k => urls[k] || (urls[k] = SPR[k].toDataURL());
 const img = (k, cls) => SPR[k] ? `<img${cls ? ` class="${cls}"` : ""} src="${sprURL(k)}" alt="">` : "";
@@ -1600,7 +1684,8 @@ function book() {   // the recipe book's groups, in GDE-04 order, plus the ones 
   const can = canMake().sort((a, b) => known(a) - known(b));   // new ones first
   const almost = RECIPES.filter(r => revealed(r) && !can.includes(r) && r.in.some(([k]) => have(k)) && short(r).length <= 2
     && short(r).every(([k]) => lvShort(r, k) || dropper(k)));   // only what a level or a known creature can fill
-  const unknown = RECIPES.filter(r => !revealed(r)).slice(0, 2);
+  const f = found(), unknown = RECIPES.filter(r => !revealed(r) && f.includes(r.clue))   // a ??? shows a clue the player has seen; the ones in the bag first
+    .sort((a, b) => (have(b.clue) > 0) - (have(a.clue) > 0)).slice(0, 3);
   const rest = RECIPES.filter(r => known(r) && !can.includes(r) && !almost.includes(r));
   return { can, almost, unknown, rest };
 }
@@ -1883,7 +1968,7 @@ function heroHTML(me) {   // race and class tiles, the hero's level, nine stats 
   return `<div class="rc">
       <button class="rct" type="button" data-race="${race}"><span class="lbl">${t("build.race")}</span><b>${t("race." + race)}</b><span class="sub">${t("main." + RACES[race].main)}</span></button>
       <button class="rct" type="button" data-cls="${bh}"><span class="lbl">${t("build.class")}</span><b>${c ? `${t("cls." + c[0])} ${N(c[1])}` : "—"}</b><span class="sub">${
-        me.sub ? t("sub." + me.sub) : c ? `${ico("lock", "", 1)}${t("build.lvAt", { n: SUB_AT })}` : ""}</span></button>
+        me.sub ? t("sub." + me.sub) : c && c[1] < SUB_AT ? `${ico("lock", "", 1)}${t("build.lvAt", { n: SUB_AT })}` : ""}</span></button>
     </div>
     <div class="hlv"><b>${t("hero.lvShort", { n: me.lv })}</b><div class="xbar"><i style="width:${Math.round(xp / need * 100)}%"></i></div><span>${t("build.xp", { a: xp, b: need })}</span></div>
     <h3 class="sec">${t("build.stats")}</h3>
@@ -1960,6 +2045,27 @@ const TROW = 84;   // px per row of the tree
 const classLv = (me, c) => (me.cls.find(x => x[0] === c) || [c, 0])[1];
 const ranksOf = (me, c) => me.tree[c] || (me.tree[c] = {});
 const pointsLeft = (me, c) => classLv(me, c) - Object.values(ranksOf(me, c)).reduce((s, n) => s + n, 0);
+const opened = h => { const me = save.heroes[h], o = Array.isArray(me.open) ? me.open : []; return Object.keys(CLASSES).filter(c => o.includes(c) || me.cls.some(x => x[0] === c)); };   // heroes.<id>.open and the hero's own class
+const subOf = (me, c) => { const n = (TREES[c] || []).find(x => x.sub && (me.tree[c] || {})[x.id] > 0); return n ? n.sub : null; };   // the subclass follows the class's tree
+function openClasses() {   // in the shelter: an opened class takes the main one's place. A closed one shows the shape of what opens it
+  const me = H(), cur = me.cls[0] && me.cls[0][0], open = opened(bh);
+  const rows = Object.keys(CLASSES).map(c => {
+    if (!open.includes(c)) return `<div class="lrow off" aria-disabled="true">${face(sil(item(CLASSES[c].key).spr, SIL_MET))}<span><b>${t("cls." + c)}</b></span>${ico("lock", "", 1)}</div>`;
+    const on = c === cur;
+    return `<button class="lrow${on ? " on" : ""}" type="button"${on ? ' aria-current="true"' : ` data-setcls="${c}"`}>${face(img(CLASSES[c].spr))}<span><b>${t("cls." + c)}</b></span>${
+      on ? `<span class="pill new">${t("gear.on")}</span>` : ""}</button>`;
+  }).join("");
+  openSheet(null, t("build.class"), t("hero." + bh), `<div class="lrows">${rows}</div>`);
+}
+function setClass(c) {   // the level stays, each class keeps its own tree; a move whose source left (Envenom with the subclass) drops out
+  const me = H(), cur = me.cls[0];
+  if (!cur || cur[0] === c || save.floor < SHELTER || !opened(bh).includes(c)) return;
+  me.open = opened(bh);   // the class being left stays open
+  me.cls[0] = [c, cur[1]]; me.sub = subOf(me, c); me.moves = loadout(bh);
+  persist();
+  track("class_pick", { hero: bh, cls: c, from: cur[0] });
+  tcls = c; haptic("ok"); closeSheet(); renderTree();
+}
 function nodeState(me, c, n) {   // got / max / can / closed / lock (class level) / dim (parent not learned)
   const r = ranksOf(me, c)[n.id] | 0;
   if (r) return r >= n.max ? "max" : pointsLeft(me, c) > 0 && classLv(me, c) >= n.lv ? "can got" : "got";
@@ -1991,8 +2097,10 @@ function renderTree() {
         st === "lock" || st === "dim" && !r ? sil(n.spr, SIL_MET) : img(n.spr)}<span class="rk">${r}/${n.max}</span></button>`;
     }).join("");
     body = `<div class="tierbox"><div class="wrow"><b>${t("cls." + tcls)}</b><span class="lv">${lv}<small> / ${CLASS_CAP}</small></span></div><div class="xbar"><i style="width:${lv / CLASS_CAP * 100}%"></i></div></div>
-      <h3 class="sec">${t("tree.title")} <span class="pts">${t("tree.points", { n: pointsLeft(me, tcls) })}</span></h3>
-      <div class="tree" style="height:${H_}px">${bands}<svg class="tlines" viewBox="0 0 600 ${H_}" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${cells}</div>`;
+      ${save.floor >= SHELTER ? `<button class="btn ghost wide" type="button" data-clsx="1">${t("cls.change")}</button>` : ""}
+      ${nodes.length ? `<h3 class="sec">${t("tree.title")} <span class="pts">${t("tree.points", { n: pointsLeft(me, tcls) })}</span></h3>
+      <div class="tree" style="height:${H_}px">${bands}<svg class="tlines" viewBox="0 0 600 ${H_}" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${cells}</div>`
+      : lockline(t("tree.none"), "")}`;
   }
   $("tree").innerHTML = `<div class="seg two" role="tablist" aria-label="${t("build.class")}">${tabs.join("")}</div>${body}`;
 }
@@ -2065,7 +2173,7 @@ function takeOff(s) {
 function openStars(f) {
   const st = save.stars[f] || [];
   openSheet(null, t("camp.floor", { n: f }), "", `<div class="srows">${STAR_RULES.map((r, i) =>
-    `<div class="srow${st[i] ? " on" : ""}">${ico("star", "", 2)}<b>${t("star." + r, { n: TURNS })}</b></div>`).join("")}</div>`);
+    `<div class="srow${st[i] ? " on" : ""}">${ico("star", "", 2)}<b>${t("star." + r, { n: PAR[f] || 12 })}</b></div>`).join("")}</div>`);
 }
 
 /* ================= table: the recipe book, free fusion, the bag; feeding ================= */
@@ -2227,6 +2335,7 @@ function fuse() {
   const { a, b } = bench; if (!a || !b) return;
   const r = match(a, b);
   if (!r) { bench.note = t("fuse.wont"); bench.tone = "bad"; haptic("error"); renderTable(); return; }
+  if (r.stub) { bench.note = t("fuse.stub"); bench.tone = ""; haptic("error"); renderTable(); return; }   // the pair is right, the result is not designed: nothing is spent
   const miss = short(r)[0];
   if (miss) {
     bench.note = lvShort(r, miss[0]) ? t("fuse.lv", { name: item(miss[0]).name, a: N(lvOf(miss[0]).lv), b: N(capLv(miss[0])) })
@@ -2243,6 +2352,8 @@ function fuse() {
     SLOTS.forEach(s => { if (h.gear[s] && !have(h.gear[s])) h.gear[s] = item(r.out).type === s && !worn(r.out) ? r.out : null; });
   });
   if (discovered) save.recipes.push(r.out);
+  const cls = Object.keys(CLASSES).find(c => CLASSES[c].key === r.out && !opened("ari").includes(c));   // the staff opens the Mage (for Ari: the basement is his)
+  if (cls) { const a = save.heroes.ari; a.open = [...new Set([...opened("ari"), cls])]; }
   save.makeable = canMake().length;
   persist();
   track("fuse", { recipe: r.out, auto: false, discovered });   // the table never lays items out itself
@@ -2250,6 +2361,7 @@ function fuse() {
   tip = { key: null }; shown = null;
   haptic("ok");
   if (discovered) toast("recipe", t("toast.recipe", { name: item(r.out).name }));
+  if (cls) toast("unlock", t("toast.class", { name: t("cls." + cls) }));
   renderTable();
 }
 
@@ -2488,6 +2600,8 @@ document.addEventListener("click", e => {
   else if (d.race) openRace(d.race);
   else if (d.cls) go("tree");
   else if (d.tcls) { tcls = d.tcls; haptic("tick"); renderTree(); }
+  else if (d.clsx) openClasses();
+  else if (d.setcls) setClass(d.setcls);
   else if (d.node) openNode(d.node);
   else if (d.learn) learn(d.learn);
   else if (d.move) openMove(+d.move);

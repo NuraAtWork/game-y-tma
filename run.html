@@ -24,16 +24,20 @@ img{max-width:100%}
 </style>
 </head>
 <body>
+<meta charset="utf-8">
 <title>Game Y Run</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Caveat:wght@500;600&display=swap">
 <style>
-/* Floor 1 (docs/GDE/GDE-03-run-floor-1.md) in the room view: one room at a time from above, Ari and the foes as PixelLab
-   sprites, labels in HTML over the canvas. Ten rooms: the cold cellar → a damp corridor → the narrow passage with the snake
+/* The basement run in the room view: one room at a time from above, Ari and the foes as PixelLab sprites, labels in HTML
+   over the canvas. Since 02.12 every floor is data: FLOORS in the script (rooms, doors, things, foes, goals, lines), the
+   engine (fights, vita, bag, table, drawing) is shared. The floor is ?floor=N, else save.floor + 1, never past the last one
+   in FLOORS; ?floor=dev is a three-room test floor with a rat. The stairs write gamey.save (floor, time, stars, creatures).
+   Floor 1 (docs/GDE/GDE-03-run-floor-1.md): ten rooms, the cold cellar → a damp corridor → the narrow passage with the snake
    (nothing to fight with: flee) → the dead end with the chest (a blunt dagger, a whetstone; the snake catches up) → the
    corridor, the closet (a locked box), the empty vault, the alchemy table → the heavy door → the lair with the dire wolf and
-   the stairs up, where gamey.save is written. The first-person version is archive/03-run-floor-1-first-person.html.
+   the stairs up. The file keeps its old name. The first-person version is archive/03-run-floor-1-first-person.html.
    Layout: header, room title + turn, goal bar, the room, health and vita, the weapon in hand, then four moves in a 2×2 grid
    during a fight or the bag outside one. Desktop = centred column; phone and Telegram = edge to edge. Rooms are 180×160 art px,
    shaped for an upright phone: the whole room shows at a whole number of device pixels per art pixel. In Telegram (tools/tg.js) the page scrolls inside .app and keeps clear of the safe areas. */
@@ -59,6 +63,7 @@ img{max-width:100%}
   --vita:#a08ce0;
   --vita-hi:#c9bdf2;
   --vita-off:#3e3658;
+  --venom:#a9d38a;
   --mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
   --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:dark;
@@ -111,12 +116,21 @@ a{color:inherit}
 .flabel .nm,.olabel{display:flex;align-items:center;font:600 max(12px,calc(var(--px)*5))/1 var(--sans);color:#efebe4;text-shadow:0 1px 0 #000,0 0 4px #000}
 .olabel{transition:opacity .3s}
 .flabel .nm>span{margin-left:.5em;font-family:var(--mono);font-weight:700;color:var(--hp)}
+.flabel .nm em,.flabel .nm u{display:flex;align-items:center;gap:.25em;margin-left:.55em;font:700 .85em/1 var(--mono);font-style:normal;text-decoration:none}
+.flabel .nm em{color:var(--venom)}
+.flabel .nm em .drop{background:var(--venom)}
+.flabel .nm u{color:#c4c8ce}
+.flabel .nm u svg,.hstat svg{width:1.05em;height:1.05em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .flabel.sel .nm{color:var(--gold)}
 .fbar{position:relative;width:calc(var(--px)*30);height:max(4px,calc(var(--px)*1.1));background:#4b2f31;border-radius:2px;overflow:hidden}
 .fbar>*,.bar>*{position:absolute;top:0;bottom:0;left:0;display:block;text-decoration:none}
 .fbar s{background:var(--hp-trail);transition:width .5s ease .3s}
 .fbar i{background:#d48686;transition:width .2s}
 .fbar b{background:#fff;animation:blink .8s infinite}
+.fbar.psn i{background:linear-gradient(90deg,#d48686 60%,#a9c28a)}
+.hstat{display:flex;gap:.4em;font:700 max(12px,calc(var(--px)*4))/1 var(--mono)}
+.hstat span{display:flex;align-items:center;gap:.35em;padding:.35em .5em;background:rgba(14,16,19,.88);border:1px solid #3c5232;border-radius:4px;color:var(--venom)}
+.hstat .drop{background:var(--venom)}
 .chip{display:flex;align-items:center;gap:.55em;padding:.55em .75em;background:rgba(14,16,19,.92);border:1px solid #2c3036;border-radius:4px;font:500 max(12px,calc(var(--px)*4.3))/1 var(--sans);color:#d9d6d0;transition:opacity .4s,border-color .2s,scale .2s}
 .chip svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .chip.warn{border-color:#7a3c40;color:#f4b9b9;background:rgba(40,16,19,.92)}
@@ -133,17 +147,32 @@ a{color:inherit}
 .toast{position:absolute;left:50%;top:56px;z-index:2;translate:-50% 0;padding:.5em .9em;background:rgba(20,18,12,.94);border:1px solid #6b5a2c;border-radius:6px;font:600 max(12.5px,calc(var(--px)*4))/1 var(--sans);color:var(--gold-soft);white-space:nowrap;pointer-events:none;animation:toastin .25s ease-out}
 @keyframes toastin{from{opacity:0;transform:translateY(-6px)}}
 .hit{position:absolute;min-width:44px;min-height:44px;border-radius:6px}
-.hit:disabled{cursor:default}
+.hit:disabled{cursor:default;pointer-events:none}
 .float{position:absolute;translate:-50% -50%;display:flex;align-items:center;gap:.35em;font:700 max(15px,calc(var(--px)*6.5))/1 var(--mono);color:#fff;white-space:nowrap;text-shadow:0 2px 0 #000,0 0 6px rgba(0,0,0,.6);pointer-events:none;animation:rise .95s ease-out forwards}
 .float.big{font-size:max(19px,calc(var(--px)*9));color:var(--gold-soft)}
 .float.hurt{color:#f09595}
 .float.miss{color:var(--teal-hi);font-family:var(--sans);font-size:max(13px,calc(var(--px)*5))}
+.float.psn{color:var(--venom);font-size:max(13px,calc(var(--px)*5.2))}
+.float.heal{color:#9be0a2}
+.float.lvl{font:700 max(16px,calc(var(--px)*6.5))/1 var(--sans);color:var(--gold);animation-duration:1.9s}
+.float.torch{color:#f7c35c}
 .float.item{font:600 max(12.5px,calc(var(--px)*4.6))/1 var(--sans);color:var(--gold-soft);animation-duration:1.6s}
 .float.item img{width:max(16px,calc(var(--px)*8));height:max(16px,calc(var(--px)*8))}
 @keyframes rise{0%{opacity:0;transform:translateY(20%) scale(.7)}15%{opacity:1;transform:translateY(0) scale(1.1)}70%{opacity:1}100%{opacity:0;transform:translateY(-120%) scale(1)}}
 
 /* health and vita, one compact row under the room */
 .stats{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;margin-top:12px}
+.stats.lit{grid-template-columns:1fr auto auto}
+.val u{display:flex;align-items:center;gap:3px;margin-left:8px;font-weight:700;font-size:12.5px;color:#c4c8ce;text-decoration:none}
+.val u svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* the torch: Ari's timer on a floor from 4 on, a flame and what is left */
+.tc{gap:6px}
+.tc svg{width:15px;height:15px;fill:#e57c32;stroke:#f7c35c;stroke-width:1.2;flex:none}
+.tc .val b{color:var(--gold-soft)}
+.tc.low svg{animation:blink .8s infinite}
+.tc.low .val b{color:#f4b9b9}
+.tc.out svg{fill:#3a3e44;stroke:#5d6269;animation:none}
+.tc.out .val b{color:var(--dim)}
 .st{display:flex;align-items:center;gap:8px;min-width:0}
 .st .heart{width:15px;height:15px;fill:var(--hp);flex:none}
 .st>.drop{width:11px;height:11px}
@@ -200,8 +229,13 @@ a{color:inherit}
 .bagp .none{font-size:13.5px;color:var(--dim)}
 button.cell:not(:disabled):hover{border-color:#4a5058}
 
-/* flee */
-.belt{display:flex;justify-content:flex-end;margin-top:10px}
+/* the belt (potions, any time; in a fight a drink takes the turn) and Flee */
+.belt{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
+.beltc{display:flex;gap:8px}
+.beltc .cell.empty{border-style:dashed;background:none}
+.beltc button.cell:disabled{cursor:default}
+.beltc button.cell:disabled img{opacity:.5}
+.cell.worn>u{background:var(--teal);}
 .flee{position:relative;display:flex;align-items:center;gap:8px;height:52px;padding:0 18px;border:1px solid var(--line);border-radius:8px;font-size:14.5px;color:var(--soft)}
 .flee:hover:not(:disabled){border-color:#4a5058;color:var(--fg)}
 .flee:disabled{opacity:.4;cursor:default}
@@ -210,6 +244,66 @@ button.cell:not(:disabled):hover{border-color:#4a5058}
 @keyframes ring{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.06)}}
 .flee .ic{width:18px;height:18px}
 .flee.solo{flex:1;justify-content:center;height:60px;font-size:16px}
+.flee.free{margin-left:auto}
+
+/* dialogue (GDE-00): a portrait, a name plate and the line typing out, over the foot of the screen; a tap finishes it, the next goes on */
+.dlg{position:fixed;inset:auto 0 0;z-index:9;display:flex;justify-content:center;padding:0 12px calc(var(--tg-bottom, 0px) + 16px);background:linear-gradient(0deg,rgba(8,9,11,.92) 55%,transparent);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dlg:focus{outline:none}
+.dlgbox{--spk:var(--gold);position:relative;display:flex;align-items:flex-start;gap:12px;width:min(816px,100%);min-height:112px;margin-top:40px;padding:18px 14px 18px;background:var(--panel);border:1px solid var(--line-hi);border-radius:8px}
+.dlgbox.right{flex-direction:row-reverse}
+.dlgbox .face{flex:none;display:grid;place-items:center;width:72px;height:72px;background:#0d0e10;border:2px solid var(--spk);border-radius:4px}
+.dlgbox .face img{width:64px;height:64px;image-rendering:pixelated}
+.dlgbox .plate{position:absolute;top:-12px;left:12px;padding:4px 9px;background:var(--spk);color:#14110c;border-radius:3px;font:600 13px/1 var(--sans)}
+.dlgbox.right .plate{left:auto;right:12px}
+.dlgbox p{flex:1;min-width:0;margin:6px 0 0;font:500 16px/1.4 var(--sans);color:var(--fg);text-wrap:pretty}
+.dlgbox p .rest{visibility:hidden}
+.dlgbox .more{position:absolute;right:12px;bottom:6px;font:500 11px/1 var(--mono);color:var(--spk);animation:blink 1s steps(2) infinite}
+.dlgbox.right .more{right:auto;left:12px}
+/* the voice from the pipe: a grate for a face, the words come through metal */
+.dlgbox.pipe p{font:italic 500 15.5px/1.45 var(--mono);color:#cfd3d8;animation:pipe .18s steps(2) infinite}
+@keyframes pipe{50%{transform:translate(.6px,-.4px)}}
+/* the narrator inside a scene: no face, no plate, italic */
+.dlgbox.tell .face,.dlgbox.tell .plate{display:none}
+.dlgbox.tell p{font-style:italic;color:#d6cfc0}
+.meet.tell .lines p{color:#d6cfc0}
+@media (prefers-reduced-motion:reduce){.dlgbox.pipe p,.dlgbox .more{animation:none}}
+
+/* a note: a scrap of paper in someone's hand; ~~crossed out~~ and [[another hand]] */
+.note{position:relative;margin:4px 0 6px;padding:22px 20px 24px;background:#e6dcc6;color:#2a241c;border-radius:3px;box-shadow:inset 0 0 24px rgba(120,90,40,.35);font:500 22px/1.35 "Caveat",var(--sans);rotate:-.6deg}
+.note.wall{background:#3b3f46;color:#cfd2d6;box-shadow:inset 0 0 30px rgba(0,0,0,.55);font-family:"Caveat",var(--sans);letter-spacing:.04em}
+.note p{margin:0 0 6px}
+.note s{text-decoration-thickness:2px;text-decoration-color:#3a3026}
+.note .alt{display:inline-block;margin-left:.4em;font:600 20px/1 "Caveat",var(--sans);color:#a3302e;rotate:-4deg}
+
+/* class and subclass cards: the one you can take, the ones a find will open */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px;margin:4px 0 8px}
+.ccard{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 10px 16px;background:var(--panel-hi);border:1px solid var(--line-hi);border-radius:10px;text-align:center}
+.ccard img{width:64px;height:64px}
+.ccard b{font-size:15px;font-weight:600}
+.ccard small{display:flex;align-items:center;gap:4px;font:500 12px/1 var(--mono);color:var(--dim)}
+.ccard small svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2}
+button.ccard{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+button.ccard:hover{background:#25221c}
+.ccard.off{opacity:.62;cursor:default}
+.ccard .star{position:absolute;top:8px;right:9px;color:var(--gold);font-size:13px}
+.ccard.no{animation:shake .32s}
+
+/* the fall: who meets Ari and one line */
+.meet{display:flex;align-items:flex-start;gap:12px;margin:2px 0 16px}
+.meet .face{flex:none;display:grid;place-items:center;width:56px;height:56px;background:#0d0e10;border:2px solid var(--spk,var(--line-hi));border-radius:4px}
+.meet .face img{width:48px;height:48px;image-rendering:pixelated}
+.meet .lines{display:flex;flex-direction:column;gap:6px;min-width:0}
+.meet .lines p{margin:0;color:var(--soft)}
+.meet .lines p b{display:block;margin-bottom:2px;font:600 12px/1 var(--sans);color:var(--spk,var(--muted))}
+.meet.pipe .lines p{font:italic 500 14.5px/1.45 var(--mono);color:#cfd3d8}
+.lead.hook{color:#d6cfc0;font-style:italic}
+/* the vita wakes: the room jerks back a few frames and a violet flash goes round Ari */
+.vflash{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle at var(--fx,50%) var(--fy,70%),rgba(201,189,242,.75),rgba(143,122,209,.25) 30%,transparent 62%);opacity:0}
+.vflash.on{animation:vflash 1.1s ease-out}
+@keyframes vflash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+/* the floor's first Shadow (floor 4): the edges close in */
+.dusk{position:absolute;inset:0;z-index:1;pointer-events:none;box-shadow:inset 0 0 calc(var(--px)*40) calc(var(--px)*8) rgba(3,3,6,.9);opacity:0;transition:opacity .8s}
+.dusk.on{opacity:1}
 
 /* sheets: chronicle, the alchemy table, waking, falling, the end of the floor */
 .modal{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:16px;background:rgba(8,9,11,.72)}
@@ -273,12 +367,15 @@ button.cell:not(:disabled):hover{border-color:#4a5058}
     <button class="sbtn" id="chron" data-sl="log"><svg class="ic" viewBox="0 0 24 24"><path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></svg></button>
     <div class="mmap" id="mmap" aria-hidden="true"></div>
     <p class="narr" id="narr" aria-live="polite"></p>
+    <div class="dusk" id="dusk"></div>
+    <div class="vflash" id="vflash"></div>
     <div class="hurtfx" id="hurtfx"></div>
     <div class="fade" id="fade"></div>
   </div>
 
-  <section class="stats">
-    <div class="st hpw" data-sl="health"><svg class="heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><div class="bar"><s id="hpTrail"></s><i id="hpBar"></i><b id="hpGhost"></b></div><span class="val"><em id="inc" hidden></em><b id="hp"></b>/<span id="hpMax"></span></span></div>
+  <section class="stats" id="stats">
+    <div class="st hpw" data-sl="health"><svg class="heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><div class="bar"><s id="hpTrail"></s><i id="hpBar"></i><b id="hpGhost"></b></div><span class="val"><em id="inc" hidden></em><b id="hp"></b>/<span id="hpMax"></span><u id="arm" hidden></u></span></div>
+    <div class="st tc" id="tcw" data-sl="torch" hidden><svg viewBox="0 0 24 24"><path d="M12 2c1 3 4.5 5.2 4.5 9.6A4.5 4.5 0 0 1 12 16a4.5 4.5 0 0 1-4.5-4.4c0-2.2 1.3-3.4 2.2-4.6.4 1.4 1.2 2.2 2 2.4C11.3 7.6 11 4.8 12 2Z"/><path d="M10 17h4l-.8 5h-2.4Z"/></svg><span class="val"><b id="torch"></b></span></div>
     <div class="st vt" data-sl="vita"><div class="pips" id="pips"></div><span class="val"><b id="vita"></b>/<span id="vitaMax"></span></span></div>
   </section>
 
@@ -289,7 +386,17 @@ button.cell:not(:disabled):hover{border-color:#4a5058}
   </section>
 
   <div class="belt" id="fleeRow">
+    <div class="beltc" id="belt" data-sl="belt"></div>
     <button class="flee" id="flee"><svg class="ic" viewBox="0 0 24 24"><path d="m9 18-6-6 6-6"/><path d="M3 12h13a5 5 0 0 1 5 5v1"/></svg><span data-s="flee"></span></button>
+  </div>
+</div>
+
+<div class="dlg" id="dlg" role="dialog" tabindex="-1" hidden>
+  <div class="dlgbox" id="dlgbox">
+    <span class="plate" id="dlgname"></span>
+    <span class="face"><img id="dlgface" alt=""></span>
+    <p id="dlgtext" aria-live="polite"></p>
+    <i class="more" id="dlgmore" aria-hidden="true" hidden>▼</i>
   </div>
 </div>
 
@@ -304,35 +411,48 @@ button.cell:not(:disabled):hover{border-color:#4a5058}
 /* ================= strings (GDE-00 §5: one dictionary; Russian for now, English goes next to it) ================= */
 const STR = {
   lang: "ru",
-  // static labels: [data-s] gets the text, [data-sl] the aria-label
-  goal: "Выберись из подвала", goals: ["Змея", "Волк", "Лестница"],
-  health: "Здоровье", vita: "Вита", log: "Хроника", bag: "Сумка", flee: "Сбежать", reset: "Начать заново", close: "Закрыть",
-  empty: "Пусто", inHand: "рука", sure: "Точно начать заново?", leave: "Бросить забег?",
-  dmg: n => `${n} урона`, counter: "уклон, ответ ×2", isNew: "новый", wasted: "впустую", dodge: "уклон", nothingYet: "Пока пусто",
+  // static labels: [data-s] gets the text, [data-sl] the aria-label; a floor's own lines (goal, rooms, narrator) are in FLOORS
+  health: "Здоровье", vita: "Вита", torch: "Факел", belt: "Пояс", log: "Хроника", bag: "Сумка", flee: "Сбежать", reset: "Начать заново", close: "Закрыть",
+  empty: "Пусто", inHand: "рука", worn: "надето", sure: "Точно начать заново?", leave: "Бросить забег?",
+  isNew: "новый", wasted: "впустую", dodge: "уклон", nothingYet: "Пока пусто", armor: "Броня",
   door: { N: "Вперёд", S: "Назад", W: "Налево", E: "Направо" },
-  room: { A: "Холодный погреб", K: "Сырой коридор", B: "Узкий проход", C: "Тупик", D: "Коридор", I: "Чулан",
-          E: "Пустой склеп", F: "Алхимический стол", G: "Тяжёлая дверь", H: "Логово" },
   item: { dagger: "Тупой кинжал", sharp: "Острый кинжал", viper: "Гадючий кинжал", stone: "Точильный камень",
-          fang: "Клык змеи", pelt: "Волчья шкура", lockbox: "Запертая шкатулка" },
-  foe: { snake: "Змея", wolf: "Грозный волк" },
-  move: { strike: "Удар кинжалом", reflex: "Рефлекс гадюки" },
-  intent: { bite: "Укус", coil: "Свивается", growl: "Рычит", prep: "Готовит прыжок", lunge: "Прыжок" },
-  obj: { chest: "Сундук", table: "Стол алхимика", climb: "Лестница" },
-  wake: "Пробуждение", wakeText: "Ты просыпаешься в холодном погребе.", getUp: "Встать",
-  ari: ["Уф… что за…", "Ничего не помню."],
-  // the narrator, each line once per player (drafts, GDE-03 §10)
-  narr: { start: "Где-то впереди капает.", run: "Драться нечем. Беги.", chest: "Сундук. Выбирать некогда.", dagger: "Тупой, но хоть что-то.",
-          table: "Кто-то оставил здесь инструменты.", leap: "Сейчас прыгнет.", fell: "Холодный пол. Потом — ничего. Потом снова холодный пол." },
-  boxLocked: "Заперто. Нужен ключ.", fell: "Темнота",
-  cleared: "Этаж 1 пройден", time: "Время", found: "Найдено", almanac: "Альманах", cont: "Дальше",
+          fang: "Клык змеи", pelt: "Волчья шкура", lockbox: "Запертая шкатулка", tail: "Крысиный хвост",
+          paper: "Бумага", bentbar: "Согнутый прут", pet: "Подвальная крыса", knife: "Нож", scroll: "Свиток", scrap: "Железный лом",
+          chitin: "Хитин", potion: "Зелье лечения", sling: "Праща", rose: "Дикая роза", ring: "Кольцо мимика", hatchet: "Топорик",
+          sticks: "Хворост", jacket: "Кожаная куртка", shortsword: "Короткий меч", vial: "Яд" },
+  foe: { snake: "Змея", wolf: "Грозный волк", rat: "Крыса", roach: "Таракан", shadow: "Тень", mimic: "Мимик", swarm: "Крысиный рой", ratlord: "Вожак" },
+  move: { strike: "Удар кинжалом", hit: "Удар", reflex: "Рефлекс гадюки", envenom: "Яд" },
+  intent: { bite: "Укус", coil: "Свивается", growl: "Рычит", prep: "Готовит прыжок", lunge: "Прыжок", squeak: "Пищит",
+            prepDash: "Готовит рывок", dash: "Рывок", rustle: "Шуршит", rear: "Встаёт на дыбы", ram: "Таран",
+            reach: "Тянется", grab: "Хватает", snap: "Щёлкает", gape: "Разевает пасть", swallow: "Глотает", bites: "Кусают", call: "Зовёт" },
+  obj: { chest: "Сундук", table: "Стол алхимика", stairs: "Лестница", torch: "Факел" },
+  // who talks: the plate over the portrait (names not decided yet stay as roles, doc §9)
+  speaker: { ari: "Ари", pipe: "Голос из трубы", helper: "Помощница", student: "Ученик" },
+  cls: { rogue: "Разбойник", warrior: "Воин", mage: "Маг" }, sub: { poisoner: "Отравитель", archer: "Стрелок" },
+  pickCls: "Класс", pickSub: "Подкласс", locked: "закрыт",
+  wake: "Пробуждение", getUp: "Встать", floorN: n => `Этаж ${n}`, go: "Идти",
+  lvlUp: n => `Уровень ${n}`, level: "Уровень", stars: "Звёзды", trial: "проба",
+  slotRing: "Надето: кольцо", called: "Зовёт свиту", venomOn: "Яд на клинке",
+  // the narrator lines that belong to no floor, each once per player (drafts, GDE-03 §10)
+  narr: { dagger: "Тупой, но хоть что-то.", leap: "Сейчас прыгнет.", vita: "Что‑то внутри щёлкнуло. Как будто это уже было." },
+  // the fall (brief §6): who meets Ari says one line; each line once (gamey.once), then the pool
+  fell: "Темнота",
+  death: {
+    first: "Холод. Камень. Опять.", snake: "Змея. Глупо. Ещё раз.",
+    narrPool: ["Холодный пол. Потом — ничего. Потом снова холодный пол.", "Встань.", "Ещё раз."],
+    voice: "Эй. Эй! Дыши. …Ты всегда так возвращаешься?",
+    shadow: "Не жди её. Она не устаёт. Она… помнит запах.",
+    helper: [["helper", "Я тебя вытащила. Не спрашивай как."], ["ari", "Как?"], ["helper", "Я сказала: не спрашивай."]],
+    third: "Посиди. Выпей. Этаж никуда не денется.",
+    pool: ["Встань.", "Ещё раз.", "Медленнее в этот раз.", "Я видела и хуже."]
+  },
+  cleared: n => `Этаж ${n} пройден`, time: "Время", found: "Найдено", almanac: "Альманах", cont: "Дальше",
   tableTitle: "Стол алхимика", mix: "Смешать", discovered: "Рецепт открыт",
   newAlmanac: n => `Новое в альманахе: ${n}`, newRecipe: n => `Новый рецепт: ??? (${n} ✓)`,
-  chestOpen: "Сундук открыт", fled: "Побег", beaten: n => `${n}: победа`, made: n => `Стол: ${n}`
+  chestOpen: "Сундук открыт", fled: "Побег", beaten: n => `${n}: победа`, made: n => `Стол: ${n}`, drank: "Зелье"
 };
 document.documentElement.lang = STR.lang;
-document.querySelectorAll("[data-s]").forEach(e => e.textContent = STR[e.dataset.s]);
-document.querySelectorAll("[data-sl]").forEach(e => e.setAttribute("aria-label", STR[e.dataset.sl]));
-document.getElementById("goals").innerHTML = STR.goals.map(t => `<li><i></i>${t}</li>`).join("");
 
 /* ================= shared with the other screens (GDE-00, docs/GDE/CONTRACT.md): storage, analytics, once ================= */
 const $ = id => document.getElementById(id);
@@ -356,7 +476,7 @@ function once(key) {
 const buzz = k => window.GY && window.GY.haptic(k);   // phone vibration, only inside Telegram (tools/tg.js)
 const TG = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData ? window.Telegram.WebApp : null;
 
-const VW = 180, VH = 160, FLOOR_Y = 27, FLOOR = 1;   // a room in art pixels, upright like the phone: the PixelLab sprites sit in it at 1:1
+const VW = 180, VH = 160, FLOOR_Y = 27;   // a room in art pixels, upright like the phone: the PixelLab sprites sit in it at 1:1
 const MID = VW >> 1, OX = MID - 160, SIDE_Y = 21;   // the north and south doorways are drawn around x 160 and moved to the middle; side doors sit 21 px lower
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const pad2 = n => String(n).padStart(2, "0");
@@ -454,28 +574,177 @@ const ITEM = {
       "..abbbccbccccd..", "..efggggggggfa..", "..hiiiiiiiiibj..", "..hcccckkdcccj..",
       "..hbfclibmcfcj..", "..hbfennnodfcj..", "..hbfcnlloafcj..", "..hbfcoppoafcj..",
       "..hbqdrnoodqcj..", "..hbccccccccch..", "..jjhhhhhhhhhh..", "................"
-    ], { a:"#43240b", b:"#744116", c:"#643410", d:"#4e2a0d", e:"#53240d", f:"#b26923", g:"#d3842b", h:"#3b1c09", i:"#864c19", j:"#331909", k:"#d7cec7", l:"#e0e2e6", m:"#b3b2bf", n:"#9e9eb1", o:"#8a8ba2", p:"#0d0a18", q:"#9e561c", r:"#727489" })
+    ], { a:"#43240b", b:"#744116", c:"#643410", d:"#4e2a0d", e:"#53240d", f:"#b26923", g:"#d3842b", h:"#3b1c09", i:"#864c19", j:"#331909", k:"#d7cec7", l:"#e0e2e6", m:"#b3b2bf", n:"#9e9eb1", o:"#8a8ba2", p:"#0d0a18", q:"#9e561c", r:"#727489" }),
+  tail:    mk([
+      "............ab..", ".............cd.", "..............be", "............cabe",
+      "..........afbae.", ".........afaggh.", "........abag....", "........idg.....",
+      ".........cbe....", ".........abce...", "........abag....", "..jkllkbbae.....",
+      "..kjmmnbg.......", ".kopqrsg........", ".ssnrt..........", "...ut..........."
+    ], { a:"#c7435e", b:"#ee7383", c:"#b82045", d:"#f9929f", e:"#770a2c", f:"#fdb7b4", g:"#911b3b", h:"#61071f", i:"#b12f54", j:"#bfc7d4", k:"#373b4d", l:"#404558", m:"#95a2b7", n:"#545c72", o:"#ededed", p:"#8791a7", q:"#656f85", r:"#484f63", s:"#2f3041", t:"#1d1b25", u:"#242531" }),
+  // the 16×16 set of mockups/05-almanac.html from here on (floors 2–5), the Poisoner's vial from mockups/10-room.html
+  paper:   mk([
+      "..aaaaaaaab.....", "..acccccccdb....", "..aceeeecedab...", "..acaaaaaedddb..",
+      "..accccceaaaba..", "..aceeeeeeeeea..", "..acaaaaaaaaea..", "..aceeeeeeeeea..",
+      "..acaaaaaaacea..", "..aceeeeeeeeea..", "..acaaaaaaaaea..", "..aceeeeeeeeea..",
+      "..acaaaaaeeefa..", "..aeeeeeeeeffa..", "..baaaaaaaaabb..", "................"
+    ], { a:"#646578", b:"#474559", c:"#f3eee6", d:"#8e95aa", e:"#dedddd", f:"#b8bec9" }),
+  bentbar: mk([
+      "........abac....", "........abad....", "........abed....", "........abed....",
+      "........abed....", "........abed....", ".......abaed....", "......afaed.....",
+      ".....abaed......", "....abaed.......", "...abaed........", "..abaed.........",
+      ".abaed..........", "ebaed...........", "eeed............", "................"
+    ], { a:"#646676", b:"#9b9fa8", c:"#35252c", d:"#191925", e:"#3b3d4d", f:"#d4d1d7" }),
+  pet:     mk([
+      "................", "................", "................", "...a.b..........",
+      "..acdcb.efeg....", "..hiddjklmmng...", ".kopneqlppppnh..", "aopriiqniiiinks.",
+      "dpiiikqknnnnnks.", "ggkikhtfknnkfega", "..uhuuthkkkferoc", "...a..jvgsshu.jj",
+      "........b..jccv.", "...........wvvv.", "................", "................"
+    ], { a:"#b12f54", b:"#b82045", c:"#f9929f", d:"#dc6981", e:"#404558", f:"#484f63", g:"#2f3041", h:"#373b4d", i:"#788198", j:"#d74361", k:"#545c72", l:"#95a2b7", m:"#a8b2c3", n:"#656f85", o:"#d8ccd3", p:"#8791a7", q:"#e70f1a", r:"#08080e", s:"#1d1b25", t:"#b40304", u:"#242531", v:"#911b3b", w:"#770a2c" }),
+  knife:   mk([
+      "................", "................", "...........aa...", "..........abc...",
+      "........debac...", "........ebdf....", ".......ebdc.....", "......ebdaf.....",
+      ".....gheff......", "....gijg........", "...gijk.........", "..gljj..........",
+      ".gigk...........", "..jj............", "................", "................"
+    ], { a:"#7182ba", b:"#f6f6f8", c:"#58689f", d:"#a7aecb", e:"#8694c4", f:"#384c86", g:"#733a0f", h:"#fbc43b", i:"#985310", j:"#56230a", k:"#371609", l:"#d47e16" }),
+  scroll:  mk([
+      ".............a..", "............bcd.", "...........eccfa", "..........ecghfi",
+      ".........ecghfjd", "........ecgcfkd.", ".......ecghfkd..", "......lmghfnd...",
+      ".....ammofnd....", "....acgoollo....", "...bcghfllmd....", "..ecgcfnpoa.....",
+      ".ecghfkd........", "afqhfjd.........", ".brind..........", "..ajd..........."
+    ], { a:"#280f07", b:"#3a1706", c:"#f4dbb3", d:"#1c0b07", e:"#522406", f:"#c7915e", g:"#faf9f4", h:"#e8bc86", i:"#be6b23", j:"#aa5a1b", k:"#925d0b", l:"#5d0404", m:"#e61e2f", n:"#844412", o:"#ae040c", p:"#110909", q:"#62310c", r:"#6b3e07" }),
+  scrap:   mk([
+      "................", "................", "............aab.", "...........acdeb",
+      "..........afdgeb", ".........acddehb", "........accigeb.", ".......accddeb..",
+      "..aaaaaccddeeb..", ".aecccccddeeb...", ".ecgdccddeea....", ".edjgddddeab....",
+      ".baeeeeeeeb.....", "..bbbbbbbb......", "................", "................"
+    ], { a:"#474559", b:"#241b27", c:"#b8bec9", d:"#8e95aa", e:"#646578", f:"#dedddd", g:"#803e1d", h:"#372f37", i:"#a85f25", j:"#592314" }),
+  chitin:  mk([
+      "................", ".....aaaaaa.....", ".....bccaad.....", "...aefghiijdk...",
+      "..clfliiijjjcd..", ".aaddddddddddmm.", ".diehiiiiiiijjd.", ".djiiijjjjjjjam.",
+      ".dddddddddddddm.", "..dnhnniiiijak..", "..ajjjjjjjjjjk..", "..mkkaaaaaakkk..",
+      ".....kkkkkk.....", "................", "................", "................"
+    ], { a:"#4e2a0d", b:"#53240d", c:"#643410", d:"#43240b", e:"#daa637", f:"#fcfbf9", g:"#f6eacd", h:"#b26923", i:"#864c19", j:"#744116", k:"#331909", l:"#f6d884", m:"#3b1c09", n:"#9e561c" }),
+  potion:  mk([
+      "......aaaa......", "......bcad......", ".....efghij.....", ".....ehkljk.....",
+      "....emjjllik....", "...ehjjekllil...", "..khgikkklllie..", ".eimejkkkllllik.",
+      ".ehnomooonnnpie.", ".ehnmfnnnnppqie.", ".ehnonnnnpppqie.", ".ehnnnnnpppqqie.",
+      ".ehpnnnnpppqqil.", "..khppppppqqik..", "...kiqqqqqqik...", "....kiiiiiik...."
+    ], { a:"#803e1d", b:"#a85f25", c:"#e5ac44", d:"#592314", e:"#474559", f:"#dedddd", g:"#fcfcfd", h:"#b8bec9", i:"#8e95aa", j:"#646578", k:"#372f37", l:"#241b27", m:"#f3eee6", n:"#f21e2f", o:"#fe663e", p:"#b3121f", q:"#88111d" }),
+  sling:   mk([
+      "..........abcdb.", ".........aecfdgh", "........aijfdkba", ".......li.abgbhm",
+      "......ll...mhhmn", ".....lo....aannp", "....oim.....anq.", "....nm.....elp..",
+      "...er......rp...", "...rl.....ip....", "...ln..mira.....", ".ssiparrpp......",
+      "tuul............", "u.lu............", "s..t............", "rvvl............"
+    ], { a:"#511d08", b:"#3b3c5a", c:"#b4c4df", d:"#818da7", e:"#6c4534", f:"#6c7aa1", g:"#555c7c", h:"#2b273b", i:"#974b17", j:"#393347", k:"#47496a", l:"#854210", m:"#5b250a", n:"#76360d", o:"#6b2d0a", p:"#3b1509", q:"#481908", r:"#9d5618", s:"#b6720f", t:"#ca8c0e", u:"#fede38", v:"#e6a50e" }),
+  rose:    mk([
+      "......aaab......", "....babccdbe....", "...bbcdeedcae...", "...edeeadbdbf...",
+      "...eaddcdbbef...", "....ebdbbbef....", ".....feeeff.....", "......ghg.......",
+      "......hij.......", "..iii.ki........", ".lkkllki........", "..ll..kh..iii...",
+      ".....mkhhlkig...", "......khk.gg....", "......iif.......", "......ig........"
+    ], { a:"#cd1e31", b:"#b2122a", c:"#f75536", d:"#ee3d34", e:"#950b23", f:"#6a0b1a", g:"#123e14", h:"#235a27", i:"#317032", j:"#43240b", k:"#499642", l:"#184a1c", m:"#53240d" }),
+  ring:    mk([
+      "................", "......abc.......", ".....defgc......", ".....fegddh.....",
+      ".....iggdjh.....", "....kkjjjlm.....", "...knoopqool....", "..krs.....skq...",
+      "..kto.....ukm...", ".kts.......soq..", ".otu.......uov..", ".uks.......suw..",
+      "..uku.....lsv...", "...lkl...sum....", "....mkkouuw.....", ".....xpqqv......"
+    ], { a:"#c7435e", b:"#c95f7f", c:"#61071f", d:"#b82045", e:"#f9929f", f:"#f04366", g:"#d40e31", h:"#480a13", i:"#911b3b", j:"#770a2c", k:"#f1af15", l:"#a45d1e", m:"#97531c", n:"#feec75", o:"#da9220", p:"#8d4b1a", q:"#814213", r:"#fafafa", s:"#c77d23", t:"#fde321", u:"#b4681a", v:"#723a16", w:"#643113", x:"#8b6447" }),
+  hatchet: mk([
+      "................", "........ab......", ".......acde.....", "......bcdfg.....",
+      ".....bcdfhijklm.", ".....adnhfijopq.", ".....arfeikops..", "......gggtlpu...",
+      "........tluv....", ".......mou......", ".......ou.......", ".....wou........",
+      "....wop.........", "...vopu.........", "...lp...........", "................"
+    ], { a:"#3a5eb5", b:"#7195cb", c:"#f8fafa", d:"#c6def2", e:"#284291", f:"#4c669f", g:"#08126e", h:"#587abe", i:"#3f5693", j:"#0b0b54", k:"#5d576e", l:"#985312", m:"#2b0e22", n:"#8cabd8", o:"#b16712", p:"#7a3d0f", q:"#0e0418", r:"#a2c0e3", s:"#272961", t:"#2e192b", u:"#40180c", v:"#624142", w:"#54281a" }),
+  sticks:  mk([
+      "...............a", ".ba...........cd", "..ef.........ceb", "...da.......ce..",
+      "....gc....hcf...", ".....bccabifg...", "......gijjak....", ".....fjlicg.....",
+      ".....aiijcd.f...", "...bcmcjcdcg....", "....gcfdg.da....", "....cbe....db...",
+      "...cad......gg..", "..acg........kg.", ".bgg..........gk", "................"
+    ], { a:"#864c19", b:"#643410", c:"#9e561c", d:"#3b1c09", e:"#331909", f:"#744116", g:"#53240d", h:"#95693e", i:"#d3842b", j:"#b26923", k:"#43240b", l:"#f8ae52", m:"#fcfbf9" }),
+  jacket:  mk([
+      "................", "....abcddbd.....", "..ebfghihbjkh...", "..jjgjdhhjbkgh..",
+      ".ejglglhibbgabc.", "efgbalgiebakbai.", "ejgemnledakibli.", "ejgconledae.eli.",
+      "ejacollkege.eli.", "ejac.pjjdkj.eni.", "enac.fkiifk.eli.", "dngc.ggkiai.gnc.",
+      ".ccc.llkdge.cc..", "....cjledgc.....", ".....ccdchc.....", "................"
+    ], { a:"#8d4b1a", b:"#814213", c:"#38190e", d:"#452213", e:"#643113", f:"#da9220", g:"#97531c", h:"#271312", i:"#512714", j:"#c77d23", k:"#723a16", l:"#a45d1e", m:"#8b6447", n:"#b4681a", o:"#dbd3c7", p:"#f1af15" }),
+  lid:     mk([
+      "................", "................", "......aabb......", ".....cdefg......",
+      "...ahhaidgjg....", "..aklhaiigjihm..", ".aknllnninnjheo.", "cknldahjhfdihhho",
+      "blnnhnnicejajjjm", "ciliiniihnhedham", "mhjdkkklllldaabm", ".pffhdddeehaabo.",
+      "....pmhfffaaqg..", "......mmoomo....", "................", "................"
+    ], { a:"#545c72", b:"#484f63", c:"#404558", d:"#a8b2c3", e:"#95a2b7", f:"#656f85", g:"#373b4d", h:"#788198", i:"#bfc7d4", j:"#8791a7", k:"#fafafa", l:"#ededed", m:"#242531", n:"#d2d9e2", o:"#1d1b25", p:"#2f3041", q:"#08080e" }),
+  shortsword: mk([
+      "................", "............aaa.", "...........bcbd.", "..........ecbfg.",
+      ".........ecbdg..", "........acba....", "....hi.acbjk....", "....lmjcnnk.....",
+      "....olmejk......", ".....olip.......", "....qrslit......", "...urq.pq.......",
+      "..ltq...........", "..vr............", "................", "................"
+    ], { a:"#3a5eb5", b:"#a2c0e3", c:"#f8fafa", d:"#08126e", e:"#587abe", f:"#4c669f", g:"#0b0b54", h:"#dfcf7b", i:"#f4c20c", j:"#284291", k:"#152977", l:"#ca880a", m:"#fdf63a", n:"#7195cb", o:"#130e3f", p:"#6c5d58", q:"#40180c", r:"#985312", s:"#2c130f", t:"#ac7911", u:"#744140", v:"#845423" }),
+  staff:   mk([
+      "..........abcba.", "..........deefga", ".........hfeicgj", "........klcccgmj",
+      "........knogmpmq", "........onrspmt.", ".......uvkwkka..", "......olkuuo....",
+      ".....olku.......", "....olku........", "...olku.........", "..olou..........",
+      ".olox...........", "olou............", "lou.............", "ku.............."
+    ], { a:"#1c1c3b", b:"#674cb5", c:"#ad6ff5", d:"#573e8a", e:"#fbf9f6", f:"#c89afa", g:"#9355f0", h:"#292946", i:"#e4cbf7", j:"#381f77", k:"#7a3016", l:"#c9611f", m:"#7038d7", n:"#fee943", o:"#5b271b", p:"#4d24a2", q:"#13132c", r:"#ed821f", s:"#54284f", t:"#0e1322", u:"#331a21", v:"#fbc52c", w:"#9c4416", x:"#0a0908" }),
+  cat:     mk([
+      "...abbccccba....", "...adbefgbha....", "...abggbbbba....", "...abbbbbhha....",
+      "...abgibbiba....", "...jhgkhhkhj....", "....lcmeemj.....", "...noooppppn....",
+      "..qopoooooppq...", "..jrsooooopra...", "..jmnpooopphj.c.", "...jtuvnnnna.ca.",
+      "....tul.wvnnhha.", "....tvt..nnaaa..", "...abhj..qc.a...", "...aaaj..aaa...."
+    ], { a:"#7a3016", b:"#ed821f", c:"#9c4416", d:"#cc615c", e:"#f9eac4", f:"#fbc52c", g:"#f9a42b", h:"#c9611f", i:"#0a0908", j:"#5b271b", k:"#fbf9f6", l:"#181834", m:"#c97e4e", n:"#292946", o:"#347379", p:"#25535e", q:"#331a21", r:"#837244", s:"#0b2821", t:"#0e1322", u:"#494666", v:"#353352", w:"#575673" }),
+  vial:    mk(["................", "......SyyY......", "......yYYw......", "......mmmM......", "......mLLM......", ".....mLLLLM.....", ".....meLLLM.....", ".....mggggM.....",
+               ".....mgggGM.....", ".....mgegGM.....", ".....mgggGM.....", ".....mggeGM.....", ".....mgggGM.....", ".....MgGGGM.....", "......MGGM......", ".......MM......."], P),
+  // speakers drawn in code until their portraits come (docs/Game_Y_pixellab_queue.md): the vent grate and the helper
+  grate:   mk([
+      "................", ".AAAAAAAAAAAAAA.", ".ArccccccccccrA.", ".AcddddddddddcA.",
+      ".AcbbbbbbbbbbcA.", ".AcddddddddddcA.", ".AcbbbbbbbbbbcA.", ".AcddddddddddcA.",
+      ".AcbbbbbbbbbbcA.", ".AcddddddddddcA.", ".AcbbbbbbbbbbcA.", ".AcddddddddddcA.",
+      ".AcbbbbbbbbbbcA.", ".ArccccccccccrA.", ".AAAAAAAAAAAAAA.", "................"
+    ], { A:"#1d1f23", c:"#5d6168", b:"#8a8f96", d:"#07080a", r:"#c4c6cf" }),
+  helper:  mk([
+      "................", ".....oooooo.....", "....oHHHHHHo....", "...oHhhhhhhHo...",
+      "...ohhsssshho...", "...ohsessesho...", "...ohsSsssSho...", "...ohhsmmshho...",
+      "...ohhSssShho...", "..ohhhoSSohhho..", "..owwwwssswwwo..", ".oaaawwwwwwaaao.",
+      ".oaaaaaaaaaaaao.", ".oAaaaaaaaaaaAo.", ".ogAaaaaaaaaAAo.", ".oooooooooooooo."
+    ], { o:"#17131a", h:"#4a2a24", H:"#6e3c30", s:"#e0b597", S:"#b88466", e:"#2a2026", m:"#9a5a50", w:"#d9d3c5", a:"#5f7a6a", A:"#3f5248", g:"#2f3138" })
 };
 const ICON_URL = Object.fromEntries(Object.entries(ITEM).map(([k, c]) => [k, c.toDataURL()]));
 // no descriptions: what fuses into what is for the player to find out
+// weapon = its kind (a dagger gives "Удар кинжалом"), dmg = its power (doc §2: blunt 2, sharp 3, viper 3 and 4 from Lv 13 = up);
+// reflex = it gives Рефлекс гадюки. A weapon the run has no art or move for still strikes (a hero from the shop, a find from the camp)
 const DEF = {
-  dagger: { weapon: true, dmg: 2, tier: 1 }, sharp: { weapon: true, dmg: 3, tier: 1 }, viper: { weapon: true, dmg: 3, tier: 2, reflex: true },
-  stone: {}, fang: {}, pelt: {}, lockbox: {}
+  dagger: { weapon: "dagger", dmg: 2 }, sharp: { weapon: "dagger", dmg: 3 }, viper: { weapon: "dagger", dmg: 3, up: 4, reflex: true },
+  knife: { weapon: "dagger", dmg: 2 }, sling: { weapon: "other", dmg: 2 }, hatchet: { weapon: "other", dmg: 2 }, scroll: { weapon: "other", dmg: 2 },
+  shortsword: { weapon: "other", dmg: 3 }
 };
-const NAME = k => STR.item[k];
+const isWeapon = k => !!(k && DEF[k] && DEF[k].weapon);
+const NAME = k => STR.item[k] || k;
 const RECIPES = [["dagger", "stone", "sharp"], ["sharp", "fang", "viper"]];   // base + modifier → result
 const HINTS = { pelt: "jacket" };   // a find that goes into a camp recipe: picking it up hints at that recipe
-const CAMP_UNLOCK = { 1: ["table", "almanac"] };   // what clearing a floor opens at the camp (GDE-04)
-const UNIQUE = ["lockbox"];   // specials that exist once: replaying a floor doesn't add a second one to the saved bag
+// specials that exist once (doc §1): a replay drops scrap iron instead, and the saved bag never holds two
+const UNIQUE = ["lockbox", "bentbar", "pet", "ring", "oldboots", "lid", "key", "badge", "crown"];
+// what a worn thing gives (doc §2): the jacket and the lid add HP and armour; the ring and boots add speed from batch 6–10 on
+const GEAR = { jacket: { hp: 6, arm: 1 }, lid: { hp: 5, arm: 1 } };
+// a find that goes on by itself into its slot if that slot is empty (doc §7); a companion waits for the shelter
+const AUTO = { ring: "ring" };
 // The camp's recipe book, copied from RECIPES in mockups/08-camp.html (the source of truth): here only to count
 // makeable for the Camp badge, by the camp's own rule (every ingredient in the bag in the needed count).
+// The ones that need a weapon at its level cap (up) or make nothing yet (stub) are left out
 const CAMP_RECIPES = [
   { out: "sharp",  in: [["dagger", 1], ["stone", 1]] },
   { out: "viper",  in: [["sharp", 1], ["fang", 1]] },
   { out: "jacket", in: [["pelt", 1], ["tail", 3]] },
-  { out: "book",   in: [["scroll", 1], ["pelt", 1]] },
-  { out: "vspear", in: [["spear", 1], ["fang", 1]] }
+  { out: "knife",  in: [["scrap", 1], ["sticks", 1]] },
+  { out: "spear",  in: [["knife", 1], ["shaft", 1]] },
+  { out: "club",   in: [["chitin", 1], ["shaft", 1]] },
+  { out: "wand",   in: [["crystal", 1], ["sticks", 1]] },
+  { out: "scroll", in: [["crystal", 1], ["paper", 1]] },
+  { out: "boots",  in: [["oldboots", 1], ["wing", 1]] },
+  { out: "antidote", in: [["spore", 1], ["rose", 1]] },
+  { out: "staff",  in: [["shaft", 1], ["ember", 1]] },
+  { out: "vspear", in: [["spear", 1], ["fang", 1]] },
+  { out: "bonecrown", in: [["crown", 1], ["skull", 1]] }
 ];
+const VENOM_HITS = 3, VENOM_STACKS = 3, POTION = .3;   // the Poisoner's Яд (as in mockups/10-room.html); a potion heals 30 % of max HP
+const xpNext = lv => 20 * lv * lv + 80;                 // to the next hero level (CONTRACT); a level gives +6 max HP
 
 const SPR = {
   sack: sprite(["....kk....", "...kTTk...", "....tt....", "...ttttT..", "..tttttTT.", ".ttTttttTT",
@@ -486,31 +755,424 @@ const SPR = {
 };
 const FLASH = {};
 // Ari and the foes are PixelLab sprites in img/ (art/pixellab/ keeps the raw frames), drawn 1:1. Ari stands in a 48×64 frame.
-function loadSprite(id, file, flash) {
+function loadSprite(id, file, flash, spr = SPR, fl = FLASH, then) {
   const im = new Image();
-  im.onload = () => { SPR[id] = im; FLASH[id] = tint(im, flash); };
+  im.onload = () => { spr[id] = im; fl[id] = tint(im, flash); if (then) then(im); };
   im.src = `img/${file}.png`;
 }
-loadSprite("hero", "ari-skin", "#e0565a");
+// an old or leading variant of a creature: its sprite washed with a colour (a floor foe's look: [colour, strength])
+function wash(src, [col, a]) {
+  const c = canvas(src.width, src.height), x = c.getContext("2d");
+  x.drawImage(src, 0, 0);
+  x.globalCompositeOperation = "source-atop"; x.globalAlpha = a; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height);
+  return c;
+}
+// the creatures, the same on every floor: the sprite (img/foe-*.png at 1:1, w × h = the PNG's size), the row where its
+// breathing starts (split), the colours it bursts into and its shadow (rx, ry, alpha). How hard it hits is the floor's.
+// ghost: drawn see-through and flickering. The rat leader has no sprite yet: the rat's, twice the size (a floor foe's scale)
+const BEASTS = {
+  snake:   { img: "foe-snake",  w: 28, h: 30, split: 15, bits: ["#8c9c41", "#496232", "#d8cf8e"], shadow: [14, 3, .42] },
+  wolf:    { img: "foe-wolf",   w: 50, h: 33, split: 14, bits: ["#77757d", "#4a4950", "#c9c7cc"], shadow: [22, 3, .45] },
+  rat:     { img: "foe-rat",    w: 39, h: 21, split: 10, bits: ["#75665d", "#2c2b2b", "#8f7e72"], shadow: [16, 3, .42] },
+  roach:   { img: "foe-roach",  w: 39, h: 31, split: 14, bits: ["#9e5e0c", "#552609", "#c26d19"], shadow: [16, 3, .42] },
+  shadow:  { img: "foe-shadow", w: 30, h: 40, split: 18, bits: ["#2d2632", "#0f0a11", "#ef0e08"], shadow: [12, 3, .55], ghost: true },
+  mimic:   { img: "foe-mimic",  w: 42, h: 39, split: 20, bits: ["#9e5e0c", "#ebad15", "#dc3238"], shadow: [17, 3, .45] },
+  swarm:   { img: "foe-swarm",  w: 42, h: 29, split: 12, bits: ["#54576d", "#2d2c3e", "#de7e78"], shadow: [18, 3, .42] },
+  ratlord: { img: "foe-rat",    w: 39, h: 21, split: 10, bits: ["#75665d", "#2c2b2b", "#cf4656"], shadow: [16, 3, .45] }
+};
 // the room's stone (floor, back wall, side walls) is a PixelLab redraw of what buildRoom paints (img/room-floor.png, 180×160);
 // doors, torches and things stay in code. Until it loads, or if it can't, the code paints the stone
 let roomArt = null;
 { const im = new Image(); im.onload = () => { roomArt = im; for (const k in BG) delete BG[k]; }; im.src = "img/room-floor.png"; }
 
-/* ================= floor 1: the rooms and the ways between them ================= */
-const NODES = {
-  A: { at: [0, 3], kind: "room", torches: [124], seed: 3 },
-  K: { at: [1, 3], kind: "hall", torches: [30], seed: 5 },
-  B: { at: [2, 3], kind: "hall", torches: [30], seed: 7 },
-  C: { at: [2, 2], kind: "room", torches: [100], seed: 9 },
-  D: { at: [3, 3], kind: "hall", torches: [30, 124], seed: 13 },
-  I: { at: [3, 2], kind: "room", torches: [], seed: 17 },
-  E: { at: [4, 3], kind: "room", torches: [40], seed: 19 },
-  F: { at: [4, 2], kind: "room", torches: [30], seed: 23 },
-  G: { at: [4, 1], kind: "hall", torches: [30, 124], seed: 29 },
-  H: { at: [4, 0], kind: "room", torches: [], seed: 31, exit: true }
+/* ================= the floors: everything that changes from floor to floor =================
+   How to add a floor (for the batches 6–10, 11–15; the design is docs/Game_Y_basement_1-15.md §3 and §7):
+   1. Add FLOORS[n] after the last one, numbers without gaps: the run plays at most the highest number here.
+      - start (the first room), par (the star for moves in fights, doc §1), torch (from floor 4: how long Ari's torch lasts;
+        then the Shadow comes: burn() and shadowDue()), flee: "any" (Flee in every fight goes back the way
+        Ari came; without it only rooms with their own flee side have Flee, as on floor 1), after (a str.scene played past
+        the stairs, before the floor's summary: the shelter from floor 5 on), actors (a str.scene id → { img: an ITEM key
+        drawn 2×, at: [x, y], off: "E" or "W" }: someone who stands in the room during that scene and leaves by that side
+        when the narrator speaks or the scene ends).
+      - rooms: id → at [x, y] on the minimap grid (x 0–4, y 0–3, north is up), kind "room" (slabs) or "hall" (cobbles),
+        torches (x of each on the back wall), seed (the stone's pattern), and if needed: deco (a dressing from DECO),
+        moss (0–1, default .22), dark (default .36), exit (the stairs room: no door north), heavy (its north door is the
+        heavy door), flee (the side Ari runs by in a fight there), wakeOut (floor 1: after a fall Ari gets up behind that door),
+        narr (a key of str.narr, said on the first way in while the room has a foe or something to use), scene (a key of
+        str.scene: once per player, on the first way in, or after the room's fight if it has one), stage ("shadow": the
+        floor's first Shadow is seen and gone, once), safe (the Shadow never comes in: the shelter).
+      - edges: pairs of rooms next to each other on the grid; the door sides follow from at.
+      - objects: id → type "chest" (loot: [items]; mimic: a foe id — opening it starts that fight, the foe bites first),
+        "item" (item: one to pick up, line: a str.narr key, live: it breathes, after: shown once that str.scene is over),
+        "note" (note: a key of str.note, read as a card; wall: scratched on the stone; after: a str.scene played the first
+        time it is put down), "prop" (line: a str.narr key said on every tap; nothing is taken), "torch" (x: one of the room's
+        torches; n: what it adds to Ari's torch, once), "table" (the alchemy table: use with deco "alchemy" in the same room),
+        "stairs" (the way up, in the exit room; it opens once no foe is left in that room);
+        box = the tap area in art px [x0, y0, x1, y1], at = the label's spot (items, props and wall torches have none).
+      - foes: id → beast (a BEASTS key), max, xp (doc §2; none for a summoned one), moves ([{ k: a STR.intent key, dmg,
+        prep?, lunge? (⟲: the Reflex dodges it), swarm? (bites = HP ÷ the foe's swarm, rounded up, each dmg), grab? (¼ of
+        Ari's max HP, past armour), summon? (a foe id: it comes in if it isn't here) }], played in turn), i0 (where in its
+        moves it starts: a pair takes turns), armor, loot (an item, a list, or null), home (its room), at (room → [x, y] of
+        its sprite; without it the foe takes a spot away from the door Ari came in by), scale (2 = twice the sprite),
+        look ([colour, strength] washed over the sprite), follows (floor 1: when Ari flees it waits in the next room),
+        roar, free (fleeing from it costs no star), summoned (not on the floor until a summon move calls it; no xp, no loot),
+        hidden (in a chest until the chest is opened: see mimic), ambush (what it bites for as the chest opens).
+      - goals: foe ids and "climb", in the order of str.goals. camp: what clearing it opens at the camp (GDE-04, doc §5).
+      - str: goal, goals, room (id → name), wakeText, ari (Ari's first lines, once), narr (the floor's narrator lines,
+        once per player; floor 1 keeps its old once keys, other floors get "n." in front), foe (names of the floor's own
+        variants: id → name), note (id → { title, lines }: ~~crossed out~~, [[another hand]]), scene (id → [[who, text,
+        pause before it in ms?]], who = ari, pipe, helper, student or narr), hook (the floor's last narrator line, on the
+        summary), cleared (optional title).
+   2. New creature: a BEASTS entry and STR.foe; new move: STR.intent; new item: its 16×16 sprite in ITEM (copied from
+      mockups/05-almanac.html), DEF if it is a weapon, and STR.item. A new speaker: SPEAKER and STR.speaker.
+   3. If a floor's build differs from the one the save gives (a floor jumped to with ?floor=n), add ENTRY[n] (doc §2 table).
+   4. Raise BUILT in states/01-lobby.html to n: Climb and the floor list there send ?floor=n here.
+   5. Check it at 03-run-floor-1.html?floor=n. "dev" is the test floor: ?floor=dev only, never built, writes no save. */
+const RAT2 = [{ k: "bite", dmg: 2 }, { k: "squeak", dmg: 0 }, { k: "bite", dmg: 2 }];
+const RAT3 = [{ k: "bite", dmg: 3 }, { k: "squeak", dmg: 0 }];
+const ROACH = [{ k: "bite", dmg: 3 }, { k: "rustle", dmg: 0 }];
+const BITES = [{ k: "bites", dmg: 1, swarm: true }];
+const FLOORS = {
+  1: {
+    start: "A", par: 10,
+    rooms: {
+      A: { at: [0, 3], kind: "room", torches: [124], seed: 3, deco: "cellar" },
+      K: { at: [1, 3], kind: "hall", torches: [30], seed: 5, deco: "damp", moss: .6 },
+      B: { at: [2, 3], kind: "hall", torches: [30], seed: 7, deco: "cracks", flee: "N", narr: "run" },
+      C: { at: [2, 2], kind: "room", torches: [100], seed: 9, deco: "deadEnd", narr: "chest" },
+      D: { at: [3, 3], kind: "hall", torches: [30, 124], seed: 13, deco: "crates" },
+      I: { at: [3, 2], kind: "room", torches: [], seed: 17, deco: "closet", dark: .46 },
+      E: { at: [4, 3], kind: "room", torches: [40], seed: 19, deco: "vault" },
+      F: { at: [4, 2], kind: "room", torches: [30], seed: 23, deco: "alchemy", narr: "table" },
+      G: { at: [4, 1], kind: "hall", torches: [30, 124], seed: 29, deco: "claws", heavy: true },
+      H: { at: [4, 0], kind: "room", torches: [], seed: 31, deco: "lair", dark: .46, exit: true, flee: "S", wakeOut: true }
+    },
+    edges: ["AK", "KB", "BC", "BD", "DI", "DE", "EF", "FG", "GH"],
+    objects: {
+      chest: { type: "chest",  room: "C", box: [24, 40, 51, 61],   at: [38, 29], loot: ["dagger", "stone"] },
+      box:   { type: "item",   room: "I", box: [112, 96, 128, 112], item: "lockbox", line: "box" },
+      table: { type: "table",  room: "F", box: [60, 58, 119, 91],   at: [90, 47] },
+      climb: { type: "stairs", room: "H", box: [60, 0, 120, 44],    at: [90, 49] }
+    },
+    // the snake waits in the narrow passage and follows whoever flees into the dead end; the dire wolf keeps the lair
+    foes: {
+      snake: { beast: "snake", max: 6, xp: 20, loot: "fang", home: "B", at: { B: [110, 60], C: [118, 70] }, follows: true, free: true,
+               moves: [{ k: "bite", dmg: 2 }, { k: "coil", dmg: 0 }] },
+      // 18 HP, not 14–16: with a strike of 3 the wolf would die on turn 5, before its lunge (GDE-03)
+      wolf:  { beast: "wolf", max: 18, xp: 80, loot: "pelt", home: "H", at: { H: [64, 56] }, roar: true,
+               moves: [{ k: "bite", dmg: 2 }, { k: "growl", dmg: 0 }, { k: "bite", dmg: 2 }, { k: "prep", dmg: 0, prep: true }, { k: "lunge", dmg: 5, lunge: true }] }
+    },
+    goals: ["snake", "wolf", "climb"],
+    camp: ["table", "almanac"],
+    str: {
+      goal: "Выберись из подвала", goals: ["Змея", "Волк", "Лестница"],
+      room: { A: "Холодный погреб", K: "Сырой коридор", B: "Узкий проход", C: "Тупик", D: "Коридор", I: "Чулан",
+              E: "Пустой склеп", F: "Алхимический стол", G: "Тяжёлая дверь", H: "Логово" },
+      // the waking line is fixed for good: tower 8 repeats it word for word (brief §5)
+      wakeText: "Холодно. Темно. Где‑то капает вода. Ты не помнишь, как сюда попал.", ari: ["Уф… что за…", "Ничего не помню."],
+      narr: { start: "Где-то впереди капает.", run: "Драться нечем. Беги.", chest: "Сундук. Выбирать некогда.",
+              table: "Кто-то оставил здесь инструменты.", box: "Заперто. Нужен ключ.", fled: "Бегать ты умеешь. Уже что‑то." },
+      hook: "Наверху кто‑то есть. Ты слышишь шаги."
+    }
+  },
+  // floor 2, «жуть → надежда»: a floor for the story — sample 4's cell, a list with Ari crossed out, the voice in the pipe
+  2: {
+    start: "A", par: 12, flee: "any",
+    rooms: {
+      A: { at: [0, 3], kind: "room", torches: [124], seed: 51, deco: "steps" },
+      B: { at: [1, 3], kind: "hall", torches: [124], seed: 53, deco: "cells" },
+      C: { at: [1, 2], kind: "room", torches: [], seed: 55, deco: "cell", dark: .48 },
+      D: { at: [2, 2], kind: "room", torches: [30], seed: 57, deco: "cell4", narr: "cell" },
+      E: { at: [2, 3], kind: "hall", torches: [30, 124], seed: 59, deco: "guard" },
+      F: { at: [3, 3], kind: "room", torches: [124], seed: 61, deco: "desk" },
+      G: { at: [3, 2], kind: "hall", torches: [30], seed: 63, deco: "vent", scene: "pipe" },
+      H: { at: [4, 3], kind: "room", torches: [], seed: 65, deco: "crates", dark: .44 },
+      I: { at: [4, 2], kind: "hall", torches: [124], seed: 67, deco: "drain" },
+      K: { at: [4, 1], kind: "hall", torches: [30, 124], seed: 69, deco: "cracks" },
+      L: { at: [4, 0], kind: "room", torches: [30], seed: 71, deco: "tracks", exit: true }
+    },
+    edges: ["AB", "BC", "BE", "ED", "EF", "FG", "FH", "HI", "GI", "IK", "KL"],
+    objects: {
+      bowl:  { type: "prop",   room: "C", box: [130, 132, 160, 152], line: "bowl" },
+      wall:  { type: "note",   room: "D", box: [120, 3, 150, 25],    at: [135, 31], note: "day14", wall: true },
+      bar:   { type: "item",   room: "D", box: [146, 136, 162, 152], item: "bentbar", line: "bar" },
+      pet:   { type: "item",   room: "D", box: [24, 132, 40, 148],   item: "pet", line: "pet", live: true },
+      list:  { type: "note",   room: "F", box: [26, 40, 54, 58],     at: [40, 31], note: "list", after: "me" },
+      chest: { type: "chest",  room: "H", box: [118, 40, 145, 61],   at: [132, 29], loot: ["paper", "stone"] },
+      climb: { type: "stairs", room: "L", box: [60, 0, 120, 44],     at: [90, 49] }
+    },
+    foes: {
+      rat1:   { beast: "rat", max: 6, xp: 30, loot: "tail", home: "B", moves: RAT2 },
+      rat2:   { beast: "rat", max: 6, xp: 30, loot: "tail", home: "E", moves: RAT2, i0: 1 },
+      rat3:   { beast: "rat", max: 6, xp: 30, loot: "tail", home: "I", moves: RAT2 },
+      oldrat: { beast: "rat", max: 16, xp: 70, loot: "tail", home: "L", look: ["#d8cdb4", .32],
+                moves: [{ k: "bite", dmg: 2 }, { k: "squeak", dmg: 0 }, { k: "prepDash", dmg: 0, prep: true }, { k: "dash", dmg: 6, lunge: true }] }
+    },
+    goals: ["oldrat", "climb"],
+    camp: ["armor", "stars"],
+    str: {
+      goal: "Найди путь наверх", goals: ["Старая крыса", "Лестница"],
+      room: { A: "Лестничная клетка", B: "Коридор камер", C: "Пустая камера", D: "Камера образца 4", E: "Пост охраны",
+              F: "Стол дежурного", G: "Вентиляция", H: "Кладовая", I: "Сток", K: "Подъём", L: "Лестница" },
+      foe: { oldrat: "Старая крыса" },
+      wakeText: "Ступени вывели в коридор с камерами. Здесь кого‑то держали.",
+      narr: { cell: "Чужая камера. Здесь жили долго.", bowl: "Миска. Пустая. Давно.", bar: "Прут выгнут изнутри.",
+              pet: "Крыса не убегает. Будто ждала." },
+      note: {
+        day14: { title: "Надпись", lines: ["день 14…", "они не придут"] },
+        list:  { title: "Список", lines: ["Претенденты:", "Борн", "Иса Кель", "~~Ари~~ [[не претендент]]", "Тамир"] }
+      },
+      scene: {
+        me:   [["ari", "…Это я?"]],
+        pipe: [["pipe", "Ты… живой?"], ["ari", "Пока да."], ["pipe", "Не стой на месте. Тут не стоят на месте."]]
+      },
+      hook: "Кто‑то выбрался до тебя. Недавно."
+    }
+  },
+  // floor 3, «облегчение, смех»: foes in pairs, armour on both sides, a potion for the belt, the student who takes Ari for a ghost
+  3: {
+    start: "A", par: 14, flee: "any",
+    rooms: {
+      A: { at: [0, 2], kind: "room", torches: [124], seed: 81, deco: "steps" },
+      C: { at: [1, 2], kind: "room", torches: [30, 124], seed: 83, deco: "kitchen" },
+      B: { at: [1, 3], kind: "room", torches: [124], seed: 85, deco: "damp", moss: .5 },
+      D: { at: [2, 2], kind: "room", torches: [30, 124], seed: 87, deco: "dining", scene: "student" },
+      E: { at: [2, 3], kind: "room", torches: [124], seed: 89, deco: "books" },
+      F: { at: [3, 3], kind: "room", torches: [30], seed: 91, deco: "cellar", dark: .42 },
+      G: { at: [3, 2], kind: "hall", torches: [30, 124], seed: 93, deco: "cracks" },
+      I: { at: [4, 2], kind: "room", torches: [], seed: 95, deco: "closet", dark: .46 },
+      H: { at: [3, 1], kind: "room", torches: [124], seed: 97, deco: "bakery" },
+      J: { at: [2, 1], kind: "hall", torches: [30], seed: 99, deco: "claws" },
+      K: { at: [2, 0], kind: "room", torches: [30], seed: 101, deco: "vent", exit: true, scene: "iron" }
+    },
+    edges: ["AC", "CB", "CD", "DE", "EF", "DG", "GF", "GI", "GH", "DJ", "JH", "JK"],
+    objects: {
+      chest:  { type: "chest",  room: "B", box: [24, 40, 51, 61],    at: [38, 29], loot: ["knife", "scroll", "scrap"] },
+      potion: { type: "item",   room: "D", box: [146, 136, 162, 152], item: "potion", after: "student" },
+      books:  { type: "prop",   room: "E", box: [12, 126, 42, 154],   line: "books" },
+      climb:  { type: "stairs", room: "K", box: [60, 0, 120, 44],     at: [90, 49] }
+    },
+    foes: {
+      roach1:   { beast: "roach", max: 6, armor: 1, xp: 25, loot: "chitin", home: "C", moves: ROACH },
+      roach2:   { beast: "roach", max: 6, armor: 1, xp: 25, loot: "chitin", home: "C", moves: ROACH, i0: 1 },
+      roach3:   { beast: "roach", max: 6, armor: 1, xp: 25, loot: "chitin", home: "F", moves: ROACH },
+      roach4:   { beast: "roach", max: 6, armor: 1, xp: 25, loot: "chitin", home: "F", moves: ROACH, i0: 1 },
+      oldroach: { beast: "roach", max: 14, armor: 2, xp: 100, loot: ["chitin", "chitin"], home: "K", look: ["#1c1208", .38],
+                  moves: [{ k: "bite", dmg: 3 }, { k: "rustle", dmg: 0 }, { k: "rear", dmg: 0, prep: true }, { k: "ram", dmg: 8, lunge: true }] }
+    },
+    goals: ["oldroach", "climb"],
+    camp: ["belt"],
+    str: {
+      goal: "Поднимись выше", goals: ["Старый таракан", "Лестница"],
+      room: { A: "Чёрная лестница", C: "Кухня", B: "Мойка", D: "Столовая", E: "Кладовая", F: "Погреб", G: "Коридор",
+              I: "Подсобка", H: "Хлебная", J: "Проход", K: "Лестница" },
+      foe: { oldroach: "Старый таракан" },
+      wakeText: "Пахнет едой. Давно остывшей.",
+      narr: { books: "Учебники. Зачитаны до дыр." },
+      scene: {
+        student: [["student", "ПРИЗРАК! Сюда сбрасывают мёртвых! Я знаю, я тут уже три раза умирал!"], ["ari", "…Три раза?"],
+                  ["narr", "Он уронил зелье. Призракам зелья не нужны. Тебе — пригодится."]],
+        iron:    [["pipe", "Кошак? Он безобидный. Беги от того, что пахнет железом."]]
+      }
+    },
+    actors: { student: { img: "cat", at: [112, 60], off: "E" } }
+  },
+  // floor 4, «тревога»: the torch runs down and the Shadow comes; one chest bites
+  4: {
+    start: "A", par: 14, flee: "any", torch: 30,
+    rooms: {
+      A: { at: [0, 2], kind: "room", torches: [124], seed: 111, deco: "steps" },
+      B: { at: [1, 2], kind: "room", torches: [30], seed: 113, deco: "archive" },
+      C: { at: [2, 2], kind: "room", torches: [30], seed: 115, deco: "vent", scene: "academy" },
+      D: { at: [1, 3], kind: "room", torches: [30], seed: 117, deco: "archive", dark: .44 },
+      E: { at: [2, 3], kind: "room", torches: [124], seed: 119, deco: "books" },
+      F: { at: [3, 3], kind: "room", torches: [40], seed: 121, deco: "vault" },
+      H: { at: [3, 2], kind: "hall", torches: [], seed: 123, deco: "cracks", dark: .44 },
+      I: { at: [3, 1], kind: "room", torches: [], seed: 125, deco: "claws", dark: .52, stage: "shadow" },
+      J: { at: [2, 1], kind: "hall", torches: [124], seed: 127, deco: "cracks" },
+      K: { at: [1, 1], kind: "room", torches: [], seed: 129, deco: "closet", dark: .46 },
+      L: { at: [1, 0], kind: "hall", torches: [124], seed: 131, deco: "cracks" },
+      M: { at: [0, 0], kind: "room", torches: [124], seed: 133, deco: "tracks", exit: true }
+    },
+    edges: ["AB", "BC", "BD", "DE", "CE", "EF", "CH", "FH", "HI", "IJ", "JC", "JK", "KL", "LM"],
+    objects: {
+      torch: { type: "torch",  room: "C", box: [22, 22, 40, 50],   x: 30, n: 10 },
+      mimic: { type: "chest",  room: "D", box: [118, 40, 145, 61], at: [132, 29], mimic: "mimic" },
+      chest: { type: "chest",  room: "E", box: [24, 40, 51, 61],   at: [38, 29], loot: ["sling", "rose"] },
+      climb: { type: "stairs", room: "M", box: [60, 0, 120, 44],   at: [90, 49] }
+    },
+    foes: {
+      rat1:   { beast: "rat", max: 8, xp: 30, loot: "tail", home: "B", moves: RAT3 },
+      rat2:   { beast: "rat", max: 8, xp: 30, loot: "tail", home: "B", moves: RAT3, i0: 1 },
+      roach1: { beast: "roach", max: 6, armor: 1, xp: 25, loot: "chitin", home: "F", moves: ROACH },
+      roach2: { beast: "roach", max: 6, armor: 1, xp: 25, loot: "chitin", home: "F", moves: ROACH, i0: 1 },
+      // the chest in the card index: it waits shut, breathing a little, and bites as it opens
+      mimic:  { beast: "mimic", max: 22, xp: 110, loot: "ring", home: "D", at: { D: [110, 23] }, hidden: true, ambush: 5,
+                moves: [{ k: "snap", dmg: 0 }, { k: "bite", dmg: 4 }, { k: "gape", dmg: 0, prep: true }, { k: "swallow", dmg: 10, lunge: true }] }
+    },
+    goals: ["climb"],
+    camp: [],
+    str: {
+      goal: "Выберись, пока горит факел", goals: ["Лестница"],
+      room: { A: "Архивная лестница", B: "Архив", C: "Читальня", D: "Картотека", E: "Переплётная", F: "Хранилище",
+              H: "Коридор", I: "Дальний зал", J: "Проход", K: "Подсобка", L: "Подъём", M: "Лестница" },
+      wakeText: "Бумага, пыль и тишина. Факел в руке разгорается.",
+      narr: { stage: "Там кто‑то стоит. Уже нет." },
+      scene: {
+        academy: [["pipe", "Это подвал академии. Наверху — экзамен. Внизу — те, кого экзамен не взял."],
+                  ["pipe", "Когда факел гаснет, приходит Тень. Не дерись с ней. Просто уходи."],
+                  ["ari", "А ты кто?"], ["pipe", "Та, кто советует не стоять на месте."]],
+        fifth:   [["pipe", "Дойди до пятого. Там я тебя увижу."]]
+      }
+    },
+    after: "fifth"
+  },
+  // floor 5, «тепло, я не один»: the swarm, the rat leader and his call, level 5 and the Poisoner, the helper's face, the shelter
+  5: {
+    start: "A", par: 20, flee: "any", torch: 36,
+    rooms: {
+      A: { at: [0, 2], kind: "hall", torches: [124], seed: 141, deco: "outfall" },
+      B: { at: [1, 2], kind: "hall", torches: [30], seed: 143, deco: "sewer" },
+      C: { at: [2, 2], kind: "room", torches: [30, 124], seed: 145, deco: "cracks" },
+      D: { at: [3, 2], kind: "room", torches: [], seed: 147, deco: "lair", dark: .46 },
+      E: { at: [2, 3], kind: "room", torches: [124], seed: 149, deco: "crates" },
+      F: { at: [3, 3], kind: "room", torches: [], seed: 151, deco: "vault", dark: .48 },
+      G: { at: [1, 1], kind: "hall", torches: [124], seed: 153, deco: "sewer", moss: .6 },
+      H: { at: [2, 1], kind: "room", torches: [124], seed: 155, deco: "lair", dark: .44 },
+      I: { at: [2, 0], kind: "hall", torches: [124], seed: 157, deco: "gate", scene: "face" },
+      J: { at: [3, 0], kind: "room", torches: [30, 124], seed: 159, deco: "shelter", exit: true, safe: true }
+    },
+    edges: ["AB", "BC", "CD", "CE", "EF", "DF", "BG", "GH", "CH", "HI", "IJ"],
+    objects: {
+      torch: { type: "torch",  room: "C", box: [22, 22, 40, 50],    x: 30, n: 10 },
+      chest: { type: "chest",  room: "E", box: [24, 40, 51, 61],    at: [38, 29], loot: ["hatchet", "sticks"] },
+      bones: { type: "prop",   room: "F", box: [60, 130, 96, 152],  line: "bones" },
+      climb: { type: "stairs", room: "J", box: [60, 0, 120, 44],    at: [90, 49] }
+    },
+    foes: {
+      rat1:    { beast: "rat", max: 8, xp: 30, loot: "tail", home: "B", moves: RAT3 },
+      rat2:    { beast: "rat", max: 8, xp: 30, loot: "tail", home: "B", moves: RAT3, i0: 1 },
+      swarm:   { beast: "swarm", max: 18, swarm: 6, xp: 60, loot: "tail", home: "D", moves: BITES },
+      ratlord: { beast: "ratlord", max: 36, xp: 120, loot: ["tail", "tail"], home: "H", scale: 2, look: ["#5a2a26", .22],
+                 moves: [{ k: "bite", dmg: 4 }, { k: "call", dmg: 0, summon: "pack" }, { k: "bite", dmg: 4 }, { k: "prep", dmg: 0, prep: true }, { k: "lunge", dmg: 9, lunge: true }] },
+      pack:    { beast: "swarm", max: 12, swarm: 6, xp: 0, loot: null, home: "H", summoned: true, moves: BITES }
+    },
+    goals: ["ratlord", "climb"],
+    camp: ["shelter", "feed"],
+    str: {
+      goal: "Найди голос", goals: ["Вожак", "Лестница"],
+      room: { A: "Сточная труба", B: "Сточная", C: "Развилка", D: "Гнездо", E: "Кладовая", F: "Нора", G: "Старый водосток",
+              H: "Логово вожака", I: "Решётка", J: "Убежище" },
+      wakeText: "Сток. Вода по щиколотку. Впереди пищат.",
+      narr: { bones: "Кости. Мелкие. Крысы своих не хоронят." },
+      scene: {
+        face:    [["helper", "…Ну. Выглядишь хуже, чем по голосу.", 1200], ["ari", "Спасибо."]],
+        shelter: [["helper", "Это моё. Ну, теперь наше. Здесь Тень не ходит."], ["helper", "Учёный не знает про это место. Пусть так и останется."]]
+      },
+      hook: "Она что‑то прячет под стол. Видно только край рамки."
+    },
+    after: "shelter",
+    actors: { face: { img: "helper", at: [74, 30], off: "E" } }
+  },
+  // the test floor: a chest with a dagger, a rat in the corridor, the stairs; only at ?floor=dev, writes no save
+  dev: {
+    start: "A", par: 12,
+    rooms: {
+      A: { at: [1, 2], kind: "room", torches: [124], seed: 41 },
+      B: { at: [1, 1], kind: "hall", torches: [30], seed: 43, deco: "cracks", flee: "S" },
+      C: { at: [1, 0], kind: "room", torches: [], seed: 47, exit: true }
+    },
+    edges: ["AB", "BC"],
+    objects: {
+      chest: { type: "chest",  room: "A", box: [24, 40, 51, 61], at: [38, 29], loot: ["dagger"] },
+      climb: { type: "stairs", room: "C", box: [60, 0, 120, 44], at: [90, 49] }
+    },
+    foes: {
+      rat: { beast: "rat", max: 4, xp: 0, loot: "tail", home: "B", at: { B: [70, 66] }, moves: [{ k: "bite", dmg: 1 }, { k: "squeak", dmg: 0 }] }
+    },
+    goals: ["rat", "climb"],
+    str: {
+      goal: "Пробный этаж", goals: ["Крыса", "Лестница"], room: { A: "Кладовая", B: "Коридор", C: "Лестница" },
+      wakeText: "Пробный этаж: сундук, крыса, лестница.", cleared: "Пробный этаж пройден", narr: {}
+    }
+  }
 };
-const EDGES = ["AK", "KB", "BC", "BD", "DI", "DE", "EF", "FG", "GH"];
+// the build Ari enters a floor with on a first pass (doc §2), used when the save hasn't reached the floor (?floor=n by hand):
+// that run is a trial and writes no save. Without heroes in the save the level comes from here too (a save from before 02.12)
+const ENTRY = {
+  1: { lv: 1, xp: 0, hand: null, gear: {}, belt: [null, null, null], bag: [] },
+  2: { lv: 2, xp: 0, hand: "viper", gear: {}, belt: [null, null, null], bag: [["pelt", 1], ["lockbox", 1]] },
+  3: { lv: 3, xp: 0, hand: "viper", gear: { armor: "jacket" }, belt: [null, null, null],
+       bag: [["jacket", 1], ["lockbox", 1], ["bentbar", 1], ["pet", 1], ["paper", 1], ["stone", 1], ["tail", 1]] },
+  4: { lv: 3, xp: 200, hand: "viper", gear: { armor: "jacket" }, belt: [null, null, null],
+       bag: [["jacket", 1], ["lockbox", 1], ["bentbar", 1], ["pet", 1], ["paper", 1], ["stone", 1], ["knife", 1], ["scroll", 1], ["scrap", 1], ["chitin", 6]] },
+  5: { lv: 4, xp: 160, hand: "viper", gear: { armor: "jacket", ring: "ring" }, belt: [null, null, null],
+       bag: [["jacket", 1], ["ring", 1], ["lockbox", 1], ["bentbar", 1], ["pet", 1], ["paper", 1], ["stone", 1], ["knife", 1], ["scroll", 1],
+             ["scrap", 1], ["chitin", 6], ["sling", 1], ["rose", 1], ["tail", 4]] }
+};
+
+// which floor: ?floor=N, else the one after the saved floor; never past the last one built. ?floor=dev is the test floor
+const BUILT = Math.max(...Object.keys(FLOORS).map(Number).filter(n => n > 0));
+function loadSave() { const s = load("gamey.save", null); return s && s.v === 1 ? s : null; }
+const SAVE = loadSave();
+const FN = (() => {
+  const q = new URLSearchParams(location.search).get("floor");
+  if (q === "dev") return "dev";
+  const n = q ? parseInt(q, 10) : (SAVE ? SAVE.floor | 0 : 0) + 1;
+  return clamp(n || 1, 1, BUILT);
+})();
+const FL = FLOORS[FN], FS = FL.str, NODES = FL.rooms, EDGES = FL.edges, OBJ = FL.objects;
+// a floor the save hasn't reached (opened by hand): the doc's build, no save written. The test floor writes none either
+const TRIAL = typeof FN === "number" && FN > 1 && !(SAVE && (SAVE.floor | 0) >= FN - 1);
+const WRITES = typeof FN === "number" && !TRIAL;
+
+/* the build Ari comes in with (doc §1, CONTRACT): heroes[active] — hand, moves, gear, belt, level, xp, class — or the
+   top fields without heroes; the bag is the saved bag, finds go on top of it. Floor 1 for the first time: empty hands */
+const HID = (SAVE && typeof SAVE.active === "string" && SAVE.active) || "ari";
+const BUILD = (() => {
+  const blank = { lv: 1, xp: 0, cls: [], sub: null, open: [], hand: null, moves: [], gear: {}, belt: [null, null, null], bag: [] };
+  if (FN === "dev" || (!SAVE && FN === 1)) return blank;
+  if (TRIAL) {
+    const E = ENTRY[FN];
+    return { ...blank, ...E, cls: [["rogue", E.lv]], open: ["rogue"], moves: ["strike", "reflex"], bag: E.bag.map(([k, n]) => ({ k, n })) };
+  }
+  const h = (SAVE.heroes && SAVE.heroes[HID]) || {}, top = k => h[k] != null ? h[k] : SAVE[k];
+  const cls = Array.isArray(h.cls) ? h.cls.filter(c => Array.isArray(c) && typeof c[0] === "string").map(c => [c[0], c[1] | 0]) : [];
+  const was = ENTRY[Math.min((SAVE.floor | 0) + 1, 5)] || ENTRY[1];   // a save from before 02.12 has no level: the doc's
+  const lv = Math.max(1, (h.lv | 0) || cls.reduce((n, c) => n + c[1], 0) || was.lv);
+  const belt = Array.isArray(top("belt")) ? top("belt").slice(0, 3) : [];
+  while (belt.length < 3) belt.push(null);
+  return {
+    lv, xp: h.lv ? Math.max(0, h.xp | 0) : was.xp, cls, sub: typeof h.sub === "string" ? h.sub : null,
+    open: Array.isArray(h.open) ? h.open.slice() : cls.map(c => c[0]),
+    hand: typeof top("hand") === "string" ? top("hand") : null,
+    moves: Array.isArray(top("moves")) ? top("moves").filter(m => typeof m === "string") : [],
+    gear: top("gear") && typeof top("gear") === "object" ? { ...top("gear") } : {},
+    belt: belt.map(b => b === "potion" ? "potion" : null),
+    bag: (Array.isArray(SAVE.bag) ? SAVE.bag : []).filter(x => x && typeof x.key === "string" && x.n > 0).map(x => ({ k: x.key, n: x.n | 0 }))
+  };
+})();
+// Ari, or the hero who leads (a skin the lobby knows), stands in a 48×64 frame
+loadSprite("hero", HID === "heir" ? "heir-skin" : "ari-skin", "#e0565a");
+const FOE = {};   // the floor's foes with their creature's look
+for (const k in FL.foes) {
+  const B = BEASTS[FL.foes[k].beast], F = FOE[k] = { ...B, ...FL.foes[k] }, sc = F.scale || 1;
+  F.w = B.w * sc; F.h = B.h * sc; F.split = B.split * sc;
+}
+// the Shadow (doc §1): on every floor with a torch, it comes when the torch is out. Not killed, not targeted; only Flee.
+// Faster than anyone: it reaches as it comes in, so its first move is the grab
+if (FL.torch) FOE.shadow = { ...BEASTS.shadow, beast: "shadow", max: 1, xp: 0, loot: null, home: null, immortal: true, free: true,
+  moves: [{ k: "reach", dmg: 0 }, { k: "grab", dmg: 0, grab: true }] };
+const foeName = k => (FS.foe && FS.foe[k]) || STR.foe[FOE[k].beast];
+// a floor's own narrator line, once per player; floor 1 keeps the keys it had before the table
+const floorKey = k => FN === 1 ? k : FN + "." + k;
+const fnarr = k => { if (k && FS.narr && FS.narr[k]) narrate(floorKey(k), FS.narr[k]); };
+const objsIn = (room, ...types) => Object.keys(OBJ).filter(k => OBJ[k].room === room && (!types.length || types.includes(OBJ[k].type)));
+
+document.querySelectorAll("[data-s]").forEach(e => e.textContent = STR[e.dataset.s] ?? FS[e.dataset.s]);
+document.querySelectorAll("[data-sl]").forEach(e => e.setAttribute("aria-label", STR[e.dataset.sl]));
+document.getElementById("goals").innerHTML = FS.goals.map(t => `<li><i></i>${t}</li>`).join("");
+
 for (const k in NODES) NODES[k].doors = {};
 EDGES.forEach(([a, b]) => {
   const [ax, ay] = NODES[a].at, [bx, by] = NODES[b].at;
@@ -522,31 +1184,41 @@ const SPOTS = { S: [90, 152], N: [90, 84], W: [40, 128], E: [140, 128], start: [
 const EXITS = { N: [90, 38], S: [90, 176], W: [-8, 128], E: [188, 128] };                      // where Ari walks to leave by it
 const OPP = { N: "S", S: "N", W: "E", E: "W" };
 const DOORS = { N: [66, 0, 114, 36], S: [56, 142, 124, 159], W: [0, 62, 26, 122], E: [153, 62, 179, 122] };   // at least 44 CSS px at 2×
-
-// things to tap: a box in art pixels and, for some, a name above
-const OBJ = {
-  chest: { room: "C", box: [24, 40, 51, 61],    at: [38, 29] },
-  box:   { room: "I", box: [112, 96, 128, 112] },
-  table: { room: "F", box: [60, 58, 119, 91],   at: [90, 47] },
-  climb: { room: "H", box: [60, 0, 120, 44],    at: [90, 49] }
+// where foes stand: [centre x, foot y] away from the side Ari came in by, for one, two or three of them (a foe's `at` wins)
+const SLOTS = {
+  S: [[[90, 86]], [[50, 86], [130, 86]], [[36, 88], [90, 74], [144, 88]]],
+  N: [[[90, 146]], [[50, 144], [130, 144]], [[36, 142], [90, 152], [144, 142]]],
+  W: [[[126, 108]], [[104, 96], [150, 122]], [[100, 76], [150, 100], [112, 140]]]
 };
+SLOTS.E = SLOTS.W.map(set => set.map(([x, y]) => [VW - x, y]));
+SLOTS.start = SLOTS.S;
 
-/* the snake waits in the narrow passage and follows whoever flees into the dead end; the dire wolf keeps the lair */
-const FOE = {
-  snake: { max: 6, img: "foe-snake", w: 28, h: 30, split: 15, loot: "fang", home: "B",
-           bits: ["#8c9c41", "#496232", "#d8cf8e"], at: { B: [110, 60], C: [118, 70] },
-           moves: [{ k: "bite", dmg: 2 }, { k: "coil", dmg: 0 }] },
-  wolf:  { max: 18, img: "foe-wolf", w: 50, h: 33, split: 14, loot: "pelt", home: "H",
-           bits: ["#77757d", "#4a4950", "#c9c7cc"], at: { H: [64, 56] },
-           // 18 HP, not 14–16: with a strike of 3 the wolf would die on turn 5, before its lunge (GDE-03)
-           moves: [{ k: "bite", dmg: 2 }, { k: "growl", dmg: 0 }, { k: "bite", dmg: 2 }, { k: "prep", dmg: 0, prep: true }, { k: "lunge", dmg: 5, lunge: true }] }
-};
-for (const k in FOE) loadSprite(k, FOE[k].img, "#fff");
+// the floor's creatures: sprite and white flash by beast (two rats share one picture); a variant's washed look and the
+// shadow by foe, since a foe may be bigger (scale)
+const FSPR = {}, FFLASH = {}, FLOOK = {}, FSHADOW = {};
+for (const b of new Set(Object.values(FOE).map(F => F.beast))) {
+  loadSprite(b, BEASTS[b].img, "#fff", FSPR, FFLASH, im => { for (const k in FOE) if (FOE[k].beast === b && FOE[k].look) FLOOK[k] = wash(im, FOE[k].look); });
+}
+for (const k in FOE) { const F = FOE[k], sc = F.scale || 1; FSHADOW[k] = blob(F.shadow[0] * sc, F.shadow[1], `rgba(0,0,0,${F.shadow[2]})`); }
+const foeImg = k => FLOOK[k] || FSPR[FOE[k].beast];
 function geom(k) {
-  const F = FOE[k], [sx, sy] = F.at[S.foes[k].at];
+  const F = FOE[k], f = S.foes[k], [sx, sy] = (F.at && F.at[f.at]) || f.pos || [MID - (F.w >> 1), 50];
   return { sx, sy, cx: sx + (F.w >> 1), foot: sy + F.h - 1, top: sy - 3, mid: sy + (F.h >> 1), box: [sx - 1, sy - 1, sx + F.w, sy + F.h], labelY: sy - 15 };
 }
-const SHADOWS = { snake: blob(14, 3, "rgba(0,0,0,.42)"), wolf: blob(22, 3, "rgba(0,0,0,.45)"), hero: blob(11, 3, "rgba(0,0,0,.45)"), item: blob(7, 2, "rgba(0,0,0,.4)") };
+// spots for whoever is in Ari's room without a fixed one: the ones that can be called in keep a spot, the Shadow goes last
+function layoutFoes() {
+  const id = S.room;
+  const ks = Object.keys(FOE).filter(k => { const f = S.foes[k], F = FOE[k]; return f.at === id && !f.dead && !f.hid && !(F.at && F.at[id]); });
+  const calls = new Set();
+  for (const k of ks) for (const mv of FOE[k].moves) if (mv.summon && FOE[mv.summon] && FOE[mv.summon].home === id) calls.add(mv.summon);
+  const order = [...ks.filter(k => k !== "shadow" && !calls.has(k)), ...calls, ...ks.filter(k => k === "shadow")];
+  const set = SLOTS[S.spot] || SLOTS.S, row = set[Math.min(order.length, set.length) - 1] || set[0];
+  order.forEach((k, i) => {
+    const F = FOE[k], [cx, foot] = row[i % row.length];
+    S.foes[k].pos = [Math.round(clamp(cx - F.w / 2, 12, VW - 12 - F.w)), Math.round(clamp(foot - F.h + 1, FLOOR_Y + 2, VH - F.h - 2))];
+  });
+}
+const SHADOWS = { hero: blob(11, 3, "rgba(0,0,0,.45)"), item: blob(7, 2, "rgba(0,0,0,.4)") };
 const HERO_RING = ring(15, 4, "rgba(134,208,176,.55)");
 const FLAMES = [
   ["...r..", "..oo..", ".ooo..", ".oyoo.", "ooyyoo", "oywwyo", ".oyyo."],
@@ -558,6 +1230,9 @@ const FLAME_PAL = { o: "#e57c32", y: "#f7c35c", w: "#fff2c0", r: "#b8462a" };
 const PUDDLES = [[72, 122, 14, 4], [128, 92, 10, 3]];   // the damp corridor: where the water drips
 const RIPPLES = [];   // ripple rings by radius, made once
 for (let r = 1; r <= 20; r++) RIPPLES[r] = [1, 2, 3].map(ry => ring(r, ry, "#7fa4b4"));
+// a room's torches that still burn: a wall torch Ari took is gone
+const litTorches = id => NODES[id].torches.filter(t => !objsIn(id, "torch").some(k => OBJ[k].x === t && S && S.used[k]));
+const torchOut = () => !!FL.torch && S.torch <= 0;
 
 /* ================= building a room ================= */
 // everything that never moves: floor, walls, doors, torch stands, the room's own things
@@ -605,7 +1280,7 @@ function buildRoom(id) {
       if (rnd() < .35) px("#3d4148", bx + 4 + (rnd() * 11 | 0), y + 3 + (rnd() * 3 | 0), 2 + (rnd() * 3 | 0), 1);
     }
   }
-  const moss = id === "K" ? .6 : .22;
+  const moss = N.moss || .22;
   for (let i = 12; i < VW - 12; i++) if (rnd() < moss) px(rnd() < .5 ? "#3d5a3a" : "#33492f", i, FLOOR_Y - 3 + (rnd() * 3 | 0), 1 + (rnd() * 2 | 0), 1);
   x.fillStyle = "rgba(0,0,0,.45)"; x.fillRect(0, FLOOR_Y, VW, 1);
   x.fillStyle = "rgba(0,0,0,.22)"; x.fillRect(0, FLOOR_Y + 1, VW, 2);
@@ -641,7 +1316,7 @@ function buildRoom(id) {
       for (let y = 9; y < 36; y += 7) px("#3c4046", dx, y, 4, 1);
     }
     px("#3a3e44", 141, 34, 39, 2); px("#4a4f56", 141, 34, 39, 1);
-    if (id !== "G") {
+    if (!N.heavy) {
       px("#0c0d0f", 141, 4, 39, 30);
       for (let i = 0; i < 6; i++) px(["#1a1c20", "#1d1f23", "#202226", "#232428", "#26272a", "#2b2a29"][i], 145 + i * 2, 30 - i * 4, 31 - i * 4, 4);
     }
@@ -693,46 +1368,107 @@ function buildRoom(id) {
     }
   };
 
-  if (id === "A") {   // where Ari wakes: a heap of straw, a bucket, crates
+  // floors 2–5: bars, grates, writing on the wall, tables, water, books, the way down
+  const bars = (l, r, bent) => {   // iron bars in the back wall, the dark behind them; bent = the index of a bar bowed from inside
+    px("#07080a", l, 3, r - l, 23); px(OUT, l - 1, 1, r - l + 2, 2); px("#6e747c", l, 1, r - l, 1);
+    for (let bx = l + 2, i = 0; bx < r - 1; bx += 5, i++) for (let y = 3; y < 25; y++) {
+      const o = i === bent ? [0, 0, 0, 1, 2, 3, 3, 3, 2, 1, 0][Math.min(10, (y - 3) >> 1)] : 0;
+      px(OUT, bx - 1 + o, y, 3, 1); px("#7d838b", bx + o, y, 1, 1);
+    }
+    px("#4a4f56", l, 25, r - l, 2); px(OUT, l - 1, 27, r - l + 2, 1);
+  };
+  const vent = (l, t, w, h) => {   // a grate in the wall: where the voice comes from
+    px(OUT, l - 1, t - 1, w + 2, h + 2); px("#5d6168", l, t, w, h); px("#7d838b", l, t, w, 1);
+    for (let y = t + 2; y < t + h - 1; y += 3) px("#0a0b0d", l + 2, y, w - 4, 2);
+    px("#8a8f96", l + 1, t + 1, 1, 1); px("#8a8f96", l + w - 2, t + 1, 1, 1); px("#8a8f96", l + 1, t + h - 2, 1, 1); px("#8a8f96", l + w - 2, t + h - 2, 1, 1);
+  };
+  const tally = (l, t, n) => {   // days scratched on the stone, in fives
+    for (let i = 0; i < n; i++) {
+      const g = i % 5, gx = l + (i / 5 | 0) * 10;
+      if (g < 4) { px("#1d1f23", gx + g * 2, t, 1, 7); px("#5d6168", gx + g * 2 + 1, t, 1, 7); }
+      else for (let j = 0; j < 9; j++) px("#1d1f23", gx - 1 + j, t + 6 - Math.round(j * 6 / 8), 1, 1);
+    }
+  };
+  const scrawl = (l, t, rows) => rows.forEach((w, j) => {   // writing scratched into the wall: unreadable from here
+    for (let i = 0; i < w; i += 1 + (rnd() * 2 | 0)) px(rnd() < .5 ? "#1d1f23" : "#26292e", l + i, t + j * 5 + (rnd() * 2 | 0), 1, 2 + (rnd() < .3 ? 1 : 0));
+  });
+  const table = (l, t, w, d = 8) => {
+    x.fillStyle = "rgba(0,0,0,.35)"; x.fillRect(l + 2, t + d + 10, w, 2);
+    px(OUT, l - 1, t - 1, w + 2, d + 1); px("#7a5838", l, t, w, d - 2); px("#96704a", l, t, w, 1); px("#4f3620", l, t + d - 2, w, 1);
+    for (const lx of [l + 1, l + w - 4]) { px(OUT, lx - 1, t + d - 1, 5, 12); px("#3e2a18", lx, t + d - 1, 3, 11); px("#5a3e26", lx, t + d - 1, 1, 11); }
+  };
+  const puddle = (cx, cy, rx, ry) => {
+    for (let j = -ry; j <= ry; j++) { const w = Math.round(rx * Math.sqrt(1 - (j / (ry + .5)) ** 2)); px("#1b2730", cx - w, cy + j, w * 2 + 1, 1); }
+    px("#34505e", cx - rx + 3, cy - ry + 1, rx, 1); px("#7fa4b4", cx - 3, cy - 1, 2, 1);
+  };
+  const books = (l, r, y) => {   // a shelf of books: spines of every height and colour
+    px(OUT, l - 1, y + 1, r - l + 2, 3); px("#6e4a2a", l, y + 1, r - l, 1); px("#4a3020", l, y + 2, r - l, 1);
+    for (let bx = l + 1; bx < r - 3;) {
+      if (rnd() < .12) { bx += 4; continue; }
+      const w = 2 + (rnd() * 2 | 0), h = 6 + (rnd() * 3 | 0), col = ["#7a2f34", "#2f4a6e", "#4a6e3e", "#6e5530", "#5a3a6e", "#8a6a3a"][rnd() * 6 | 0];
+      px(OUT, bx, y + 1 - h, w + 1, h); px(col, bx, y + 2 - h, w, h - 1); px("#e8dcc0", bx, y + 3 - h, w, 1); bx += w + 1;
+    }
+  };
+  const hole = (l, t) => {   // the stairs Ari came up by, going down into the dark
+    px(OUT, l - 1, t - 1, 38, 32); px("#5a5f66", l, t, 36, 3); px("#6e747c", l, t, 36, 1);
+    for (let k = 0; k < 6; k++) {
+      const v = 70 - k * 11;
+      px(`rgb(${v},${v + 2},${v + 6})`, l + 2 + k * 2, t + 3 + k * 4, 32 - k * 4, 4);
+      px(`rgb(${v + 14},${v + 16},${v + 20})`, l + 2 + k * 2, t + 3 + k * 4, 32 - k * 4, 1);
+    }
+    px("#07080a", l + 14, t + 27, 8, 2);
+  };
+  const stream = (l, t, w, h) => {   // black water running in a channel
+    px("#4a4f56", l - 2, t, 2, h); px("#4a4f56", l + w, t, 2, h);
+    for (let y = t; y < t + h; y++) { px("#121a20", l, y, w, 1); if (rnd() < .35) px(rnd() < .5 ? "#2a3a44" : "#34505e", l + 2 + (rnd() * (w - 6) | 0), y, 2 + (rnd() * 4 | 0), 1); }
+  };
+
+  if (N.deco) DECO[N.deco]({ x, px, rnd, crate, put, rubble, straw, shelf, scratch, bone, bars, vent, tally, scrawl, table, puddle, books, hole, stream, N });
+  return c;
+}
+// what a room has in it besides the stone, by name (a room's deco in FLOORS); drawn once into the room's picture.
+// Floor 1 made these; a new floor reuses them or adds its own
+const DECO = {
+  cellar({ x, px, rnd, crate, put, straw }) {   // where Ari wakes: a heap of straw, a bucket, crates
     straw(14, 100, 40, 14, ["#b8913a", "#9c7a2e", "#d9b45a", "#7d6228"]);
     for (let i = 0; i < 9; i++) px("#b8913a", 16 + (rnd() * 46 | 0), 116 + (rnd() * 8 | 0), 3, 1);
     crate(14, 40, 22, 18); put(SPR.barrel, 154, 134); put(SPR.bucket, 28, 134); crate(116, 138, 22, 18);
     x.fillStyle = "rgba(200,205,212,.32)";
     for (const [a, b, w, h] of [[160, 1, 10, 1], [169, 1, 1, 10], [161, 2, 1, 1], [162, 3, 1, 1], [163, 4, 1, 1], [164, 5, 1, 1], [165, 6, 1, 1], [164, 1, 1, 3], [165, 3, 3, 1]]) x.fillRect(a, b, w, h);
-  }
-  if (id === "K") {   // water runs down the wall and stands in puddles
+  },
+  damp({ px, put }) {   // water runs down the wall and stands in puddles; the drops fall each frame (ANIM.damp)
     for (const [cx, cy, rx, ry] of PUDDLES) {
       for (let j = -ry; j <= ry; j++) { const w = Math.round(rx * Math.sqrt(1 - (j / (ry + .5)) ** 2)); px("#1b2730", cx - w, cy + j, w * 2 + 1, 1); }
       px("#34505e", cx - rx + 3, cy - ry + 1, rx, 1); px("#7fa4b4", cx - 3, cy - 1, 2, 1);
       px("#2a3a44", cx - 1, 22, 2, FLOOR_Y - 22);
     }
     put(SPR.sack, 14, 138);
-  }
-  if (id === "B") {   // cracks and fallen stones
+  },
+  cracks({ px, rubble }) {   // cracks and fallen stones
     for (const [a, b] of [[50, 62], [54, 65], [57, 66], [61, 70], [64, 73], [66, 77]]) { px("#141518", a, b, 4, 1); px("#3a3e44", a, b + 1, 4, 1); }
     rubble(16, 140, 8); rubble(130, 142, 6); rubble(26, 40, 4);
-  }
-  if (id === "C") {   // a dead end: rubble, a crack in the wall
+  },
+  deadEnd({ px, crate, rubble }) {   // a dead end: rubble, a crack in the wall
     rubble(14, 140, 10); rubble(140, 140, 8); rubble(60, 36, 5);
     for (let i = 0; i < 18; i++) px("#141518", 70 + (i % 3 === 0 ? 1 : 0), 2 + i, 1, 1);
     crate(148, 40, 22, 18);
-  }
-  if (id === "D") { crate(14, 136, 22, 18); put(SPR.barrel, 154, 136); rubble(104, 56, 4); }
-  if (id === "I") {   // a closet: shelves, a broom, a bucket
+  },
+  crates({ crate, put, rubble }) { crate(14, 136, 22, 18); put(SPR.barrel, 154, 136); rubble(104, 56, 4); },
+  closet({ px, crate, put, straw, shelf }) {   // a closet: shelves, a broom, a bucket
     shelf(16, 60, 10, .7); shelf(16, 60, 20, .5);
     for (let i = 0; i < 26; i++) px(i % 4 ? "#6e4a2a" : "#5a3a20", 162 - (i >> 1), 40 + i * 2, 2, 2);
     straw(138, 86, 14, 10, ["#c9a24a", "#9c7a2e"]);
     put(SPR.bucket, 150, 132); crate(14, 128, 22, 18); put(SPR.sack, 44, 138);
-  }
-  if (id === "E") {   // an empty vault: niches with bones, claw marks across the floor
+  },
+  vault({ px, scratch, bone }) {   // an empty vault: niches with bones, claw marks across the floor
     for (const nx of [120]) {   // a niche the goal chip and the log button leave in sight
       px(OUT, nx - 1, 3, 20, 20); px("#0d0e10", nx, 5, 18, 18); px("#0d0e10", nx + 2, 4, 14, 1);
       bone(nx + 6, 18); px("#d9d2c0", nx + 4, 13, 4, 3); px(OUT, nx + 5, 14, 1, 1); px(OUT, nx + 7, 14, 1, 1);
     }
     scratch(26, 84); scratch(118, 122); scratch(124, 66, 4);
     bone(70, 140); bone(30, 118);
-  }
-  if (id === "F") {   // the alchemy table, left as it was, with shelves either side of the way north
+  },
+  alchemy({ x, px, crate, put, shelf }) {   // the alchemy table, left as it was, with shelves either side of the way north
     shelf(14, 58, 9, .9); shelf(14, 58, 19, .8); shelf(122, 166, 9, .9); shelf(122, 166, 19, .8);
     x.save(); x.translate(-80, 20);
     px(OUT, 139, 49, 62, 11);
@@ -746,15 +1482,107 @@ function buildRoom(id) {
     }
     x.restore();
     crate(14, 136, 22, 18); put(SPR.barrel, 154, 136); put(SPR.sack, 40, 142);
-  }
-  if (id === "G") { scratch(44, 44, 4); scratch(116, 46, 4); crate(14, 136, 22, 18); bone(140, 146); }
-  if (id === "H") {   // the lair: a nest of old straw under the wolf, bones, claws
+  },
+  claws({ crate, scratch, bone }) { scratch(44, 44, 4); scratch(116, 46, 4); crate(14, 136, 22, 18); bone(140, 146); },
+  lair({ straw, scratch, bone }) {   // the lair: a nest of old straw under the wolf, bones, claws
     straw(52, 78, 84, 20, ["#4f463e", "#5e5248", "#3f3832", "#6e6258"]);
     bone(20, 120); bone(40, 142); bone(150, 128); bone(28, 96); bone(152, 92);
     scratch(16, 58); scratch(136, 50, 4);
+  },
+  // floors 2–5
+  steps({ hole, rubble }) { hole(14, 116); rubble(126, 144, 5); },   // the start: the way up from the floor below
+  cells({ bars, straw, put }) { bars(14, 58); bars(122, 166); straw(18, 32, 30, 6, ["#7d6228", "#9c7a2e"]); put(SPR.bucket, 150, 140); },
+  cell({ px, tally, straw, scratch }) {   // an empty cell: a straw bed, the days on the wall, a bowl (a prop)
+    tally(16, 8, 13); straw(14, 98, 40, 14, ["#7d6228", "#9c7a2e", "#5e4a22"]);
+    px(OUT, 137, 141, 16, 6); px("#6e747c", 138, 141, 14, 2); px("#4a4f56", 139, 143, 12, 2); px("#1d1f23", 140, 141, 10, 1);
+    scratch(120, 60);
+  },
+  cell4({ px, bars, scrawl, straw, tally }) {   // sample 4's cell: a bar bowed from inside, writing on the wall, a nest of straw
+    bars(14, 58, 4); scrawl(122, 6, [24, 18]); tally(122, 17, 14);
+    straw(14, 124, 40, 24, ["#b8913a", "#9c7a2e", "#d9b45a", "#7d6228"]);
+    for (let i = 0; i < 6; i++) { px(OUT, 66 + i * 3, 4 + i, 3, 3); px("#8a8f96", 67 + i * 3, 5 + i, 1, 1); }   // a chain
+  },
+  guard({ px, table, put, crate }) {   // the guard post: a table, a stool, keys on a nail
+    table(16, 46, 40); px(OUT, 62, 58, 8, 3); px("#6e4a2a", 63, 58, 6, 2); px("#3e2a18", 64, 60, 1, 6); px("#3e2a18", 67, 60, 1, 6);
+    px("#8a8f96", 150, 9, 1, 3);
+    for (const [a, b] of [[148, 12], [151, 13], [149, 15]]) { px(OUT, a - 1, b - 1, 4, 5); px("#dcaa48", a, b, 2, 3); }
+    crate(144, 136, 22, 18); put(SPR.barrel, 16, 136);
+  },
+  desk({ px, table, shelf, put }) {   // the duty desk: the list lies on it
+    table(18, 46, 44); px(OUT, 50, 38, 7, 9); px("#5d6168", 51, 39, 5, 7); px("#c9a24a", 52, 41, 3, 3);
+    shelf(122, 166, 12, .8); put(SPR.sack, 150, 138);
+  },
+  vent({ vent, rubble }) { vent(126, 5, 26, 18); rubble(20, 142, 5); },
+  drain({ px, puddle }) {   // a drain in the floor; water runs down the wall to it
+    puddle(102, 112, 16, 5); px(OUT, 93, 108, 18, 9); px("#4a4f56", 94, 109, 16, 7);
+    for (let i = 0; i < 4; i++) px("#0a0b0d", 96 + i * 4, 110, 2, 5);
+    px("#2a3a44", 40, 18, 2, FLOOR_Y - 18); puddle(42, 46, 8, 2);
+  },
+  tracks({ x, rubble }) {   // footprints to the stairs, fresh
+    x.fillStyle = "rgba(0,0,0,.4)";
+    for (let i = 0, y = 150; y > 52; i++, y -= 9) { const fx = i % 2 ? 94 : 84; x.fillRect(fx, y, 3, 4); x.fillRect(fx + 1, y - 2, 1, 1); }
+    rubble(18, 140, 6);
+  },
+  kitchen({ px, shelf, crate, put }) {   // a cold hearth, a pot on its hook
+    px(OUT, 13, 1, 44, 26); px("#5a5f66", 14, 2, 42, 24); px("#6e747c", 14, 2, 42, 1);
+    px("#0b0c0e", 20, 8, 30, 18); px("#1d1612", 20, 22, 30, 4);
+    for (let i = 0; i < 6; i++) px(i % 2 ? "#5e3020" : "#3a2018", 22 + i * 5, 23, 3, 2);
+    px("#3a3e44", 34, 8, 1, 6); px(OUT, 30, 13, 10, 7); px("#2b2e33", 31, 14, 8, 5); px("#4a4f56", 31, 14, 8, 1);
+    shelf(124, 166, 12, .9); crate(144, 136, 22, 18); put(SPR.barrel, 16, 136);
+  },
+  dining({ x, px }) {   // a long table, benches, plates left as they were
+    const t = 98, l = 40, w = 100;
+    x.fillStyle = "rgba(0,0,0,.35)"; x.fillRect(l + 2, t + 18, w, 2);
+    for (const by of [t - 8, t + 20]) { px(OUT, l + 5, by - 1, w - 10, 5); px("#6e4a2a", l + 6, by, w - 12, 2); px("#4a3020", l + 6, by + 2, w - 12, 1); }
+    px(OUT, l - 1, t - 1, w + 2, 10); px("#7a5838", l, t, w, 7); px("#96704a", l, t, w, 1); px("#4f3620", l, t + 7, w, 2);
+    for (const lx of [l + 2, l + w - 6]) { px(OUT, lx - 1, t + 9, 6, 9); px("#3e2a18", lx, t + 9, 4, 8); }
+    for (let p = l + 8; p < l + w - 10; p += 18) { px("#c4c6cf", p, t + 2, 7, 3); px("#8a8f96", p + 1, t + 3, 5, 1); }
+  },
+  books({ px, books }) {   // shelves of schoolbooks; a box of them on the floor (a prop)
+    books(14, 58, 10); books(14, 58, 21); books(122, 166, 10); books(122, 166, 21);
+    for (let i = 0; i < 5; i++) {
+      const w = 22 - (i % 2) * 3, l = 16 + (i % 2) * 2, y = 148 - i * 5;
+      px(OUT, l - 1, y - 1, w + 2, 6); px(["#7a2f34", "#2f4a6e", "#4a6e3e", "#6e5530", "#5a3a6e"][i], l, y, w, 4); px("#e8dcc0", l + 1, y + 1, w - 2, 1);
+    }
+  },
+  bakery({ px, put }) {   // the bread oven: a brick dome, cold inside
+    for (let j = 0; j < 25; j++) { const w = Math.round(22 * Math.sqrt(1 - ((24 - j) / 25) ** 2)); px(OUT, 143 - w, 2 + j, w * 2 + 2, 1); px(j % 4 ? "#7a4a36" : "#5a3426", 144 - w, 2 + j, w * 2, 1); }
+    px("#0b0c0e", 134, 14, 20, 12); px("#2a1a14", 134, 24, 20, 2);
+    put(SPR.sack, 14, 136); put(SPR.sack, 30, 142); put(SPR.barrel, 154, 136);
+  },
+  archive({ px, rnd }) {   // card cabinets in rows; papers on the floor
+    for (const l of [14, 124]) {
+      px(OUT, l - 1, 1, 44, 26); px("#5c4931", l, 2, 42, 24);
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) { const a = l + 1 + c * 7, b = 3 + r * 6; px("#7c6446", a, b, 6, 5); px("#9a8058", a, b, 6, 1); px("#c9a24a", a + 2, b + 2, 2, 1); }
+    }
+    for (let i = 0; i < 9; i++) { const a = 20 + (rnd() * 140 | 0), b = 60 + (rnd() * 90 | 0); px("#d9d0b8", a, b, 4, 3); px("#a89f88", a, b + 2, 4, 1); }
+  },
+  sewer({ N, stream }) {   // a channel of black water along a side with no door
+    if (!N.doors.S) stream(14, 140, VW - 28, VH - 140); else if (!N.doors.W) stream(14, FLOOR_Y + 2, 22, VH - FLOOR_Y - 2); else stream(VW - 36, FLOOR_Y + 2, 22, VH - FLOOR_Y - 2);
+  },
+  outfall({ px, puddle, stream }) {   // the pipe Ari came out of: a round mouth in the wall, water running from it
+    for (let j = -13; j <= 13; j++) { const w = Math.round(14 * Math.sqrt(1 - (j / 13.5) ** 2)); px("#5a5f66", 33 - w, 14 + j, w * 2 + 1, 1); }
+    for (let j = -10; j <= 10; j++) { const w = Math.round(10 * Math.sqrt(1 - (j / 10.5) ** 2)); px("#07080a", 33 - w, 14 + j, w * 2 + 1, 1); }
+    px("#2a3a44", 30, 22, 6, FLOOR_Y - 22); px("#4f6f7e", 32, 22, 1, FLOOR_Y - 22);
+    stream(14, 140, VW - 28, VH - 140); puddle(34, 34, 12, 3);
+  },
+  gate({ px }) {   // a grate across the back wall; behind it, someone's way
+    px("#07080a", 56, 0, 68, 27);
+    for (let bx = 58; bx < 122; bx += 6) { px(OUT, bx - 1, 0, 3, 27); px("#7d838b", bx, 0, 1, 27); }
+    for (const y of [6, 18]) { px(OUT, 56, y - 1, 68, 3); px("#6e747c", 56, y, 68, 1); }
+    px("#4a4f56", 54, 0, 2, 27); px("#4a4f56", 124, 0, 2, 27);
+  },
+  shelter({ px, straw, table, crate }) {   // someone lives here: a rug, a bed, a table with a candle, a frame's edge under it
+    for (let j = 0; j < 26; j++) for (let i = 0; i < 70; i++) {
+      const e = i < 2 || i > 67 || j < 2 || j > 23;
+      px(e ? "#5a2a26" : (i + j) % 8 < 4 ? "#7a3a30" : "#6a3228", 55 + i, 100 + j);
+    }
+    straw(14, 40, 44, 14, ["#b8913a", "#9c7a2e", "#d9b45a"]); px(OUT, 18, 42, 34, 9); px("#5f7a6a", 19, 43, 32, 7); px("#7f9a8a", 19, 43, 32, 1);
+    table(128, 124, 34); px(OUT, 140, 116, 5, 9); px("#efe9dc", 141, 118, 3, 6); px("#f7c35c", 141, 115, 3, 3);
+    px(OUT, 146, 141, 12, 3); px("#c9a24a", 147, 142, 10, 1);
+    crate(148, 40, 22, 18);
   }
-  return c;
-}
+};
 const BG = {}, roomBG = id => BG[id] || (BG[id] = buildRoom(id));
 
 // darkness over the stone, in dithered steps: pools of light at the torches, Ari's torch, the open ways
@@ -762,10 +1590,11 @@ const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 function buildShade(id, spot) {
   const N = NODES[id], c = canvas(VW, VH), x = c.getContext("2d"), img = x.createImageData(VW, VH);
   const [hx, hf] = SPOTS[spot];
-  const lights = [...N.torches.map(t => [t + 3, 28, 70, 1]), [hx - 11, hf - 36, 80, .85]];
+  const lights = litTorches(id).map(t => [t + 3, 28, 70, 1]);   // the room's torches that burn; Ari's own while it lasts
+  if (!torchOut()) lights.push([hx - 11, hf - 36, 80, .85]);
   if (N.doors.N) lights.push([MID, 24, 46, .5]);
   if (N.exit) lights.push([MID, 10, 90, 1.2]);
-  const base = id === "I" || id === "H" ? .46 : .36;
+  const base = N.dark || .36;
   for (let j = 0; j < VH; j++) for (let i = 0; i < VW; i++) {
     let lit = 0;
     for (const [lx, ly, r, k] of lights) { const d = Math.hypot(i - lx, (j - ly) * 1.6) / r; if (d < 1) lit += (1 - d) * k; }
@@ -778,7 +1607,7 @@ function buildShade(id, spot) {
   x.putImageData(img, 0, 0);
   return c;
 }
-const SHADE = {}, shadeFor = (id, spot) => SHADE[id + spot] || (SHADE[id + spot] = buildShade(id, spot));
+const SHADE = {}, shadeFor = (id, spot) => { const k = id + spot + (torchOut() ? "o" : ""); return SHADE[k] || (SHADE[k] = buildShade(id, spot)); };
 
 /* ================= drawing ================= */
 const cv = $("cv"), g = cv.getContext("2d");
@@ -800,9 +1629,10 @@ function drawHeavy(lift) {
 // the chest is PixelLab art (img/chest-shut.png, img/chest-open.png), stood on the code chest's spot; until both load the code draws it
 let chestArt = null;
 { const a = new Image(), b = new Image(); let n = 0; const ok = () => { if (++n === 2) chestArt = { shut: a, open: b }; }; a.onload = ok; b.onload = ok; a.src = "img/chest-shut.png"; b.src = "img/chest-open.png"; }
-function drawChest(x, y, open) {
+function drawChest(x, y, open, lift = 0) {   // lift: the mimic's lid rises a pixel now and then
   g.drawImage(SHADOWS.item, x + 7, y + 19);
-  if (chestArt) { const im = open ? chestArt.open : chestArt.shut; g.drawImage(im, x + 14 - (im.width >> 1), y + 22 - im.height); return; }
+  if (chestArt) { const im = open ? chestArt.open : chestArt.shut; g.drawImage(im, x + 14 - (im.width >> 1), y + 22 - im.height - lift); return; }
+  y -= lift;
   const band = (top, h) => { for (const bx of [x + 4, x + 22]) { px("#5d6168", bx, top, 2, h); px("#8a8f96", bx, top, 1, h); } };
   if (open) {
     px(OUT, x + 1, y - 5, 26, 1); px(OUT, x, y - 4, 28, 26);
@@ -828,6 +1658,7 @@ function drawDrips(now) {
     g.globalAlpha = 1 - p * 2; g.drawImage(img, cx - r, cy - ry); g.globalAlpha = 1;
   });
 }
+const ANIM = { damp: drawDrips };   // a deco that moves: drawn each frame over the room's picture
 function glow(cx, cy, r, a, col = "255,170,80") {
   const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r);
   gr.addColorStop(0, `rgba(${col},${a})`); gr.addColorStop(1, `rgba(${col},0)`);
@@ -838,17 +1669,18 @@ function drawFlame(x0, now, i) {
   FLAMES[Math.floor(now / 120 + i * 2) % FLAMES.length].forEach((row, j) => [...row].forEach((ch, k) => { if (ch !== ".") px(FLAME_PAL[ch], x0 + k, 25 + j); }));
 }
 // a sprite with its upper rows breathing by a pixel; shakes and flashes when hit, leans in when it attacks
-function drawBody(id, img, x, y, split, now, alpha, fast) {
+function drawBody(id, img, flash, x, y, split, now, alpha, fast, sc = 1) {   // sc: a foe drawn bigger than its sprite
   let ox = 0, oy = 0;
   const h = V.hit[id];
   if (h && now - h < 260) ox = Math.floor((now - h) / 45) % 2 ? 1 : -1;
   const l = V.lunge[id];
   if (l && now - l.t0 < 260) { const k = Math.sin((now - l.t0) / 260 * Math.PI); ox += Math.round(l.dx * k); oy += Math.round(l.dy * k); }
-  if (h && now - h < 120 && FLASH[id]) img = FLASH[id];
+  if (h && now - h < 120 && flash) img = flash;
   const bob = Math.floor(now / (fast ? 150 : 560) + id.length) % 2;
   g.globalAlpha = alpha;
-  g.drawImage(img, 0, 0, img.width, split, x + ox, y + oy + bob, img.width, split);
-  g.drawImage(img, 0, split, img.width, img.height - split, x + ox, y + oy + split, img.width, img.height - split);
+  const ss = split / sc, iw = img.width, ih = img.height;
+  g.drawImage(img, 0, 0, iw, ss, x + ox, y + oy + bob, iw * sc, split);
+  g.drawImage(img, 0, ss, iw, ih - ss, x + ox, y + oy + split, iw * sc, (ih - ss) * sc);
   g.globalAlpha = 1;
 }
 function brackets([x0, y0, x1, y1], col, alpha, gap) {
@@ -886,7 +1718,7 @@ function drawSlash(s, now) {
   const len = Math.round(18 * Math.min(1, p * 2.2));
   g.globalAlpha = 1 - p * .8;
   for (let i = 0; i < len; i++) {
-    g.fillStyle = i > len - 3 ? "#ffffff" : "#f3e3b8";
+    g.fillStyle = i > len - 3 ? "#ffffff" : s.col || "#f3e3b8";
     g.fillRect(s.x - 9 + i, s.y - 9 + i, 2, 1);
     if (s.big) { g.fillRect(s.x - 5 + i, s.y - 11 + i, 1, 1); g.fillRect(s.x - 12 + i, s.y - 6 + i, 1, 1); }
   }
@@ -906,10 +1738,10 @@ function emit(ex, ey, dt, rate, cols) {
   if (Math.random() < dt / rate) PARTS.push({ x: ex + Math.random() * 2, y: ey, vx: (Math.random() - .5) * .008, vy: -(.008 + Math.random() * .01), g: 0,
     t0: performance.now(), life: 800 + Math.random() * 700, col: cols[Math.random() * cols.length | 0] });
 }
-function drawParticles(now, dt, N, hx, hf) {
+function drawParticles(now, dt, lit, hx, hf, out) {
   const ember = ["#f7c35c", "#e57c32"];
-  N.torches.forEach(t => emit(t + 2, 25, dt, 300, ember));
-  if (!V.gone) emit(hx - 12, hf - 38, dt, 300, ember);
+  lit.forEach(t => emit(t + 2, 25, dt, 300, ember));
+  if (!V.gone && !out) emit(hx - 12, hf - 38, dt, 300, ember);
   for (let i = PARTS.length - 1; i >= 0; i--) {
     const p = PARTS[i], age = now - p.t0;
     if (age > p.life) { PARTS.splice(i, 1); continue; }
@@ -935,69 +1767,99 @@ function heroAt(now) {
 // 30 frames a second is plenty for the pixel art and kinder to a phone's battery
 let last = performance.now();
 let paused = false;
+// the last few frames, kept only while the vita moment may play them backwards (floor 1, the first Reflex that lands)
+const REW = Array.from({ length: 4 }, () => canvas(VW, VH));
+let rewI = 0;
 function frame(now) {
   requestAnimationFrame(frame);
   if (paused || now - last < 32) return;
   const dt = Math.min(66, now - last); last = now;
-  const id = S.room, N = NODES[id];
+  const id = S.room, N = NODES[id], lit = litTorches(id), out = torchOut();
   const [hxf, hff] = heroAt(now), hx = Math.round(hxf), hf = Math.round(hff);
   g.drawImage(roomBG(id), 0, 0);
-  if (id === "G") { g.save(); g.translate(OX, 0); drawHeavy(S.heavyAt ? Math.min(30, (now - S.heavyAt) / 22) : 0); g.restore(); }
-  if (id === "K") drawDrips(now);
+  if (N.heavy) { g.save(); g.translate(OX, 0); drawHeavy(S.heavy[id] ? Math.min(30, (now - S.heavy[id]) / 22) : 0); g.restore(); }
+  if (ANIM[N.deco]) ANIM[N.deco](now);
   g.drawImage(shadeFor(id, S.spot), 0, 0);
-  N.torches.forEach((t, i) => glow(t + 3, 29, 36 + Math.sin(now / 170 + i * 3) * 2, .12));
-  if (!V.gone) glow(hx - 11, hf - 36, 30 + Math.sin(now / 150) * 2, .1);
+  lit.forEach((t, i) => glow(t + 3, 29, 36 + Math.sin(now / 170 + i * 3) * 2, .12));
+  if (!V.gone && !out) glow(hx - 11, hf - 36, 30 + Math.sin(now / 150) * 2, .1);
   if (N.exit) glow(MID, 8, 46, .14, "245,220,160");
 
   const here = foesHere();
   for (const k of here) {
-    const G = geom(k), mv = intent(k);
-    if (mv.dmg >= 5 && !S.foes[k].dodged) { g.globalAlpha = .55 + .3 * Math.sin(now / 160); dashes(G.cx - 10, G.foot + 1, hx + 8, hf - 2, "#e0565a", Math.floor(now / 90) % 6); g.globalAlpha = 1; }
+    const G = geom(k);
+    if (landing(k) >= 5 && !S.foes[k].dodged) { g.globalAlpha = .55 + .3 * Math.sin(now / 160); dashes(G.cx - 10, G.foot + 1, hx + 8, hf - 2, "#e0565a", Math.floor(now / 90) % 6); g.globalAlpha = 1; }
   }
 
   // everything that stands on the floor, back to front
   const list = [];
   for (const k in FOE) {
-    const f = S.foes[k];
-    if (f.at !== id || !SPR[k] || !(f.here || V.die[k])) continue;
+    const f = S.foes[k], F = FOE[k], img = foeImg(k);
+    if (f.at !== id || !img || f.hid || !(f.here || V.die[k])) continue;
     const G = geom(k), dieA = V.die[k] ? Math.max(0, 1 - (now - V.die[k]) / 380) : 1;
     if (!dieA) continue;
     const ent = V.enter[k] ? clamp((now - V.enter[k]) / 500, 0, 1) : 1;
     const ox = Math.round((1 - ent) * -16), oy = Math.round((1 - ent) * 40), a = dieA * ent;
+    const ghost = F.ghost ? .62 + .18 * Math.sin(now / 70) * (Math.sin(now / 900) > .6 ? 1.8 : 1) : 1;
     list.push([G.foot, () => {
-      g.globalAlpha = a; g.drawImage(SHADOWS[k], G.cx - (SHADOWS[k].width >> 1) + ox, G.foot - 2 + oy); g.globalAlpha = 1;
-      drawBody(k, SPR[k], G.sx + ox, G.sy + oy, FOE[k].split, now, a);
+      g.globalAlpha = a * (F.ghost ? .5 : 1); g.drawImage(FSHADOW[k], G.cx - (FSHADOW[k].width >> 1) + ox, G.foot - 2 + oy); g.globalAlpha = 1;
+      drawBody(k, img, FFLASH[F.beast], G.sx + ox, G.sy + oy, F.split, now, a * ghost, false, F.scale || 1);
     }]);
   }
-  if (id === "C") list.push([61, () => drawChest(24, 40, S.chest)]);
-  if (id === "I" && !S.boxTaken) list.push([112, () => { g.drawImage(SHADOWS.item, 113, 109); g.drawImage(ITEM.lockbox, 112, 96); }]);
+  // chests stand where their tap area starts, an item to pick up lies there, a note on paper lies in the middle of its area;
+  // all sort by the area's foot. A mimic's chest breathes, a little
+  const things = objsIn(id, "chest", "item", "note");
+  for (const k of things) {
+    const O = OBJ[k], [x0, y0, x1, y1] = O.box;
+    if (O.type === "chest") { if (!(O.mimic && S.used[k])) list.push([y1, () => drawChest(x0, y0, S.used[k], O.mimic && now % 2900 < 320 ? 1 : 0)]); }
+    else if (O.type === "item") {
+      if (!S.used[k] && itemShown(k)) list.push([y1, () => { const b = O.live ? Math.floor(now / 520) % 2 : 0; g.drawImage(SHADOWS.item, x0 + 1, y0 + 13); g.drawImage(ITEM[O.item], x0, y0 - b); }]);
+    } else if (!O.wall) list.push([y1, () => g.drawImage(ITEM.paper, ((x0 + x1) >> 1) - 8, ((y0 + y1) >> 1) - 8)]);
+  }
+  // someone in a scene: the student, the helper; they leave by a side
+  if (V.actor) {
+    const A = V.actor, p = A.run ? clamp((now - A.run.t0) / A.run.dur, 0, 1) : 0, w = A.img.width * A.sc, h = A.img.height * A.sc;
+    const ax = Math.round(A.x + (A.run ? (A.run.x - A.x) * p : 0)), ay = A.y + (A.run ? -(Math.floor(now / 90) % 2) : Math.floor(now / 600) % 2);
+    if (p >= 1) V.actor = null;
+    else list.push([A.y + h, () => { g.drawImage(SHADOWS.hero, ax + (w >> 1) - 11, A.y + h - 3); g.drawImage(A.img, ax, ay, w, h); }]);
+  }
   if (SPR.hero && !V.gone) list.push([hf, () => {
     g.drawImage(HERO_RING, hx - 15, hf - 4);
     g.drawImage(SHADOWS.hero, hx - 11, hf - 3);
-    drawBody("hero", SPR.hero, hx - 23, hf - 61, 40, now, 1, !!V.walk);
+    drawBody("hero", SPR.hero, FLASH.hero, hx - 23, hf - 61, 40, now, 1, !!V.walk);
   }]);
   list.sort((a, b) => a[0] - b[0]).forEach(([, draw]) => draw());
 
-  N.torches.forEach((t, i) => drawFlame(t, now, i));
-  drawParticles(now, dt, N, hx, hf);
+  // the floor's first Shadow (floor 4): it stands by the far wall and is gone
+  if (V.ghost) {
+    const p = (now - V.ghost.t0) / 1700;
+    if (p >= 1) V.ghost = null;
+    else if (FSPR.shadow) { g.globalAlpha = Math.max(0, (1 - p) * (.45 + .35 * Math.sin(now / 60))); g.drawImage(FSPR.shadow, V.ghost.x, V.ghost.y); g.globalAlpha = 1; }
+  }
+  lit.forEach((t, i) => drawFlame(t, now, i));
+  drawParticles(now, dt, lit, hx, hf, out);
   V.fx = V.fx.filter(s => drawSlash(s, now));
-  if (id === "C" && !S.chest) twinkle(48, 43, now, 0);
-  if (id === "I" && !S.boxTaken) twinkle(126, 98, now, .5);
+  for (const k of things) {
+    const O = OBJ[k], [x0, y0, x1, y1] = O.box;
+    if (O.type === "chest" && !S.used[k]) twinkle(x0 + 24, y0 + 3, now, 0);
+    else if (O.type === "item" && !S.used[k] && itemShown(k)) twinkle(x0 + 14, y0 + 2, now, .5);
+    else if (O.type === "note" && !S.read[k]) twinkle(O.wall ? x1 - 4 : ((x0 + x1) >> 1) + 6, O.wall ? y0 + 3 : ((y0 + y1) >> 1) - 7, now, .25);
+  }
 
-  // frames: the target in a fight, whatever is under the cursor, the way up once the lair is clear
+  // frames: the target in a fight, whatever is under the cursor, the way up once its room is clear
   const gap = 1 + Math.floor(now / 380) % 2;
   if (!S.over) {
     for (const k of here) {
       if (S.target === k) brackets(geom(k).box, "#e3b55f", S.busy ? .5 : 1, S.busy ? 1 : gap);
-      else if (V.hover === k && !S.busy) brackets(geom(k).box, "#e3b55f", .55, 1);
+      else if (V.hover === k && !S.busy && !FOE[k].immortal) brackets(geom(k).box, "#e3b55f", .55, 1);
     }
     if (!S.busy && V.hover) {
       if (OBJ[V.hover] && usableObj(V.hover)) brackets(OBJ[V.hover].box, "#e3b55f", .8, 1);
       if (V.hover.startsWith("door:") && !here.length) brackets(DOORS[V.hover.slice(5)], "#a5e4c6", .9, 1);
     }
-    if (id === "H" && S.foes.wolf.dead && !S.busy && V.hover !== "climb") brackets(OBJ.climb.box, "#a5e4c6", .5, gap);
+    for (const k of objsIn(id, "stairs")) if (usableObj(k) && !S.busy && V.hover !== k) brackets(OBJ[k].box, "#a5e4c6", .5, gap);
     if (!here.length && !S.busy) for (const d in N.doors) if (V.hover !== "door:" + d) brackets(DOORS[d], "#a5e4c6", .3, 1);
   }
+  if (V.rec) { REW[rewI % REW.length].getContext("2d").drawImage(cv, 0, 0); rewI++; }
 }
 
 /* ================= the room's DOM ================= */
@@ -1042,39 +1904,54 @@ function mountRoom() {
   const id = S.room, N = NODES[id];
   for (const k in FOE) {
     const f = S.foes[k];
-    if (f.at !== id || f.dead || !f.here) continue;
-    const F = FOE[k], G = geom(k);
-    const label = place(el("div", "at flabel", `<span class="nm">${STR.foe[k]}<span></span></span><span class="fbar"><s></s><i></i><b></b></span>`), G.cx, G.labelY);
-    const chip = place(el("div", "at chip"), G.cx, G.foot + 5);
-    const hit = hitbox(k, [G.sx - 6, G.labelY - 2, G.sx + F.w + 5, G.foot + 12], STR.foe[k], () => pick(k));
-    UI[k] = { label, chip, hit, hp: label.querySelector(".nm>span"), trail: label.querySelector("s"), bar: label.querySelector(".fbar i"), ghost: label.querySelector(".fbar b") };
+    if (f.at !== id || f.dead || !f.here || f.hid) continue;
+    const F = FOE[k], G = geom(k), lx = clamp(G.cx, 30, VW - 30);
+    // name, HP, poison and armour; the Shadow has a name only
+    const label = place(el("div", "at flabel", F.immortal ? `<span class="nm">${foeName(k)}</span>`
+      : `<span class="nm">${foeName(k)}<span></span><em hidden><i class="drop"></i><b></b></em>${F.armor ? `<u>${ICON.shield}${F.armor}</u>` : ""}</span><span class="fbar"><s></s><i></i><b></b></span>`), lx, G.labelY);
+    const chip = place(el("div", "at chip"), lx, G.foot + 5);
+    const hit = hitbox(k, [G.sx - 6, G.labelY - 2, G.sx + F.w + 5, G.foot + 12], foeName(k), () => pick(k));
+    UI[k] = { label, chip, hit, hp: label.querySelector(".nm>span"), psn: label.querySelector("em"), psnN: label.querySelector("em b"),
+              fbar: label.querySelector(".fbar"), trail: label.querySelector("s"), bar: label.querySelector(".fbar i"), ghost: label.querySelector(".fbar b") };
   }
   for (const k in OBJ) {
     const O = OBJ[k];
     if (O.room !== id) continue;
-    const name = STR.obj[k];
-    OUI[k] = { hit: hitbox(k, O.box, name || NAME("lockbox"), () => useObj(k)), label: name && place(el("div", "at olabel" + (usableObj(k) ? "" : " gone"), name), ...O.at) };   // born hidden, no fade
+    // chests, the table and the stairs have a label; an item, a note, a prop or a wall torch only a name for screen readers
+    const named = ["chest", "table", "stairs"].includes(O.type);
+    const name = named ? STR.obj[O.type] : O.type === "item" ? NAME(O.item) : O.type === "note" ? FS.note[O.note].title
+      : O.type === "torch" ? STR.obj.torch : (FS.narr && FS.narr[O.line]) || "";
+    OUI[k] = { hit: hitbox(k, O.box, name, () => useObj(k)), label: named && O.at && place(el("div", "at olabel" + (usableObj(k) ? "" : " gone"), name), ...O.at) };   // born hidden, no fade
   }
   OUI.doors = {};
   for (const d in N.doors) OUI.doors[d] = hitbox("door:" + d, DOORS[d], STR.door[d], () => go(d));
+  UI.hstat = place(el("div", "at hstat"), ...hstatAt());   // the Poisoner's blade, by Ari's side away from the wall
   layout();
 }
+// beside Ari at the waist, on the side toward the middle: foes stand above or across, never there
+const hstatAt = () => [S.hx < MID ? S.hx + 26 : S.hx - 30, S.hf - 40];
 addEventListener("resize", layout);
 
 function float(x, y, html, cls) {
   const s = document.createElement("span");
   s.className = "float " + (cls || ""); s.innerHTML = html;
   [s.style.left, s.style.top] = toPct(x, y);
-  world.appendChild(s); setTimeout(() => s.remove(), 1700);
+  world.appendChild(s); setTimeout(() => s.remove(), cls === "lvl" ? 2000 : 1700);
 }
 function replay(e, cls) { e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); }
-// the narrator: one short italic line under the room; with a key, once per player (gamey.once)
+// the narrator: one short italic line under the room; with a key, once per player (gamey.once). Lines wait their turn
 let narrT = 0;
+const NQ = [];
 function narrate(key, text) {
-  if (key && !once("narrate." + key)) return;
+  if (!text || (key && !once("narrate." + key))) return;
+  NQ.push(text);
+  if (NQ.length === 1) nextNarr();
+}
+function nextNarr() {
   const n = $("narr");
-  n.textContent = text; n.classList.add("on");
-  clearTimeout(narrT); narrT = setTimeout(() => n.classList.remove("on"), 4200);
+  n.textContent = NQ[0]; n.classList.add("on");
+  clearTimeout(narrT);
+  narrT = setTimeout(() => { n.classList.remove("on"); NQ.shift(); if (NQ.length) narrT = setTimeout(nextNarr, 500); }, Math.max(3200, 1200 + NQ[0].length * 55));
 }
 // Ari's own words, in a bubble over the head
 function say(text, ms = 2200) {
@@ -1101,76 +1978,142 @@ function toast(text, key) {
 
 /* ================= state ================= */
 let S, V;
+// HP and armour (doc §2): 15 + 6 a level, plus what is worn (the jacket 6 and 1, the lid 5 and 1)
+const gearSum = k => Object.values(S.gear).reduce((n, v) => n + ((GEAR[v] && GEAR[v][k]) || 0), 0);
+function calcStats() { S.max = 15 + 6 * (S.lv - 1) + gearSum("hp"); S.arm = gearSum("arm"); }
+// the strike (doc §2): the weapon's power + (level − 2, not below 0); the viper strikes 4 from its own level 13 (save.levels)
+function power() {
+  const D = DEF[S.hand];
+  if (!D || !D.weapon) return 0;
+  const wl = +(((SAVE && SAVE.levels) || {})[S.hand]) || 0;
+  return (D.up && wl >= 13 ? D.up : D.dmg) + Math.max(0, S.lv - 2);
+}
+// the moves Ari has: the weapon gives Strike (and the viper Reflex), the Poisoner gives Яд. The saved order stays,
+// a new one goes to the first free slot of four with "новый" on it
+function availMoves() {
+  const D = DEF[S.hand], out = [];
+  if (isWeapon(S.hand)) out.push("strike");
+  if (D && D.reflex) out.push("reflex");
+  if (S.sub === "poisoner") out.push("envenom");
+  return out;
+}
+function syncMoves(quiet) {
+  const av = availMoves();
+  S.moves = S.moves.filter(m => av.includes(m));
+  for (const m of av) if (!S.moves.includes(m) && S.moves.length < 4) { S.moves.push(m); if (!quiet) S.newMoves.add(m); }
+}
+// the run's bag: the saved bag without what is in hand or worn (CONTRACT: those keys lie in the bag too); finds go on top
+function runBag() {
+  const bag = BUILD.bag.map(b => ({ k: b.k, n: b.n }));
+  const take = k => { const b = bag.find(x => x.k === k); if (b && --b.n <= 0) bag.splice(bag.indexOf(b), 1); };
+  if (BUILD.hand) take(BUILD.hand);
+  for (const v of Object.values(BUILD.gear)) if (v) take(v);
+  return bag;
+}
 function reset() {
-  S = { room: "A", spot: "start", hx: SPOTS.start[0], hf: SPOTS.start[1], visited: { A: 1 }, t0: Date.now(),
-        hp: 15, max: 15, vita: 3, vitaMax: 5, turn: 1, target: null, busy: true, over: false,
-        hand: null, bag: [], fresh: null, newMoves: new Set(), found: [], met: new Set(), wins: {}, recipes: [], deaths: 0,
-        chest: false, boxTaken: false, heavyAt: 0, slots: [null, null], made: null, fight: null,
-        goals: [0, 0, 0], log: [], preview: null, acting: null, foes: {} };
-  for (const k in FOE) S.foes[k] = { at: FOE[k].home, here: true, hp: FOE[k].max, i: 0, dead: false, dodged: false };
-  V = { hit: {}, lunge: {}, die: {}, enter: {}, fx: [], walk: null, hover: null, gone: false };
-  PARTS.length = 0;
-  $("fade").classList.remove("on"); $("narr").classList.remove("on");
-  mountRoom();
-  render();
-  openModal(STR.wake, `<p class="lead">${STR.wakeText}</p><button class="btn" id="getUp">${STR.getUp}</button>`, "wake");
+  S = { room: FL.start, spot: "start", prev: null, hx: SPOTS.start[0], hf: SPOTS.start[1], visited: { [FL.start]: 1 }, t0: Date.now(),
+        lv: BUILD.lv, xp: BUILD.xp, cls: BUILD.cls.map(c => c.slice()), sub: BUILD.sub, open: BUILD.open.slice(),
+        hand: BUILD.hand, gear: { ...BUILD.gear }, belt: BUILD.belt.slice(), bag: runBag(), moves: BUILD.moves.slice(),
+        hp: 15, max: 15, arm: 0, vita: 3, vitaMax: 5, venom: 0, torch: FL.torch || 0, outN: 0,
+        turn: 1, target: null, busy: true, over: false, fresh: null, newMoves: new Set(), found: [], met: new Set(), wins: {}, recipes: [], deaths: 0,
+        used: {}, read: {}, heavy: {}, slots: [null, null], made: null, fight: null, fightFrom: null, killer: null, scenes: {}, playing: null,
+        goals: FL.goals.map(() => 0), log: [], preview: null, acting: null, foes: {},
+        acts: 0, died: false, fled: false };   // for the stars: moves made in fights, a death, a flight that counts
+  calcStats(); S.hp = S.max; syncMoves(true);
+  for (const k in FOE) {
+    const F = FOE[k];
+    S.foes[k] = { at: F.home, here: !F.summoned && !F.hidden, out: !!F.summoned, hid: !!F.hidden, lurk: false,
+                  hp: F.max, i: F.i0 || 0, dead: false, dodged: false, psn: 0, pos: null };
+  }
+  V = { hit: {}, lunge: {}, die: {}, enter: {}, fx: [], walk: null, hover: null, gone: false, actor: null, ghost: null, rec: false };
+  PARTS.length = 0; NQ.length = 0; clearTimeout(narrT);
+  for (const k in SHADE) delete SHADE[k];
+  for (const e of ["fade", "narr", "dusk"]) $(e).classList.remove("on");
+  layoutFoes(); mountRoom(); render();
+  const first = FN === 1 || FN === "dev";
+  openModal(first ? STR.wake : STR.floorN(FN), `<p class="lead">${FS.wakeText}</p><button class="btn" id="getUp">${first ? STR.getUp : STR.go}</button>`, "wake");
   $("getUp").onclick = wake;
 }
 async function wake() {
   closeModal();
   try { if (TG && TG.isVersionAtLeast("6.2")) TG.enableClosingConfirmation(); } catch (e) {}
   S.t0 = Date.now();
-  track("run_start", { floor: FLOOR });
-  track("room_enter", { floor: FLOOR, room: S.room, t_from_run_start: 0 });
-  if (once("dialogue.wake")) { await say(STR.ari[0]); await say(STR.ari[1]); }
+  track("run_start", { floor: FN, lv: S.lv, trial: TRIAL });
+  track("room_enter", { floor: FN, room: S.room, t_from_run_start: 0 });
+  if (FS.ari && FS.ari.length && once(floorKey("dialogue.wake"))) for (const line of FS.ari) await say(line);
+  if (cardsDue()) await showCards();   // a save from before the class cards: a level past 2 and no class yet
   S.busy = false;
   render();
-  narrate("start", STR.narr.start);
+  fnarr("start");
 }
 const runSecs = () => Math.round((Date.now() - S.t0) / 1000);
 const log = text => S.log.push({ turn: S.turn, text });
-const foesHere = () => Object.keys(FOE).filter(k => { const f = S.foes[k]; return !f.dead && f.here && f.at === S.room; });
+const alive = k => { const f = S.foes[k]; return !!f && !f.dead && f.here && !f.hid && f.at === S.room; };
+const foesHere = () => Object.keys(FOE).filter(alive);
+const targets = () => foesHere().filter(k => !FOE[k].immortal);   // the Shadow is never a target
+const lurkers = () => Object.keys(FOE).filter(k => { const f = S.foes[k]; return f.lurk && !f.dead && f.at === S.room; });   // followed Ari here, not in yet
+const beastOf = k => k ? FOE[k].beast : null;
 const fight = () => foesHere().length > 0;
+const shadowHere = () => !!FOE.shadow && alive("shadow");
 const intent = k => FOE[k].moves[S.foes[k].i];
-const intentText = mv => `${STR.intent[mv.k]}${mv.dmg ? " · " + mv.dmg : ""}`;
-// moves come from the weapon in hand: four slots, Pokémon-style
-const movesOf = h => h && DEF[h].weapon ? ["strike", ...(DEF[h].reflex ? ["reflex"] : [])] : [];
+// what a foe's move lands on Ari (doc §1): each hit minus his armour, at least 1; the swarm bites once per 6 HP it has left;
+// the Shadow's grab takes a quarter of his max HP past the armour
+function hitsOf(k) {
+  const F = FOE[k], mv = intent(k);
+  if (mv.grab) return [Math.floor(S.max / 4)];
+  if (!mv.dmg) return [];
+  const one = Math.max(1, mv.dmg - S.arm);
+  return mv.swarm ? Array(Math.ceil(S.foes[k].hp / (F.swarm || 6))).fill(one) : [one];
+}
+const landing = k => hitsOf(k).reduce((a, b) => a + b, 0);
+function intentText(k) {
+  const n = hitsOf(k).length, sum = landing(k);
+  return `${STR.intent[intent(k).k]}${n > 1 ? " ×" + n : ""}${sum ? " · " + sum : ""}`;
+}
+// moves: four slots, Pokémon-style; what they do is for the player to find out (no numbers on the buttons, doc §8)
 const MOVE = {
-  strike: () => ({ name: STR.move.strike, icon: S.hand, sub: STR.dmg(DEF[S.hand].dmg), vita: 0 }),
-  reflex: () => ({ name: STR.move.reflex, icon: "fang", sub: STR.counter, vita: 2 })
+  strike: () => ({ name: DEF[S.hand] && DEF[S.hand].weapon === "dagger" ? STR.move.strike : STR.move.hit, icon: S.hand, vita: 0, dmg: power() }),
+  reflex: () => ({ name: STR.move.reflex, icon: "fang", vita: 2, dmg: power() * 2 }),
+  envenom: () => ({ name: STR.move.envenom, icon: "vial", vita: 2, dmg: 0 })
 };
 function usable(m) {
-  if (!fight() || !movesOf(S.hand).includes(m) || !S.target) return false;
-  return S.vita >= MOVE[m]().vita;
+  if (!fight() || !S.moves.includes(m) || !MOVE[m] || S.vita < MOVE[m]().vita) return false;
+  if (m === "envenom") return S.venom < VENOM_HITS;
+  return !!S.target && alive(S.target) && !FOE[S.target].immortal;
 }
-// the reflex only answers a hit that was announced the turn before (the wolf's lunge); against anything else it's wasted
-const counters = k => !!intent(k).lunge;
+// the reflex only answers a hit that was announced the turn before (a lunge: ⟲); against anything else it's wasted
+const counters = k => !!k && !!intent(k).lunge;
+const strikeOn = (k, dmg) => Math.max(1, dmg - (FOE[k].armor || 0));
 function incoming(pv) {
   let sum = 0;
   for (const k of foesHere()) {
-    const d = intent(k).dmg;
-    if (!d || S.foes[k].dodged || (pv === "reflex" && S.target === k && counters(k))) continue;
-    sum += d;
+    if (S.foes[k].dodged || (pv === "reflex" && S.target === k && counters(k))) continue;
+    sum += landing(k);
   }
   return sum;
 }
-function setHand(h) {
-  const before = movesOf(S.hand);
-  S.hand = h;
-  movesOf(h).forEach(m => { if (!before.includes(m)) S.newMoves.add(m); });
-}
-// loot goes straight to the bag; a weapon goes to the hand if it's empty
+function setHand(h) { S.hand = h; syncMoves(); }
+const ownedNow = k => S.hand === k || Object.values(S.gear).includes(k) || S.belt.includes(k) || S.bag.some(b => b.k === k);
+// loot: a potion to the belt, a ring onto the finger if its slot is empty, a weapon to an empty hand, the rest to the bag.
+// A special that exists once (UNIQUE) drops as scrap iron when Ari has it already (a replay)
 function addItem(k, source, x, y, delay = 0) {
-  if (DEF[k].weapon && !S.hand) setHand(k);
+  if (UNIQUE.includes(k) && ownedNow(k)) k = "scrap";
+  let worn = false;
+  if (k === "potion" && S.belt.includes(null)) S.belt[S.belt.indexOf(null)] = k;
+  else if (AUTO[k] && !S.gear[AUTO[k]]) { S.gear[AUTO[k]] = k; worn = true; calcStats(); }
+  else if (isWeapon(k) && !S.hand) setHand(k);
   else { const it = S.bag.find(b => b.k === k); if (it) it.n++; else S.bag.push({ k, n: 1 }); }
   if (!S.found.includes(k)) S.found.push(k);
   S.fresh = k;
   log("+ " + NAME(k));
   track("item_get", { item: k, source });
   if (x != null) setTimeout(() => { float(x, y, `${itemImg(k)}+ ${NAME(k)}`, "item"); buzz("light"); }, delay);
+  if (worn) setTimeout(() => toast(STR.slotRing), delay + 900);
   if (HINTS[k]) setTimeout(() => toast(STR.newRecipe(NAME(k)), "toast.recipe." + HINTS[k]), delay + 700);
 }
-const itemImg = k => `<img class="px" src="${ICON_URL[k]}" alt="">`;
+const UNKNOWN = (() => { const c = canvas(16, 16); c.getContext("2d").drawImage(SPR.sack, 3, 3); return c.toDataURL(); })();
+const iconOf = k => ICON_URL[k] || UNKNOWN;   // a key the run has no picture for (from the farm, the shop) still shows
+const itemImg = k => `<img class="px" src="${iconOf(k)}" alt="">`;
 
 /* ================= walking between rooms ================= */
 function walk(to, dur) {
@@ -1179,54 +2122,87 @@ function walk(to, dur) {
     setTimeout(() => { [S.hx, S.hf] = to; V.walk = null; res(); }, dur);
   });
 }
+// the torch (doc §1): −1 for each way into a room and each move Ari makes in a fight
+function burn(n) {
+  if (!FL.torch || S.torch <= 0) return;
+  S.torch = Math.max(0, S.torch - n);
+  if (!S.torch) { S.outN = 0; log(STR.torch + " · 0"); buzz("medium"); }
+}
+// with the torch out, the Shadow comes in on the next way into a room, then on every second one; never into the shelter.
+// Getting away from it is no way into a room here: else, with the flee always back, every room ahead would hold it
+function shadowDue() {
+  if (!torchOut()) return false;
+  S.outN++;
+  return S.outN % 2 === 1;
+}
 async function go(dir, fleeing) {
   const next = NODES[S.room].doors[dir];
   if (S.busy || S.over || !next || (fight() && !fleeing)) return;
-  if (S.room === "C" && S.foes.snake.at === "C" && !S.foes.snake.here && !S.foes.snake.dead) return snakeArrives();
+  if (lurkers().length) return lurkersArrive();
   S.busy = true; S.preview = null; render();
-  if (S.room === "G" && dir === "N" && !S.heavyAt) { S.heavyAt = performance.now(); buzz("medium"); await wait(750); }
+  if (NODES[S.room].heavy && dir === "N" && !S.heavy[S.room]) { S.heavy[S.room] = performance.now(); buzz("medium"); await wait(750); }
   await walk(EXITS[dir], fleeing ? 380 : 520);
   $("fade").classList.add("on");
   await wait(260);
-  const from = OPP[dir];
-  S.room = next; S.visited[next] = 1; S.spot = from;
+  const from = OPP[dir], due = fleeing !== "shadow" && shadowDue() && !NODES[next].safe;
+  burn(1);
+  S.prev = S.room; S.room = next; S.visited[next] = 1; S.spot = from;
   [S.hx, S.hf] = EXITS[from];
-  V.hover = null;
-  mountRoom(); render();
+  V.hover = null; V.actor = null; V.ghost = null;
+  layoutFoes(); mountRoom(); render();
   $("fade").classList.remove("on");
-  track("room_enter", { floor: FLOOR, room: next, t_from_run_start: runSecs() });
+  track("room_enter", { floor: FN, room: next, t_from_run_start: runSecs() });
   await walk(SPOTS[from], 480);
+  if (due) shadowIn();
   S.busy = false;
   render();
-  arrive();
+  await arrive();
 }
-// what a room does when Ari steps in
-function arrive() {
-  const id = S.room;
-  if (fight()) startFight();
-  if (id === "B" && fight()) narrate("run", STR.narr.run);
-  if (id === "C" && !S.chest) narrate("chest", STR.narr.chest);
-  if (id === "F") narrate("table", STR.narr.table);
-  if (id === "H" && fight()) { replay(scene, "roar"); buzz("heavy"); }
+function shadowIn() {
+  Object.assign(S.foes.shadow, { at: S.room, here: true, dead: false, hp: 1, i: 1, dodged: false, psn: 0 });   // it reached as it came
+  V.enter.shadow = performance.now();
+  $("dusk").classList.add("on"); buzz("heavy");
+  layoutFoes(); mountRoom();
+  log(STR.foe.shadow);
+}
+// what a room does when Ari steps in: a fight starts, the room's line is said while it has a foe or something to use,
+// the floor's first Shadow is staged, a scene plays
+async function arrive() {
+  const id = S.room, N = NODES[id];
+  if (fight()) { S.fightFrom = S.prev; startFight(); }
+  if (fight() || objsIn(id).some(usableObj)) fnarr(N.narr);
+  if (foesHere().some(k => FOE[k].roar)) { replay(scene, "roar"); buzz("heavy"); }
+  if (!fight() && N.stage === "shadow" && FSPR.shadow && once(floorKey("stage.shadow"))) {
+    V.ghost = { t0: performance.now(), x: 128, y: 30 };
+    $("dusk").classList.add("on"); buzz("medium");
+    setTimeout(() => { if (!shadowHere()) $("dusk").classList.remove("on"); }, 1900);
+    fnarr("stage");
+  }
+  if (!fight()) await maybeScene(id);
 }
 
 /* ================= fights ================= */
 function startFight() {
-  const k = foesHere()[0];
-  S.target = k; S.turn = 1; S.vita = 3;
-  S.met.add(k);
-  S.fight = { foe: k, turns: 0 };
-  toast(STR.newAlmanac(STR.foe[k]), "toast.almanac." + k);
-  track("combat_start", { floor: FLOOR, foe: k });
+  const here = foesHere();
+  if (!here.length) return;
+  if (!S.fight) {
+    S.turn = 1; S.vita = 3;
+    S.fight = { foe: beastOf(here.find(k => !FOE[k].immortal) || here[0]), turns: 0 };
+    track("combat_start", { floor: FN, foe: S.fight.foe, n: here.length });
+  }
+  if (!S.target || !alive(S.target) || FOE[S.target].immortal) S.target = targets()[0] || null;
+  for (const nb of new Set(here.map(beastOf))) { S.met.add(nb); toast(STR.newAlmanac(STR.foe[nb]), "toast.almanac." + nb); }
   render();
 }
 function endFight(result) {
+  S.venom = 0;
   if (!S.fight) return;
-  track("combat_end", { floor: FLOOR, foe: S.fight.foe, result, turns: S.fight.turns, hp_left: Math.max(0, S.hp) });
+  track("combat_end", { floor: FN, foe: S.fight.foe, result, turns: S.fight.turns, hp_left: Math.max(0, S.hp) });
   S.fight = null;
 }
 function pick(k) {
-  if (S.over || S.foes[k].dead) return;
+  if (S.over || !alive(k)) return;
+  if (FOE[k].immortal) { buzz("error"); return; }
   S.target = k; buzz("tick");
   render();
 }
@@ -1234,23 +2210,37 @@ function hitFoe(k, dmg, big) {
   const f = S.foes[k], G = geom(k);
   f.hp = Math.max(0, f.hp - dmg);
   V.hit[k] = performance.now();
-  V.fx.push({ t0: performance.now(), x: G.cx, y: G.mid, big });
+  V.fx.push({ t0: performance.now(), x: G.cx, y: G.mid, big, col: S.venom ? "#c9e8a8" : null });
   float(G.cx, G.top, "−" + dmg, big ? "big" : "");
   buzz(big ? "heavy" : "light");
+  if (S.venom) { f.psn += VENOM_STACKS; S.venom--; }   // the Poisoner's blade: each of the next hits lays poison
+}
+// experience (doc §1): every foe killed but the called ones; a level gives +6 max HP and as much now
+function gainXP(n) {
+  if (!n) return;
+  S.xp += n;
+  let up = false;
+  while (S.xp >= xpNext(S.lv)) { S.xp -= xpNext(S.lv); S.lv++; S.hp += 6; up = true; log(STR.lvlUp(S.lv)); track("level_up", { floor: FN, lv: S.lv }); }
+  if (!up) return;
+  calcStats(); S.hp = Math.min(S.hp, S.max);
+  setTimeout(() => { float(S.hx, S.hf - 70, STR.lvlUp(S.lv), "lvl"); buzz("ok"); burst(S.hx, S.hf - 30, ["#f4d27c", "#e3b55f", "#fff2c0"], 16, .05); }, 450);
 }
 async function settleDeaths() {
   for (const k of foesHere()) {
-    const f = S.foes[k], G = geom(k), F = FOE[k];
-    if (f.hp) continue;
-    f.dead = true; V.die[k] = performance.now();
-    S.wins[k] = (S.wins[k] || 0) + 1;
+    const f = S.foes[k], F = FOE[k];
+    if (f.hp || F.immortal) continue;
+    const G = geom(k);
+    f.dead = true; f.psn = 0; V.die[k] = performance.now();
+    S.wins[F.beast] = (S.wins[F.beast] || 0) + 1;
     burst(G.cx, G.mid, F.bits, 22);
-    S.goals[k === "snake" ? 0 : 1] = 1;
-    log(STR.beaten(STR.foe[k]));
-    addItem(F.loot, "foe", G.cx, G.mid, 250);
-    for (const e of [UI[k].label, UI[k].chip]) e.classList.add("gone");
-    UI[k].hit.disabled = true;
-    S.target = foesHere()[0] || null;
+    if (FL.goals.includes(k)) S.goals[FL.goals.indexOf(k)] = 1;
+    log(STR.beaten(foeName(k)));
+    if (!F.summoned) {
+      gainXP(F.xp || 0);
+      [].concat(F.loot || []).forEach((it, i) => addItem(it, "foe", G.cx, G.mid, 250 + i * 550));
+    }
+    if (UI[k]) { for (const e of [UI[k].label, UI[k].chip]) e.classList.add("gone"); UI[k].hit.disabled = true; }
+    if (S.target === k) S.target = targets()[0] || null;
     render(); await wait(380);
   }
   if (fight()) return false;
@@ -1260,51 +2250,109 @@ async function settleDeaths() {
   render();
   return true;
 }
+// after a won fight: the class cards when a level opens them, then the room's scene
+async function afterWin() {
+  if (cardsDue()) await showCards();
+  await maybeScene(S.room);
+  S.busy = false;
+  if (lurkers().length) await lurkersArrive();
+  render();
+}
 async function act(m) {
   if (S.busy || S.over || !usable(m)) return;
-  const M = MOVE[m](), k = S.target, G = geom(k);
+  const M = MOVE[m](), k = S.target;
   S.busy = true; S.preview = null; S.newMoves.delete(m);
-  S.vita -= M.vita;
+  S.vita -= M.vita; S.acts++; burn(1);
   if (S.fight) S.fight.turns++;
-  if (S.hand === "dagger") narrate("dagger", STR.narr.dagger);
-  track("move_used", { move: m, foe_intent: intent(k).k });
-  V.lunge.hero = { t0: performance.now(), dx: Math.sign(G.cx - S.hx) * 6, dy: -3 };
-  render(); await wait(130);
-  if (m === "reflex" && !counters(k)) {
-    float(S.hx, S.hf - 46, STR.wasted, "miss");
-    log(`${M.name} · ${STR.wasted}`);
+  track("move_used", { move: m, foe_intent: k ? intent(k).k : null });
+  if (m === "envenom") {
+    S.venom = VENOM_HITS;
+    burst(S.hx, S.hf - 34, ["#8fc46f", "#5b8d50", "#c9e8a8"], 10, .03);
+    log(STR.venomOn);
+    render(); await wait(420);
   } else {
-    const dmg = DEF[S.hand].dmg * (m === "reflex" ? 2 : 1);
-    if (m === "reflex") { S.foes[k].dodged = true; replay(scene, "shake"); }
-    hitFoe(k, dmg, m === "reflex");
-    log(`${M.name} → ${STR.foe[k]} · −${dmg}`);
+    const G = geom(k), moment = m === "reflex" && counters(k) && !ONCE.has("narrate.vita");
+    if (moment) { V.rec = true; rewI = 0; }
+    V.lunge.hero = { t0: performance.now(), dx: Math.sign(G.cx - S.hx) * 6, dy: -3 };
+    render(); await wait(130);
+    if (m === "reflex" && !counters(k)) {
+      float(S.hx, S.hf - 46, STR.wasted, "miss");
+      log(`${M.name} · ${STR.wasted}`);
+    } else {
+      if (moment) await vitaMoment();
+      const dmg = strikeOn(k, M.dmg);
+      if (m === "reflex") { S.foes[k].dodged = true; replay(scene, "shake"); }
+      hitFoe(k, dmg, m === "reflex");
+      log(`${M.name} → ${foeName(k)} · −${dmg}`);
+    }
+    if (S.hand === "dagger") narrate("dagger", STR.narr.dagger);
+    render(); await wait(420);
   }
-  render(); await wait(420);
-  if (await settleDeaths()) { S.busy = false; return render(); }
+  if (await settleDeaths()) return afterWin();
   await foesTurn();
+}
+// the vita wakes (brief, floor 1): the first Reflex that lands stops the room, plays its last frames backwards, a flash
+async function vitaMoment() {
+  V.rec = false; paused = true;
+  const n = Math.min(rewI, REW.length);
+  for (let i = 1; i <= n; i++) { g.drawImage(REW[(rewI - i) % REW.length], 0, 0); await wait(120); }
+  const fx = $("vflash");
+  fx.style.setProperty("--fx", S.hx / VW * 100 + "%"); fx.style.setProperty("--fy", (S.hf - 30) / VH * 100 + "%");
+  replay(fx, "on"); buzz("heavy");
+  await wait(280);
+  paused = false;
+  narrate("vita", STR.narr.vita);
+}
+// the belt: a potion heals 30 % of max HP; outside a fight it's free, in one it takes the turn
+async function drink(i) {
+  if (S.busy || S.over || S.belt[i] !== "potion" || S.hp >= S.max) return;
+  const war = fight(), heal = Math.min(S.max - S.hp, Math.ceil(S.max * POTION));
+  S.belt[i] = null; S.hp += heal;
+  float(S.hx, S.hf - 46, "+" + heal, "heal"); buzz("light");
+  log(`${STR.drank} · +${heal}`);
+  track("item_use", { item: "potion", floor: FN, in_fight: war });
+  if (!war) return render();
+  S.busy = true; S.preview = null; S.acts++; burn(1);
+  if (S.fight) S.fight.turns++;
+  render(); await wait(420);
+  await foesTurn();
+}
+// a call (doc §1): the called foe comes in if it isn't here; it gives nothing when it dies
+function summon(id, by) {
+  const f = S.foes[id], F = FOE[id];
+  if (!F || alive(id)) return log(`${foeName(by)}: ${STR.intent.call.toLowerCase()}`);
+  Object.assign(f, { at: S.room, here: true, out: false, dead: false, hp: F.max, i: F.i0 || 0, dodged: false, psn: 0 });
+  V.enter[id] = performance.now(); delete V.die[id];
+  layoutFoes(); mountRoom();
+  S.met.add(F.beast); toast(STR.newAlmanac(STR.foe[F.beast]), "toast.almanac." + F.beast);
+  log(`${foeName(by)}: ${STR.called.toLowerCase()}`);
+  buzz("medium");
 }
 async function foesTurn() {
   render();
   await wait(150);
   for (const k of foesHere()) {
-    const F = FOE[k], f = S.foes[k], mv = intent(k), G = geom(k);
+    if (!alive(k)) continue;
+    const F = FOE[k], f = S.foes[k], mv = intent(k), G = geom(k), hits = hitsOf(k);
     S.acting = k; render();
     await wait(220);
-    if (mv.dmg) {
+    if (mv.summon) summon(mv.summon, k);
+    else if (hits.length) {
       V.lunge[k] = { t0: performance.now(), dx: Math.sign(S.hx - G.cx) * (mv.lunge ? 12 : 5), dy: mv.lunge ? 6 : 3 };
       await wait(140);
       if (f.dodged) {
         float(S.hx, S.hf - 46, STR.dodge, "miss");
-        log(`${STR.foe[k]}: ${STR.intent[mv.k].toLowerCase()} · ${STR.dodge}`);
+        log(`${foeName(k)}: ${STR.intent[mv.k].toLowerCase()} · ${STR.dodge}`);
       } else {
-        S.hp = Math.max(0, S.hp - mv.dmg);
+        const d = hits.reduce((a, b) => a + b, 0);
+        S.hp = Math.max(0, S.hp - d); S.killer = k;
         V.hit.hero = performance.now();
-        float(S.hx, S.hf - 46, "−" + mv.dmg, "hurt");
+        float(S.hx, S.hf - 46, "−" + d, "hurt");
         replay(scene, "shake"); replay($("hurtfx"), "on");
-        buzz(mv.dmg >= 5 ? "heavy" : "medium");
-        log(`${STR.foe[k]}: ${STR.intent[mv.k].toLowerCase()} · −${mv.dmg}`);
+        buzz(d >= 5 ? "heavy" : "medium");
+        log(`${foeName(k)}: ${STR.intent[mv.k].toLowerCase()} · −${d}`);
       }
-    } else log(`${STR.foe[k]}: ${STR.intent[mv.k].toLowerCase()}`);
+    } else log(`${foeName(k)}: ${STR.intent[mv.k].toLowerCase()}`);
     f.i = (f.i + 1) % F.moves.length;
     f.dodged = false;
     if (intent(k).prep) narrate("leap", STR.narr.leap);
@@ -1313,117 +2361,368 @@ async function foesTurn() {
     if (!S.hp) break;
   }
   if (!S.hp) return fall();
+  // poison ticks at the end of the turn and fades by one (doc §1); it doesn't see armour
+  const sick = foesHere().filter(k => S.foes[k].psn && !FOE[k].immortal);
+  for (const k of sick) {
+    const f = S.foes[k], G = geom(k), d = Math.min(f.psn, f.hp);
+    f.hp -= d; f.psn--;
+    V.hit[k] = performance.now();
+    float(G.cx + 8, G.top + 4, "−" + d, "psn");
+    log(`${STR.move.envenom} → ${foeName(k)} · −${d}`);
+  }
+  if (sick.length) { render(); await wait(450); if (await settleDeaths()) return afterWin(); }
   S.turn++;
   S.vita = Math.min(S.vitaMax, S.vita + 1);
   S.busy = false;
   render();
 }
-// on floor 1 a fall costs nothing: Ari gets up, the wolf waits behind its door again (GDE-03 §9)
+
+/* ================= falling and getting up ================= */
+// who meets Ari (doc §1, brief §6): floor 1 the narrator, 2–4 the voice from the pipe, 5+ the helper; each line once, then the pool
+function deathMeet() {
+  const pool = (who, a, id) => { const i = Math.random() * a.length | 0; return { who, id: id + "." + i, lines: [[who, a[i]]] }; };
+  const killer = beastOf(S.killer);
+  if (FN === 1 || FN === "dev") {
+    if (once("death.first")) return { who: "narr", id: "first", lines: [["narr", STR.death.first]] };
+    if (killer === "snake" && once("death.snake")) return { who: "narr", id: "snake", lines: [["narr", STR.death.snake]] };
+    return pool("narr", STR.death.narrPool, "narrPool");
+  }
+  const who = FN <= 4 ? "pipe" : "helper";
+  if (killer === "shadow" && once("death.shadow")) return { who, id: "shadow", lines: [[who, STR.death.shadow]] };
+  if (who === "pipe") return once("death.voice") ? { who, id: "voice", lines: [[who, STR.death.voice]] } : pool(who, STR.death.pool, "pool");
+  if (S.deaths >= 3 && once("death.third")) return { who, id: "third", lines: [[who, STR.death.third]] };
+  if (once("death.helper")) return { who, id: "helper", lines: STR.death.helper };
+  return pool(who, STR.death.pool, "pool");
+}
+function meetHTML(m) {
+  const sp = SPEAKER[m.who];
+  return `<div class="meet ${sp.cls || ""}" style="--spk:${sp.col || "var(--line-hi)"}">${sp.img ? `<span class="face"><img src="${sp.img}" alt=""></span>` : ""}<div class="lines">${
+    m.lines.map(([w, t]) => `<p>${w === "narr" ? `<i>${t}</i>` : `<b>${STR.speaker[w]}</b>${t}`}</p>`).join("")}</div></div>`;
+}
 async function fall() {
-  S.busy = true; S.deaths++;
-  track("death", { floor: FLOOR, room: S.room, foe: foesHere()[0] || null });
+  S.busy = true; S.deaths++; S.died = true;
+  track("death", { floor: FN, room: S.room, foe: beastOf(S.killer) });
   endFight("death");
   buzz("error");
   render();
   await wait(500);
-  const line = once("narrate.fell") ? `<i>${STR.narr.fell}</i>` : "";
-  openModal(STR.fell, `<p class="lead">${line}</p><button class="btn" id="getUp">${STR.getUp}</button>`, "fall");
+  const m = deathMeet();
+  track("death_line_shown", { id: m.id, floor: FN });
+  openModal(STR.fell, `${meetHTML(m)}<button class="btn" id="getUp">${STR.getUp}</button>`, "fall");
   $("getUp").onclick = getUp;
 }
+// floors 2+ (doc §1): Ari gets up in the room he came into the fight from, HP full, vita 3, the torch full again; the foes of
+// that fight are whole again, the dead stay dead, a called one is gone. Floor 1 as before: the lair sends him back behind its door
 function getUp() {
   closeModal();
-  const k = foesHere()[0];
-  S.hp = S.max; S.vita = 3; S.turn = 1;
-  if (k) Object.assign(S.foes[k], { hp: FOE[k].max, i: 0, dodged: false });
-  if (S.room === "H") { S.room = "G"; S.spot = "N"; [S.hx, S.hf] = SPOTS.N; }
+  const room = S.room, N = NODES[room];
+  S.hp = S.max; S.vita = 3; S.turn = 1; S.venom = 0; S.killer = null; S.fight = null; S.newMoves.clear();
+  if (FL.torch) { S.torch = FL.torch; S.outN = 0; }
+  for (const k in FOE) {
+    const f = S.foes[k], F = FOE[k];
+    if (F.immortal) Object.assign(f, { at: null, here: false });
+    else if (F.summoned) Object.assign(f, { at: F.home, here: false, out: true, dead: false, hp: F.max, psn: 0 });
+    else if (f.at === room && !f.dead) Object.assign(f, { hp: F.max, i: F.i0 || 0, dodged: false, psn: 0 });
+  }
+  $("dusk").classList.remove("on");
+  for (const k in SHADE) delete SHADE[k];
+  if (FN === 1) {
+    if (N.wakeOut && N.flee) { S.room = N.doors[N.flee]; S.spot = OPP[N.flee]; [S.hx, S.hf] = SPOTS[S.spot]; }
+  } else if (S.fightFrom && S.fightFrom !== room) {
+    const back = NODES[S.fightFrom].doors, d = Object.keys(back).find(s => back[s] === room);
+    S.prev = null; S.room = S.fightFrom; S.spot = d || "start"; [S.hx, S.hf] = SPOTS[S.spot];
+  }
   S.busy = false;
-  track("room_enter", { floor: FLOOR, room: S.room, t_from_run_start: runSecs() });
-  mountRoom(); render();
+  track("room_enter", { floor: FN, room: S.room, t_from_run_start: runSecs() });
+  layoutFoes(); mountRoom(); render();
   if (fight()) startFight();
 }
-// flee: from the narrow passage into the dead end (the snake follows), from the lair back through the heavy door
-const FLEE = { B: "N", H: "S" };
-async function flee() {
-  const dir = FLEE[S.room];
-  if (S.busy || S.over || !fight() || !dir) return;
-  log(STR.fled);
-  track("flee", { floor: FLOOR, foe: foesHere()[0] });
-  endFight("flee");
-  if (S.room === "B") { S.foes.snake.at = "C"; S.foes.snake.here = false; }
-  await go(dir, true);
+// Flee: by the room's own side (floor 1), else back the way Ari came (a floor with flee "any", or the Shadow here).
+// It always works. Fleeing from the Shadow, or from a foe marked free (the snake), costs no star
+function fleeDir() {
+  const N = NODES[S.room];
+  if (N.flee) return N.flee;
+  if (FL.flee !== "any" && !shadowHere()) return null;
+  return N.doors[S.spot] ? S.spot : Object.keys(N.doors)[0] || null;
 }
-// the snake catches up one turn later: right after the chest, or at the door back out
-async function snakeArrives() {
-  const f = S.foes.snake;
-  if (f.dead || f.at !== "C" || f.here) return;
+const fleeFree = () => shadowHere() || foesHere().every(k => FOE[k].free);
+async function flee() {
+  const dir = fleeDir();
+  if (S.busy || S.over || !fight() || !dir) return;
+  const free = fleeFree(), shade = shadowHere();
+  log(STR.fled); if (!free) S.fled = true;
+  track("flee", { floor: FN, foe: beastOf(targets()[0] || foesHere()[0]), free });
+  endFight("flee");
+  // a foe that follows (floor 1) waits in the next room and comes in one turn later
+  for (const k of foesHere()) {
+    S.foes[k].dodged = false;
+    if (FOE[k].follows) Object.assign(S.foes[k], { at: NODES[S.room].doors[dir], here: false, lurk: true });
+    if (FOE[k].immortal) Object.assign(S.foes[k], { at: null, here: false });
+  }
+  $("dusk").classList.remove("on");
+  await go(dir, shade ? "shadow" : true);
+  fnarr("fled");
+}
+// whoever followed Ari catches up one turn later: right after the chest, or at the door back out
+async function lurkersArrive() {
+  const ks = lurkers();
+  if (!ks.length) return;
   S.busy = true;
-  f.here = true; f.i = 0;
-  V.enter.snake = performance.now();
+  for (const k of ks) { Object.assign(S.foes[k], { here: true, lurk: false, i: 0 }); V.enter[k] = performance.now(); }
   buzz("medium");
-  mountRoom(); render();
+  layoutFoes(); mountRoom(); render();
   await wait(550);
   S.busy = false;
+  S.fightFrom = S.room;
   startFight();
 }
 
+/* ================= class cards (doc §1) ================= */
+// Lv 2 with a dagger in hand: Rogue, and Warrior and Mage shut (the thing that opens them, as a silhouette);
+// Lv 5 as a Rogue: the Poisoner (Яд) and the Archer ★, paid, shut (doc §9: not decided)
+function cardsDue() {
+  if (!S.cls.length) return S.lv >= 2 && DEF[S.hand] && DEF[S.hand].weapon === "dagger" ? "cls" : null;
+  return S.cls[0][0] === "rogue" && !S.sub && S.lv >= 5 ? "sub" : null;
+}
+const SIL = k => tint(ITEM[k], "#2a2e34").toDataURL();
+const LOCK = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+function showCards() {
+  const kind = cardsDue();
+  if (!kind) return Promise.resolve();
+  return new Promise(res => {
+    const open = (key, name, img) => `<button class="ccard" data-c="${key}"><img class="px" src="${img}" alt=""><b>${name}</b></button>`;
+    const shut = (name, img, star) => `<div class="ccard off" data-no="1">${star ? '<span class="star">★</span>' : ""}<img class="px" src="${img}" alt=""><b>${name}</b><small>${LOCK}${STR.locked}</small></div>`;
+    const html = kind === "cls"
+      ? open("rogue", STR.cls.rogue, iconOf(S.hand)) + shut(STR.cls.warrior, SIL("lid")) + shut(STR.cls.mage, SIL("staff"))
+      : open("poisoner", STR.sub.poisoner, ICON_URL.vial) + shut(STR.sub.archer, SIL("sling"), true);
+    openModal(kind === "cls" ? STR.pickCls : STR.pickSub, `<p class="lead">${STR.lvlUp(S.lv)}</p><div class="cards">${html}</div>`, "cards");
+    $("mBody").onclick = e => {
+      const no = e.target.closest("[data-no]");
+      if (no) { replay(no, "no"); buzz("error"); return; }
+      const c = e.target.closest("[data-c]");
+      if (!c) return;
+      $("mBody").onclick = null;
+      const key = c.dataset.c;
+      if (kind === "cls") { S.cls = [[key, S.lv]]; if (!S.open.includes(key)) S.open.push(key); }
+      else { S.sub = key; syncMoves(); }
+      track("class_pick", { floor: FN, lv: S.lv, [kind === "cls" ? "cls" : "sub"]: key });
+      log(kind === "cls" ? STR.cls[key] : STR.sub[key]);
+      buzz("ok"); closeModal(); render(); res();
+    };
+  });
+}
+
+/* ================= dialogue and scenes (GDE-00) ================= */
+// who talks: a portrait and the plate's colour. The voice from the pipe has a grate for a face and shaking type; the
+// narrator has no face (italic); placeholders for the helper and the student until PixelLab draws them (queue)
+const SPEAKER = {
+  ari:     { img: HID === "heir" ? "img/heir-head.png" : "img/ari-head.png", col: "var(--gold)" },   // the lobby's head, not the older painted one
+  pipe:    { img: ICON_URL.grate, col: "#9aa3ad", side: "right", cls: "pipe" },
+  helper:  { img: ICON_URL.helper, col: "#86d0b0", side: "right" },
+  student: { img: ICON_URL.cat, col: "#d98a3d", side: "right" },
+  narr:    { cls: "tell" }   // not "narr": that is the line under the room
+};
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const DLG = { open: false, lines: [], i: 0, n: 0, timer: 0, t0: 0, id: "", skip: false, hold: false, done: null, on: null };
+// lines = [[who, text, pause before it in ms?]]; the line types out, a tap finishes it, the next goes on; ▼ = more to come
+function talk(id, lines, onLine) {
+  return new Promise(res => {
+    Object.assign(DLG, { open: true, lines, i: 0, id, done: res, on: onLine || null });
+    $("dlg").hidden = false; $("dlg").focus({ preventScroll: true });
+    dlgLine();
+  });
+}
+async function dlgLine() {
+  const [who, text, pause] = DLG.lines[DLG.i], sp = SPEAKER[who] || SPEAKER.narr, box = $("dlgbox");
+  clearInterval(DLG.timer); DLG.timer = 0;
+  if (DLG.on) DLG.on(DLG.i, who);
+  if (pause) { box.style.visibility = "hidden"; DLG.hold = true; await wait(pause); DLG.hold = false; box.style.visibility = ""; }
+  box.className = `dlgbox ${sp.side || ""} ${sp.cls || ""}`; box.style.setProperty("--spk", sp.col || "var(--line-hi)");
+  $("dlgname").textContent = STR.speaker[who] || "";
+  if (sp.img) $("dlgface").src = sp.img;
+  $("dlg").setAttribute("aria-label", `${STR.speaker[who] || ""}: ${text}`);
+  DLG.t0 = performance.now(); DLG.skip = false;
+  DLG.n = REDUCED ? text.length : 0; dlgPaint();
+  if (DLG.n < text.length) DLG.timer = setInterval(() => {
+    DLG.n++;
+    if (DLG.n >= text.length) { clearInterval(DLG.timer); DLG.timer = 0; }
+    dlgPaint();
+  }, 30);
+}
+function dlgPaint() {
+  const t = DLG.lines[DLG.i][1], p = $("dlgtext"), rest = document.createElement("span");
+  p.textContent = t.slice(0, DLG.n);
+  rest.className = "rest"; rest.textContent = t.slice(DLG.n); p.appendChild(rest);
+  $("dlgmore").hidden = DLG.n < t.length || DLG.i >= DLG.lines.length - 1;
+}
+function dlgNext() {
+  if (!DLG.open || DLG.hold) return;
+  const t = DLG.lines[DLG.i][1];
+  if (DLG.n < t.length) { clearInterval(DLG.timer); DLG.timer = 0; DLG.n = t.length; DLG.skip = true; dlgPaint(); return; }
+  track(DLG.skip ? "dialog_skipped" : "dialog_shown", { id: `${floorKey(DLG.id)}.${DLG.i}`, floor: FN, t_read_ms: Math.round(performance.now() - DLG.t0) });
+  if (DLG.i < DLG.lines.length - 1) { DLG.i++; buzz("tick"); dlgLine(); return; }
+  DLG.open = false; $("dlg").hidden = true;
+  const done = DLG.done; DLG.done = null; DLG.on = null;
+  if (done) done();
+}
+$("dlg").addEventListener("click", dlgNext);
+// an item that waits for a scene (the potion the student drops) shows once that scene has played, here or in an earlier run
+const sceneKey = sc => floorKey("scene." + sc);
+function itemShown(k) {
+  const a = OBJ[k].after;
+  return !a || !!S.scenes[a] || (ONCE.has(sceneKey(a)) && S.playing !== a);
+}
+async function maybeScene(id) {
+  const sc = NODES[id].scene;
+  if (sc && !fight() && !S.scenes[sc]) await playScene(sc);
+}
+// a scene plays once per player; someone in it (FL.actors) stands in the room and leaves by a side when the narrator speaks
+// or when it ends
+async function playScene(sc) {
+  if (!FS.scene || !FS.scene[sc]) return;
+  if (!once(sceneKey(sc))) { S.scenes[sc] = 1; return; }
+  const was = S.busy, A = FL.actors && FL.actors[sc];
+  S.busy = true; S.preview = null; S.playing = sc; render();
+  const leave = () => {
+    if (V.actor && !V.actor.run) V.actor.run = { t0: performance.now(), dur: 650, x: A.off === "W" ? -40 : VW + 8 };
+    if (!S.scenes[sc]) { S.scenes[sc] = 1; for (const k of objsIn(S.room, "item")) if (OBJ[k].after === sc) { const [x0, y0] = OBJ[k].box; burst(x0 + 8, y0 + 8, ["#f4d27c", "#cf4656", "#fff2c0"], 10, .04); } }
+  };
+  if (A && !V.gone) { V.actor = { img: ITEM[A.img], x: A.at[0], y: A.at[1], sc: 2 }; await wait(450); }
+  await talk(sc, FS.scene[sc], (i, who) => { if (who === "narr" && A) leave(); });
+  if (A) leave();
+  S.scenes[sc] = 1; S.playing = null;
+  S.busy = was; render();
+}
+
 /* ================= things in the rooms ================= */
+// a chest, an item or a wall torch is used once; the stairs open when no foe is left in their room (the Shadow doesn't count);
+// the table, notes and props work outside a fight
 function usableObj(k) {
-  if (k === "chest") return !S.chest;
-  if (k === "box") return !S.boxTaken;
-  if (k === "climb") return S.foes.wolf.dead;
+  const O = OBJ[k];
+  if (O.type === "chest" || O.type === "torch") return !S.used[k];
+  if (O.type === "item") return !S.used[k] && itemShown(k);
+  if (O.type === "stairs") return !Object.keys(FOE).some(f => { const s = S.foes[f]; return s.at === O.room && !s.dead && !s.out && !FOE[f].immortal; });
   return !fight();
 }
 function useObj(k) {
   if (S.busy || S.over || !usableObj(k)) return;
-  ({ chest: openChest, box: takeBox, table: openTable, climb })[k]();
+  ({ chest: openChest, item: takeItem, table: openTable, stairs: climb, note: openNote, prop: useProp, torch: takeTorch })[OBJ[k].type](k);
 }
-async function openChest() {
-  S.chest = true; S.busy = true;
-  burst(38, 46, ["#f4d27c", "#dcaa48", "#fff2c0"], 14, .05);
+async function openChest(k) {
+  const O = OBJ[k], [x0, y0] = O.box;
+  S.used[k] = true; S.busy = true;
+  if (O.mimic) return mimicBites(k);
+  burst(x0 + 14, y0 + 6, ["#f4d27c", "#dcaa48", "#fff2c0"], 14, .05);
   log(STR.chestOpen);
-  track("chest_open", { item: ["dagger", "stone"], source: S.room });
-  addItem("dagger", S.room, 38, 32, 150);
-  addItem("stone", S.room, 38, 32, 700);
+  track("chest_open", { item: O.loot, source: S.room });
+  O.loot.forEach((it, i) => addItem(it, S.room, x0 + 14, y0 - 8, 150 + i * 550));
   render();
   await wait(1100);
   S.busy = false;
-  if (S.foes.snake.at === "C" && !S.foes.snake.here) await snakeArrives();
+  if (lurkers().length) await lurkersArrive();
   render();
 }
-function takeBox() {
-  S.boxTaken = true;
-  addItem("lockbox", S.room, 120, 92);
-  narrate(null, STR.boxLocked);
+// the chest was the mimic: it comes out and bites first (its ambush, minus armour)
+async function mimicBites(k) {
+  const O = OBJ[k], m = O.mimic, F = FOE[m];
+  track("chest_open", { item: "mimic", source: S.room });
+  Object.assign(S.foes[m], { at: S.room, here: true, hid: false });
+  layoutFoes(); mountRoom();
+  const G = geom(m);
+  burst(G.cx, G.mid, F.bits, 20, .06); replay(scene, "roar"); buzz("heavy");
+  S.fightFrom = S.prev;
+  startFight();
+  await wait(380);
+  if (F.ambush) {
+    const d = Math.max(1, F.ambush - S.arm);
+    V.lunge[m] = { t0: performance.now(), dx: Math.sign(S.hx - G.cx) * 12, dy: 6 };
+    await wait(140);
+    S.hp = Math.max(0, S.hp - d); S.killer = m;
+    V.hit.hero = performance.now();
+    float(S.hx, S.hf - 46, "−" + d, "hurt"); replay($("hurtfx"), "on");
+    log(`${foeName(m)}: ${STR.intent.bite.toLowerCase()} · −${d}`);
+    render(); await wait(420);
+  }
+  if (!S.hp) return fall();
+  S.busy = false;
   render();
+}
+function takeItem(k) {
+  const O = OBJ[k], [x0, y0] = O.box;
+  S.used[k] = true;
+  addItem(O.item, S.room, x0 + 8, y0 - 4);
+  if (O.line) narrate(null, FS.narr[O.line]);
+  render();
+}
+function useProp(k) { narrate(null, FS.narr[OBJ[k].line]); buzz("tick"); }
+// a wall torch: its fire goes into Ari's torch, once; the wall goes dark there
+function takeTorch(k) {
+  const O = OBJ[k], wasOut = torchOut();
+  S.used[k] = true;
+  S.torch += O.n;
+  if (wasOut) S.outN = 0;
+  for (const key in SHADE) if (key.startsWith(S.room)) delete SHADE[key];
+  float(O.x + 3, 24, "+" + O.n, "torch"); burst(O.x + 3, 27, ["#f7c35c", "#e57c32", "#fff2c0"], 10, .03); buzz("light");
+  log(`${STR.torch} +${O.n}`);
+  track("item_use", { item: "torch", floor: FN, n: O.n });
+  render();
+}
+// a note: a card in someone's hand; ~~crossed out~~, [[another hand]]. Its scene (after) plays the first time it's put down
+let noteAfter = null;
+function openNote(k) {
+  const O = OBJ[k], N = FS.note[O.note];
+  const fmt = l => l.replace(/~~(.+?)~~/g, "<s>$1</s>").replace(/\[\[(.+?)\]\]/g, '<span class="alt">$1</span>');
+  S.read[k] = 1;
+  track("note_open", { id: O.note, floor: FN });
+  openModal(N.title, `<div class="note${O.wall ? " wall" : ""}">${N.lines.map(l => `<p>${fmt(l)}</p>`).join("")}</div>`, "note");
+  noteAfter = O.after || null;
+  render();
+}
+function closeNote() {
+  closeModal();
+  const a = noteAfter; noteAfter = null;
+  render();
+  if (a && !S.scenes[a]) playScene(a);
 }
 
-/* the stairs are the save point: gamey.save v1, exactly as in docs/GDE/CONTRACT.md */
-function loadSave() { const s = load("gamey.save", null); return s && s.v === 1 ? s : null; }
+/* the stairs are the save point: gamey.save v1, exactly as in docs/GDE/CONTRACT.md. A trial floor and the test floor write nothing */
+function savedMoves() {   // the saved order; a move the run doesn't know (another hero's) stays; new ones after
+  const out = BUILD.moves.filter(m => !MOVE[m] || S.moves.includes(m));
+  for (const m of S.moves) if (!out.includes(m)) out.push(m);
+  return out.slice(0, 4);
+}
+const starsNow = was => [!S.died, S.acts <= FL.par, !S.fled].map((won, i) => won || (was && was[i]) ? 1 : 0);
 function writeSave(secs, prev) {
   const old = prev || {}, bag = [];
   const add = (key, n) => { const b = bag.find(x => x.key === key); if (b) b.n += n; else bag.push({ key, n }); };
-  // nothing saved earlier is lost (GDE-00): the saved bag, camp crafts included, plus this run's bag and hand on top
-  (Array.isArray(old.bag) ? old.bag : []).forEach(x => { if (x && typeof x.key === "string" && x.n > 0) add(x.key, x.n); });
+  // the run's bag is the saved one plus finds; what is in hand or worn lies in the bag too (CONTRACT), the belt doesn't
   S.bag.forEach(b => add(b.k, b.n));
   if (S.hand) add(S.hand, 1);
+  for (const v of Object.values(S.gear)) if (v) add(v, 1);
   bag.forEach(x => { if (UNIQUE.includes(x.key)) x.n = 1; });
   const have = k => (bag.find(x => x.key === k) || { n: 0 }).n;
   const creatures = { ...(old.creatures || {}) };
   S.met.forEach(k => { const c = creatures[k] || { seen: 0, wins: 0 }; creatures[k] = { seen: c.seen + 1, wins: c.wins + (S.wins[k] || 0) }; });
+  const stars = starsNow(old.stars && Array.isArray(old.stars[FN]) ? old.stars[FN] : null);   // a star once won stays
+  const moves = savedMoves(), heroes = { ...(old.heroes || {}) };
+  heroes[HID] = { ...(heroes[HID] || {}), cls: S.cls.map((c, i) => i ? c : [c[0], S.lv]), sub: S.sub, xp: S.xp, lv: S.lv, open: S.open.slice(),
+                  hand: S.hand, moves, gear: { ...S.gear }, belt: S.belt.slice() };
   const save = {
     ...old,   // fields this file doesn't know stay as the camp wrote them
     v: 1,
-    floor: Math.max(FLOOR, old.floor || 0),
+    floor: Math.max(FN, old.floor || 0),
     bag,
-    hand: S.hand || old.hand || null,   // an empty hand at the stairs keeps the saved weapon and its moves
-    moves: S.hand ? movesOf(S.hand) : (Array.isArray(old.moves) ? old.moves : []),
+    hand: S.hand || null, moves, gear: { ...S.gear }, belt: S.belt.slice(),   // the leader's build, copied on top (CONTRACT)
+    heroes,
     creatures,
     recipes: [...new Set([...(old.recipes || []), ...S.recipes])],
-    camp: [...new Set([...(old.camp || []), ...(CAMP_UNLOCK[FLOOR] || [])])],
+    camp: [...new Set([...(old.camp || []), ...(FL.camp || [])])],
     makeable: CAMP_RECIPES.filter(r => r.in.every(([k, n]) => have(k) >= n)).length,   // the Camp badge in 01
-    time: { ...(old.time || {}), [FLOOR]: secs }
+    time: { ...(old.time || {}), [FN]: secs },
+    stars: { ...(old.stars || {}), [FN]: stars }
   };
   store("gamey.save", save);
+  return stars;
 }
 async function climb() {
   S.busy = true; render();
@@ -1431,15 +2730,23 @@ async function climb() {
   V.gone = true;
   $("fade").classList.add("on");
   await wait(300);
-  S.goals[2] = 1; S.over = true; S.busy = false;
+  if (FL.goals.includes("climb")) S.goals[FL.goals.indexOf("climb")] = 1;
+  if (FOE.shadow) Object.assign(S.foes.shadow, { at: null, here: false });   // the stairs end the Shadow
+  $("dusk").classList.remove("on");
+  S.over = true;
   try { if (TG && TG.isVersionAtLeast("6.2")) TG.disableClosingConfirmation(); } catch (e) {}
+  if (FL.after) await playScene(FL.after);   // past the stairs: the voice's last word, the shelter
+  // the shelter opens the companion's slot (doc §1): the basement rat goes on there by itself
+  if ((FL.camp || []).includes("shelter") && !S.gear.pet) { const p = S.bag.find(b => b.k === "pet"); if (p) { S.gear.pet = "pet"; if (--p.n <= 0) S.bag.splice(S.bag.indexOf(p), 1); } }
+  S.busy = false;
   const secs = runSecs(), prev = loadSave(), fresh = [...S.met].filter(k => !(prev && prev.creatures && prev.creatures[k]));
-  writeSave(secs, prev);
-  track("floor_clear", { floor: FLOOR, duration_s: secs, deaths: S.deaths });
+  const stars = WRITES ? writeSave(secs, prev) : starsNow(null);
+  track("floor_clear", { floor: FN, duration_s: secs, deaths: S.deaths, acts: S.acts, lv: S.lv, stars: stars.join("") });
   buzz("ok");
   render();
-  openModal(STR.cleared, `<dl class="sum"><dt>${STR.time}</dt><dd>${pad2(secs / 60 | 0)}:${pad2(secs % 60)}</dd><dt>${STR.found}</dt><dd>${S.found.length}</dd>${
-    fresh.length ? `<dt>${STR.almanac}</dt><dd>${fresh.map(k => STR.foe[k]).join(", ")}</dd>` : ""}</dl>
+  openModal(FS.cleared || STR.cleared(FN), `${FS.hook ? `<p class="lead hook">${FS.hook}</p>` : ""}<dl class="sum"><dt>${STR.time}</dt><dd>${pad2(secs / 60 | 0)}:${pad2(secs % 60)}</dd>
+    <dt>${STR.level}</dt><dd>${S.lv}</dd><dt>${STR.stars}</dt><dd>${stars.map(s => s ? "★" : "☆").join("")}${TRIAL ? ` · ${STR.trial}` : ""}</dd>
+    <dt>${STR.found}</dt><dd>${S.found.length}</dd>${fresh.length ? `<dt>${STR.almanac}</dt><dd>${fresh.map(k => STR.foe[k]).join(", ")}</dd>` : ""}</dl>
     <div class="loot">${S.found.map(k => `<span class="cell" title="${NAME(k)}">${itemImg(k)}</span>`).join("")}</div>
     <a class="btn" href="index.html">${STR.cont}</a>`, "end");
 }
@@ -1507,22 +2814,24 @@ function renderMap() {
     if (!known(id)) continue;
     const cur = id === S.room, seen = S.visited[id];
     svg += `<rect x="${cx(id) - 5}" y="${cy(id) - 3.5}" width="10" height="7" rx="1" fill="${cur ? "#4a3d22" : seen ? "#353a42" : "#111316"}" stroke="${cur ? "#e3b55f" : seen ? "#8a9098" : "#5a6068"}"${seen ? "" : ` stroke-dasharray="1.5 1.2"`} stroke-width="1"/>`;
-    const foe = Object.keys(FOE).some(k => S.foes[k].at === id && !S.foes[k].dead);
-    const dot = seen && (foe ? "#cf4656" : id === "C" && !S.chest ? "#e3b55f" : id === "I" && !S.boxTaken ? "#e3b55f" : id === "F" ? "#a08ce0" : id === "H" ? "#efe9de" : null);
+    // a dot: red for a foe, gold for something still to take or read, violet for the table, white for the way up
+    const foe = Object.keys(FOE).some(k => { const f = S.foes[k]; return f.at === id && !f.dead && !f.hid && !f.out && !FOE[k].immortal; });
+    const left = objsIn(id, "chest", "item", "torch").some(k => !S.used[k] && (OBJ[k].type !== "item" || itemShown(k))) || objsIn(id, "note").some(k => !S.read[k]);
+    const dot = seen && (foe ? "#cf4656" : left ? "#e3b55f" : objsIn(id, "table").length ? "#a08ce0" : NODES[id].exit ? "#efe9de" : null);
     if (dot) svg += `<circle cx="${cx(id)}" cy="${cy(id)}" r="1.6" fill="${dot}"/>`;
   }
   $("mmap").innerHTML = `<svg viewBox="0 0 72 46">${svg}</svg>`;
 }
-// the move buttons are rebuilt only when they change, so a finger held on one (the preview) doesn't lose its click
-let movesHTML = "";
+// the move buttons and the belt are rebuilt only when they change, so a finger held on one (the preview) doesn't lose its click
+let movesHTML = "", beltHTML = "";
 function render() {
-  const N = NODES[S.room], war = fight(), here = foesHere();
+  const war = fight(), here = foesHere();
   const idle = !S.busy && !S.over;
   const pv = idle && S.preview && usable(S.preview) ? S.preview : null;
   const M = pv && MOVE[pv]();
 
-  scene.setAttribute("aria-label", STR.room[S.room]);
-  $("goalN").textContent = `${S.goals.reduce((a, b) => a + b, 0)}/3`;
+  scene.setAttribute("aria-label", FS.room[S.room]);
+  $("goalN").textContent = `${S.goals.reduce((a, b) => a + b, 0)}/${S.goals.length}`;
   $("mmap").classList.toggle("off", war);
   [...$("goals").children].forEach((li, i) => li.classList.toggle("done", !!S.goals[i]));
 
@@ -1530,25 +2839,33 @@ function render() {
   $("hp").textContent = S.hp; $("hpMax").textContent = S.max;
   bar($("hpTrail"), $("hpBar"), $("hpGhost"), S.hp, S.max, lose);
   $("inc").hidden = !lose; $("inc").innerHTML = ICON.bite + lose;   // what lands at the end of the turn, not what was taken
+  $("arm").hidden = !S.arm; $("arm").innerHTML = ICON.shield + S.arm;
+  // the torch: a flame and what is left, from floor 4
+  $("tcw").hidden = !FL.torch; $("stats").classList.toggle("lit", !!FL.torch);
+  if (FL.torch) { $("torch").textContent = S.torch; $("tcw").classList.toggle("low", S.torch > 0 && S.torch <= 5); $("tcw").classList.toggle("out", S.torch <= 0); }
   const spend = M ? M.vita : 0;
   $("vita").textContent = S.vita; $("vitaMax").textContent = S.vitaMax;
   $("pips").innerHTML = Array.from({ length: S.vitaMax }, (_, i) => `<i class="${i < S.vita - spend ? "on" : i < S.vita ? "on spend" : ""}"></i>`).join("");
 
   for (const k of here) {
-    const F = FOE[k], f = S.foes[k], u = UI[k], mv = intent(k);
+    const F = FOE[k], f = S.foes[k], u = UI[k], mv = intent(k), n = landing(k);
     if (!u) continue;
-    const hitFor = pv === "strike" && S.target === k ? Math.min(DEF[S.hand].dmg, f.hp)
-      : pv === "reflex" && S.target === k && counters(k) ? Math.min(DEF[S.hand].dmg * 2, f.hp) : 0;
-    u.hp.textContent = f.hp;
-    bar(u.trail, u.bar, u.ghost, f.hp, F.max, hitFor);
-    u.chip.innerHTML = (mv.dmg ? ICON.bite : ICON.wait) + `<span>${intentText(mv)}</span>`;
-    u.chip.classList.toggle("warn", mv.dmg >= 5 && !f.dodged);
+    if (!F.immortal) {
+      const hitFor = M && M.dmg && S.target === k && (pv !== "reflex" || counters(k)) ? Math.min(strikeOn(k, M.dmg), f.hp) : 0;
+      u.hp.textContent = f.hp;
+      bar(u.trail, u.bar, u.ghost, f.hp, F.max, hitFor);
+      u.fbar.classList.toggle("psn", f.psn > 0);
+      u.psn.hidden = !f.psn; u.psnN.textContent = f.psn;
+    }
+    u.chip.innerHTML = (n ? ICON.bite : ICON.wait) + `<span>${intentText(k)}</span>`;
+    u.chip.classList.toggle("warn", n >= 5 && !f.dodged);
     u.chip.classList.toggle("prep", !!mv.prep);
-    u.chip.classList.toggle("miss", !!mv.dmg && (f.dodged || (pv === "reflex" && S.target === k && counters(k))));
+    u.chip.classList.toggle("miss", n > 0 && (f.dodged || (pv === "reflex" && S.target === k && counters(k))));
     u.chip.classList.toggle("act", S.acting === k);
     u.label.classList.toggle("sel", S.target === k && !S.over);
     u.hit.disabled = S.over;
   }
+  if (UI.hstat) { place(UI.hstat, ...hstatAt()); UI.hstat.innerHTML = S.venom ? `<span title="${STR.venomOn}"><i class="drop"></i>${S.venom}</span>` : ""; }
   for (const k in OBJ) if (OUI[k]) {
     const on = usableObj(k);
     OUI[k].hit.disabled = !on || S.over;
@@ -1556,21 +2873,34 @@ function render() {
   }
   for (const d in OUI.doors || {}) OUI.doors[d].disabled = S.over || war;
 
-  // in a fight the moves the weapon gives (and Flee alone when it gives none); outside one the bag, the weapon in hand first
-  const list = movesOf(S.hand);
-  $("moves").hidden = !war || !list.length; $("bagp").hidden = war; $("fleeRow").hidden = !war || !FLEE[S.room];
+  // in a fight the moves (four slots once there are three), outside one the bag: the weapon in hand first, then what is worn
+  const list = S.moves, slots = list.length >= 3 ? 4 : list.length;
+  $("moves").hidden = !war || !list.length; $("bagp").hidden = war;
   $("moves").style.gridTemplateColumns = list.length === 1 ? "1fr" : "";
-  const html = list.map((m, i) => {
+  let html = list.map((m, i) => {
     const D = MOVE[m](), hot = m === "reflex" && idle && usable(m) && counters(S.target);   // the leap is coming: the counter lights up
     const cls = !idle ? (m === "strike" ? "primary wait" : "wait") : !usable(m) ? "off" : m === "strike" ? "primary" : hot ? "hot" : "";
-    return `<button class="mv ${cls}" data-m="${m}"${/off|wait/.test(cls) ? ' aria-disabled="true"' : ""}><img class="px" src="${ICON_URL[D.icon]}" alt=""><span class="mt"><b>${D.name}</b><small>${D.sub}</small></span>${
+    return `<button class="mv ${cls}" data-m="${m}"${/off|wait/.test(cls) ? ' aria-disabled="true"' : ""}><img class="px" src="${iconOf(D.icon)}" alt=""><span class="mt"><b>${D.name}</b></span>${
       D.vita ? `<span class="cost"><i class="drop"></i>${D.vita}</span>` : ""}${S.newMoves.has(m) ? `<span class="newb">${STR.isNew}</span>` : ""}<kbd>${i + 1}</kbd></button>`;
   }).join("");
-  if (html !== movesHTML) { $("moves").innerHTML = movesHTML = html; }
-  $("flee").disabled = S.busy || S.over || !FLEE[S.room];
-  $("flee").classList.toggle("hot", war && !list.length && idle);
-  $("flee").classList.toggle("solo", war && !list.length);
+  for (let i = list.length; i < slots; i++) html += `<div class="mv empty" aria-hidden="true"></div>`;
+  if (html !== movesHTML) $("moves").innerHTML = movesHTML = html;
+  // Flee and the belt: Flee in a fight that has a way out, the belt from floor 3 (or once it holds a potion)
+  const dir = war ? fleeDir() : null, beltOn = S.belt.some(Boolean) || (typeof FN === "number" && FN >= 3);
+  const solo = war && (!list.length || !targets().length);   // nothing to strike (no weapon, or only the Shadow): Flee is the move
+  $("fleeRow").hidden = !dir && !beltOn;
+  $("flee").hidden = !dir;
+  $("flee").disabled = S.busy || S.over;
+  $("flee").classList.toggle("hot", solo && idle);
+  $("flee").classList.toggle("solo", solo && !beltOn);
+  $("belt").hidden = !beltOn;
+  const canDrink = !S.busy && !S.over && S.hp < S.max;
+  const bh = S.belt.map((b, i) => b ? `<button class="cell" data-b="${i}" title="${NAME(b)}" aria-label="${NAME(b)}"${canDrink ? "" : " disabled"}>${itemImg(b)}</button>`
+    : `<span class="cell empty"></span>`).join("");
+  if (bh !== beltHTML) $("belt").innerHTML = beltHTML = bh;
+  const worn = [...new Set(Object.values(S.gear).filter(Boolean))];
   const cells = [...(S.hand ? [`<span class="cell${S.hand === S.fresh ? " new" : ""}" title="${NAME(S.hand)}">${itemImg(S.hand)}<u>${STR.inHand}</u></span>`] : []),
+    ...worn.map(k => `<span class="cell worn${k === S.fresh ? " new" : ""}" title="${NAME(k)}">${itemImg(k)}<u>${STR.worn}</u></span>`),
     ...S.bag.map(b => `<span class="cell${b.k === S.fresh ? " new" : ""}" title="${NAME(b.k)}">${itemImg(b.k)}${b.n > 1 ? `<b>${b.n}</b>` : ""}</span>`)];
   $("bagN").textContent = "";
   $("bag").innerHTML = cells.length ? cells.join("") : `<span class="none">${STR.empty}</span>`;
@@ -1579,16 +2909,21 @@ function render() {
 }
 const ICON = {
   bite: '<svg viewBox="0 0 24 24"><polyline points="9.5 17.5 21 6 21 3 18 3 6.5 14.5"/><line x1="11" x2="5" y1="19" y2="13"/><line x1="8" x2="4" y1="16" y2="20"/></svg>',
-  wait: '<svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>'
+  wait: '<svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>',
+  shield: '<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>'
 };
 
+// sheets: the chronicle, the table and notes close freely; waking, falling and the cards need their button
 let modalKind = null;
+const LOOSE = [null, "table", "note"];
 function openModal(title, html, kind) {
   modalKind = kind || null;
   $("mTitle").textContent = title; $("mBody").innerHTML = html; $("modal").hidden = false;
-  ($("getUp") || $("mClose")).focus();
+  $("mClose").hidden = kind === "cards";
+  ($("getUp") || ($("mClose").hidden ? $("mBody").querySelector("button") : $("mClose"))).focus();
 }
 function closeModal() { $("modal").hidden = true; modalKind = null; }
+const closeSheet = () => ({ wake, fall: getUp, end: () => {}, cards: () => {}, note: closeNote }[modalKind] || closeModal)();
 function showChronicle() {
   const rows = S.log.length
     ? S.log.slice().reverse().map(l => `<div class="logl"><em>${pad2(l.turn)}</em><span>${l.text}</span></div>`).join("")
@@ -1607,25 +2942,27 @@ $("moves").addEventListener("pointerover", e => { const b = e.target.closest("[d
 $("moves").addEventListener("pointerdown", e => { const b = e.target.closest("[data-m]"); if (b && S.preview !== b.dataset.m) { S.preview = b.dataset.m; render(); } });
 for (const t of ["pointerleave", "pointercancel"]) $("moves").addEventListener(t, () => { if (S.preview) { S.preview = null; render(); } });
 $("flee").onclick = flee;
+$("belt").onclick = e => { const b = e.target.closest("[data-b]"); if (b) drink(+b.dataset.b); };
 $("bag").onclick = e => { const c = e.target.closest(".cell[title]"); if (c) toast(c.title); };
 $("chron").onclick = showChronicle;
-$("mClose").onclick = () => ({ wake, fall: getUp, end: () => {} }[modalKind] || closeModal)();
-$("modal").onclick = e => { if (e.target === $("modal") && (!modalKind || modalKind === "table")) closeModal(); };
+$("mClose").onclick = closeSheet;
+$("modal").onclick = e => { if (e.target === $("modal") && LOOSE.includes(modalKind)) closeSheet(); };
 $("goal").onclick = () => {
   const open = $("goals").hidden;
   $("goals").hidden = !open; $("goal").setAttribute("aria-expanded", open);
 };
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && !$("modal").hidden && (!modalKind || modalKind === "table")) return closeModal();
+  if (DLG.open) { if (["Enter", " ", "Escape"].includes(e.key)) { e.preventDefault(); dlgNext(); } return; }
+  if (e.key === "Escape" && !$("modal").hidden && LOOSE.includes(modalKind)) return closeSheet();
   if (!$("modal").hidden) return;
-  const m = movesOf(S.hand)[+e.key - 1];
-  if (m) return act(m);
+  const m = S.moves[+e.key - 1];
+  if (m && fight()) return act(m);
   const d = { ArrowUp: "N", ArrowDown: "S", ArrowLeft: "W", ArrowRight: "E" }[e.key];
   if (d) { e.preventDefault(); go(d); }
 });
 
 // in Telegram: the bars match the page, the phone stays upright, a minimised app stops drawing.
-// Back closes an open sheet first; leaving a run midway asks, and so does closing the app (nothing saves before the stairs).
+// Back moves a dialogue on and closes an open sheet first; leaving a run midway asks, and so does closing the app (nothing saves before the stairs).
 try {
   if (TG) {
     TG.setHeaderColor("#111316"); TG.setBackgroundColor("#111316");
@@ -1639,8 +2976,9 @@ function ask(text, yes) {
   else if (confirm(text)) yes();
 }
 if (window.GY) window.GY.back(() => {
-  if (!$("modal").hidden && modalKind === "fall") return getUp();
-  if (!$("modal").hidden && (!modalKind || modalKind === "table")) return closeModal();
+  if (DLG.open) return dlgNext();
+  if (!$("modal").hidden && ["fall", "note", "table", null].includes(modalKind)) return closeSheet();
+  if (!$("modal").hidden && modalKind === "cards") return;
   if (S.over || modalKind === "wake") return leaveRun();
   ask(STR.leave, leaveRun);
 });
