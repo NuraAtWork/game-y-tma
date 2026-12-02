@@ -29,9 +29,9 @@ img{max-width:100%}
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Golos+Text:wght@400;500;600&display=swap">
 <style>
-/* Layout: desktop = phone frame with design notes beside it; phone = the app itself, edge to edge.
-   Shop = top bar (back · coins · crystals [+]) / the keeper's strip / four sections / bottom sheets for buying,
-   the odds, the crystal packs and the Telegram payment stub. Same dark world and palette as the camp; sprites 16×16. */
+/* The shop (since 02.12 the new model, docs/reports/Монетизация для Game Y.md; the old Summon shop is archive/09-shop-tma-summon.html): no hero gacha; a hero is shards, filled for free, from the
+   hero chest, by trading spare shards or for crystals. Opens on Featured. Same frame, palette and 16×16 sprites as states/09-shop-tma.html,
+   whose CSS and sprite block are copied in whole; what is new is at the end of this style. */
 :root{
   --stage:#0c0a0d;
   --bg:#141216;
@@ -228,40 +228,6 @@ button.price{cursor:pointer}
 .r-legend{--rc:var(--star);--rg:var(--g-legend)}
 .rtext{color:var(--rc)}
 
-/* ---------- the two halves: the hero banner and the keeper's stall ---------- */
-.area{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:6px 0 -10px}
-.area button{position:relative;padding:10px 0 12px;border:0;background:none;color:var(--muted);font:500 16px/1 var(--display);cursor:pointer}
-.area button[aria-selected="true"]{color:var(--torch)}
-.area button[aria-selected="true"]::after{content:"";position:absolute;left:20%;right:20%;bottom:-1px;height:2px;background:var(--torch)}
-.area .dot{position:absolute;top:8px;right:14%;width:5px;height:5px;background:var(--torch)}
-.view.in{animation:fwd .2s ease-out}
-img.art{image-rendering:auto}   /* painted art, not pixels */
-.banner{position:relative;border:1px solid var(--star-dim);border-radius:8px;overflow:hidden;background:var(--well)}
-.banner .art{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
-.btop{position:absolute;top:10px;left:10px;right:10px;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.pill.lim{background:var(--star);color:var(--torch-ink)}
-.binfo{position:absolute;left:0;right:0;bottom:0;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:56px 14px 14px;background:linear-gradient(0deg, var(--scrim) 0%, var(--scrim) 40%, var(--scrim-mid) 70%, transparent 100%)}   /* the dark grows with the text: a two-line title stays on it */
-.btitle{font:700 28px/1.02 var(--display);color:var(--star);text-shadow:0 2px 0 var(--bg)}
-.bhero{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font:500 17px/1.1 var(--display)}
-.stars{color:var(--star);font:400 13px/1 var(--body);letter-spacing:.04em}
-.btags{display:flex;flex-wrap:wrap;gap:6px}
-.btags span{padding:4px 7px;border-radius:3px;background:var(--seg);font-size:12px}
-.bline{font-size:13px;color:var(--muted)}
-.pull{display:flex;flex-direction:column;gap:10px}
-.prow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
-.prow .num{color:var(--fg);font-weight:600}
-.bar{display:block;height:4px;border-radius:2px;background:var(--seg);overflow:hidden}
-.bar i{display:block;width:calc(var(--p) * 100%);height:100%;background:var(--star)}
-.pullbtn{flex-direction:column;gap:5px;min-height:56px;padding:0 10px;white-space:nowrap}
-.pullbtn .pc{display:inline-flex;align-items:center;gap:4px;font:600 14px/1 var(--body);font-variant-numeric:tabular-nums}
-.btn.ghost.pullbtn .pc{color:var(--gem)}
-.plinth>img.art{border-radius:6px}
-.plinth .box.pop{animation:rise .45s ease-out both}
-.plinth.hero{height:240px;overflow:hidden}
-.plinth.hero>img.bust{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;animation:shine .5s ease-out both}
-@keyframes shine{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:none}}
-.drop img.art{border-radius:3px}
-
 /* ---------- tab bar: the lobby's five tabs; Shop is this page ---------- */
 /* tab bar as in the lobby (01): Shop · Heroes · Tower · Almanac · Camp, the current one raised; icons from img/hud-icons.png */
 .tabbar{--nt-plate:#191322;--nt-plate-hi:#251d33;--nt-edge:#3d3154;--nt-ink:#0e0a15;--nt-cream:#fff4dc;flex:none;position:relative;z-index:2;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;min-height:74px;padding:0 6px 24px;background:linear-gradient(var(--nt-plate-hi),var(--nt-plate));box-shadow:0 -2px var(--nt-ink), inset 0 2px var(--nt-edge)}
@@ -372,7 +338,84 @@ img.art{image-rendering:auto}   /* painted art, not pixels */
   .sheet{padding-bottom:16px}
   .tabbar{padding-bottom:8px}
 }
-@media (prefers-reduced-motion:reduce){.pane.in,.view.in,.sheet.in,.toast,.chip.bump,.plinth .box.shake,.plinth .box.pop,.plinth .loot,.plinth.hero>img.bust,.drop{animation:none}}
+
+/* ---------- new in this mockup: three tabs, one loud thing per screen ---------- */
+img.art{image-rendering:auto}   /* painted art, not pixels */
+.seg{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card,.row{border-color:transparent}   /* quiet by default: flat panels; only the hero of the week has a frame */
+.row.dim{border-color:var(--line)}
+.bar{flex:none;display:block;height:6px;border-radius:3px;background:var(--seg);overflow:hidden}
+.bar i{display:block;width:calc(var(--p) * 100%);height:100%;background:var(--star)}
+.pill.up{background:var(--star);color:var(--torch-ink)}
+.per{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.give .ico{width:16px;height:16px}
+.give img.art,.lrow img.art,.drop img.art{object-fit:cover;border-radius:4px}
+
+/* Today: the free row */
+.free{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}
+.ftile{min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px;border-radius:6px;background:var(--panel)}
+.ftile .gives{justify-content:center;min-height:36px}
+.ftile .give{min-height:0;padding:0;background:none}
+.ftile .btn{width:100%;padding:0 8px}
+.ftile .when{justify-content:center;font-size:12px}
+.ftile.done{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.ftile.done .gives{opacity:.45}
+
+/* Today: the hero of the week, the only framed card */
+.hchest{gap:0;padding:0;overflow:hidden;border-color:var(--star-dim);box-shadow:inset 0 0 0 1px var(--star-dim)}
+.hart{position:relative;display:block;height:220px;color:inherit;text-decoration:none;background:radial-gradient(55% 60% at 50% 45%, var(--g-legend), transparent 75%), var(--well)}
+.hart img.art{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.hart img.spr{position:absolute;left:50%;top:42%;width:96px;height:96px;transform:translate(-50%,-50%)}
+.htop{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hinfo{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:7px;padding:44px 12px 12px;background:linear-gradient(0deg, var(--scrim) 0%, var(--scrim) 38%, var(--scrim-mid) 68%, transparent 100%)}
+.hname{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:700 22px/1.05 var(--display)}
+.hname .num{font:600 13px/1 var(--body);color:var(--muted)}
+.hbody{display:flex;flex-direction:column;gap:10px;padding:12px}
+.hchest .acts,.chest .acts{flex-wrap:wrap;align-items:center}
+.hchest .acts .btn,.chest .acts .btn{flex:none}
+.hchest .acts .linkbtn{margin-left:auto}
+
+/* Today: one paid slot */
+.slot .ftitle{font-size:19px}
+.slot .line{flex:1;min-width:0}
+
+/* the stipend on top of the crystal packs */
+.feat.sub{border-color:var(--arcane-dim);box-shadow:inset 0 0 0 1px var(--arcane-dim);background:radial-gradient(80% 90% at 85% 0%, rgba(143,122,209,.18), transparent 70%), var(--panel)}
+.feat.sub .fhead{align-items:center}
+.perks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.perks>span{display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 9px;border-radius:4px;background:var(--seg);font:500 14px/1.15 var(--body)}
+.perks img{flex:none;width:24px;height:24px}
+.perks .ico{flex:none;width:16px;height:16px;margin:0 4px;color:var(--gem)}
+.perks i{font-style:normal;font-size:12px;color:var(--muted)}
+
+/* Looks: a grid of tiles, the look itself first */
+.looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.look{min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 6px 10px;border:0;border-radius:6px;background:var(--panel);color:inherit;text-align:center;cursor:pointer}
+.look:active{transform:translateY(1px)}
+.look .lp{height:56px;display:grid;place-items:center}
+.look .lp img{width:40px;height:40px}
+.look .lp img.art{width:52px;height:52px;border-radius:6px;object-fit:cover}
+.look .lp .fr{width:44px;height:44px}
+.look b{font:500 13px/1.15 var(--display);text-wrap:balance}
+.lpr{display:inline-flex;align-items:center;gap:4px;font:600 13px/1 var(--body);color:var(--gem);font-variant-numeric:tabular-nums}
+.lpr img{width:14px;height:14px}
+.lpr.muted{font-weight:500;font-size:12px;color:var(--muted)}
+.lpr.ok{color:var(--moss)}
+
+/* sheets */
+.plinth.hero{height:240px;overflow:hidden}
+.plinth.hero>img.bust{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;animation:shine .5s ease-out both}
+@keyframes shine{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:none}}
+.plinth .loot.art{object-fit:cover;border-radius:6px}
+.fr{display:block;width:36px;height:36px;border-radius:5px;overflow:hidden;box-shadow:0 0 0 3px var(--fc), 0 0 0 5px var(--well)}
+.fr img{display:block;width:100%;height:100%!important;object-fit:cover}
+.face img.art{width:40px;height:40px;border-radius:4px;object-fit:cover}
+.plinth .fr{position:relative;z-index:1;width:96px;height:96px;border-radius:8px;box-shadow:0 0 0 6px var(--fc), 0 0 0 9px var(--well)}
+.plinth>img.art:not(.loot):not(.bust){width:120px;height:120px;border-radius:8px;object-fit:cover}   /* a palette on the hero's face */
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+.field input{height:46px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg);font:500 16px/1 var(--body);color-scheme:dark}
+
+@media (prefers-reduced-motion:reduce){.pane.in,.sheet.in,.toast,.chip.bump,.plinth .box.shake,.plinth .loot,.plinth.hero>img.bust,.drop{animation:none}}
 </style>
 
 <div class="stage">
@@ -395,18 +438,11 @@ img.art{image-rendering:auto}   /* painted art, not pixels */
             <button class="chip gems" id="gems" type="button"><img data-spr="gem" alt=""><span id="gemsN"></span><i class="plus" aria-hidden="true"><i class="ico" data-ico="plus" data-s="2"></i></i></button>
           </div>
         </div>
-        <div class="area" role="tablist" id="area" data-ta="aria.area"></div>
       </header>
 
       <div class="main">
         <div class="views" id="views">
-          <section class="view" id="summon" data-ta="area.summon"></section>
-          <section class="view" id="shop" data-ta="area.stall">
-            <div class="strip" data-scene="stall" id="scene">
-              <span class="tag draft" id="draft" data-t="draft" hidden></span>
-              <span class="eyebrow" data-t="keeper.eyebrow"></span>
-              <span class="title" data-t="keeper.title"></span>
-            </div>
+          <section class="view" id="shop">
             <div class="seg" role="tablist" id="seg" data-ta="aria.tabs"></div>
             <div class="pane" id="pane" role="tabpanel"></div>
           </section>
@@ -434,24 +470,30 @@ img.art{image-rendering:auto}   /* painted art, not pixels */
 (() => {
 /* ================= strings (GDE-00: one dictionary, Russian goes here later) ================= */
 const STR = {
-  "shop.title": "Shop", "aria.home": "Home", "aria.tabs": "Shop sections",
-  "aria.area": "Shop", "area.summon": "Summon", "area.stall": "Keeper's stall",
-  "banner.eyebrow": "Limited hero", "banner.title": "The Favorite Heir",
-  "hero.heir": "Corvin Ashvale", "hero.heir.line": "Third son of a dragon house. Duels for sport.",
-  "tag.dragonborn": "Dragonborn", "tag.duelist": "Duelist", "tag.fire": "Fire",
-  "summon.n": "Summon ×{n}", "summon.go": "Summon", "summon.pity": "Hero guaranteed in {n}", "summon.new": "New hero", "summon.owned": "Owned ×{n}",
-  "odds.pityHero": "{name} at least once in {n} summons.", "odds.parts": "Every component here also drops in the tower.", "toast.hero": "{name} joined",
+  "shop.title": "Shop", "aria.tabs": "Shop sections", "aria.sections": "Sections",
   "aria.coins": "Coins: {n}", "aria.gems": "Crystals: {n}. Get more",
   "keeper.eyebrow": "Basement", "keeper.title": "Keeper's stall", "draft": "draft prices",
   "narr.first": "You again. Alive, even.",
-  "tab.featured": "Featured", "tab.heroes": "Heroes", "tab.chests": "Chests", "tab.supplies": "Supplies",
+  "tab.today": "Today", "tab.supplies": "Supplies", "tab.looks": "Looks", "tab.heroes": "Heroes",
+  "tab.tower": "Tower", "tab.campaigns": "Campaigns", "tab.camp": "Camp", "tab.shop": "Shop",
   "cur.coins": "Coins", "cur.gems": "Crystals", "cur.stars": "Stars",
-  "daily.sec": "Daily", "daily.gift": "Daily gift", "daily.ad": "For an ad", "daily.claim": "Claim", "daily.watch": "Watch ad",
+  "daily.sec": "Daily", "daily.gift": "Daily gift", "daily.ad": "For an ad", "daily.claim": "Claim", "daily.watch": "Watch ad", "daily.skip": "Claim",
   "daily.next": "Next in {t}", "stub.ad": "Ads come with the bot. Placeholder.",
+  "card.eyebrow": "30 days", "card.title": "Academy stipend", "card.now": "now", "card.day": "a day", "card.recall": "Early recall",
+  "card.noads": "Skip ads", "card.active": "Active", "card.claim": "+{n}", "card.got": "+{n} today", "card.per": "Renews every {n} days", "card.renews": "Renews in {t}",
+  "founder.eyebrow": "Once", "founder.title": "Founder pack", "perk.frame": "Founder frame", "perk.badge": "Founder badge", "perk.farm": "Farm {n} h",
   "starter.eyebrow": "One time", "starter.title": "Starter pack",
+  "card.line": "{a} now · {b} a day · early recall · skip ads", "line.gems": "{n} crystals", "line.frame": "frame", "line.badge": "badge", "line.farm": "farm {n} h",
+  "sec.kits": "Kits", "sec.run": "For the run",
   "offer.eyebrow": "Offer", "offer.boss_death": "Rematch kit", "offer.biome_clear": "Next biome kit", "offer.low_gems": "Crystal deal",
   "bundles.sec": "Bundles", "kit_pyro": "Pyromancer kit", "kit_hunter": "Hunter kit", "kit_smith": "Smith kit",
   "left": "{t} left", "in.d": "{n} d", "in.h": "{n} h", "in.m": "{n} min",
+  "hero.ari": "Ari", "hero.heir": "Corvin Ashvale", "hero.heir.short": "Corvin", "hero.dwarf": "Dwarf", "hero.next": "???",
+  "heroes.shards": "Heroes", "rateup": "Rate-up", "rateup.in": "Rate-up in {t}", "rateup.now": "Rate-up · {t} left",
+  "spare": "Spare shards", "spare.rate": "{n} → 1", "spare.own": "Extra shards go to spare",
+  "trade.go": "Trade", "trade.sub": "{a} → {b}",
+  "path.free": "Free", "path.free.sub": "Farm · Campaigns · Daily", "path.open": "Open", "path.unlock": "Unlock now", "path.rem": "{n} shards",
+  "shards.buy": "+{n} shards", "shards.of": "{a} / {b} shards", "shards.name": "{name} ×{n}", "unlock.name": "Unlock {name}",
   "heroes.slots": "Hero slots", "heroes.slotsCap": "Slots 1–3 open as you play", "heroes.races": "Races",
   "heroes.subs": "Subclasses", "heroes.subsCap": "Choose at class level 5", "heroes.classes": "Classes",
   "hero.slot": "Hero slot {n}", "hero.slot.line": "One more hero", "hero.after": "After slot {n}",
@@ -468,31 +510,41 @@ const STR = {
   "sub_warlock": "Warlock", "sub_warlock.line": "Pays HP for power",
   "class_summoner": "Summoner", "class_summoner.line": "An army fights for you",
   "kind.slot": "Hero slot", "kind.race": "Race", "kind.sub": "Subclass", "kind.class": "Class", "kind.bundle": "Bundle",
-  "side": "Different, not stronger.", "owned": "Owned", "later": "Later", "tbd": "TBD", "needs": "Needs {name}",
+  "kind.frame": "Frame", "kind.palette": "Palette", "kind.badge": "Badge",
+  "side": "Different, not stronger.", "owned": "Owned", "later": "Later", "tbd": "TBD", "needs": "Needs {name}", "from": "In {name}",
+  "chests.hero": "Hero chest", "chests.heroPity": "{name} ×{big} in {n}",
   "chests.parts": "Component chest", "chests.coin": "Coin chest", "chests.pity": "Super rare guaranteed in {n}",
   "chests.perDay": "1 per day", "chests.odds": "Odds", "chests.region": "Not available in your region",
   "odds.title": "Odds", "odds.pity": "Super rare or better at least once in {n} opens.", "odds.tower": "Every item here also drops in the tower.",
+  "odds.heroPity": "{name} ×{big} at least once in {n} opens.",
+  "odds.worst": "Worst case for {name}: {n} opens, {g} crystals ≈ ★{s}.",
+  "odds.spare": "Shards past a full hero turn spare: {n} spare → 1 shard of any hero.",
+  "odds.free": "Shards also come from the farm, campaigns and the daily gift.",
+  "age.title": "Paid chests are 18+", "age.ask": "Date of birth", "age.ok": "OK", "age.minor": "Paid chests are 18+",
   "rar.common": "Common", "rar.rare": "Rare", "rar.super": "Super rare", "rar.epic": "Epic", "rar.legend": "Legendary",
   "sup.potion": "Belt: {n} per run", "sup.insurance": "Keep loot on death · {n} per run", "sup.bag": "+{n} slots",
   "sup.autoclear": "Clears a beaten floor", "sup.energy": "Uses energy", "sup.have": "Have {n}", "sup.step": "Step {a} of {b}", "sup.max": "Max",
   "lock.floor": "Opens after floor {n}", "pill.floor": "Floor {n}",
-  "buy.buy": "Buy", "buy.price": "Price", "buy.have": "You have", "buy.after": "After", "buy.get": "Get crystals",
+  "looks.frames": "Frames", "looks.palettes": "Palettes", "looks.badges": "Badges",
+  "frame_gilded": "Gilded frame", "frame_moss": "Moss frame", "frame_pyro": "Ember frame", "frame_bone": "Bone frame",
+  "frame_starter": "Starter frame", "frame_founder": "Founder frame", "badge_founder": "Founder badge",
+  "pal_heir_frost": "Frost", "pal_heir_gilt": "Gilt", "pal_ari_night": "Night",
+  "buy.buy": "Buy", "buy.price": "Price", "buy.have": "You have", "buy.after": "After", "buy.stars": "In Stars", "buy.get": "Get crystals",
   "buy.noCoins": "Not enough coins", "buy.again": "Again", "buy.cancel": "Cancel",
   "pay.title": "Telegram payment", "pay.pay": "Pay", "stub": "placeholder",
   "packs.title": "Crystals", "packs.sub": "For Telegram Stars", "packs.n": "{n} Crystals", "packs.best": "Best value", "packs.bonus": "+{n}%",
-  "got.sub": "Added", "got.bag": "Into the bag",
+  "got.sub": "Added", "got.bag": "Into the bag", "got.shards": "Shards",
   "toast.race": "{name} unlocked for a new hero", "toast.sub": "{name}: ready at class level 5", "toast.slot": "Hero slot {n} unlocked",
-  "toast.class": "{name} unlocked", "toast.bag": "Bag +{n} slots",
-  "toast.ready": "Ready at camp: {name}", "toast.part": "{name}: {item} ✓",
-  "frame.starter": "Starter frame", "frame.pyro": "Ember frame",
+  "toast.class": "{name} unlocked", "toast.bag": "Bag +{n} slots", "toast.hero": "{name} joined", "toast.shards": "+{n} {name} shards",
+  "toast.look": "{name} unlocked", "toast.ready": "Ready at camp: {name}", "toast.part": "{name}: {item} ✓",
+  "frame.starter": "Starter frame", "frame.pyro": "Ember frame", "frame.bone": "Bone frame", "frame.founder": "Founder frame",
   "item.tail": "Rat tail", "item.paper": "Paper", "item.scrap": "Scrap iron", "item.chitin": "Chitin", "item.sticks": "Sticks",
   "item.stone": "Whetstone", "item.fang": "Snake fang", "item.pelt": "Wolf pelt", "item.silk": "Spider silk", "item.crystal": "Crystal shard",
   "item.rose": "Wild rose", "item.gland": "Venom gland", "item.wing": "Bat wing", "item.ember": "Ember",
   "item.potion": "Healing potion", "item.insurance": "Loot insurance", "item.bag": "Bag expansion", "item.autoclear": "Auto-clear",
-  "item.pouch_super": "Super rare pouch", "item.bonecrown": "Bone crown",
+  "item.bonecrown": "Bone crown",
   "item.dagger": "Blunt dagger", "item.sharp": "Sharp dagger", "item.viper": "Viper dagger", "item.jacket": "Leather jacket",
   "item.scroll": "Scroll", "item.spear": "Spear", "item.book": "Book", "item.vspear": "Viper spear",
-  "aria.sections": "Sections", "tab.lobby": "Lobby", "tab.heroes": "Heroes", "tab.tower": "Tower", "tab.campaigns": "Campaigns", "tab.camp": "Camp", "tab.almanac": "Almanac", "tab.shop": "Shop",
   "close": "Close"
 };
 const t = (k, v) => (STR[k] || k).replace(/\{(\w+)\}/g, (m, p) => (v && p in v ? v[p] : m));
@@ -500,74 +552,78 @@ const t = (k, v) => (STR[k] || k).replace(/\{(\w+)\}/g, (m, p) => (v && p in v ?
 document.documentElement.lang = "en";
 const $ = id => document.getElementById(id);
 const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const LOBBY = "index.html";   // the lobby; the Telegram build maps it to index.html
+const LOBBY = "index.html", CAMP = "camp.html", IMG = "img/";   // the lobby and the camp; the Telegram build maps them to index.html / camp.html
 const Q = new URLSearchParams(location.search);
 
-/* ================= catalog: every price, pack, odd and set lives here, none in the markup (GDE-05). Draft prices ================= */
-const PRICES_DRAFT = true;   // shows the "draft prices" badge on the keeper's strip
-const GEM_PACKS = [ { sku: "gems_50",  stars: 50,   gems: 50 }, { sku: "gems_150", stars: 150, gems: 160 },
-                    { sku: "gems_500", stars: 500,  gems: 550 }, { sku: "gems_1000", stars: 1000, gems: 1150, best: true },
-                    { sku: "gems_2500", stars: 2500, gems: 3000 } ];
-const STARTER = { sku: "starter", stars: 99, hours: 48, gives: { gems: 300, items: [["pouch_super", 3]], frame: "starter" } };
-const CATALOG = {
-  heroes: [
-    { sku: "slot_4", kind: "slot", n: 4, gems: 250 },
-    { sku: "slot_5", kind: "slot", n: 5, gems: 400, after: "slot_4" },
-    // races for your own hero (Notion "Races"): they open after tower 1, by a quest or for crystals, not decided yet, so no price.
-    // The rest (Gifted, Bogatyr, Birdfolk, Dogfolk, Dwarf, Fairy, Tiefling, Aasimar) come only as ready heroes from a gacha, not here yet
-    { sku: "race_cat",      kind: "race", spr: "cat", tower: 1 },
-    { sku: "race_elf",      kind: "race", spr: "elf", tower: 1 },
-    { sku: "race_nightelf", kind: "race", spr: "elf", tower: 1 },   // a variant of the elf: the elf's shape until it has its own
-    { sku: "race_orc",      kind: "race", tower: 1 },
-    { sku: "race_lizard",   kind: "race", tower: 1 },
-    { sku: "race_dragon",   kind: "race", tower: 1 },
-    { sku: "race_minotaur", kind: "race", tower: 1 },
-    { sku: "sub_berserker",  kind: "sub", spr: "greataxe", gems: 300 },
-    { sku: "sub_gunslinger", kind: "sub", spr: "handxbow", gems: 300 },
-    { sku: "sub_warlock",    kind: "sub", spr: "grimoire", gems: 300 },
-    { sku: "class_summoner", kind: "class", spr: "orb", gems: 600, needs: "bonecrown" }
-  ],
+/* ================= catalog: every price, pack, odd and set lives here, none in the markup. Draft prices ================= */
+const PRICES_DRAFT = true;
+const GEM_TO_STAR = 1;   // the "≈ ★" hint, by the smallest pack
+// every crystal price is a multiple of 30 and every pack a multiple of 60, so whatever is left over still buys something
+const GEM_PACKS = [ { sku: "gems_60",   stars: 60,   gems: 60 },   { sku: "gems_180",  stars: 170,  gems: 180 },
+                    { sku: "gems_600",  stars: 550,  gems: 600 },  { sku: "gems_1200", stars: 1050, gems: 1200, best: true },
+                    { sku: "gems_3000", stars: 2500, gems: 3000 } ];
+const CARD = { sku: "stipend", stars: 199, days: 30, now: 300, daily: 60 };   // a Telegram Stars subscription: 30 days, renews by itself
+const FOUNDER = { sku: "founder", stars: 499, gives: { gems: 600, frame: "founder", badge: "founder", farm: 12 } };   // once, no timer
+const STARTER = { sku: "starter", stars: 99, hours: 48, gives: { gems: 300, shards: [["heir", 10]], frame: "starter" } };
+const HEROES = {   // heroes come from shards now; "next" is a slot for a hero not designed yet
+  heir:  { face: IMG + "heir-face.jpg", art: IMG + "heir-banner.jpg", bust: IMG + "heir-bust.jpg" },
+  dwarf: { spr: "dwarf", tbd: true },
+  next:  { later: true }
+};
+const HERO_IDS = Object.keys(HEROES);
+const NEED = 50;                                     // shards to a hero
+const SHARD = { pack: 10, gems: 240, trade: 2 };     // ten shards of the hero you pick for 240; spare shards trade 2 for 1
+const ROT = { start: "2026-12-01", days: 7, heroes: ["heir", "dwarf"] };   // the rate-up hero changes every 7 days, on a real calendar
+const HCHEST = { gems: 120, gems10: 1080, up: 70, stacks: { 5: 70, 10: 25, 25: 5 }, big: 25 };   // % for the rate-up hero, then % per stack
+const CATALOG = {   // subclasses are picked in the class tree at the camp, not sold
   bundles: [
-    { sku: "kit_pyro",   gems: 180, items: [["ember", 1], ["crystal", 2], ["sticks", 2]], frame: "pyro" },   // a staff and its fire
-    { sku: "kit_hunter", gems: 150, items: [["sticks", 3], ["silk", 2], ["gland", 1]] },                     // a bow or crossbow, venom
+    { sku: "kit_pyro",   gems: 180, items: [["ember", 1], ["crystal", 2], ["sticks", 2]], frame: "pyro" },
+    { sku: "kit_hunter", gems: 150, items: [["sticks", 3], ["silk", 2], ["gland", 1]] },
     { sku: "kit_smith",  gems: 120, items: [["stone", 2], ["scrap", 3]] }
   ],
   supplies: [
-    { sku: "potion",    coins: 40, perRun: 2, floor: 3 },          // the potion belt opens after floor 3
-    { sku: "insurance", gems: 30, perRun: 1 },                     // a death keeps the floor's loot
-    { sku: "bag",       gems: [100, 200, 400], slots: 4 },         // step by step, the price grows
-    { sku: "autoclear", gems: 20, floor: 5, energy: true }         // time, not loot: spends energy as a quick battle does
+    { sku: "potion",    coins: 40, perRun: 2, floor: 3 },
+    { sku: "insurance", gems: 30, perRun: 1 },
+    { sku: "bag",       gems: [120, 240, 480], slots: 4 },
+    { sku: "autoclear", gems: 30, floor: 5, energy: true }
   ]
 };
+const LOOKS = [   // straight sales, no chance; some come only in a pack
+  { sku: "frame_gilded",  kind: "frame", fc: "#e8bf55", gems: 180 },
+  { sku: "frame_moss",    kind: "frame", fc: "#7fa48a", gems: 120 },
+  { sku: "frame_pyro",    kind: "frame", fc: "#d98a3d", from: "kit_pyro" },
+  { sku: "frame_bone",    kind: "frame", fc: "#e9dfc9", from: "offer_boss_death" },
+  { sku: "frame_starter", kind: "frame", fc: "#8f7ad1", from: "starter" },
+  { sku: "frame_founder", kind: "frame", fc: "#f3d36b", from: "founder" },
+  { sku: "pal_heir_frost", kind: "palette", hero: "heir", filter: "hue-rotate(185deg) saturate(.85)", gems: 240 },
+  { sku: "pal_heir_gilt",  kind: "palette", hero: "heir", filter: "sepia(.7) saturate(1.8) hue-rotate(-12deg) brightness(1.05)", gems: 240 },
+  { sku: "pal_ari_night",  kind: "palette", hero: "ari",  filter: "hue-rotate(215deg) saturate(.8) brightness(.85)", gems: 240 },
+  { sku: "badge_founder",  kind: "badge", from: "founder" }
+];
 const CHESTS = { parts: { gems: 60, gems10: 540, odds: { common: 70, rare: 24, super: 5, epic: 1 } },
                  coin:  { coins: 500, perDay: 1, odds: { common: 80, rare: 18, super: 2 } } };
-const PITY = { parts: 10, heir: 60 };              // the 10th chest in a row without a super rare is one; the 60th summon without the hero is the hero
-const SURE = { parts: "super", heir: "legend" };   // what the pity gives
-const BANNER = { id: "heir", hero: "heir", art: "img/heir-banner.jpg", bust: "img/heir-bust.jpg", face: "img/heir-face.jpg",
-                 tags: ["dragonborn", "duelist", "fire"], gems: 120, gems10: 1080,
-                 days: 14,                                        // banners change every 14 days; the prototype has one, so it comes back
-                 odds: { rare: 60, super: 30, epic: 9, legend: 1 } };   // draft: past the hero, components (gacha heroes aren't designed yet)
-const OFFERS = [   // one at a time; in the prototype ?offer=<id> starts one
-  { id: "boss_death",  sku: "offer_boss_death",  trigger: "boss_death",  stars: 49, hours: 2,  gives: { items: [["insurance", 2], ["potion", 2]] } },
-  { id: "biome_clear", sku: "offer_biome_clear", trigger: "biome_clear", stars: 99, hours: 24, gives: { items: [["gland", 2], ["silk", 3], ["wing", 1]] } },   // stand-in: no Slimes parts yet
-  { id: "low_gems",    sku: "offer_low_gems",    trigger: "low_gems",    stars: 99, hours: 1,  gives: { gems: 150 } }
+const PITY = { parts: 10, hero: 10 };   // the 10th open in a row without the prize is the prize
+const SURE = { parts: "super" };
+const OFFERS = [   // one at a time; ?offer=<id> starts one. No potions for Stars on a death screen
+  { id: "boss_death",  sku: "offer_boss_death",  trigger: "boss_death",  stars: 49, hours: 2,  gives: { items: [["insurance", 2]], frame: "bone" } },
+  { id: "biome_clear", sku: "offer_biome_clear", trigger: "biome_clear", stars: 99, hours: 24, gives: { items: [["gland", 2], ["silk", 3], ["wing", 1]] } },
+  { id: "low_gems",    sku: "offer_low_gems",    trigger: "low_gems",    stars: 99, hours: 1,  gives: { gems: 180 } }
 ];
-const DAILY = [ { coins: 150 }, { items: [["tail", 2]] }, { gems: 10 }, { coins: 200 }, { items: [["sticks", 2]] }, { coins: 150 }, { gems: 20 } ];   // by local date
+const DAILY = [ { coins: 150 }, { items: [["tail", 2]] }, { gems: 30 }, { coins: 200 }, { shards: [["up", 3]] }, { coins: 150 }, { items: [["sticks", 2]] } ];   // "up": this week's hero
 const AD = { coins: 150 };
-const SHOP_FLAGS = { paidChests: true };   // false in regions that ban paid loot boxes: the coin chest stays
+const SHOP_FLAGS = { paidChests: true };   // false where paid loot boxes are banned; the coin chest stays
 if (Q.has("nogacha")) SHOP_FLAGS.paidChests = false;
 
-/* ================= what the chests hold: every one of these also drops in the tower (mockups/05-almanac.html, "at") ================= */
-const RANK = { common: 0, rare: 1, super: 2, epic: 3, legend: 4 };   // the gear's tiers, ★ to ★★★★★; only a hero is legendary
+/* ================= what the component chests hold: every one of these also drops in the tower ================= */
+const RANK = { common: 0, rare: 1, super: 2, epic: 3, legend: 4 };
 const POOL = {
-  common:   ["tail", "paper", "scrap", "chitin", "sticks"],
-  rare:     ["stone", "fang", "pelt", "silk", "crystal"],
-  super:    ["rose", "gland", "wing"],
-  epic:     ["ember"]
+  common: ["tail", "paper", "scrap", "chitin", "sticks"],
+  rare:   ["stone", "fang", "pelt", "silk", "crystal"],
+  super:  ["rose", "gland", "wing"],
+  epic:   ["ember"]
 };
-const POUCH = { pouch_super: "super" };                // a pouch opens on the spot into one item of that rarity
-const STOCK = ["potion", "insurance", "autoclear"];   // supplies wait for the run in shop.stock, not in the bag
-const SPRITE = { insurance: "seal", bag: "sack", autoclear: "glass", pouch_super: "pouch" };   // anything else: the key is the sprite
+const STOCK = ["potion", "insurance", "autoclear"];
+const SPRITE = { insurance: "seal", bag: "sack", autoclear: "glass" };
 const item = k => ({ name: t("item." + k), spr: SPRITE[k] || k });
 const rarName = r => `${"★".repeat(RANK[r] + 1)} ${t("rar." + r)}`;
 const RECIPES = [   // copy of RECIPES in mockups/08-camp.html: for makeable (CONTRACT) and the recipe toast
@@ -578,16 +634,16 @@ const RECIPES = [   // copy of RECIPES in mockups/08-camp.html: for makeable (CO
   { out:"vspear", in:[["spear", 1], ["fang", 1]],  hint: true }
 ];
 
-/* ================= storage (CONTRACT: gamey.save v1 with wallet and shop, gamey.once, gamey.events; all in try/catch) ================= */
+/* ================= storage (CONTRACT: gamey.save v1 with wallet and shop, gamey.once, gamey.events; all in try/catch). ?demo: the demo in memory ================= */
 const readJSON = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
 const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-const DEMO_SAVE = { v: 1, floor: 1,   // "after floor 1", the shape 03 writes on floor_clear (as in 08)
-  bag: [{ key: "viper", n: 1 }, { key: "pelt", n: 1 }, { key: "lockbox", n: 1 }], hand: "viper", moves: ["strike", "reflex"],
+const DEMO_SAVE = { v: 1, floor: 3,
+  bag: [{ key: "viper", n: 1 }, { key: "pelt", n: 1 }], hand: "viper", moves: ["strike", "reflex"],
   creatures: { snake: { seen: 1, wins: 1 }, wolf: { seen: 1, wins: 1 } },
-  recipes: ["sharp", "viper"], camp: ["table", "almanac"], makeable: 0, time: { 1: 241 } };
-const DEMO_WALLET = { coins: 600, gems: 400 };   // without a save the screen still has something to spend (GDE-05)
+  recipes: ["sharp", "viper"], camp: ["table", "almanac"], makeable: 0, time: { 1: 241 },
+  wallet: { coins: 600, gems: 420 }, shop: { shards: { heir: 34, dwarf: 12 }, spare: 16 } };
 const clone = o => JSON.parse(JSON.stringify(o));
-function readSave() {   // anything the writer left out gets the empty shape; unknown fields are kept and written back
+function readSave() {
   const s = readJSON("gamey.save", null);
   if (!s || s.v !== 1 || typeof s.floor !== "number" || s.floor < 1 || !Array.isArray(s.bag)) return null;
   const arr = a => Array.isArray(a) ? a : [];
@@ -595,29 +651,32 @@ function readSave() {   // anything the writer left out gets the empty shape; un
     creatures: s.creatures && typeof s.creatures === "object" ? s.creatures : {}, recipes: arr(s.recipes), camp: arr(s.camp),
     makeable: s.makeable | 0, time: s.time && typeof s.time === "object" ? s.time : {} };
 }
-function shopOf(o) {   // the shop's part of the save (GDE-05), with the empty shape for anything missing
+function shopOf(o) {
   o = o && typeof o === "object" ? o : {};
-  const arr = a => Array.isArray(a) ? a : [];
+  const arr = a => Array.isArray(a) ? a : [], obj = a => a && typeof a === "object" && !Array.isArray(a) ? a : {};
   return { owned: arr(o.owned), starterUntil: o.starterUntil || null, starterBought: !!o.starterBought,
     daily: o.daily || null, ad: o.ad || null, coinChest: o.coinChest || null,
     pity: Object.fromEntries(Object.keys(PITY).map(k => [k, Math.max(0, (o.pity && o.pity[k]) | 0)])),
     offer: o.offer && o.offer.id ? o.offer : null, purchases: arr(o.purchases),
-    stock: o.stock && typeof o.stock === "object" ? o.stock : {}, bagX: Math.max(0, o.bagX | 0),
-    heroes: o.heroes && typeof o.heroes === "object" ? o.heroes : {} };   // from the banner: hero -> copies
+    stock: obj(o.stock), bagX: Math.max(0, o.bagX | 0),
+    heroes: obj(o.heroes),                                   // hero -> 1 once the bar is full (01 and 08 read this)
+    shards: obj(o.shards), spare: Math.max(0, o.spare | 0),  // shards toward each hero; spare from heroes already full
+    card: o.card && o.card.until ? o.card : null, cardDay: o.cardDay || null,
+    age: typeof o.age === "string" ? o.age : null, farmCap: o.farmCap | 0 };
 }
+const real = !Q.has("demo");   // the player's gamey.save; without one, the demo
 let save, demo, wallet, shop;
 function load() {
-  save = readSave(); demo = !save;
-  if (demo) save = { ...clone(DEMO_SAVE), wallet: { ...DEMO_WALLET } };
+  save = real ? readSave() : null; demo = !save;
+  if (demo) save = clone(DEMO_SAVE);
   const w = save.wallet || {};
   wallet = save.wallet = { coins: Math.max(0, w.coins | 0), gems: Math.max(0, w.gems | 0) };
   shop = save.shop = shopOf(save.shop);
 }
 load();
-function persist(passive) {   // passive = nothing the player did (a timer starting): the demo waits for a real action, as 08 does
-  if (passive && demo) return;
-  save.makeable = canMake().length;   // the Camp badge in 01
-  writeJSON("gamey.save", save); demo = false; noteSource();
+function persist() {   // a demo stays in memory; a real save is written back
+  save.makeable = canMake().length;
+  if (!demo) writeJSON("gamey.save", save);
 }
 
 const once = {
@@ -626,8 +685,6 @@ const once = {
 };
 let sid = "nosid";
 try { sid = sessionStorage.getItem("gamey.sid"); if (!sid) { sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 7); sessionStorage.setItem("gamey.sid", sid); } } catch (e) {}
-
-/* GDE-00 analytics: console now, a server later */
 function track(e, props) {
   props = props || {};
   console.debug("[track]", e, props);
@@ -1437,8 +1494,29 @@ function paintStrip(el) {
 }
 const ro = "ResizeObserver" in window ? new ResizeObserver(es => es.forEach(e => paintStrip(e.target))) : null;
 
+/* ================= this mockup's sprites: the hero chest (the chest in red and gold), the gold shard, the dwarf (05-almanac) ================= */
+const PH = { ...P, k:"#e8bf55", y:"#7a2a34", S:"#a83a48", Y:"#4a1820", a:"#a3713c", A:"#5c3a26", u:"#f3d36b",
+  q:"#f3d36b", h:"#4a1820", j:"#2a0e14", w:"#7a2a34" };
+Object.assign(SPR, {
+  hchest: mk(CHEST, PH), hopen: mk(CHEST_OPEN, PH),
+  shard: mk([
+      "................", "........a.......", ".......abb......", "......abccb.....",
+      ".....abcccdb....", "....abccccddb...", "...abcccccdddb..", "..abccccccddddb.",
+      "...bcccccdddde..", "....bcccdddde...", ".....bccddde....", "......bcdde.....",
+      ".......bde......", "........e.......", "................", "................"
+    ], { a:"#fff4c2", b:"#f3d36b", c:"#e8bf55", d:"#c9902e", e:"#7a4e1c" }),
+  dwarf:  mk([
+      ".....aaaab......", "....acdeeebb....", "...aaceeeafba...", "..bcafffffffff..",
+      "...fgeheehebb...", "...fgigjekkk....", "...liiiggigk....", "...mlggiigkll...",
+      "..bnnlgigklnl...", "..bnlnlgkllll...", "..kopiiopiipg...", "..ekbffffffbb...",
+      "....befbfffc....", "....bff..fff....", "....bab..bbc....", "....kbb..bbb...."
+    ], { a:"#7b5f51", b:"#4f3424", c:"#c9c8c6", d:"#efeee9", e:"#bb977e", f:"#5f5455", g:"#a25616", h:"#1b161b", i:"#d37c2e", j:"#ecb38d", k:"#7c441b", l:"#7c262e", m:"#f47a8d", n:"#cf374c", o:"#fdd654", p:"#eca21f" })
+});
+MASK.ff = ["#...#...", "##..##..", "###.###.", "########", "###.###.", "##..##..", "#...#..."];   // skip
+
 /* ================= rules ================= */
-const N = n => `<span class="num">${n}</span>`;   // a number inside Pixelify text
+const N = n => `<span class="num">${n}</span>`;
+const fmtN = n => Number(n).toLocaleString("en-US");
 const have = k => save.bag.reduce((s, x) => s + (x.key === k ? x.n : 0), 0);
 const snap = () => Object.fromEntries(save.bag.map(x => [x.key, have(x.key)]));
 const known = r => save.recipes.includes(r.out);
@@ -1447,22 +1525,56 @@ const short = r => r.in.filter(([k, n]) => have(k) < n);
 const canMake = () => RECIPES.filter(r => !short(r).length);
 function give(k, n) { const x = save.bag.find(y => y.key === k); if (x) x.n += n; else save.bag.push({ key: k, n }); }
 const owned = sku => shop.owned.includes(sku);
-let devCrown = false;   // the notes' switch: as if the Bone crown were in the bag
+let devCrown = false;
 const hasCrown = () => have("bonecrown") > 0 || devCrown;
-const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;   // local date
+const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const dayNo = () => { const d = new Date(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
 const midnight = () => { const d = new Date(); d.setHours(24, 0, 0, 0); return d.getTime(); };
 const dur = ms => ms > 2 * 864e5 ? t("in.d", { n: Math.ceil(ms / 864e5) }) : ms >= 36e5 ? t("in.h", { n: Math.ceil(ms / 36e5) }) : t("in.m", { n: Math.max(1, Math.ceil(ms / 6e4)) });
 const clock = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
-const bannerEnd = () => { const c = BANNER.days * 864e5; return Math.floor(Date.now() / c) * c + c; };
-const FMT = { left: ms => t("left", { t: dur(ms) }), next: ms => t("daily.next", { t: dur(ms) }), clock };
-const until = (at, fmt, cls) => `<span class="${cls}" data-until="${at}" data-fmt="${fmt}">${FMT[fmt](at - Date.now())}</span>`;   // the ticker keeps it running
+
+/* heroes and shards */
+const heroName = (h, sh) => t("hero." + h + (sh && STR["hero." + h + ".short"] ? ".short" : ""));
+const heroFace = h => h === "ari" ? IMG + "ari-face.jpg" : HEROES[h].face;
+const heroPic = (h, cls = "") => { const H = HEROES[h] || {}; return heroFace(h) ? `<img class="art${cls}" src="${heroFace(h)}" alt="">` : H.spr ? img(H.spr, "spr" + cls) : sil("player", SIL); };
+const hasHero = h => (shop.heroes[h] | 0) > 0;
+const shardsOf = h => hasHero(h) ? NEED : Math.min(NEED, shop.shards[h] | 0);
+function addShards(h, n, quiet) {   // the bar fills; past a full hero the rest is spare. True when the hero joins
+  if (hasHero(h)) { shop.spare += n; return false; }
+  const s = (shop.shards[h] | 0) + n;
+  if (s < NEED) { shop.shards[h] = s; return false; }
+  shop.heroes[h] = 1; delete shop.shards[h]; shop.spare += s - NEED;
+  if (!quiet) toast("unlock", t("toast.hero", { name: heroName(h, 1) }));
+  return true;
+}
+let devWeeks = 0;   // the notes' "next week"
+const WEEK = ROT.days * 864e5, ROT0 = new Date(ROT.start + "T00:00:00").getTime();
+const week = () => Math.floor((Date.now() - ROT0) / WEEK) + devWeeks;
+const upHero = (w = week()) => ROT.heroes[((w % ROT.heroes.length) + ROT.heroes.length) % ROT.heroes.length];
+const upEnd = () => ROT0 + (Math.floor((Date.now() - ROT0) / WEEK) + 1) * WEEK;   // the real end of this week
+function upIn(h) {   // ms until h is the rate-up hero: 0 now, null if never
+  if (!ROT.heroes.includes(h)) return null;
+  for (let i = 0; i < ROT.heroes.length; i++) if (upHero(week() + i) === h) return i ? upEnd() + (i - 1) * WEEK - Date.now() : 0;
+  return null;
+}
+const cardOn = () => !!(shop.card && shop.card.until > Date.now());
+function adult() {   // null until asked
+  if (!shop.age) return null;
+  const b = new Date(shop.age + "T00:00:00"), n = new Date();
+  if (isNaN(b)) return null;
+  let a = n.getFullYear() - b.getFullYear();
+  if (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) a--;
+  return a >= 18;
+}
+const FMT = { left: ms => t("left", { t: dur(ms) }), next: ms => t("daily.next", { t: dur(ms) }), clock,
+  renew: ms => t("card.renews", { t: dur(ms) }), upnow: ms => t("rateup.now", { t: dur(ms) }) };
+const until = (at, fmt, cls) => `<span class="${cls}" data-until="${at}" data-fmt="${fmt}">${FMT[fmt](at - Date.now())}</span>`;
 
 function offerNow() { const o = shop.offer; return o && o.until > Date.now() ? OFFERS.find(x => x.id === o.id) || null : null; }
-function trigger(kind, force) {   // a trigger starts its offer, unless another one is still running (one at a time)
+function trigger(kind, force) {
   if (offerNow() && !force) return null;
   const o = OFFERS.find(x => x.trigger === kind || x.id === kind); if (!o) return null;
-  shop.offer = { id: o.id, until: Date.now() + o.hours * 36e5 }; persist(true);
+  shop.offer = { id: o.id, until: Date.now() + o.hours * 36e5 }; persist();
   return o;
 }
 
@@ -1470,26 +1582,28 @@ function trigger(kind, force) {   // a trigger starts its offer, unless another 
 const GOODS = {};
 GEM_PACKS.forEach(p => { GOODS[p.sku] = { ...p, cat: "pack", cur: "stars", price: p.stars }; });
 GOODS[STARTER.sku] = { ...STARTER, cat: "starter", cur: "stars", price: STARTER.stars };
+GOODS[FOUNDER.sku] = { ...FOUNDER, cat: "founder", cur: "stars", price: FOUNDER.stars };
+GOODS[CARD.sku] = { ...CARD, cat: "card", cur: "stars", price: CARD.stars, gives: { gems: CARD.now } };
 OFFERS.forEach(o => { GOODS[o.sku] = { ...o, cat: "offer", cur: "stars", price: o.stars }; });
-CATALOG.heroes.forEach(h => { GOODS[h.sku] = { ...h, cat: "hero", cur: "gems", price: h.gems }; });
 CATALOG.bundles.forEach(b => { GOODS[b.sku] = { ...b, cat: "bundle", cur: "gems", price: b.gems }; });
 CATALOG.supplies.forEach(s => { GOODS[s.sku] = { ...s, cat: "supply", cur: s.coins ? "coins" : "gems", price: s.coins || s.gems }; });
+LOOKS.forEach(l => { GOODS[l.sku] = { ...l, cat: "look", cur: "gems", price: l.gems || 0 }; });
+GOODS.chest_hero    = { sku: "chest_hero",    cat: "chest", chest: "hero",  n: 1,  cur: "gems",  price: HCHEST.gems };
+GOODS.chest_hero10  = { sku: "chest_hero10",  cat: "chest", chest: "hero",  n: 10, cur: "gems",  price: HCHEST.gems10 };
 GOODS.chest_parts   = { sku: "chest_parts",   cat: "chest", chest: "parts", n: 1,  cur: "gems",  price: CHESTS.parts.gems };
 GOODS.chest_parts10 = { sku: "chest_parts10", cat: "chest", chest: "parts", n: 10, cur: "gems",  price: CHESTS.parts.gems10 };
 GOODS.chest_coin    = { sku: "chest_coin",    cat: "chest", chest: "coin",  n: 1,  cur: "coins", price: CHESTS.coin.coins };
-GOODS.summon_heir   = { sku: "summon_heir",   cat: "summon", n: 1,  cur: "gems", price: BANNER.gems };
-GOODS.summon_heir10 = { sku: "summon_heir10", cat: "summon", n: 10, cur: "gems", price: BANNER.gems10 };
 const priceOf = sku => { const p = GOODS[sku].price; return Array.isArray(p) ? p[Math.min(shop.bagX, p.length - 1)] : p; };
 const CUR = { stars: "star", gems: "gem", coins: "coin" };
-const cost = (cur, n) => `${img(CUR[cur])}${N(n)}`;
+const cost = (cur, n) => `${img(CUR[cur])}${N(fmtN(n))}`;
 function nameOf(sku) {
   const g = GOODS[sku];
-  if (g.cat === "pack") return t("packs.n", { n: g.gems });
+  if (g.cat === "pack") return t("packs.n", { n: fmtN(g.gems) });
   if (g.cat === "starter") return t("starter.title");
+  if (g.cat === "founder") return t("founder.title");
+  if (g.cat === "card") return t("card.title");
   if (g.cat === "offer") return t("offer." + g.id);
   if (g.cat === "chest") return t("chests." + g.chest) + (g.n > 1 ? ` ×${g.n}` : "");
-  if (g.cat === "summon") return t("summon.n", { n: g.n });
-  if (g.kind === "slot") return t("hero.slot", { n: g.n });
   if (g.cat === "supply") return item(sku).name;
   return t(sku);
 }
@@ -1497,117 +1611,144 @@ function sprOf(sku) {
   const g = GOODS[sku];
   if (g.cat === "pack") return "gem";
   if (g.cat === "starter") return "pouch";
-  if (g.cat === "chest") return g.chest === "parts" ? "pchest" : "chest";
-  if (g.cat === "summon") return "star";
-  if (g.kind === "slot") return "player";
+  if (g.cat === "founder") return "shield";
+  if (g.cat === "card") return "scroll";
+  if (g.cat === "chest") return g.chest === "hero" ? "hchest" : g.chest === "parts" ? "pchest" : "chest";
+  if (g.kind === "frame") return "frame";
+  if (g.kind === "badge") return "shield";
   if (g.cat === "supply") return item(sku).spr;
   const items = (g.gives || g).items;
   return items ? item(items[0][0]).spr : g.spr || "gem";
 }
-const subOf = sku => { const g = GOODS[sku]; return g.kind ? t("kind." + g.kind) : g.cat === "bundle" ? t("kind.bundle") : g.cat === "summon" ? t("banner.title") : g.cat === "supply" ? t("tab.supplies") : ""; };
+const subOf = sku => { const g = GOODS[sku]; return g.kind === "palette" ? `${t("kind.palette")} · ${heroName(g.hero, 1)}` : g.kind ? t("kind." + g.kind) : g.cat === "bundle" ? t("kind.bundle") : g.cat === "supply" ? t("tab.supplies") : ""; };
 function blocked(sku) {   // why it can't be bought right now, or null
   const g = GOODS[sku];
-  if (g.cat === "hero") {
-    if (owned(sku)) return "owned";
-    if (g.tower) return "tower";   // no tower is cleared in the prototype yet
-    if (g.after && !owned(g.after)) return "after";
-    if (g.needs && !hasCrown()) return "needs";
-  }
+  if (g.cat === "look") { if (owned(sku)) return "owned"; if (g.from) return "from"; }
   if (g.cat === "supply") {
     if (g.floor && save.floor < g.floor) return "floor";
     if (Array.isArray(g.price) && shop.bagX >= g.price.length) return "max";
   }
   if (g.cat === "chest") {
-    if (g.chest === "parts" && !SHOP_FLAGS.paidChests) return "region";
+    if (g.chest !== "coin" && !SHOP_FLAGS.paidChests) return "region";
+    if (g.chest !== "coin" && adult() === false) return "age";
     if (g.chest === "coin" && shop.coinChest === day()) return "today";
   }
-  if (g.cat === "summon" && !SHOP_FLAGS.paidChests) return "region";
   if (g.cat === "starter" && (shop.starterBought || !(shop.starterUntil > Date.now()))) return "gone";
+  if (g.cat === "founder" && owned("founder")) return "gone";
+  if (g.cat === "card" && cardOn()) return "owned";
   if (g.cat === "offer" && (offerNow() || {}).id !== g.id) return "gone";
   return null;
 }
 function whyText(sku, why) {
   const g = GOODS[sku];
-  if (why === "after") return t("hero.after", { n: GOODS[g.after].n });
-  if (why === "tower") return t("lock.tower", { n: g.tower });
-  if (why === "needs") return t("needs", { name: item(g.needs).name });
+  if (why === "from") return t("from", { name: nameOf(g.from) });
   if (why === "floor") return t("lock.floor", { n: g.floor });
   if (why === "max") return t("sup.max");
   if (why === "region") return t("chests.region");
+  if (why === "age") return t("age.minor");
+  if (why === "owned") return t("owned");
   if (why === "today") return FMT.next(midnight() - Date.now());
   return t("later");
 }
 
-/* giving: gems, coins, items and a frame; a pouch opens on the spot. Returns what was actually given */
+/* giving: gems, coins, items, shards, a frame, a badge, the farm's cap. Returns what was given */
 function grant(gv) {
-  const got = { gems: gv.gems || 0, coins: gv.coins || 0, items: [], frame: gv.frame || null };
+  const got = { gems: gv.gems || 0, coins: gv.coins || 0, items: [], shards: [], frame: gv.frame || null, badge: gv.badge || null, farm: gv.farm || 0, joined: [] };
   wallet.gems += got.gems; wallet.coins += got.coins;
-  for (const [k, n] of gv.items || []) {
-    const drops = POUCH[k] ? Array.from({ length: n }, () => [pick(POOL[POUCH[k]]), 1]) : [[k, n]];
-    for (const [key, m] of drops) {
-      if (STOCK.includes(key)) shop.stock[key] = (shop.stock[key] | 0) + m; else give(key, m);
-      const x = got.items.find(y => y[0] === key); if (x) x[1] += m; else got.items.push([key, m]);
-    }
-  }
+  for (const [k, n] of gv.items || []) { if (STOCK.includes(k)) shop.stock[k] = (shop.stock[k] | 0) + n; else give(k, n); got.items.push([k, n]); }
+  for (const [h0, n] of gv.shards || []) { const h = h0 === "up" ? upHero() : h0; if (addShards(h, n, true)) got.joined.push(h); got.shards.push([h, n]); }
   if (got.frame && !owned("frame_" + got.frame)) shop.owned.push("frame_" + got.frame);
+  if (got.badge && !owned("badge_" + got.badge)) shop.owned.push("badge_" + got.badge);
+  if (got.farm) shop.farmCap = Math.max(shop.farmCap, got.farm);
   return got;
 }
-function recipeToast(before) {   // a find that closes a missing ingredient of a recipe the camp's book already shows
+const joinedToasts = got => (got.joined || []).forEach(h => toast("unlock", t("toast.hero", { name: heroName(h, 1) })));
+function recipeToast(before) {
   for (const r of RECIPES.filter(revealed)) {
     if (r.in.every(([k, n]) => (before[k] || 0) >= n)) continue;
     if (!short(r).length) { toast("recipe", t("toast.ready", { name: item(r.out).name })); return; }
-    if (r.in.some(([k]) => !have(k))) continue;   // only recipes under way, as the camp's "Almost"
+    if (r.in.some(([k]) => !have(k))) continue;
     const done = r.in.find(([k, n]) => (before[k] || 0) < n && have(k) >= n);
     if (done) { toast("recipe", t("toast.part", { name: item(r.out).name, item: item(done[0]).name })); return; }
   }
 }
 
-/* chests and the banner: odds by rarity, then any item of that rarity (the banner's top one is its hero); the pity counts opens in a row without its prize */
+/* chests: odds, then the prize; the pity counts opens in a row without it */
 const pick = a => a[Math.floor(Math.random() * a.length)];
+function weighted(o) { let x = Math.random() * Object.values(o).reduce((a, b) => a + b, 0); for (const k in o) { x -= o[k]; if (x < 0) return k; } return Object.keys(o).pop(); }
 function rarity(odds, least) {
   const ok = Object.keys(odds).filter(r => RANK[r] >= RANK[least]);
   let x = Math.random() * ok.reduce((s, r) => s + odds[r], 0);
   for (const r of ok) { x -= odds[r]; if (x < 0) return r; }
   return ok[ok.length - 1];
 }
-function roll(id) {   // a chest or the banner
+function rollParts(id) {
   const p = PITY[id], sure = p && shop.pity[id] >= p - 1;
-  const rar = rarity((CHESTS[id] || BANNER).odds, sure ? SURE[id] : "common");
+  const rar = rarity(CHESTS[id].odds, sure ? SURE[id] : "common");
   if (p) shop.pity[id] = RANK[rar] >= RANK[SURE[id]] ? 0 : shop.pity[id] + 1;
-  return { key: rar === "legend" ? BANNER.hero : pick(POOL[rar]), rar };
+  return { key: pick(POOL[rar]), rar };
+}
+function rollHero() {   // a hero (the rate-up one at HCHEST.up %), then a stack; the 10th open without the rate-up ×25 is that
+  const up = upHero(), others = ROT.heroes.filter(h => h !== up);
+  let h, n;
+  if (shop.pity.hero >= PITY.hero - 1) { h = up; n = HCHEST.big; }
+  else { h = !others.length || Math.random() * 100 < HCHEST.up ? up : pick(others); n = +weighted(HCHEST.stacks); }
+  shop.pity.hero = h === up && n === HCHEST.big ? 0 : shop.pity.hero + 1;
+  return { hero: h, n, rar: n >= HCHEST.big ? "legend" : n >= 10 ? "epic" : "super" };
+}
+function heroOdds() {   // every hero × every stack, as the odds sheet lists them
+  const up = upHero(), others = ROT.heroes.filter(h => h !== up), rows = [];
+  ROT.heroes.forEach(h => {
+    const ph = h === up ? (others.length ? HCHEST.up : 100) : (100 - HCHEST.up) / others.length;
+    Object.entries(HCHEST.stacks).forEach(([n, ps]) => rows.push({ h, n: +n, p: Math.round(ph * ps / 10) / 10 }));
+  });
+  return rows;
 }
 
-/* ================= the four sections ================= */
-const TABS = ["featured", "heroes", "chests", "supplies"];
-let tab = (() => { try { const v = localStorage.getItem("gamey.tab.shop"); return TABS.includes(v) ? v : "featured"; } catch (e) { return "featured"; } })();
+/* ================= three tabs: Today, Supplies, Looks. One loud thing per screen ================= */
+const TABS = ["today", "supplies", "looks"];
+let tab = "today";   // the shop opens on Today
 const shownOffers = new Set();
 let adBusy = false;
 const priceLabel = sku => `${priceOf(sku)} ${t("cur." + GOODS[sku].cur)}`;
 const priceBtn = (sku, x) => { const g = GOODS[sku]; return `<button class="price ${g.cur}" type="button" data-buy="${sku}" aria-label="${x ? x + " · " : ""}${priceLabel(sku)}"${blocked(sku) ? " disabled" : ""}>${x ? `<span class="x">${x}</span>` : ""}${cost(g.cur, priceOf(sku))}</button>`; };
 const pricePill = sku => `<span class="price ${GOODS[sku].cur}">${cost(GOODS[sku].cur, priceOf(sku))}</span>`;
 const lockPill = text => `<span class="pill off">${ico("lock", "", 1)}${text}</span>`;
+const plate = text => `<div class="region">${ico("lock", "", 2)}<b>${text}</b></div>`;
 function givesHTML(gv) {   // icon chips with amounts; names are in the label
-  const chip = (spr, n, label) => `<span class="give" role="img" aria-label="${label}">${img(spr)}${n || ""}</span>`;
+  const chip = (pic, n, label) => `<span class="give" role="img" aria-label="${label}">${pic}${n || ""}</span>`;
   return [
-    gv.gems ? chip("gem", N(gv.gems), `${gv.gems} ${t("cur.gems")}`) : "",
-    gv.coins ? chip("coin", N(gv.coins), `${gv.coins} ${t("cur.coins")}`) : "",
-    ...(gv.items || []).map(([k, n]) => chip(item(k).spr, n > 1 ? `<i>×</i>${N(n)}` : "", `${item(k).name}${n > 1 ? " ×" + n : ""}`)),
-    gv.frame ? chip("frame", "", t("frame." + gv.frame)) : ""
+    gv.gems ? chip(img("gem"), N(fmtN(gv.gems)), `${gv.gems} ${t("cur.gems")}`) : "",
+    gv.coins ? chip(img("coin"), N(gv.coins), `${gv.coins} ${t("cur.coins")}`) : "",
+    ...(gv.shards || []).map(([h0, n]) => { const h = h0 === "up" ? upHero() : h0; return chip(heroPic(h), `<i>×</i>${N(n)}`, t("shards.name", { name: heroName(h, 1), n })); }),
+    ...(gv.items || []).map(([k, n]) => chip(img(item(k).spr), n > 1 ? `<i>×</i>${N(n)}` : "", `${item(k).name}${n > 1 ? " ×" + n : ""}`)),
+    gv.frame ? chip(img("frame"), "", t("frame." + gv.frame)) : ""
   ].join("");
 }
-function gotRows(got) {   // the same things as a list with names, for the sheets
-  const row = (spr, name, n) => `<div class="lrow">${img(spr)}<b>${name}</b><span>${n}</span></div>`;
+function givesLine(gv) {   // the same as one quiet line of words
   return [
-    got.gems ? row("gem", t("cur.gems"), `+${got.gems}`) : "",
-    got.coins ? row("coin", t("cur.coins"), `+${got.coins}`) : "",
-    ...(got.items || []).map(([k, n]) => row(item(k).spr, item(k).name, `×${n}`)),
-    got.frame ? row("frame", t("frame." + got.frame), "") : ""
+    gv.gems ? t("line.gems", { n: fmtN(gv.gems) }) : "",
+    ...(gv.shards || []).map(([h, n]) => t("shards.name", { name: heroName(h === "up" ? upHero() : h, 1), n })),
+    ...(gv.items || []).map(([k, n]) => `${item(k).name}${n > 1 ? " ×" + n : ""}`),
+    gv.frame ? t("line.frame") : "", gv.badge ? t("line.badge") : "", gv.farm ? t("line.farm", { n: gv.farm }) : ""
+  ].filter(Boolean).join(" · ");
+}
+function gotRows(got) {
+  const row = (pic, name, n) => `<div class="lrow">${pic}<b>${name}</b><span>${n}</span></div>`;
+  return [
+    got.gems ? row(img("gem"), t("cur.gems"), `+${fmtN(got.gems)}`) : "",
+    got.coins ? row(img("coin"), t("cur.coins"), `+${got.coins}`) : "",
+    ...(got.shards || []).map(([h, n]) => row(heroPic(h), heroName(h, 1), `+${n}`)),
+    ...(got.items || []).map(([k, n]) => row(img(item(k).spr), item(k).name, `×${n}`)),
+    got.frame ? row(img("frame"), t("frame." + got.frame), "") : "",
+    got.badge ? row(img("shield"), t("perk.badge"), "") : "",
+    got.farm ? row(img("glass"), t("perk.farm", { n: got.farm }), "") : ""
   ].join("");
 }
 function lineOf(sku) {
   const g = GOODS[sku];
-  if (g.kind === "slot") return g.after && !owned(g.after) ? t("hero.after", { n: GOODS[g.after].n }) : t("hero.slot.line");
-  if (g.cat === "hero") return g.needs && !hasCrown() ? t("needs", { name: item(g.needs).name }) : t(sku + ".line");
+  if (g.kind === "palette") return heroName(g.hero, 1);
+  if (g.cat === "look") return "";
   if (g.cat === "bundle") return g.items.map(([k, n]) => `<span class="it">${img(item(k).spr)}${n > 1 ? N(n) : ""}</span>`).join("") + (g.frame ? `<span class="it">${img("frame")}</span>` : "");
   const n = shop.stock[sku] | 0, bits = [];
   if (sku === "potion") bits.push(t("sup.potion", { n: g.perRun }));
@@ -1618,105 +1759,106 @@ function lineOf(sku) {
   if (n) bits.push(t("sup.have", { n }));
   return bits.join(" · ");
 }
-const faceOf = sku => GOODS[sku].kind === "slot" && !owned(sku) ? sil("player", SIL_MET)
-  : GOODS[sku].cat === "summon" ? `<img class="art" src="${BANNER.face}" alt="">`
-  : blocked(sku) === "tower" ? sil(GOODS[sku].spr || "player", SIL_MET) : img(sprOf(sku));   // a locked race: its shape only
-function rowHTML(sku) {   // the whole row opens the sheet with the price, so there is no button inside it
+function faceOf(sku) {
+  const g = GOODS[sku];
+  if (g.kind === "frame") return `<span class="fr" style="--fc:${g.fc}"><img class="art" src="${heroFace("ari")}" alt=""></span>`;
+  if (g.kind === "palette") return `<img class="art" src="${heroFace(g.hero)}" style="filter:${g.filter}" alt="">`;
+  return img(sprOf(sku));
+}
+function rowHTML(sku) {
   const g = GOODS[sku], why = blocked(sku);
   const right = why === "owned" ? `<span class="pill ok">${t("owned")}</span>`
     : why === "floor" ? lockPill(t("pill.floor", { n: N(g.floor) }))
     : why === "max" ? `<span class="pill off">${t("sup.max")}</span>`
     : why ? lockPill("")
     : pricePill(sku);
-  const status = why === "owned" ? t("owned") : why === "floor" ? t("lock.floor", { n: g.floor }) : why ? whyText(sku, why) : priceLabel(sku);
+  const status = why ? whyText(sku, why) : priceLabel(sku), line = lineOf(sku);
   return `<button class="row${why && why !== "owned" ? " dim" : ""}" type="button" data-sku="${sku}" aria-label="${nameOf(sku)}: ${status}">
     <span class="face">${faceOf(sku)}</span>
-    <span class="rbody"><b>${nameOf(sku)}${g.tbd ? ` <i class="tag">${t("tbd")}</i>` : ""}</b><span class="line">${lineOf(sku)}</span></span>
+    <span class="rbody"><b>${nameOf(sku)}</b>${line ? `<span class="line">${line}</span>` : ""}</span>
     ${right}
   </button>`;
 }
-function offerCard(o) {
-  if (!shownOffers.has(o.id)) { shownOffers.add(o.id); track("offer_shown", { id: o.id, trigger: o.trigger }); }
-  const off = o.gives.gems ? Math.round((1 - o.stars / (o.gives.gems * GEM_PACKS[0].stars / GEM_PACKS[0].gems)) * 100) : 0;   // against the smallest pack
-  return `<div class="card feat offer">
-    <div class="fhead"><div><span class="eyebrow">${t("offer.eyebrow")}${off > 0 ? ` <i class="off">−${off}%</i>` : ""}</span><b class="ftitle">${t("offer." + o.id)}</b></div>${until(shop.offer.until, "clock", "timer")}</div>
-    <div class="frow"><span class="gives">${givesHTML(o.gives)}</span>${priceBtn(o.sku)}</div>
+const perk = (pic, text) => `<span>${pic}<span>${text}</span></span>`;   // one text box, so the gap sits only after the icon
+
+/* Today: the free row, the hero of the week, one paid slot */
+function freeRow() {   // gift, ad, and the stipend's crystals once it runs; the ad is a plain claim with the stipend
+  const tile = (gv, done, act) => `<div class="ftile${done ? " done" : ""}"><span class="gives">${givesHTML(gv)}</span>${done ? until(midnight(), "next", "when") : act}</div>`;
+  const ad = cardOn() ? `<button class="btn sm ghost" type="button" id="watch">${t("daily.claim")}</button>`
+    : `<button class="btn sm ghost" type="button" id="watch"${adBusy ? " disabled" : ""}>${adBusy ? "…" : ico("play", "", 2) + t("daily.watch")}</button>`;
+  const tiles = [
+    tile(DAILY[dayNo() % DAILY.length], shop.daily === day(), `<button class="btn sm" type="button" id="claim">${t("daily.claim")}</button>`),
+    tile(AD, shop.ad === day(), ad)
+  ];
+  if (cardOn()) tiles.push(tile({ gems: CARD.daily }, shop.cardDay === day(), `<button class="btn sm ghost" type="button" id="cardClaim">${t("daily.claim")}</button>`));
+  return `<div class="free" style="--n:${tiles.length}">${tiles.join("")}</div>`;
+}
+function heroWeek() {   // the hero chest with this week's hero; the art leads to the hero's card at the camp
+  if (!SHOP_FLAGS.paidChests) return plate(t("chests.region"));
+  if (adult() === false) return plate(t("age.minor"));
+  const up = upHero(), H = HEROES[up], s = shardsOf(up), own = hasHero(up);
+  return `<div class="card hchest">
+    <a class="hart" href="${CAMP}?tab=heroes&amp;hero=${up}" aria-label="${heroName(up)}: ${own ? t("owned") : t("shards.of", { a: s, b: NEED })}">${H.art ? `<img class="art" src="${H.art}" alt="">` : heroPic(up)}
+      <span class="htop"><span class="pill up">${t("rateup")}</span>${until(upEnd(), "left", "timer")}</span>
+      <span class="hinfo"><span class="hname">${heroName(up)}${H.tbd ? ` <i class="tag">${t("tbd")}</i>` : ""}<span class="num">${own ? t("owned") : `${s} / ${NEED}`}</span></span><span class="bar" style="--p:${s / NEED}" aria-hidden="true"><i></i></span></span>
+    </a>
+    <div class="hbody">
+      <span class="per">${t("chests.heroPity", { name: heroName(up, 1), big: HCHEST.big, n: N(PITY.hero - shop.pity.hero) })}</span>
+      <div class="acts">${priceBtn("chest_hero", "×1")}${priceBtn("chest_hero10", "×10")}<button class="linkbtn" type="button" data-odds="hero">${t("chests.odds")}</button></div>
+    </div>
   </div>`;
 }
-
-function paneFeatured() {
-  const dDone = shop.daily === day(), aDone = shop.ad === day();
-  const card = (label, gv, done, act) => `<div class="card gift${done ? " done" : ""}"><span class="eyebrow">${label}</span><span class="gives">${givesHTML(gv)}</span>${done ? until(midnight(), "next", "when") : act}</div>`;
-  let h = `<h3 class="sec">${t("daily.sec")}</h3><div class="duo">
-    ${card(t("daily.gift"), DAILY[dayNo() % DAILY.length], dDone, `<button class="btn sm" type="button" id="claim">${t("daily.claim")}</button>`)}
-    ${card(t("daily.ad"), AD, aDone, `<button class="btn sm ghost" type="button" id="watch"${adBusy ? " disabled" : ""}>${adBusy ? "…" : ico("play", "", 2) + t("daily.watch")}</button>`)}
-  </div>`;
-  if (!blocked(STARTER.sku)) h += `<div class="card feat">
-      <div class="fhead"><div><span class="eyebrow">${t("starter.eyebrow")}</span><b class="ftitle">${t("starter.title")}</b></div>${until(shop.starterUntil, "left", "timer")}</div>
-      <div class="frow"><span class="gives">${givesHTML(STARTER.gives)}</span>${priceBtn(STARTER.sku)}</div>
-    </div>`;
+function slotCard(sku, line, timer) {
+  const g = GOODS[sku];
+  if (g.cat === "offer" && !shownOffers.has(g.id)) { shownOffers.add(g.id); track("offer_shown", { id: g.id, trigger: g.trigger }); }
+  return `<div class="card slot"><div class="fhead"><b class="ftitle">${nameOf(sku)}</b>${timer}</div><div class="frow"><span class="line">${line}</span>${priceBtn(sku)}</div></div>`;
+}
+function paidSlot() {   // one paid thing at a time: a triggered offer, else the starter while its clock runs, else the founder pack, else the stipend
   const o = offerNow();
-  if (o) h += offerCard(o);
-  return h + `<h3 class="sec">${t("bundles.sec")}</h3><div class="rows">${CATALOG.bundles.map(b => rowHTML(b.sku)).join("")}</div>`;
+  if (o) return slotCard(o.sku, givesLine(o.gives), until(shop.offer.until, "clock", "timer"));
+  if (!blocked(STARTER.sku)) return slotCard(STARTER.sku, givesLine(STARTER.gives), until(shop.starterUntil, "left", "timer"));
+  if (!blocked(FOUNDER.sku)) return slotCard(FOUNDER.sku, givesLine(FOUNDER.gives), "");
+  if (!cardOn()) return slotCard(CARD.sku, t("card.line", { a: CARD.now, b: CARD.daily }), "");
+  return "";
 }
-function paneHeroes() {
-  const rows = kind => `<div class="rows">${CATALOG.heroes.filter(h => h.kind === kind).map(h => rowHTML(h.sku)).join("")}</div>`;
-  return `<h3 class="sec">${t("heroes.slots")}</h3><p class="cap">${t("heroes.slotsCap")}</p>${rows("slot")}
-    <h3 class="sec">${t("heroes.races")}</h3><p class="cap">${t("heroes.racesCap")}</p>${rows("race")}
-    <h3 class="sec">${t("heroes.subs")}</h3><p class="cap">${t("heroes.subsCap")}</p>${rows("sub")}
-    <h3 class="sec">${t("heroes.classes")}</h3>${rows("class")}`;
-}
-function paneChests() {
-  const p = PITY.parts, n = shop.pity.parts;
-  const meter = `<span class="meter" style="--n:${p}" aria-hidden="true">${Array.from({ length: p }, (_, i) => `<i${i < n ? ' class="on"' : i === p - 1 ? ' class="next"' : ""}></i>`).join("")}</span>`;
-  const off10 = Math.round((1 - CHESTS.parts.gems10 / (CHESTS.parts.gems * 10)) * 100);
-  const parts = SHOP_FLAGS.paidChests ? `<div class="card chest parts">
-      <span class="pic">${img("pchest")}</span>
-      <div class="cbody"><b>${t("chests.parts")}</b><span>${t("chests.pity", { n: N(p - n) })}</span>${meter}</div>
-      <div class="acts">${priceBtn("chest_parts", "×1")}${priceBtn("chest_parts10", "×10")}${off10 > 0 ? `<i class="off">−${off10}%</i>` : ""}<button class="linkbtn" type="button" data-odds="parts">${t("chests.odds")}</button></div>
-    </div>` : `<div class="region">${ico("lock", "", 2)}<b>${t("chests.region")}</b></div>`;
-  const used = shop.coinChest === day();
-  const coin = `<div class="card chest">
-      <span class="pic">${img(used ? "open" : "chest")}</span>
-      <div class="cbody"><b>${t("chests.coin")}</b>${used ? until(midnight(), "next", "") : `<span>${t("chests.perDay")}</span>`}</div>
-      <div class="acts">${priceBtn("chest_coin", "×1")}<button class="linkbtn" type="button" data-odds="coin">${t("chests.odds")}</button></div>
-    </div>`;
-  return parts + coin;
-}
-const paneSupplies = () => `<div class="rows">${CATALOG.supplies.map(s => rowHTML(s.sku)).join("")}</div>`;
-const summonBtn = sku => `<button class="btn pullbtn${GOODS[sku].n > 1 ? "" : " ghost"}" type="button" data-buy="${sku}" aria-label="${nameOf(sku)} · ${priceLabel(sku)}"><b>${nameOf(sku)}</b><span class="pc">${cost("gems", priceOf(sku))}</span></button>`;
-function paneBanner() {   // the hero's art with his name and tags, then the pity and the two Summon buttons
-  const p = PITY[BANNER.id], n = shop.pity[BANNER.id], own = shop.heroes[BANNER.hero] | 0, name = t("hero." + BANNER.hero);
-  const art = `<div class="banner">
-      <img class="art" src="${BANNER.art}" alt="${name}">
-      <div class="btop"><span class="pill lim">${t("banner.eyebrow")}</span>${until(bannerEnd(), "left", "timer")}</div>
-      <div class="binfo">
-        <b class="btitle">${t("banner.title")}</b>
-        <span class="bhero"><span class="stars" aria-label="${t("rar.legend")}">${"★".repeat(RANK.legend + 1)}</span>${name}${own ? `<span class="pill ok">${own > 1 ? t("summon.owned", { n: own }) : t("owned")}</span>` : ""}</span>
-        <span class="btags">${BANNER.tags.map(k => `<span>${t("tag." + k)}</span>`).join("")}</span>
-        <span class="bline">${t("hero." + BANNER.hero + ".line")}</span>
-      </div>
-    </div>`;
-  if (!SHOP_FLAGS.paidChests) return art + `<div class="region">${ico("lock", "", 2)}<b>${t("chests.region")}</b></div>`;
-  return art + `<div class="pull">
-      <div class="prow"><span>${t("summon.pity", { n: N(p - n) })}</span><button class="linkbtn" type="button" data-odds="${BANNER.id}">${t("chests.odds")}</button></div>
-      <span class="bar" style="--p:${n / p}" aria-hidden="true"><i></i></span>
-      <div class="acts">${summonBtn("summon_heir")}${summonBtn("summon_heir10")}</div>
-    </div>`;
-}
-const PANES = { featured: paneFeatured, heroes: paneHeroes, chests: paneChests, supplies: paneSupplies };
+const paneToday = () => freeRow() + heroWeek() + paidSlot();
 
-const AREAS = ["summon", "stall"];
-let area = "summon";   // the shop opens on the banner
-function renderSeg() {   // a dot: something free today; the stall's tab shows it too
-  const dot = { featured: shop.daily !== day() || shop.ad !== day(), chests: !blocked("chest_coin") && wallet.coins >= priceOf("chest_coin") };
-  $("area").innerHTML = AREAS.map(k => `<button type="button" role="tab" data-area="${k}" aria-selected="${k === area}">${t("area." + k)}${k === "stall" && (dot.featured || dot.chests) ? '<i class="dot" aria-hidden="true"></i>' : ""}</button>`).join("");
+/* Supplies: the two other chests, kits, things for the run */
+function chestCard(id) {
+  const p = PITY[id], n = shop.pity[id] | 0, used = id === "coin" && shop.coinChest === day();
+  const sub = id === "parts" ? `<span>${t("chests.pity", { n: N(p - n) })}</span>` : used ? until(midnight(), "next", "") : `<span>${t("chests.perDay")}</span>`;
+  const btns = id === "parts" ? priceBtn("chest_parts", "×1") + priceBtn("chest_parts10", "×10") : priceBtn("chest_coin", "×1");
+  return `<div class="card chest${id === "parts" ? " parts" : ""}">
+    <span class="pic">${img(id === "parts" ? "pchest" : used ? "open" : "chest")}</span>
+    <div class="cbody"><b>${t("chests." + id)}</b>${sub}</div>
+    <div class="acts">${btns}<button class="linkbtn" type="button" data-odds="${id}">${t("chests.odds")}</button></div>
+  </div>`;
+}
+function paneSupplies() {
+  const paid = SHOP_FLAGS.paidChests && adult() !== false;
+  return (paid ? chestCard("parts") : "") + chestCard("coin")
+    + `<h3 class="sec">${t("sec.kits")}</h3><div class="rows">${CATALOG.bundles.map(b => rowHTML(b.sku)).join("")}</div>`
+    + `<h3 class="sec">${t("sec.run")}</h3><div class="rows">${CATALOG.supplies.map(s => rowHTML(s.sku)).join("")}</div>`;
+}
+
+/* Looks: tiles, the look itself first */
+function lookTile(sku) {
+  const g = GOODS[sku], why = blocked(sku);
+  const pr = why === "owned" ? `<span class="lpr ok">${t("owned")}</span>` : why === "from" ? `<span class="lpr muted">${nameOf(g.from)}</span>` : `<span class="lpr">${cost("gems", priceOf(sku))}</span>`;
+  return `<button class="look" type="button" data-sku="${sku}" aria-label="${nameOf(sku)}: ${why ? whyText(sku, why) : priceLabel(sku)}"><span class="lp">${faceOf(sku)}</span><b>${nameOf(sku)}</b>${pr}</button>`;
+}
+function paneLooks() {
+  const grid = kind => `<div class="looks">${LOOKS.filter(l => l.kind === kind).map(l => lookTile(l.sku)).join("")}</div>`;
+  return `<h3 class="sec">${t("looks.frames")}</h3>${grid("frame")}<h3 class="sec">${t("looks.palettes")}</h3>${grid("palette")}<h3 class="sec">${t("looks.badges")}</h3>${grid("badge")}`;
+}
+const PANES = { today: paneToday, supplies: paneSupplies, looks: paneLooks };
+
+function renderSeg() {   // a dot only on something free today
+  const dot = { today: shop.daily !== day() || shop.ad !== day() || (cardOn() && shop.cardDay !== day()), supplies: !blocked("chest_coin") && wallet.coins >= priceOf("chest_coin") };
   $("seg").innerHTML = TABS.map(k => `<button type="button" role="tab" data-seg="${k}" aria-selected="${k === tab}">${t("tab." + k)}${dot[k] ? '<i class="dot" aria-hidden="true"></i>' : ""}</button>`).join("");
 }
 function render(anim) {
   renderSeg();
-  $("summon").hidden = area !== "summon"; $("shop").hidden = area !== "stall";
-  if (area === "summon") { $("summon").innerHTML = paneBanner(); return; }
   const p = $("pane");
   p.innerHTML = PANES[tab]();
   p.setAttribute("aria-label", t("tab." + tab));
@@ -1726,30 +1868,22 @@ const viewsEl = $("views");
 function setTab(k) {
   if (k === tab) return;
   tab = k;
-  try { localStorage.setItem("gamey.tab.shop", k); } catch (e) {}
   render(true);
-  const top = $("seg").offsetTop - 16; if (viewsEl.scrollTop > top) viewsEl.scrollTop = top;   // the new section starts under the tabs
-}
-function setArea(k) {
-  if (k === area) return;
-  area = k; render(); viewsEl.scrollTop = 0;
-  const v = $(k === "summon" ? "summon" : "shop");
-  if (!still) { v.classList.remove("in"); void v.offsetWidth; v.classList.add("in"); }
-  if (k === "stall") narrate("shop:first", t("narr.first"), $("scene"));
+  viewsEl.scrollTop = 0;
 }
 const painted = {};
-function paint() {   // the top bar's coins and crystals; a change makes the chip jump
+function paint() {
   ["coins", "gems"].forEach(k => {
     const v = wallet[k];
     if (painted[k] != null && painted[k] !== v && !still) { const c = $(k); c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump"); }
-    $(k + "N").textContent = v; painted[k] = v;
+    $(k + "N").textContent = fmtN(v); painted[k] = v;
   });
   $("coins").setAttribute("aria-label", t("aria.coins", { n: wallet.coins }));
   $("gems").setAttribute("aria-label", t("aria.gems", { n: wallet.gems }));
 }
 
 /* ================= sheets ================= */
-let lastFocus = null, pending = null, payDone = null, opening = 0;   // pending: a confirm sheet waiting for Buy; payDone: the Stars stub's answer
+let lastFocus = null, pending = null, payDone = null, opening = 0;
 function openSheet(pic, title, sub, body, label) {
   const sh = $("sheet"), open = !sh.hidden;
   if (!open) lastFocus = document.activeElement;
@@ -1768,39 +1902,54 @@ function cancelPending() { if (pending) { track("purchase_cancel", pending); pen
 function closeSheet() {
   cancelPending();
   if (payDone) { const d = payDone; payDone = null; d(false); }
-  opening++;   // a chest still rattling stops here
+  opening++;
   $("sheet").hidden = $("backdrop").hidden = true;
   if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
   syncBack();
 }
-function openBuy(sku) {   // the detail and confirm sheet for crystals and coins: price, balance, balance after
+function openBuy(sku) {   // the detail and confirm sheet for crystals and coins: price, ≈ Stars, balance, balance after
   cancelPending();
   const g = GOODS[sku], why = blocked(sku), p = priceOf(sku), bal = wallet[g.cur], ok = !why && bal >= p;
   track("shop_item_view", { sku });
   let body = "";
-  if (g.cat === "hero") body += `<p class="desc">${g.kind === "slot" ? t("heroes.slotsCap") : t("side")}${g.kind === "sub" ? ` ${t("heroes.subsCap")}.` : ""}</p>`;
   if (g.cat === "supply") body += `<p class="desc">${lineOf(sku)}</p>`;
   if (g.items) body += `<div class="list">${gotRows({ items: g.items, frame: g.frame })}</div>`;
   if (why === "owned") body += `<div class="okrow"><b>${t("owned")}</b></div>`;
   else if (why) body += `<div class="lockrow">${ico("lock", "", 2)}<b>${whyText(sku, why)}</b></div>`;
   else {
     body += `<dl class="facts"><div><dt>${t("buy.price")}</dt><dd>${cost(g.cur, p)}</dd></div>
+      ${g.cur === "gems" ? `<div><dt>${t("buy.stars")}</dt><dd>≈&nbsp;${cost("stars", Math.round(p * GEM_TO_STAR))}</dd></div>` : ""}
       <div><dt>${t("buy.have")}</dt><dd${ok ? "" : ' class="short"'}>${cost(g.cur, bal)}</dd></div>
       ${ok ? `<div><dt>${t("buy.after")}</dt><dd>${cost(g.cur, bal - p)}</dd></div>` : ""}</dl>
-      <div class="acts">${ok ? `<button class="btn" type="button" data-confirm="${sku}">${g.cat === "summon" ? t("summon.go") : t("buy.buy")}</button>`
+      <div class="acts">${ok ? `<button class="btn" type="button" data-confirm="${sku}">${t("buy.buy")}</button>`
         : g.cur === "gems" ? `<button class="btn" type="button" data-low>${img("gem")}${t("buy.get")}</button>`
         : `<button class="btn" type="button" disabled>${t("buy.noCoins")}</button>`}</div>`;
   }
-  openSheet(faceOf(sku), `${nameOf(sku)}${g.tbd ? ` <i class="tag">${t("tbd")}</i>` : ""}`, subOf(sku), body, nameOf(sku));
+  openSheet(faceOf(sku), nameOf(sku), subOf(sku), body, nameOf(sku));
   if (ok) { pending = { sku, currency: g.cur, price: p }; track("purchase_start", pending); }
 }
-function openOdds(id) {   // a chest or the banner
+function openOdds(id) {
   track("odds_view", { chest: id });
-  const ban = id === BANNER.id, hero = t("hero." + BANNER.hero);
-  const rows = Object.entries((CHESTS[id] || BANNER).odds).map(([r, p]) => `<div class="r-${r}"><dt class="rtext">${r === "legend" ? `${"★".repeat(RANK[r] + 1)} ${hero}` : rarName(r)}</dt><dd>${N(p + "%")}</dd></div>`).join("");
-  const pity = !PITY[id] ? "" : ban ? t("odds.pityHero", { name: hero, n: PITY[id] }) : t("odds.pity", { n: PITY[id] });
-  openSheet(ban ? `<img class="art" src="${BANNER.face}" alt="">` : img(id === "parts" ? "pchest" : "chest"), t("odds.title"), ban ? t("banner.title") : t("chests." + id),
-    `<dl class="facts">${rows}</dl>${pity ? `<p class="desc">${pity}</p>` : ""}<p class="desc">${t(ban ? "odds.parts" : "odds.tower")}</p>`);
+  if (id === "hero") {
+    const up = upHero(), worst = Math.ceil(NEED / HCHEST.big) * PITY.hero, g = worst * HCHEST.gems10 / 10;
+    const rows = heroOdds().map(r => `<div class="${r.n >= HCHEST.big ? "r-legend" : r.n >= 10 ? "r-epic" : "r-super"}"><dt class="rtext">${heroName(r.h, 1)} ×${N(r.n)}</dt><dd>${N(r.p + "%")}</dd></div>`).join("");
+    openSheet(img("hchest"), t("odds.title"), t("chests.hero"), `<dl class="facts">${rows}</dl>
+      <p class="desc">${t("odds.heroPity", { name: heroName(up, 1), big: HCHEST.big, n: PITY.hero })}</p>
+      <p class="desc">${t("odds.worst", { name: heroName(up, 1), n: worst, g: fmtN(g), s: fmtN(Math.round(g * GEM_TO_STAR)) })}</p>
+      <p class="desc">${t("odds.spare", { n: SHARD.trade })}</p>
+      <p class="desc">${t("odds.free")}</p>`);
+    return;
+  }
+  const rows = Object.entries(CHESTS[id].odds).map(([r, p]) => `<div class="r-${r}"><dt class="rtext">${rarName(r)}</dt><dd>${N(p + "%")}</dd></div>`).join("");
+  openSheet(img(id === "parts" ? "pchest" : "chest"), t("odds.title"), t("chests." + id),
+    `<dl class="facts">${rows}</dl>${PITY[id] ? `<p class="desc">${t("odds.pity", { n: PITY[id] })}</p>` : ""}<p class="desc">${t("odds.tower")}</p>`);
+}
+function stipendCard() {   // a 30-day Stars subscription: the best crystals per Star, so it leads the packs
+  const on = cardOn();
+  return `<div class="card feat sub">
+    <div class="fhead"><b class="ftitle">${t("card.title")}</b>${on ? until(shop.card.until, "renew", "per") : priceBtn(CARD.sku)}</div>
+    <div class="perks">${perk(img("gem"), `${N(CARD.now)} <i>${t("card.now")}</i>`)}${perk(img("gem"), `${N(CARD.daily)} <i>${t("card.day")}</i>`)}${perk(img("glass"), t("card.recall"))}${perk(ico("ff", "", 2), t("card.noads"))}</div>
+  </div>`;
 }
 function openPacks(source, quiet) {   // from the + in the top bar, or on its own when crystals run short
   cancelPending();
@@ -1808,19 +1957,32 @@ function openPacks(source, quiet) {   // from the + in the top bar, or on its ow
   const o = offerNow(), base = GEM_PACKS[0].gems / GEM_PACKS[0].stars;
   const rows = GEM_PACKS.map(p => {
     const bonus = Math.round((p.gems / p.stars / base - 1) * 100);
-    return `<div class="pack${p.best ? " best" : ""}">${img("gem")}<span class="pk"><b>${p.gems}</b>${bonus > 0 ? `<i class="bonus">${t("packs.bonus", { n: bonus })}</i>` : ""}${p.best ? `<i class="bestv">${t("packs.best")}</i>` : ""}</span>${priceBtn(p.sku)}</div>`;
+    return `<div class="pack${p.best ? " best" : ""}">${img("gem")}<span class="pk"><b>${fmtN(p.gems)}</b>${bonus > 0 ? `<i class="bonus">${t("packs.bonus", { n: bonus })}</i>` : ""}${p.best ? `<i class="bestv">${t("packs.best")}</i>` : ""}</span>${priceBtn(p.sku)}</div>`;
   }).join("");
-  openSheet("", t("packs.title"), t("packs.sub"), `${o && o.trigger === "low_gems" ? offerCard(o) : ""}<div class="packs">${rows}</div>`);
+  const deal = o && o.trigger === "low_gems" ? slotCard(o.sku, givesLine(o.gives), until(shop.offer.until, "clock", "timer")) : "";
+  openSheet("", t("packs.title"), t("packs.sub"), `${deal}${stipendCard()}<div class="packs">${rows}</div>`);
 }
 function lowGems() { if (trigger("low_gems")) render(); openPacks("low_gems"); }
 function openGot(sku, got) { openSheet(img(sprOf(sku)), nameOf(sku), t("got.sub"), `<div class="list">${gotRows(got)}</div>`); }
+function openAge(sku) {   // once, before the first paid chest; under 18 the paid chests go away
+  cancelPending();
+  openSheet("", t("age.title"), "", `<label class="field">${t("age.ask")}<input type="date" id="dob" min="1920-01-01" max="${day()}"></label>
+    <div class="acts"><button class="btn" type="button" data-dob="${sku}">${t("age.ok")}</button></div>`, t("age.title"));
+}
+function setAge(sku) {
+  const v = ($("dob") || {}).value; if (!v) return;
+  shop.age = v; persist();
+  track("age_gate", { adult: adult() });
+  closeSheet(); render();
+  if (adult()) tapBuy(sku);
+}
 
 /* ================= buying ================= */
-function pay(sku) {   // every Stars purchase goes through here: in Telegram the platform layer's GY.pay (tools/tg.js), elsewhere the stub
+function pay(sku) {
   const stub = () => new Promise(done => paySheet(sku, done));
   return window.GY && window.GY.pay ? window.GY.pay(sku, stub) : stub();
 }
-function paySheet(sku, done) {   // stands in for Telegram's own invoice: Pay ★N / Cancel
+function paySheet(sku, done) {
   cancelPending();
   if (payDone) payDone(false);
   payDone = done;
@@ -1829,12 +1991,14 @@ function paySheet(sku, done) {   // stands in for Telegram's own invoice: Pay �
     `<span class="gives">${givesHTML(g.cat === "pack" ? { gems: g.gems } : g.gives)}</span>
      <div class="acts"><button class="btn" type="button" data-pay>${t("pay.pay")} ${cost("stars", p)}</button><button class="btn ghost" type="button" data-close>${t("buy.cancel")}</button></div>`, t("pay.title"));
 }
-function grantStars(sku) {   // a pack gives crystals only; the starter and offers keep their contents with the purchase, for a refund (GDE-05)
+function grantStars(sku) {   // a pack gives crystals only; the rest keeps its contents with the purchase, for a refund
   const g = GOODS[sku], rec = { sku, stars: g.price, t: Date.now() };
   let got;
   if (g.cat === "pack") got = grant({ gems: g.gems });
   else {
     got = grant(g.gives); rec.gives = got;
+    if (g.cat === "card") shop.card = { until: Date.now() + CARD.days * 864e5 };
+    if (g.cat === "founder") shop.owned.push("founder");
     if (g.cat === "starter") { shop.starterBought = true; shop.starterUntil = null; }
     if (g.cat === "offer") shop.offer = null;
   }
@@ -1850,13 +2014,14 @@ function buyStars(sku) {
     if (!paid) { track("purchase_cancel", o); return; }
     const before = snap(), got = grantStars(sku);
     persist(); track("purchase_success", o); haptic("ok"); paint(); render();
-    openGot(sku, got); recipeToast(before);
+    openGot(sku, got); joinedToasts(got); recipeToast(before);
   });
 }
-function tapBuy(sku, again) {   // a price button on a card; "again" after a chest skips the confirm, its price is on the button
+function tapBuy(sku, again) {
   const g = GOODS[sku];
   if (g.cur === "stars") return buyStars(sku);
   if (blocked(sku)) return;
+  if (g.cat === "chest" && g.chest !== "coin" && adult() == null) return openAge(sku);
   const p = priceOf(sku);
   if (g.cur === "gems" && wallet.gems < p) return lowGems();
   if (again && wallet[g.cur] >= p) { cancelPending(); pending = { sku, currency: g.cur, price: p }; track("purchase_start", pending); return confirmBuy(sku); }
@@ -1868,115 +2033,109 @@ function confirmBuy(sku) {
   const o = pending || { sku, currency: g.cur, price: p }; pending = null;
   wallet[g.cur] -= p;
   track("purchase_success", o);
-  if (g.cat === "chest") { openChest(sku); paint(); render(); return; }
-  if (g.cat === "summon") { openSummon(sku); paint(); render(); return; }
+  if (g.cat === "chest") { (g.chest === "hero" ? openHeroChest : openChest)(sku); paint(); render(); return; }
   const before = snap(); let got = null;
-  if (g.cat === "hero") { shop.owned.push(sku); toast("unlock", g.kind === "slot" ? t("toast.slot", { n: g.n }) : t("toast." + g.kind, { name: nameOf(sku) })); }
+  if (g.cat === "look") { shop.owned.push(sku); toast("unlock", t("toast.look", { name: nameOf(sku) })); }
   if (g.cat === "bundle") got = grant({ items: g.items, frame: g.frame });
   if (sku === "bag") { shop.bagX++; toast("unlock", t("toast.bag", { n: g.slots })); }
   else if (g.cat === "supply") shop.stock[sku] = (shop.stock[sku] | 0) + 1;
   persist(); haptic("ok"); paint(); render();
   if (got) { openGot(sku, got); recipeToast(before); } else closeSheet();
 }
-function openChest(sku) {   // the chest rattles, opens, and the find drops into the bag
+function openChest(sku) {   // a component or coin chest: it rattles, opens, and the find drops into the bag
   const g = GOODS[sku], c = g.chest, before = snap(), pityBefore = shop.pity[c] | 0;
   if (c === "coin") shop.coinChest = day();
-  const drops = Array.from({ length: g.n }, () => roll(c));
+  const drops = Array.from({ length: g.n }, () => rollParts(c));
   drops.forEach(d => give(d.key, 1));
   const best = drops.reduce((b, d) => RANK[d.rar] > RANK[b.rar] ? d : b);
   persist();
   track("chest_open", { chest: c, n: g.n, rarity: best.rar, pity_before: pityBefore });
-  const lid = c === "parts" ? "popen" : "open";
   const found = drops.length > 1
     ? `<div class="drops wait">${drops.map((d, i) => `<span class="drop r-${d.rar}" style="animation-delay:${i * 60}ms">${img(item(d.key).spr)}<span>${item(d.key).name}</span></span>`).join("")}</div>`
     : `<div class="drop1 wait r-${best.rar}"><b>${item(best.key).name}</b><span class="pill">${rarName(best.rar)}</span></div>`;
   const again = blocked(sku) ? "" : `<div class="acts"><button class="btn" type="button" data-again="${sku}">${t("buy.again")} ${cost(g.cur, priceOf(sku))}</button></div>`;
   openSheet(`<img class="box${still ? "" : " shake"}" src="${sprURL(sprOf(sku))}" alt=""><img class="loot" src="${sprURL(item(best.key).spr)}" alt="" hidden>`,
     nameOf(sku), t("got.bag"), found + again);
-  $("plinth").classList.add("reveal");   // room above the chest for the find to rise into
+  reveal(c === "parts" ? "popen" : "open", best.rar, () => recipeToast(before));
+}
+function openHeroChest(sku) {   // the hero chest: stacks of shards; a full bar is a new hero, the rest goes spare
+  const g = GOODS[sku], pityBefore = shop.pity.hero | 0, up = upHero();
+  const drops = Array.from({ length: g.n }, rollHero), joined = [];
+  drops.forEach(d => { if (addShards(d.hero, d.n, true)) joined.push(d.hero); });
+  const best = drops.reduce((b, d) => d.n > b.n || (d.n === b.n && d.hero === up && b.hero !== up) ? d : b);
+  persist();
+  track("chest_open", { chest: "hero", n: g.n, hero: best.hero, stack: best.n, up, pity_before: pityBefore });
+  const sums = {}; drops.forEach(d => { sums[d.hero] = (sums[d.hero] || 0) + d.n; });
+  const tally = `<div class="list wait">${Object.entries(sums).map(([h, n]) => `<div class="lrow">${heroPic(h)}<b>${heroName(h, 1)}</b><span>+${n} · ${hasHero(h) ? t("owned") : `${shardsOf(h)}/${NEED}`}</span></div>`).join("")}</div>`;
+  const found = drops.length > 1
+    ? `<div class="drops wait">${drops.map((d, i) => `<span class="drop r-${d.rar}" style="animation-delay:${i * 60}ms">${heroPic(d.hero)}<span>×${d.n}</span></span>`).join("")}</div>`
+    : "";
+  const again = blocked(sku) ? "" : `<div class="acts"><button class="btn" type="button" data-again="${sku}">${t("buy.again")} ${cost(g.cur, priceOf(sku))}</button></div>`;
+  const H = HEROES[best.hero], loot = heroFace(best.hero) ? `<img class="loot art" src="${heroFace(best.hero)}" alt="" hidden>` : `<img class="loot" src="${sprURL(H.spr)}" alt="" hidden>`;
+  openSheet(`<img class="box${still ? "" : " shake"}" src="${sprURL("hchest")}" alt="">${loot}`, nameOf(sku), t("got.shards"), found + tally + again);
+  reveal("hopen", best.rar, () => joined.forEach(h => toast("unlock", t("toast.hero", { name: heroName(h, 1) }))));
+}
+function reveal(lid, rar, after) {   // the lid comes off, the best find rises, the rest of the sheet shows
+  $("plinth").classList.add("reveal");
   const token = opening;
   setTimeout(() => {
-    recipeToast(before);
     const pl = $("plinth");
     if (token !== opening || !pl) return;
     const box = pl.querySelector(".box");
-    pl.classList.add("lit", "r-" + best.rar);
+    pl.classList.add("lit", "r-" + rar);
     box.src = sprURL(lid); box.classList.remove("shake");
     pl.querySelector(".loot").hidden = false;
     $("sheet").querySelectorAll(".wait").forEach(el => el.classList.remove("wait"));
-    haptic(RANK[best.rar] >= RANK.super ? "ok" : "light");
+    haptic(RANK[rar] >= RANK.super ? "ok" : "light");
+    after();
   }, still ? 0 : 650);
 }
-
-function openSummon(sku) {   // a star rattles and bursts: the hero, or the best component; then everything that fell
-  const g = GOODS[sku], id = BANNER.id, hero = BANNER.hero, before = snap(), pityBefore = shop.pity[id] | 0, fresh = !(shop.heroes[hero] | 0);
-  const drops = Array.from({ length: g.n }, () => roll(id));
-  drops.forEach(d => { if (d.rar === "legend") shop.heroes[hero] = (shop.heroes[hero] | 0) + 1; else give(d.key, 1); });
-  const best = drops.reduce((b, d) => RANK[d.rar] > RANK[b.rar] ? d : b), won = best.rar === "legend";
-  persist();
-  track("summon", { banner: id, n: g.n, rarity: best.rar, heroes: drops.filter(d => d.rar === "legend").length, pity_before: pityBefore });
-  const face = d => d.rar === "legend" ? `<img class="art" src="${BANNER.face}" alt="">` : img(item(d.key).spr);
-  const name = d => d.rar === "legend" ? t("hero." + hero) : item(d.key).name;
-  const found = drops.length > 1
-    ? `<div class="drops wait">${drops.map((d, i) => `<span class="drop r-${d.rar}" style="animation-delay:${i * 60}ms">${face(d)}<span>${name(d)}</span></span>`).join("")}</div>`
-    : `<div class="drop1 wait r-${best.rar}"><b>${name(best)}</b><span class="pill">${rarName(best.rar)}</span></div>`;
-  const again = blocked(sku) ? "" : `<div class="acts"><button class="btn" type="button" data-again="${sku}">${t("buy.again")} ${cost(g.cur, priceOf(sku))}</button></div>`;
-  openSheet(`<img class="box${still ? "" : " shake"}" src="${sprURL("star")}" alt="">`, nameOf(sku), won && fresh ? t("summon.new") : t("got.bag"), found + again);
-  const token = opening;
-  setTimeout(() => {
-    recipeToast(before);
-    const pl = $("plinth");
-    if (token !== opening || !pl) return;
-    pl.classList.add("lit", "r-" + best.rar);
-    if (won) {
-      pl.classList.add("hero"); pl.innerHTML = `<img class="art bust" src="${BANNER.bust}" alt="${t("hero." + hero)}">`;
-      if (fresh) toast("unlock", t("toast.hero", { name: t("hero." + hero) }));
-    } else { const box = pl.querySelector(".box"); box.src = sprURL(item(best.key).spr); box.classList.remove("shake"); box.classList.add("pop"); }
-    $("sheet").querySelectorAll(".wait").forEach(el => el.classList.remove("wait"));
-    haptic(won ? "heavy" : RANK[best.rar] >= RANK.super ? "ok" : "light");
-  }, still ? 0 : 650);
-}
-
-/* ================= daily: a gift and an ad, once per local day each ================= */
-const rewardTag = gv => [gv.gems && `gems:${gv.gems}`, gv.coins && `coins:${gv.coins}`, ...(gv.items || []).map(([k, n]) => `${k}:${n}`)].filter(Boolean).join(",");
+/* ================= daily: a gift, an ad (skipped with the stipend), the stipend's crystals ================= */
+const rewardTag = gv => [gv.gems && `gems:${gv.gems}`, gv.coins && `coins:${gv.coins}`, ...(gv.items || []).map(([k, n]) => `${k}:${n}`), ...(gv.shards || []).map(([k, n]) => `shards_${k}:${n}`)].filter(Boolean).join(",");
 function claimDaily() {
   if (shop.daily === day()) return;
   const r = DAILY[dayNo() % DAILY.length], before = snap();
-  grant(r); shop.daily = day(); persist();
+  const got = grant(r); shop.daily = day(); persist();
   track("daily_claim", { reward: rewardTag(r) });
-  haptic("ok"); paint(); render(); recipeToast(before);
+  haptic("ok"); paint(); render(); joinedToasts(got); recipeToast(before);
 }
 function watchAd() {
   if (shop.ad === day() || adBusy) return;
-  adBusy = true; toast("stub", t("stub.ad")); render();
-  setTimeout(() => {
+  const done = () => {
     adBusy = false;
     const before = snap();
     grant(AD); shop.ad = day(); persist();
-    track("ad_claim", { reward: rewardTag(AD) });
+    track("ad_claim", { reward: rewardTag(AD), skipped: cardOn() });
     haptic("ok"); paint(); render(); recipeToast(before);
-  }, still ? 300 : 1500);
+  };
+  if (cardOn()) return done();
+  adBusy = true; toast("stub", t("stub.ad")); render();
+  setTimeout(done, still ? 300 : 1500);
+}
+function claimCard() {
+  if (!cardOn() || shop.cardDay === day()) return;
+  grant({ gems: CARD.daily }); shop.cardDay = day(); persist();
+  track("card_claim", { gems: CARD.daily });
+  haptic("ok"); paint(); render();
 }
 
 /* ================= navigation and input ================= */
 document.querySelectorAll("[data-home]").forEach(a => { a.href = LOBBY + "?tab=" + a.dataset.home; });
-const CAMP = "camp.html";   // the camp; the Telegram build maps it to camp.html
-document.querySelectorAll("[data-camp]").forEach(a => { a.href = CAMP + (a.dataset.camp ? "?" + a.dataset.camp : ""); });   // Heroes opens the camp's roster   // the lobby's own tabs; a link with a parameter is built from the name (CONTRACT)
-function syncBack() {   // Telegram's own back button: a sheet first, then home
-  if (window.GY) window.GY.back($("sheet").hidden ? null : closeSheet);   // a tab like the lobby's: Telegram's back only closes a sheet
-}
+document.querySelectorAll("[data-camp]").forEach(a => { a.href = CAMP + (a.dataset.camp ? "?" + a.dataset.camp : ""); });
+function syncBack() { if (window.GY) window.GY.back($("sheet").hidden ? null : closeSheet); }
 document.addEventListener("click", e => {
   const el = e.target.closest("button"); if (!el || el.disabled) return;
   const d = el.dataset;
-  if (d.area) setArea(d.area);
-  else if (d.seg) setTab(d.seg);
+  if (d.seg) setTab(d.seg);
   else if (el.id === "claim") claimDaily();
   else if (el.id === "watch") watchAd();
+  else if (el.id === "cardClaim") claimCard();
   else if (d.buy) tapBuy(d.buy);
   else if (d.again) tapBuy(d.again, true);
   else if (d.sku) openBuy(d.sku);
   else if (d.confirm) confirmBuy(d.confirm);
   else if (d.odds) openOdds(d.odds);
+  else if (d.dob) setAge(d.dob);
   else if ("low" in d) lowGems();
   else if ("pay" in d) { const done = payDone; payDone = null; if (done) done(true); }
   else if ("close" in d) closeSheet();
@@ -1995,44 +2154,40 @@ setInterval(() => {   // timers tick; one that runs out, or a new day, redraws t
     if (ms > 0) { el.textContent = FMT[el.dataset.fmt](ms); return; }
     el.removeAttribute("data-until"); gone = true;
   });
-  if (gone || day() !== today0) { today0 = day(); if (shop.offer && !offerNow()) { shop.offer = null; persist(true); } render(); }
+  if (gone || day() !== today0) { today0 = day(); if (shop.offer && !offerNow()) { shop.offer = null; persist(); } render(); }
 }, 1000);
 
 /* ================= design-notes helpers (the Telegram build drops the notes) ================= */
 function noteSource() {
   const n = $("srcNote"); if (!n) return;
-  n.innerHTML = demo ? "Сейчас: демо — 600 монет и 400 кристаллов, <code>gamey.save</code> нет; запишется при первой покупке." : "Сейчас: <code>gamey.save</code>, поля <code>wallet</code> и <code>shop</code>.";
+  n.innerHTML = !demo ? "Сейчас: <code>gamey.save</code>, поля <code>wallet</code> и <code>shop</code>." : "Сейчас: демо в памяти (<code>gamey.save</code> нет или <code>?demo</code>) — 420 кристаллов, Корвин 34/50.";
 }
-function dev(k, el) {
+function dev(k) {
   if (k === "coins") wallet.coins += 500;
   if (k === "gems") wallet.gems += 500;
   if (k === "zero") wallet.coins = wallet.gems = 0;
-  if (k === "day") shop.daily = shop.ad = shop.coinChest = null;
+  if (k === "day") shop.daily = shop.ad = shop.coinChest = shop.cardDay = null;
+  if (k === "week") devWeeks++;
   if (k === "pity") shop.pity.parts = PITY.parts - 1;
-  if (k === "hpity") shop.pity.heir = PITY.heir - 1;
-  if (k === "crown") { devCrown = !devCrown; el.setAttribute("aria-pressed", String(devCrown)); }
+  if (k === "hpity") shop.pity.hero = PITY.hero - 1;
+  if (k === "starter") shop.starterUntil = Date.now() - 1;
+  if (k === "near" && !hasHero("heir")) shop.shards.heir = NEED - 2;
+  if (k === "age") shop.age = null;
+  if (k === "minor") { const d = new Date(); d.setFullYear(d.getFullYear() - 15); shop.age = day(d); }
   if (k === "reset") {
-    save.shop = shopOf(null);
-    try { const a = readJSON("gamey.once", []); localStorage.setItem("gamey.once", JSON.stringify((Array.isArray(a) ? a : []).filter(x => x !== "narrate.shop:first"))); localStorage.removeItem("gamey.tab.shop"); } catch (e) {}
-    if (!demo) writeJSON("gamey.save", save);
+    if (!demo) { save.shop = shopOf(null); writeJSON("gamey.save", save); }
     location.reload(); return;
   }
-  if (k !== "crown") persist();
-  paint(); render();
+  persist(); paint(); render();
 }
 
 /* ================= init ================= */
 const qOffer = Q.get("offer");
-if (!shop.starterBought && !shop.starterUntil) { shop.starterUntil = Date.now() + STARTER.hours * 36e5; persist(true); }   // the starter's clock starts at the first visit
-if (qOffer && trigger(qOffer, true)) { tab = "featured"; area = "stall"; }
-if (Q.has("daily")) { tab = "featured"; area = "stall"; }   // the lobby's Gift: straight to the daily gift
+if (!shop.starterBought && !shop.starterUntil) { shop.starterUntil = Date.now() + STARTER.hours * 36e5; persist(); }
+if (qOffer) trigger(qOffer, true);
 if (shop.offer && !offerNow()) shop.offer = null;
-$("draft").hidden = !PRICES_DRAFT;
-const sc = $("scene"); paintStrip(sc); if (ro) ro.observe(sc);
-if (area === "stall") narrate("shop:first", t("narr.first"), sc);
 paint(); render(); noteSource(); syncBack();
-const from = Q.has("gems") ? "topbar_plus" : qOffer ? "offer" : /01-|02-basement|index\.html/.test(document.referrer) ? "tab" : "direct";
-track("shop_open", { tab: area === "summon" ? "summon" : tab, source: from });
+track("shop_open", { tab, source: Q.has("gems") ? "topbar_plus" : qOffer ? "offer" : "direct" });
 if (Q.has("gems")) openPacks("topbar_plus", true);
 })();
 </script>

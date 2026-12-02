@@ -215,6 +215,27 @@ img{image-rendering:pixelated}
 .hcard.away .hsk img{filter:grayscale(.55) brightness(.6)}
 .hcard.free{display:grid;place-items:center;border-style:dashed;background:transparent;color:var(--muted)}
 .hcard.free .ico{width:18px;height:18px}
+/* shards (02.12, the shop's new model in 09-shop-tma.html): a hero not joined yet stands in the roster, dimmed, with his bar */
+.hcard.shard .hsk img{filter:grayscale(.6) brightness(.55)}
+.hsk img.spr{width:80px;height:80px;margin-bottom:6px}
+.hcard.shard .hsk img.spr{filter:none;opacity:.9}
+.hcard.later{border-style:dashed;background:transparent;cursor:default}
+.hcard.later:active{transform:none}
+.hcard .up{position:absolute;top:6px;left:6px;z-index:2;background:var(--star);color:var(--torch-ink)}
+.hname .sbar,.sbar{display:block;height:5px;border-radius:3px;background:var(--seg);overflow:hidden}
+.sbar i{display:block;width:calc(var(--p) * 100%);height:100%;background:var(--star)}
+.sbar.big{flex:none;height:6px}
+.paths{display:flex;flex-direction:column;gap:8px}
+.path{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-height:52px;padding:8px 12px;border-radius:6px;background:var(--panel)}
+.path>span{min-width:0;display:flex;flex-direction:column;gap:3px}
+.path b{font:500 15px/1.15 var(--display)}
+.path>span>span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.price{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 12px;border:1px solid #3a3150;border-radius:18px;background:var(--seg);color:var(--gem);font:600 15px/1 var(--body);font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}
+.price img{width:16px;height:16px}
+.price:active{transform:translateY(1px)}
+.plinth img.art{width:112px;height:112px;border-radius:8px;object-fit:cover;image-rendering:auto}
+.sdesc{margin:0;font-size:14px;color:var(--muted)}
+.facts dd.short{color:var(--blood)}
 /* a hero's build as a paper doll: the full-height skin in the middle, gear on both sides */
 .bwho{display:flex;flex-direction:column;gap:6px}
 .bwho b{font:700 25px/1.05 var(--display)}
@@ -623,6 +644,13 @@ const STR = {
   "foe.snake": "Snake", "foe.wolf": "Dire wolf", "foe.rat": "Rat", "foe.roach": "Cockroach", "foe.shadow": "Shadow", "foe.mimic": "Mimic",
   "foe.swarm": "Rat swarm", "foe.spider": "Spider", "foe.bat": "Bat", "foe.mold": "Mold", "foe.bucket": "Living bucket", "foe.mop": "Living mop",
   "foe.ratking": "Rat King",
+  "hero.dwarf": "Dwarf", "hero.next": "???", "later": "Later", "side": "Different, not stronger.",
+  "shards.of": "{a} / {b} shards", "shards.spare": "Spare {n}", "shards.rateup": "Rate-up", "shards.joined": "Joined",
+  "shards.upNow": "Rate-up now", "shards.upIn": "Rate-up in {n} d", "shards.free": "Free", "shards.freeSub": "Farm · Campaigns · Daily",
+  "shards.chest": "Hero chest", "shards.shop": "Shop", "shards.trade": "Spare shards", "shards.rate": "{n} → 1", "shards.tradeGo": "Trade",
+  "shards.buy": "+{n} shards", "shards.all": "Unlock now", "shards.rem": "{n} shards", "shards.name": "{name} ×{n}", "shards.unlock": "Unlock {name}",
+  "buy.price": "Price", "buy.stars": "In Stars", "buy.have": "You have", "buy.after": "After", "buy.buy": "Buy", "buy.get": "Get crystals",
+  "toast.shards": "+{n} {name} shards", "toast.hero": "{name} joined",
   "close": "Close"
 };
 const t = (k, v) => (STR[k] || k).replace(/\{(\w+)\}/g, (m, p) => (v && p in v ? v[p] : m));
@@ -721,7 +749,11 @@ const HEROES = {   // the player's own hero and the ones from the shop's banner 
   ari:  { face:"img/ari-face.jpg",  bust:"img/ari-bust.jpg",  skin:"img/ari-skin.png",  race:"human" },
   heir: { face:"img/heir-face.jpg", bust:"img/heir-bust.jpg", skin:"img/heir-skin.png", race:"dragon", rar:5 }
 };
-const HERO_SLOTS = 3;   // slots 1–3 open as you play; 4 and 5 are sold in the shop (09)
+/* shards: a copy of the numbers in 09-shop-tma.html. A hero joins when his bar is full; past that, shards turn spare.
+   No hero slots: no custom hero for now, Ari is the flexible one */
+const SHARD_HEROES = { heir: {}, dwarf: { spr:"dwarf", tbd:true }, next: { later:true } };   // the shop's order; heir's art is in HEROES
+const NEED = 50, SHARD = { pack: 10, gems: 240, trade: 2 }, GEM_TO_STAR = 1;
+const ROT = { start: "2026-12-01", days: 7, heroes: ["heir", "dwarf"] };   // the rate-up hero of the hero chest, by the calendar
 /* the hero: race, classes, level, stats, moves. From Notion ("Расы", "Гейм-дизайн") and mockups/06-weapon.html, 07-build.html; numbers are drafts */
 const RACES = {   // main stat and HP at Lv 1 (Notion "Расы")
   human:  { main:"even", hp:80 },
@@ -788,12 +820,12 @@ const VET_SAVE = { v: 1, floor: 14,   // Ari after floor 14 of the basement: eve
     mold:{ seen:2, wins:2 }, bucket:{ seen:1, wins:1 }, mop:{ seen:3, wins:3 } },
   recipes: ["sharp", "viper", "jacket", "knife", "spear", "club", "wand", "scroll"],
   camp: ["table", "almanac", "armor", "belt", "feed", "key", "shelter", "stars"], makeable: 0,
-  time: { 14: 252 }, wallet: { coins: 1240, gems: 85 },
+  time: { 14: 252 }, wallet: { coins: 1240, gems: 420 },
   levels: { viper:{ lv:14, xp:40 }, hatchet:{ lv:10, xp:0 }, knife:{ lv:6, xp:20 }, wand:{ lv:3, xp:70 }, shortsword:{ lv:8, xp:30 } },
   heroes: { ari:  { cls:[["rogue", 7]], sub:"poisoner", tree:{ rogue:{ r_hands:3, r_low:2, poisoner:1 } }, xp:610, hand:"viper", gear:{ armor:"jacket", boots:"oldboots", artifact:"lid", ring:"ring", pet:"pet" },
                     moves:["strike", "reflex", "envenom", "block"], belt:["potion", "potion", null] },
             heir: { cls:[["warrior", 3]], tree:{ warrior:{ w_grip:2 } }, xp:120, hand:"shortsword", gear:{}, moves:["slash"], belt:[null, null, null] } },   // Corvin came from the banner: a short sword from floor 14, nothing worn yet
-  active: "ari", shop: { heroes: { heir: 1 } }, stars: { 14: [1, 0, 1] } };
+  active: "ari", shop: { heroes: { heir: 1 }, shards: { dwarf: 12 }, spare: 16 }, stars: { 14: [1, 0, 1] } };
 const VET_SEEN = ["snake", "wolf", "rat", "roach", "shadow", "mimic", "swarm", "spider", "bat", "mold", "bucket"];   // the demo has looked at these; the mop is new
 const clone = o => JSON.parse(JSON.stringify(o));
 const obj = o => o && typeof o === "object" && !Array.isArray(o) ? o : {};
@@ -1695,8 +1727,100 @@ function rosterHTML() {   // the heroes the player has; the one with the torch g
       <span class="hname"><b>${firstName(h)}</b><span>${hd.rar ? rarity(hd.rar) : ""}${t("hero.lvShort", { n: save.heroes[h].lv })}</span></span>
     </button>`;
   });
-  for (let i = ids.length; i < HERO_SLOTS; i++) cards.push(`<a class="hcard free" href="${SHOP}" aria-label="${t("aria.slotFree")}">${ico("plus", "", 3)}</a>`);   // a free slot: the summon in the shop
-  return `<h3 class="sec">${t("camp.heroes")} <span>${ids.length}/${HERO_SLOTS}</span></h3><div class="roster">${cards.join("")}</div>`;
+  Object.keys(SHARD_HEROES).filter(h => !save.heroes[h]).forEach(h => cards.push(shardCard(h)));   // then the ones still being collected
+  const sp = spareN();
+  return `<h3 class="sec">${t("camp.heroes")}${sp ? ` <span>${t("shards.spare", { n: sp })}</span>` : ""}</h3><div class="roster">${cards.join("")}</div>`;
+}
+
+/* ================= shards (the shop's new model) ================= */
+const shopPage = () => SHOP;
+const shopS = () => (save.shop = obj(save.shop));
+const owns = h => (obj(shopS().heroes)[h] | 0) > 0;
+const shardsOf = h => owns(h) ? NEED : Math.min(NEED, obj(shopS().shards)[h] | 0);
+const spareN = () => Math.max(0, shopS().spare | 0);
+const unlockPrice = h => Math.ceil((NEED - shardsOf(h)) * SHARD.gems / SHARD.pack / 30) * 30;
+function addShards(h, n) {   // true when the hero joins; past a full bar the rest is spare
+  const sh = shopS(); sh.shards = obj(sh.shards); sh.heroes = obj(sh.heroes);
+  if (owns(h)) { sh.spare = spareN() + n; return false; }
+  const v = (sh.shards[h] | 0) + n;
+  if (v < NEED) { sh.shards[h] = v; return false; }
+  sh.heroes[h] = 1; delete sh.shards[h]; sh.spare = spareN() + v - NEED;
+  normParty(save);   // a hero with art and a build (HEROES) joins the roster
+  return true;
+}
+const WEEK = ROT.days * 864e5, ROT0 = new Date(ROT.start + "T00:00:00").getTime();
+const week = () => Math.floor((Date.now() - ROT0) / WEEK);
+const upHero = (w = week()) => ROT.heroes[((w % ROT.heroes.length) + ROT.heroes.length) % ROT.heroes.length];
+function upIn(h) {   // ms until h is the hero chest's rate-up hero: 0 now, null if never
+  if (!ROT.heroes.includes(h)) return null;
+  for (let i = 0; i < ROT.heroes.length; i++) if (upHero(week() + i) === h) return i ? ROT0 + (week() + i) * WEEK - Date.now() : 0;
+  return null;
+}
+function adultS() {   // the shop asks once, before the first paid chest; under 18 the chest path goes
+  const a = shopS().age; if (typeof a !== "string") return null;
+  const b = new Date(a + "T00:00:00"), n = new Date(); if (isNaN(b)) return null;
+  let y = n.getFullYear() - b.getFullYear();
+  if (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) y--;
+  return y >= 18;
+}
+const shardPic = (h, cls) => { const hd = HEROES[h], S = SHARD_HEROES[h] || {};
+  return hd ? `<img${cls ? ` class="${cls}"` : ""} src="${cls === "art" ? hd.face : hd.skin}" alt=""${cls ? "" : ` onerror="this.onerror=null;this.src='${hd.bust}';this.className='paint'"`}>` : S.spr ? img(S.spr, "spr") : `<img class="spr" src="${silURL("player", SIL)}" alt="">`; };
+function shardCard(h) {
+  const S = SHARD_HEROES[h];
+  if (S.later) return `<div class="hcard later" role="img" aria-label="${t("hero.next")}: ${t("later")}"><span class="hsk">${shardPic(h)}</span><span class="hname"><b>${t("hero.next")}</b><span>${t("later")}</span></span></div>`;
+  const s = shardsOf(h), own = owns(h), up = !own && upHero() === h;
+  return `<button class="hcard shard" type="button" data-shard="${h}" aria-label="${t("hero." + h)}: ${own ? t("shards.joined") : t("shards.of", { a: s, b: NEED })}">
+    <span class="hsk">${shardPic(h)}</span>${up ? `<span class="pill up">${t("shards.rateup")}</span>` : ""}
+    <span class="hname"><b>${firstName(h)}${S.tbd ? ` <i class="tagnew">TBD</i>` : ""}</b><span class="sbar" style="--p:${s / NEED}" aria-hidden="true"><i></i></span><span>${own ? t("shards.joined") : `${s} / ${NEED}`}</span></span>
+  </button>`;
+}
+function openShards(h) {   // every way to fill the bar
+  const S = SHARD_HEROES[h], s = shardsOf(h), rem = NEED - s, inMs = upIn(h), trade = Math.min(Math.floor(spareN() / SHARD.trade), rem);
+  track("hero_shards_view", { hero: h });
+  const row = (title, sub, act) => `<div class="path"><span><b>${title}</b>${sub ? `<span>${sub}</span>` : ""}</span>${act || ""}</div>`;
+  const price = (kind, n) => `<button class="price" type="button" data-sbuy="${kind}" data-h="${h}">${img("gem")}${N(n)}</button>`;
+  let body = `<span class="sbar big" style="--p:${s / NEED}" aria-hidden="true"><i></i></span>`;
+  if (owns(h)) body += `<div class="lockrow">${ico("lock", "", 1)}<b>${t("shards.joined")}</b><span></span></div>`;
+  else body += `<div class="paths">
+      ${row(t("shards.free"), t("shards.freeSub"))}
+      ${inMs == null || adultS() === false ? "" : row(t("shards.chest"), inMs === 0 ? t("shards.upNow") : t("shards.upIn", { n: Math.max(1, Math.ceil(inMs / 864e5)) }), inMs === 0 ? `<a class="btn sm ghost" href="${shopPage()}">${t("shards.shop")}</a>` : "")}
+      ${row(t("shards.trade"), trade ? `${N(trade * SHARD.trade)} → ${N(trade)}` : t("shards.rate", { n: SHARD.trade }), `<button class="btn sm ghost" type="button" data-trade="${h}"${trade ? "" : " disabled"}>${t("shards.tradeGo")}</button>`)}
+      ${row(t("shards.buy", { n: SHARD.pack }), "", price("pack", SHARD.gems))}
+      ${row(t("shards.all"), t("shards.rem", { n: N(rem) }), price("all", unlockPrice(h)))}
+    </div>`;
+  body += `<p class="sdesc">${t("side")}</p>`;
+  openSheet(shardPic(h, "art"), `${t("hero." + h)}${S.tbd ? ` <i class="tagnew">TBD</i>` : ""}`, owns(h) ? t("shards.joined") : t("shards.of", { a: s, b: NEED }), body);
+}
+function openShardBuy(h, kind) {   // the confirm, as in the shop: price, ≈ Stars, balance, after
+  const rem = NEED - shardsOf(h), n = kind === "all" ? rem : SHARD.pack, p = kind === "all" ? unlockPrice(h) : SHARD.gems;
+  const bal = Math.max(0, save.wallet.gems | 0), ok = bal >= p, name = firstName(h);
+  const cost = v => `<span>${img("gem")}${N(v)}</span>`;
+  const body = `<dl class="facts"><div><dt>${t("buy.price")}</dt><dd>${cost(p)}</dd></div>
+      <div><dt>${t("buy.stars")}</dt><dd>≈ ${N(Math.round(p * GEM_TO_STAR))} ★</dd></div>
+      <div><dt>${t("buy.have")}</dt><dd${ok ? "" : ' class="short"'}>${cost(bal)}</dd></div>
+      ${ok ? `<div><dt>${t("buy.after")}</dt><dd>${cost(bal - p)}</dd></div>` : ""}</dl>
+    ${ok ? `<button class="btn wide" type="button" data-sconfirm="${kind}" data-h="${h}">${t("buy.buy")}</button>` : `<a class="btn wide" href="${shopPage()}?gems">${t("buy.get")}</a>`}`;
+  openSheet(shardPic(h, "art"), kind === "all" ? t("shards.unlock", { name }) : t("shards.name", { name, n }), t("shards.of", { a: shardsOf(h), b: NEED }), body);
+}
+function confirmShards(h, kind) {
+  const rem = NEED - shardsOf(h), n = kind === "all" ? rem : SHARD.pack, p = kind === "all" ? unlockPrice(h) : SHARD.gems;
+  if (owns(h) || (save.wallet.gems | 0) < p) return;
+  save.wallet.gems -= p;
+  const joined = addShards(h, n);
+  persist(); haptic("ok");
+  track("purchase_success", { sku: (kind === "all" ? "unlock_" : "shards_") + h, currency: "gems", price: p });
+  closeSheet(); show();
+  toast("unlock", joined ? t("toast.hero", { name: firstName(h) }) : t("toast.shards", { n, name: firstName(h) }));
+}
+function tradeShards(h) {   // spare shards into this hero, 2 for 1
+  const n = Math.min(Math.floor(spareN() / SHARD.trade), NEED - shardsOf(h));
+  if (!n || owns(h)) return;
+  shopS().spare = spareN() - n * SHARD.trade;
+  const joined = addShards(h, n);
+  persist(); haptic("ok");
+  track("shard_trade", { hero: h, spare: n * SHARD.trade, shards: n });
+  show(); if (joined) closeSheet(); else openShards(h);
+  toast("unlock", joined ? t("toast.hero", { name: firstName(h) }) : t("toast.shards", { n, name: firstName(h) }));
 }
 function renderHeroes() { $("heroes").innerHTML = rosterHTML(); }   // the Heroes tab: the roster; a tap opens a hero's build
 function renderCamp() {
@@ -2354,6 +2478,10 @@ document.addEventListener("click", e => {
     if (aseg === "creatures") seenCreatures();
     renderAlmanac();
   }
+  else if (d.shard) openShards(d.shard);
+  else if (d.trade) tradeShards(d.trade);
+  else if (d.sbuy) openShardBuy(d.h, d.sbuy);
+  else if (d.sconfirm) confirmShards(d.h, d.sconfirm);
   else if (d.hero) go("build", { hero: d.hero });
   else if (d.lead) lead(d.lead);
   else if (d.sheet === "hand") openHand();
@@ -2374,7 +2502,7 @@ document.addEventListener("click", e => {
   else if (d.ft) { feed = { target: d.ft, picked: {}, flash: false }; haptic("tick"); renderTable(); }
   else if (d.food) pick(d.food, el);
   else if (el.id === "eat") eat();
-  else if (el.id === "gems") location.href = SHOP + "?gems";   // the crystal packs, as from 01
+  else if (el.id === "gems") location.href = shopPage() + "?gems";   // the crystal packs, as from 01
   else if (el.hasAttribute("data-close")) closeSheet();
   else if (el.id === "back") back();
   else if (d.dev) dev(d.dev);
@@ -2413,8 +2541,12 @@ const from = /03-run|run\.html/.test(document.referrer) ? "run" : /01-|index\.ht
 document.querySelectorAll("[data-home]").forEach(a => { a.href = HOME + "?tab=" + a.dataset.home; });   // the lobby's own tabs; a link with a parameter is built from the name (CONTRACT)
 track("camp_open", { tab: "camp", entry: from });
 show();
-{ const qh = new URLSearchParams(location.search).get("hero");   // ?hero=<id> from the lobby: that hero's build, over the Heroes tab
-  if (qh !== null) { tab = "heroes"; go("build", { hero: save.heroes[qh] ? qh : save.active }); } }
+{ const qh = new URLSearchParams(location.search).get("hero");   // ?hero=<id> from the lobby or the shop: that hero's build, or his shards, over the Heroes tab
+  if (qh !== null) {
+    tab = "heroes";
+    if (!save.heroes[qh] && SHARD_HEROES[qh] && !SHARD_HEROES[qh].later) { show(); openShards(qh); }
+    else go("build", { hero: save.heroes[qh] ? qh : save.active });
+  } }
 })();
 </script>
 
