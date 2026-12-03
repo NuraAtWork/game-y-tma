@@ -609,7 +609,7 @@ const STR = {
   "stat.hp": "HP", "stat.patk": "Phys atk", "stat.pdef": "Phys def", "stat.matk": "Magic atk", "stat.mdef": "Magic def",
   "stat.spd": "Speed", "stat.crit": "Crit", "stat.cdmg": "Crit dmg", "stat.vita": "Vita",
   "move.strike": "Dagger strike", "move.feint": "Feint", "move.flurry": "Flurry", "move.slash": "Slash", "move.parry": "Parry", "move.whirl": "Whirl",
-  "move.thrust": "Thrust", "move.cleave": "Cleave", "move.smash": "Smash", "move.shot": "Shot", "move.spark": "Spark", "move.spell": "Spell",
+  "move.thrust": "Thrust", "move.cleave": "Cleave", "move.smash": "Smash", "move.shot": "Shot", "move.bolt": "Bolt", "move.spell": "Spell",
   "move.reflex": "Viper reflex", "move.block": "Block", "move.dash": "Dash", "move.envenom": "Envenom", "build.title": "Build", "build.take": "Take to floor {n}",
   "move.twin": "Twin strike", "move.sparks": "Sparks", "move.rage": "Rage", "move.flame": "Flame",
   "aria.hero": "{name}: build", "aria.lead": "{name}, goes to floor {n}: build", "aria.slotFree": "Free hero slot",
@@ -679,7 +679,7 @@ const t = (k, v) => (STR[k] || k).replace(/\{(\w+)\}/g, (m, p) => (v && p in v ?
 document.documentElement.lang = "en";
 const $ = id => document.getElementById(id);
 const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const RUN = "run.html", BUILT = 10;   // "Next: floor N" opens the run with ?floor=N; BUILT is a copy of 01's (the last floor 03 can play)
+const RUN = "run.html", BUILT = 15;   // "Next: floor N" opens the run with ?floor=N; BUILT is a copy of 01's (the last floor 03 can play)
 const HELPER = { face:"img/helper-head.png", skin:"img/helper-skin.png" };   // the shelter's helper (brief §9), PixelLab 24×24 and 48×64
 const HOME = "index.html", SHOP = "shop.html";   // the lobby and the shop; the Telegram build maps them to index.html / shop.html
 
@@ -859,12 +859,13 @@ const KIND = { dagger:"daggers", sharp:"daggers", viper:"daggers", knife:"dagger
   hatchet:"axes", handaxe:"axes", club:"maces", mace:"maces", sling:"bows", bow:"bows", wand:"staffs", staff:"staffs", scroll:"tomes", book:"tomes" };
 const MOD_OF = { viper:"fang", vspear:"fang" };    // the modifier a weapon carries
 const KIND_MOVES = { daggers:[["strike", 1], ["feint", 15], ["flurry", 20]], swords:[["slash", 1], ["parry", 15], ["whirl", 20]], spears:[["thrust", 1]],
-  axes:[["cleave", 1]], maces:[["smash", 1]], bows:[["shot", 1]], staffs:[["spark", 1]], tomes:[["spell", 1]] };   // a weapon's own moves open by its level (06); the second at 15 (user, 02.12):
+  axes:[["cleave", 1]], maces:[["smash", 1]], bows:[["shot", 1]], staffs:[["bolt", 1]], tomes:[["spell", 1]] };   // a weapon's own moves open by its level (06); the second at 15 (user, 02.12):
                                                                                                                   // the viper dagger ★2 starts at 11 and ends the basement at 14, so Feint comes after it
-const MOD_MOVES = { fang:"reflex" }, GEAR_MOVES = { boots:"dash" };   // a ring gives a passive, not a move (07); the lid gives armor and HP, Block is the Warrior's (doc v2)
+const MOD_MOVES = { fang:"reflex" }, GEAR_MOVES = {};   // a ring gives a passive, not a move (07); the lid gives armor and HP, Block is the Warrior's (doc v2);
+// light boots give Speed +2 only, Dash comes back when the camp has more than four moves to pick from (doc v2.1, §9)
 const SUB_MOVES = { poisoner:"envenom", berserker:"rage", alchemist:"flame" };   // the ★ subclasses' moves: doc §9
 const MOVES = { strike:"sharp", feint:"sharp", flurry:"sharp", slash:"shortsword", parry:"shortsword", whirl:"shortsword", thrust:"spear", cleave:"hatchet",
-  smash:"club", shot:"bow", spark:"wand", spell:"scroll", reflex:"fang", block:"shield", dash:"boots", envenom:"gland",
+  smash:"club", shot:"bow", bolt:"wand", spell:"scroll", reflex:"fang", block:"shield", dash:"boots", envenom:"gland",
   twin:"dirk", sparks:"orb", rage:"greataxe", flame:"ember" };   // move → icon (stand-ins until PixelLab's move icons, doc v2 §8); names in STR (move.*)
 const GEAR_STATS = { jacket:{ hp:6, pdef:3, mdef:1 }, oldboots:{ spd:1 }, boots:{ spd:3 }, lid:{ hp:5, pdef:3 }, ring:{ spd:1 } };   // as in 07
 const WEAPON_EXTRA = { viper:{ crit:1, spd:2 } };   // a weapon's secondary stats (06)
@@ -893,7 +894,7 @@ const VET_SAVE = { v: 1, floor: 14,   // Ari after floor 14 of the basement: eve
   camp: ["table", "almanac", "armor", "belt", "feed", "key", "shelter", "stars"], makeable: 0,
   time: { 14: 252 }, wallet: { coins: 1240, gems: 420 },
   levels: { viper:{ lv:14, xp:40 }, hatchet:{ lv:10, xp:0 }, knife:{ lv:6, xp:20 }, wand:{ lv:3, xp:70 }, shortsword:{ lv:8, xp:30 } },
-  heroes: { ari:  { cls:[["rogue", 7]], sub:"poisoner", open:["rogue", "warrior", "mage"], tree:{ rogue:{ r_hands:3, r_low:2, poisoner:1 } }, xp:610, hand:"viper", gear:{ armor:"jacket", boots:"oldboots", artifact:"lid", ring:"ring", pet:"pet" },
+  heroes: { ari:  { cls:[["rogue", 15]], sub:"poisoner", open:["rogue", "warrior", "mage"], tree:{ rogue:{ r_hands:3, r_low:2, r_step:1, poisoner:1, r_venom:3, r_shade:2 } }, xp:822, hand:"viper", gear:{ armor:"jacket", boots:"oldboots", artifact:"lid", ring:"ring", pet:"pet" },
                     moves:["strike", "reflex", "twin", "envenom"], belt:["potion", "potion", null] },
             heir: { cls:[["warrior", 3]], tree:{ warrior:{ w_grip:2 } }, xp:120, hand:"shortsword", gear:{}, moves:["slash"], belt:[null, null, null] } },   // Corvin came from the banner: a short sword from floor 14, nothing worn yet
   active: "ari", shop: { heroes: { heir: 1 }, shards: { dwarf: 12 }, spare: 16 }, stars: { 14: [1, 0, 1] } };

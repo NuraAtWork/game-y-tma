@@ -412,6 +412,10 @@ html.tg .nav{height:auto;padding-bottom:calc(var(--tg-safe-area-inset-bottom, 0p
           <button class="row" type="button" id="snd" aria-pressed="true"><span data-t="lobby.sound"></span><span class="sw"><i></i></span></button>
         </div>
       </div>
+      <div class="sheet" id="endSheet" hidden>
+        <button class="scrim" type="button" data-close data-ta="aria.close"></button>
+        <div class="panel fm"><h2 data-t="end.title"></h2><p class="fmnote" data-t="end.text"></p><button class="cmgo" type="button" id="endOk" data-t="end.ok"></button></div>
+      </div>
       <div class="sheet" id="farmSheet" hidden>
         <button class="scrim" type="button" data-close data-ta="aria.close"></button>
         <div class="panel fm"><h2 id="fmTitle"></h2><div id="fmBody"></div></div>
@@ -442,6 +446,8 @@ const STR = {
   "aria.empty": "Empty slot. Shop", "aria.boss": "Floor boss",
   "aria.coins": "Coins: {n}", "aria.gems": "Crystals: {n}. Get more", "aria.gift": "Gift", "aria.giftNew": "Gift, new",
   "stub.floor": "Floor {n} is not built yet.",
+  "end.title": "Interlude", "end.text": "The basement is behind you. The tower waits above. Not built yet.", "end.ok": "Back",
+  "cm.subEnd": "Basement cleared · ★ {s}/45",
   "tab.campaigns": "Campaigns", "cm.story": "Story", "cm.sub": "Basement · floor {n} · ★ {s}/45", "cm.soon": "Soon",
   "cm.errands": "Four a day", "cm.farm": "Cleared floors, again", "cm.trial": "One try a week", "cm.events": "For a while only",
   "lobby.trial": "Weekly trial",
@@ -499,7 +505,8 @@ function startSession() {   // once per sid, whichever screen made it
 /* ================= what the save says (CONTRACT: floor, stars, wallet, makeable, shop.heroes, heroes, active) ================= */
 const DONE = save ? Math.max(0, Math.min(15, save.floor | 0)) : 0;   // floors cleared
 const NEXT = Math.min(15, DONE + 1);                                   // the floor Climb goes to
-const BUILT = 10;   // the last floor the run can play (FLOORS in 03-run-floor-1.html): raise it when a batch adds floors there
+const BUILT = 15;   // the last floor the run can play (FLOORS in 03-run-floor-1.html): raise it when a batch adds floors there
+const END = DONE >= 15;   // the basement is cleared (doc v2.1 §7): Climb and the title show the interlude, a stub for now
 const starsOf = f => { const a = save && save.stars && save.stars[f]; return Array.isArray(a) ? a.filter(Boolean).length : 0; };
 const LOOK = {   // heroes the lobby has art for: a 24×24 head for the top bar and the 48×64 skin, both pixel art
   ari:  { face: "img/ari-head.png",  skin: "img/ari-skin.png" },
@@ -532,14 +539,17 @@ const DEMO_SAVE = { v: 1, floor: 1,
   creatures: { snake: { seen: 1, wins: 1 }, wolf: { seen: 1, wins: 1 } },
   recipes: ["sharp", "viper"], camp: ["table", "almanac"], makeable: 0, time: { 1: 241 } };
 const VET_SAVE = { v: 1, floor: 14,
-  bag: [{ key: "viper", n: 1 }, { key: "jacket", n: 1 }, { key: "pelt", n: 2 }, { key: "tail", n: 3 }, { key: "lockbox", n: 1 }],
-  hand: "viper", gear: { armor: "jacket" }, moves: ["strike", "reflex"], belt: ["potion", null, null],
+  bag: [{ key: "viper", n: 1 }, { key: "jacket", n: 1 }, { key: "ring", n: 1 }, { key: "pet", n: 1 }, { key: "boots", n: 1 }, { key: "lid", n: 1 },
+        { key: "pelt", n: 2 }, { key: "tail", n: 3 }, { key: "lockbox", n: 1 }, { key: "skull", n: 1 }, { key: "badge", n: 1 }],
+  hand: "viper", gear: { armor: "jacket", ring: "ring", pet: "pet", boots: "boots", artifact: "lid" }, moves: ["strike", "reflex", "twin", "envenom"],
+  belt: ["potion", "antidote", null],
   creatures: { snake: { seen: 3, wins: 3 }, wolf: { seen: 2, wins: 2 }, rat: { seen: 5, wins: 5 } },
   recipes: ["sharp", "viper", "jacket"], camp: ["table", "almanac"], makeable: 2, time: { 1: 241 },
   wallet: { coins: 1240, gems: 21 }, shop: { heroes: { heir: 1 } },
   stars: Object.fromEntries([3, 3, 2, 3, 2, 2, 3, 1, 2, 3, 2, 1, 2, 2].map((n, i) => [i + 1, [0, 1, 2].map(k => +(k < n))])),
   heroes: {
-    ari:  { cls: [["rogue", 7]], sub: "poisoner", xp: 610, lv: 7, hand: "viper", gear: { armor: "jacket" }, moves: ["strike", "reflex"], belt: ["potion", null, null] },
+    ari:  { cls: [["rogue", 15]], sub: "poisoner", open: ["rogue", "warrior", "mage"], xp: 822, lv: 15, hand: "viper",   // after floor 14 (doc v2.1 §2)
+            gear: { armor: "jacket", ring: "ring", pet: "pet", boots: "boots", artifact: "lid" }, moves: ["strike", "reflex", "twin", "envenom"], belt: ["potion", "antidote", null] },
     heir: { cls: [["warrior", 3]], sub: null, xp: 120, lv: 3, hand: "dagger", gear: {}, moves: ["strike"], belt: [null, null, null] }
   },
   active: "ari" };
@@ -835,8 +845,9 @@ function renderMe() {
   $("#me").setAttribute("aria-label", t("aria.me", { name: h.name, n: h.lv }));
 }
 function renderTop() {
-  $("#flNo").textContent = NEXT;
-  $("#goFloor").innerHTML = t("lobby.floor", { n: `<span class="num">${NEXT}</span>` });
+  $("#flNo").textContent = NEXT; $("#flNo").hidden = END;
+  if (END) $("#flNo").nextElementSibling.textContent = t("end.title");   // the title: «Interlude» once the basement is cleared
+  $("#goFloor").innerHTML = END ? t("end.title") : t("lobby.floor", { n: `<span class="num">${NEXT}</span>` });
   $("#coins").textContent = brief(wallet.coins); $("#coins").setAttribute("aria-label", t("aria.coins", { n: wallet.coins }));
   $("#gemsN").textContent = brief(wallet.gems); $("#gems").setAttribute("aria-label", t("aria.gems", { n: wallet.gems }));
   const giftNew = !(save && save.shop && save.shop.daily === today);   // the daily gift waits until the shop marks it taken
@@ -852,8 +863,9 @@ function renderStars() {
 }
 function renderFloors() {   // the map: the next floor on top, the cleared ones under it; a cleared floor the build has can be replayed
   let sum = 0; for (let f = 1; f <= 15; f++) sum += starsOf(f);
-  let html = `<li class="cur"><b class="num">${NEXT}</b><span class="st">${starImgs(starsOf(NEXT))}</span><em>${t("lobby.next")}</em></li>`;
-  for (let f = NEXT - 1; f >= 1; f--) {
+  let html = END ? `<li class="cur play" role="button" tabindex="0" data-end><b class="num">✦</b><span class="st"></span><em>${t("end.title")}</em></li>`
+    : `<li class="cur"><b class="num">${NEXT}</b><span class="st">${starImgs(starsOf(NEXT))}</span><em>${t("lobby.next")}</em></li>`;
+  for (let f = END ? 15 : NEXT - 1; f >= 1; f--) {
     const play = f <= BUILT ? ` class="play" role="button" tabindex="0" data-floor="${f}"` : "";
     html += `<li${play}><b class="num">${f}</b><span class="st" aria-label="${t("aria.stars", { n: starsOf(f) })}">${starImgs(starsOf(f))}</span></li>`;
   }
@@ -872,6 +884,7 @@ function toast(msg) {
 const go = url => SND.leave(() => { location.href = url; });
 const toShop = (q, target) => { track("lobby_tap", { target }); go(LINK.shop + q); };   // links with a parameter are built from the name (CONTRACT)
 function climb(f) {
+  if (END && f === NEXT) { openEnd("lobby"); return; }   // after floor 15 Climb opens the interlude
   if (f > BUILT) { toast(t("stub.floor", { n: f })); return; }
   track("lobby_tap", { target: "climb", floor: f }); once.add("home.start"); go(LINK.run + "?floor=" + f);   // built from the name (CONTRACT)
 }
@@ -994,10 +1007,16 @@ function collect(loc, recall) {
 }
 function renderCamps() {
   let sum = 0; for (let f = 1; f <= 15; f++) sum += starsOf(f);
-  $("#cmSub").textContent = t("cm.sub", { n: NEXT, s: sum });
+  $("#cmSub").textContent = END ? t("cm.subEnd", { s: sum }) : t("cm.sub", { n: NEXT, s: sum });
   $("#cmGo").textContent = t("lobby.climb");
   renderFloors();
 }
+// the interlude (doc v2.1 §7): a stub sheet until it is designed (doc §9); the run's floor 15 summary links here with ?interlude
+function openEnd(from) {
+  track("interlude_view", { from });
+  openSheet("#endSheet");
+}
+$("#endOk").addEventListener("click", closeSheet);
 function openSheet(id) {
   closeSheet(); sheetOpen = $(id); sheetOpen.hidden = false;
   syncBack();
@@ -1008,8 +1027,8 @@ addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
 document.querySelectorAll("[data-stub]").forEach(b => b.addEventListener("click", () => {
   track("lobby_tap", { target: b.dataset.stub }); toast(t("lobby.soon", { what: t("lobby." + b.dataset.stub) }));
 }));
-$("#floors").addEventListener("click", e => { const li = e.target.closest("[data-floor]"); if (li) climb(+li.dataset.floor); });
-$("#floors").addEventListener("keydown", e => { const li = e.target.closest("[data-floor]"); if (li && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); climb(+li.dataset.floor); } });
+$("#floors").addEventListener("click", e => { if (e.target.closest("[data-end]")) return openEnd("lobby"); const li = e.target.closest("[data-floor]"); if (li) climb(+li.dataset.floor); });
+$("#floors").addEventListener("keydown", e => { const li = e.target.closest("[data-floor],[data-end]"); if (li && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); if ("end" in li.dataset) openEnd("lobby"); else climb(+li.dataset.floor); } });
 $("#me").addEventListener("click", () => { track("lobby_tap", { target: "profile" }); renderProfile(); openSheet("#meSheet"); });
 $("#pfHero").addEventListener("click", () => { track("lobby_tap", { target: "hero" }); go(LINK.camp + "?hero=" + lead); });
 $("#pfAlm").addEventListener("click", () => openAlm());
@@ -1542,7 +1561,8 @@ startSession();
   if (q === "campaigns" || q === "game") showView("campaigns");
   else if (q === "almanac") openAlm();
   else if (q === "map") showView("map");
-  else if (q === "profile") { renderProfile(); openSheet("#meSheet"); } }
+  else if (q === "profile") { renderProfile(); openSheet("#meSheet"); }
+  if (new URLSearchParams(location.search).has("interlude") && END) openEnd("run"); }
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
   new ResizeObserver(() => layout()).observe(app);
   layout();

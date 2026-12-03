@@ -388,6 +388,11 @@ button.ccard:hover{background:#25221c}
 .rrow .parts img{width:20px;height:20px}
 /* a recipe page: the scientist's hand and a sketch of the parts */
 .note.page{background:#ded3b8}
+/* a boss's card (floor 15): the art over the floor 4 Shadow's silhouette */
+.boss{position:relative;display:grid;place-items:center;height:200px;margin:2px 0 12px;background:radial-gradient(ellipse at 50% 70%,#2c2124,#0d0e10 72%);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.boss img{position:relative;height:170px;image-rendering:pixelated}
+.boss .under{position:absolute;bottom:6px;height:120px;opacity:.5;filter:brightness(.35) blur(.5px);scale:2.2 .7;transform-origin:50% 100%}
+.meet.away .face img{filter:brightness(.8) saturate(.7)}
 .note .sketch{display:flex;align-items:center;gap:8px;margin-top:10px;font:600 18px/1 var(--mono);color:#5a4a34}
 .note .sketch img{width:32px;height:32px;opacity:.75;filter:sepia(.6)}
 
@@ -482,9 +487,12 @@ const STR = {
           sticks: "Хворост", jacket: "Кожаная куртка", shortsword: "Короткий меч", vial: "Яд",
           wand: "Жезл", silk: "Паучий шёлк", gland: "Ядовитая железа", oldboots: "Старые ботинки", boots: "Лёгкие ботинки",
           crystal: "Осколок кристалла", wing: "Крыло мыши", spear: "Копьё", ember: "Уголёк", spore: "Споры", antidote: "Противоядие", key: "Ключ",
-          herb: "Травы", brand: "Факел", trap: "Крысоловка", staff: "Посох", shaft: "Древко" },
+          herb: "Травы", brand: "Факел", trap: "Крысоловка", staff: "Посох", shaft: "Древко",
+          lid: "Крышка от ведра", club: "Дубина", skull: "Череп", badge: "Значок с именем", crown: "Корона Крысиного короля" },
   foe: { snake: "Змея", wolf: "Грозный волк", rat: "Крыса", roach: "Таракан", shadow: "Тень", mimic: "Мимик", swarm: "Крысиный рой", ratlord: "Вожак",
-         spider: "Паук", bat: "Летучая мышь", elf: "Эльф", mold: "Плесень" },
+         spider: "Паук", bat: "Летучая мышь", elf: "Эльф", mold: "Плесень",
+         bucket: "Живое ведро", cauldron: "Котёл", mop: "Живая швабра", skeleton: "Скелет-пособие", expelled: "Отчисленный",
+         ratking: "Крысиный король" },
   move: { strike: "Удар кинжалом", hit: "Удар", reflex: "Рефлекс гадюки", envenom: "Яд",
           twin: "Два удара", block: "Блок", sparks: "Искры", rage: "Ярость", flame: "Пламя" },
   intent: { bite: "Укус", coil: "Свивается", growl: "Рычит", prep: "Готовит прыжок", lunge: "Прыжок", squeak: "Пищит",
@@ -492,24 +500,31 @@ const STR = {
             reach: "Тянется", grab: "Хватает", snap: "Щёлкает", gape: "Разевает пасть", swallow: "Глотает", bites: "Кусают", call: "Зовёт",
             weave: "Плетёт", web: "Паутина", raise: "Поднимает жало", sting: "Жалит", circle: "Кружит", dive: "Пикирует",
             soar: "Набирает высоту", drop: "Падает камнем", shoot: "Стреляет", evade: "Уклон", aim: "Целится", shot: "Выстрел",
-            spores: "Споры", swell: "Пухнет", bloat: "Набухает", burst: "Лопается", howl: "Воет" },
+            spores: "Споры", swell: "Пухнет", bloat: "Набухает", burst: "Лопается", howl: "Воет",
+            // floors 11–15
+            hide: "Прячется", splash: "Плещет", clang: "Звенит", bubble: "Булькает", boil: "Закипает", douse: "Окатывает",
+            sweep: "Метёт", windup: "Замах", poke: "Удар древком", scrape: "Скребёт", rattle: "Гремит", raisebone: "Заносит кость",
+            bone: "Удар костью", mend: "Собирается…", mutter: "Бормочет", hits: "Бьёт", swing: "Замахивается", blow: "Удар",
+            callrats: "Зовёт крыс", stitch: "Зашивается", lash: "Хлещет хвостами", tear: "Рвёт" },
   obj: { chest: "Сундук", table: "Стол алхимика", stairs: "Лестница", torch: "Факел", npc: "Клетка", bench: "Верстак", stove: "Плита" },
   benchTitle: "Верстак", build: "Собрать", page: "Страница", newPage: "Рецепт записан", trapped: "попался", burning: "Горит",
   // the hints (doc v2 §1): one line, only where Ari does something, once a player
   tip: { table: "Стол алхимика. Положи на него два предмета — посмотрим, что выйдет.",
          bench: "Верстак. Разложи части по рецепту со страницы — посмотрим, что соберётся." },
   // who talks: the plate over the portrait (names not decided yet stay as roles, doc §9)
-  speaker: { ari: "Ари", pipe: "Голос из трубы", helper: "Помощница", student: "Ученик", elf: "Эльф", scientist: "Учёный" },
+  speaker: { ari: "Ари", pipe: "Голос из трубы", helper: "Помощница", student: "Ученик", elf: "Эльф", scientist: "Учёный", expelled: "Отчисленный" },
   // Ari's statuses (doc §1): chips over the health bar, no words on them; the names are for screen readers
   status: { tangle: "Спутан", psn: "Яд" },
   missed: "мимо", immune: "иммунитет", locked2: "Заперто", gaveUp: "сдаётся",
+  // floors 11–15: the ally's scratch, a skeleton's bones, a heal that poison or fire spoils, the boss card, the interlude
+  scratch: "Царапает", hides: "прячется", bones: "кости", rises: "встал", noStitch: "не выходит", toFight: "В бой", interlude: "Интерлюдия",
   cls: { rogue: "Разбойник", warrior: "Воин", mage: "Маг" },
   sub: { poisoner: "Отравитель", archer: "Стрелок", berserker: "Берсерк", duelist: "Дуэлянт", alchemist: "Алхимик", elementalist: "Стихийник" },
   pickCls: "Класс", pickSub: "Подкласс", locked: "закрыт",
   wake: "Пробуждение", getUp: "Встать", floorN: n => `Этаж ${n}`, go: "Идти",
   lvlUp: n => `Уровень ${n}`, level: "Уровень", stars: "Звёзды", trial: "проба",
   next: "Дальше", toCamp: "Стоянка", toLobby: "Лобби", toShelter: "В убежище",
-  slot: { ring: "Надето: кольцо", boots: "Надето: ботинки" }, called: "Зовёт свиту", venomOn: "Яд на клинке",
+  slot: { ring: "Надето: кольцо", boots: "Надето: ботинки", artifact: "Надето: крышка" }, called: "Зовёт свиту", venomOn: "Яд на клинке",
   // the narrator lines that belong to no floor, each once per player (drafts, GDE-03 §10)
   narr: { dagger: "Тупой, но хоть что-то.", leap: "Сейчас прыгнет.", vita: "Что‑то внутри щёлкнуло. Как будто это уже было." },
   // the fall (brief §6): who meets Ari says one line; each line once (gamey.once), then the pool
@@ -524,6 +539,7 @@ const STR = {
     wolf: "Опять волк? …Ну, ему ты тоже нравишься.",
     elf: "Он не убийца. Он просто ненавидит, когда кто‑то выше него.",
     mold: "Учёный выращивал её для меня. Ну, для таких, как я. Ешь противоядие.",
+    expelled: "…",   // brief §6: she says nothing, her portrait looks away
     pool: ["Встань.", "Ещё раз.", "Медленнее в этот раз.", "Я видела и хуже."]
   },
   cleared: n => `Этаж ${n} пройден`, time: "Время", found: "Найдено", almanac: "Альманах", cont: "Дальше",
@@ -922,6 +938,26 @@ const ITEM = {
       ".AcbbbbbbbbbbcA.", ".AcddddddddddcA.", ".AcbbbbbbbbbbcA.", ".AcddddddddddcA.",
       ".AcbbbbbbbbbbcA.", ".ArccccccccccrA.", ".AAAAAAAAAAAAAA.", "................"
     ], { A:"#1d1f23", c:"#5d6168", b:"#8a8f96", d:"#07080a", r:"#c4c6cf" }),
+  // floors 11–15: the club from mockups/05-almanac.html; the skull, the badge and the crown are code stand-ins until PixelLab
+  // (docs/Game_Y_pixellab_queue.md); the bones here only until img/foe-bones.png has loaded
+  club:    mk([
+      "............aab.", "...........cdefg", "..........heifch", ".........hefjhkc",
+      "........jejjikcl", ".......ceijkcgl.", "......aefkjam...", "......afkabl....",
+      ".....nfkagg.....", ".....jkmo.......", "....hio.........", "...akg..........",
+      "..big...........", ".bin............", "npc.............", "nlh............."
+    ], { a:"#4e1b06", b:"#451707", c:"#552208", d:"#c57d0a", e:"#b2670e", f:"#9d550f", g:"#320b06", h:"#5c2308", i:"#8b480b", j:"#682c06", k:"#763708", l:"#1b0202", m:"#2a0a09", n:"#3f0f06", o:"#1f0809", p:"#e0980e" }),
+  skull:   mk(["................", "................", ".....oooooo.....", "....oeeeeeeo....", "...oeeeeeeeeo...", "...oeeeeeeeMo...",
+               "...oeddeeddMo...", "...oedddedddo...", "...oeddeeddMo...", "...oeeeddeeMo...", "....oeeddeMo....", "....oMeeeeMo....",
+               ".....oememo.....", ".....oeMeMo.....", "......oooo......", "................"], { o:"#2a2530", e:"#e9e2cf", M:"#a89f8a", d:"#1a1418", m:"#6e6656" }),
+  badge:   mk(["................", "................", "................", "...oooooooooo...", "..oyyyyyyyyyyo..", "..oyrrrrrrrrYo..",
+               "..oyeeeeeeeeYo..", "..oyeLLeLLLeYo..", "..oyeeeeeeeeYo..", "..oyeLLLeLLeYo..", "..oyeeeeeeeeYo..", "..oYYYYYYYYYYo..",
+               "...oooooooooo...", "................", "................", "................"], { o:"#241f28", y:"#e8bf55", Y:"#a3713c", r:"#cf4656", e:"#efe9dc", L:"#5e5f6a" }),
+  crown:   mk(["................", "................", "................", "..o....o....o...", ".oyo..oyo..oyo..", ".oyo..oyo..oyo..",
+               ".oyyooyyyooyyo..", ".oyyyyyryyyyyo..", ".oyyyyrRryyyyo..", ".oYyyyyryyyyYo..", ".oYYyyyyyyyYYo..", ".oYYYYYYYYYYYo..",
+               ".ojojojojojojo..", "..ooooooooooo...", "................", "................"], { o:"#241f28", y:"#e3b55f", Y:"#9a6c3a", r:"#cf4656", R:"#922838", j:"#5c3a26" }),
+  bones:   mk(["................", "................", "................", "................", "................", "................",
+               "................", "................", "......oooo......", ".....oeeeeo.....", ".....odeedo..oo.", "..oo..oeeo..oeo.",
+               ".oeoooooooooeo..", ".oeeeeoMMoeeeeo.", "..ooeoeooeoeoo..", "....oo.oo.oo...."], { o:"#2a2530", e:"#e9e2cf", M:"#a89f8a", d:"#1a1418" }),
   helper:  mk([
       "................", ".....oooooo.....", "....oHHHHHHo....", "...oHhhhhhhHo...",
       "...ohhsssshho...", "...ohsessesho...", "...ohsSsssSho...", "...ohhsmmshho...",
@@ -936,7 +972,7 @@ const ICON_URL = Object.fromEntries(Object.entries(ITEM).map(([k, c]) => [k, c.t
 const DEF = {
   dagger: { weapon: "dagger", dmg: 2 }, sharp: { weapon: "dagger", dmg: 3 }, viper: { weapon: "dagger", dmg: 3, up: 4, reflex: true },
   knife: { weapon: "dagger", dmg: 2 }, sling: { weapon: "other", dmg: 2 }, hatchet: { weapon: "other", dmg: 2 }, scroll: { weapon: "other", dmg: 2 },
-  shortsword: { weapon: "other", dmg: 3 }, wand: { weapon: "other", dmg: 2 }, spear: { weapon: "other", dmg: 2 }
+  shortsword: { weapon: "other", dmg: 3 }, wand: { weapon: "other", dmg: 2 }, spear: { weapon: "other", dmg: 2 }, club: { weapon: "other", dmg: 2 }
 };
 const isWeapon = k => !!(k && DEF[k] && DEF[k].weapon);
 const NAME = k => STR.item[k] || k;
@@ -949,7 +985,7 @@ const UNIQUE = ["lockbox", "bentbar", "pet", "ring", "oldboots", "lid", "key", "
 // (the light boots' own speed isn't designed: as the old ones for now)
 const GEAR = { jacket: { hp: 6, arm: 1 }, lid: { hp: 5, arm: 1 }, ring: { spd: 1 }, oldboots: { spd: 1 }, boots: { spd: 2 } };   // light boots +2 (doc v2)
 // a find that goes on by itself into its slot if that slot is empty (doc §7); a companion waits for the shelter
-const AUTO = { ring: "ring", oldboots: "boots", jacket: "armor", boots: "boots" };   // the jacket and light boots come off the bench
+const AUTO = { ring: "ring", oldboots: "boots", jacket: "armor", boots: "boots", lid: "artifact" };   // the jacket and light boots come off the bench; the lid off the first bucket (11)
 // what goes in the belt: used from there, in a fight it takes the turn. brand: +10 to the torch; trap: the target misses its next turn
 const BELT = ["potion", "antidote", "brand", "trap"];
 const BRAND = 10;
@@ -962,7 +998,9 @@ const PAGES = {
   trap:     { in: [["scrap", 1], ["tail", 1]], where: "bench" },
   boots:    { in: [["oldboots", 1], ["wing", 1]], where: "bench" },
   antidote: { in: [["spore", 1], ["rose", 1]], where: "table" },
-  staff:    { in: [["shaft", 1], ["ember", 1]], where: "camp" }
+  staff:    { in: [["shaft", 1], ["ember", 1]], where: "camp" },
+  spear:    { in: [["knife", 1], ["shaft", 1]], where: "bench" },   // floor 12: one page, two recipes (note.recipe: [spear, club])
+  club:     { in: [["chitin", 1], ["shaft", 1]], where: "bench" }
 };
 // the classes (doc v2 §1): every class gives its move at Lv 2, its subclass the fourth at Lv 5 (the second subclass is ★, shut)
 const CLASS_MOVE = { rogue: "twin", warrior: "block", mage: "sparks" };
@@ -1004,7 +1042,7 @@ const CAMP_RECIPES = [
 const TIER = { viper: 2 };
 const weaponLv = k => { const l = ((SAVE && SAVE.levels) || {})[k], n = l && typeof l === "object" ? l.lv | 0 : +l || 0; return n > 0 ? n : ((TIER[k] || 1) - 1) * 10 + 1; };
 const VENOM_HITS = 3, VENOM_STACKS = 3, POTION = .3;   // the Poisoner's Яд (as in mockups/10-room.html); a potion heals 30 % of max HP
-const xpNext = lv => 20 * lv * lv + 80;                 // to the next hero level (CONTRACT); a level gives +6 max HP
+const xpNext = lv => 20 * lv * lv + 80;                 // to the next hero level (CONTRACT); max HP by level: hpOfLv
 
 const SPR = {
   sack: sprite(["....kk....", "...kTTk...", "....tt....", "...ttttT..", "..tttttTT.", ".ttTttttTT",
@@ -1044,7 +1082,17 @@ const BEASTS = {
   spider:  { img: "foe-spider", w: 40, h: 35, split: 14, bits: ["#2d2a2f", "#151417", "#a83236"], shadow: [17, 3, .45] },
   bat:     { img: "foe-bat",    w: 38, h: 22, split: 11, bits: ["#38363d", "#2a292f", "#6f5d6d"], shadow: [11, 2, .3], fly: 22 },
   mold:    { img: "foe-mold",   w: 37, h: 33, split: 16, bits: ["#7d8335", "#525a29", "#c8d86a"], shadow: [17, 3, .4] },
-  elf:     { icon: "elf",       w: 16, h: 16, split: 8, scale: 2, bits: ["#486f25", "#eca21f", "#ecb38d"], shadow: [11, 3, .42] }
+  elf:     { icon: "elf",       w: 16, h: 16, split: 8, scale: 2, bits: ["#486f25", "#eca21f", "#ecb38d"], shadow: [11, 3, .42] },
+  // floors 11–15 (PixelLab 03.12). exhibit: the skeleton's own bigger sprite, drawn for a floor foe with skin: "exhibit"
+  // (it still counts as a skeleton); bones: what a skeleton falls to. The Rat King is the boss art at 1:1
+  bucket:   { img: "foe-bucket",   w: 29, h: 37, split: 16, bits: ["#b7b7c4", "#575673", "#f1282f"], shadow: [13, 3, .42] },
+  cauldron: { img: "foe-cauldron", w: 31, h: 40, split: 16, bits: ["#434040", "#dad7d0", "#ed751d"], shadow: [15, 3, .45] },
+  mop:      { img: "foe-mop",      w: 26, h: 48, split: 24, bits: ["#df8032", "#8b8ba2", "#fbc52c"], shadow: [12, 3, .42] },
+  skeleton: { img: "foe-skeleton", w: 34, h: 51, split: 33, bits: ["#cbaf7e", "#3c2611", "#ecddb7"], shadow: [13, 3, .42] },
+  exhibit:  { img: "foe-skeleton-exhibit", w: 47, h: 59, split: 34, bits: ["#c5ad85", "#463421", "#b28f43"], shadow: [21, 3, .45] },
+  bones:    { img: "foe-bones",    w: 30, h: 20, split: 8,  bits: ["#c6ae80", "#2a1e15", "#f0ebc6"], shadow: [13, 3, .4] },
+  expelled: { img: "foe-expelled", w: 35, h: 53, split: 30, bits: ["#3a3c51", "#65473b", "#fcf1dc"], shadow: [14, 3, .45] },
+  ratking:  { img: "boss-15",    w: 110, h: 100, split: 50, bits: ["#75665d", "#2c2b2b", "#e3b55f"], shadow: [44, 5, .5] }
 };
 // the room's stone (floor, back wall, side walls) is a PixelLab redraw of what buildRoom paints (img/room-floor.png, 180×160);
 // doors, torches and things stay in code. Until it loads, or if it can't, the code paints the stone
@@ -1052,7 +1100,7 @@ let roomArt = null;
 { const im = new Image(); im.onload = () => { roomArt = im; for (const k in BG) delete BG[k]; }; im.src = "img/room-floor.png"; }
 
 /* ================= the floors: everything that changes from floor to floor =================
-   How to add a floor (for the batches 6–10, 11–15; the design is docs/Game_Y_basement_1-15.md §3 and §7):
+   How to add a floor (floors 1–15 are built; the design is docs/Game_Y_basement_1-15.md §3 and §7):
    1. Add FLOORS[n] after the last one, numbers without gaps: the run plays at most the highest number here.
       - start (the first room), par (the star for moves in fights, doc §1), torch (from floor 4: how long Ari's torch lasts;
         then the Shadow comes: burn() and shadowDue()), flee: "any" (Flee in every fight goes back the way
@@ -1099,10 +1147,26 @@ let roomArt = null;
         a table with label ("stove": named so), an item with n (that many at once). A room's lock ({ side: foe id }): that door stays shut while
         the foe is on the floor. reveal (floor): the whole map is on the minimap from the start, a runner's dot always.
       - goals: foe ids and "climb", in the order of str.goals. camp: what clearing it opens at the camp (GDE-04, doc §5).
+      - from floor 11 on (doc v2.1 §7):
+        floor: ally ({ img, hp, dmg, hideAt, leave }: the student fights by Ari's side and acts right after him; at hideAt HP or
+        less he hides — no foe picks him, he can't die; he goes in the str.scene leave), end ("interlude": the summary shows
+        «Интерлюдия» and «Лобби», no «Дальше»), shadowAt (room → [x, y]: where the Shadow stands when a boss calls it in).
+        room: intro (a str.intro key: the boss's card — art, name, a journal line — once per player, before the fight).
+        foe: rebuild ({ turns, hp, once? }: at 0 HP it falls to bones, 1 HP, «Собирается…»; not finished within turns of its own,
+        it stands up with hp; once — only the first time), last (a str.scene played as it falls), notorch (the torch doesn't
+        burn while it is in the fight), shadowAt (from that turn of the fight the Shadow joins it), labelIn (its name and
+        intent over its own sprite: a boss as tall as the room), phases[].armor (its armour in that phase), skin (a BEASTS
+        key: drawn with that sprite, still counted as its beast — the exhibit).
+        move: stance "hide" (at the start of the turn: Ari's strikes, the Block's answer and the student's scratch land at
+        half, rounded up; poison, fire and Sparks whole), splash (≈: the Reflex can't dodge it, the Block cuts it), pierce
+        (⇣: the Block doesn't hold it), aoe (hits Ari and the student), heal (HP back, spoilt while poison or fire is on it),
+        bark (a str.bark key, a list: one of its lines as a bubble each time the move is played).
+        A foe hits whoever struck it last (Ari or the student), else Ari; its intent shows «→ Ученик» then.
+        A note's recipe may be a list: one page, two recipes (floor 12).
       - str: goal, goals, room (id → name), wakeText, ari (Ari's first lines, once), narr (the floor's narrator lines,
         once per player; floor 1 keeps its old once keys, other floors get "n." in front), foe (names of the floor's own
         variants: id → name), note (id → { title, lines }: ~~crossed out~~, [[another hand]]), scene (id → [[who, text,
-        pause before it in ms?, if?]], who = ari, pipe, helper, student, elf, scientist or narr; if = "has:<item>" or
+        pause before it in ms?, if?]], who = ari, pipe, helper, student, elf, scientist, expelled or narr; if = "has:<item>" or
         "read:<note id>": the line is said only then, a scene with no line left isn't played), bark (key → a foe's words in
         a fight), hook (the floor's last narrator line, on the summary), cleared (optional title).
       - actors (FL.actors[scene]) may also: off "N" (leave by the north door), walk (cross the room while the scene plays,
@@ -1117,9 +1181,16 @@ const RAT2 = [{ k: "bite", dmg: 2 }, { k: "squeak", dmg: 0 }, { k: "bite", dmg: 
 const RAT3 = [{ k: "bite", dmg: 3 }, { k: "squeak", dmg: 0 }];
 const ROACH = [{ k: "bite", dmg: 3 }, { k: "rustle", dmg: 0 }];
 const BITES = [{ k: "bites", dmg: 1, swarm: true }];
-const SPIDER = [{ k: "bite", dmg: 4 }, { k: "weave", dmg: 0, prep: true }, { k: "web", dmg: 0, lunge: true, tangle: 1 }, { k: "bite", dmg: 4 }];
-const BAT = [{ k: "circle", dmg: 0 }, { k: "dive", dmg: 4 }];
-const MOLD = [{ k: "spores", dmg: 0, poison: 2 }, { k: "swell", dmg: 0 }];
+const RAT4 = [{ k: "bite", dmg: 4 }, { k: "squeak", dmg: 0 }];   // floors 10 and 15 (v2.1)
+const SPIDER = [{ k: "bite", dmg: 5 }, { k: "weave", dmg: 0, prep: true }, { k: "web", dmg: 0, lunge: true, tangle: 1 }, { k: "bite", dmg: 5 }];
+const BAT = [{ k: "circle", dmg: 0 }, { k: "dive", dmg: 5 }];
+const MOLD = [{ k: "spores", dmg: 0, poison: 3 }, { k: "swell", dmg: 0 }];
+// floors 11–15 (doc v2.1 §2): ≈ splash (no dodging it, the Block cuts it), ⇣ pierce (the Block doesn't hold it), aoe (Ari and
+// the ally), stance "hide" (Ari's strikes ½ this turn)
+const BUCKET = [{ k: "hide", dmg: 0, stance: "hide" }, { k: "splash", dmg: 7 }, { k: "clang", dmg: 0 }];
+const MOP = [{ k: "sweep", dmg: 5, aoe: true }, { k: "windup", dmg: 0, prep: true }, { k: "poke", dmg: 16, lunge: true, pierce: true }];
+const SKELETON = [{ k: "scrape", dmg: 7 }, { k: "rattle", dmg: 0 }, { k: "scrape", dmg: 7 }];
+const SKELETON_FOE = { beast: "skeleton", max: 31, xp: 50, loot: null, immune: ["poison"], rebuild: { turns: 2, hp: 16 }, moves: SKELETON };
 const FLOORS = {
   1: {
     start: "A", par: 10,
@@ -1212,7 +1283,7 @@ const FLOORS = {
       note: {
         day14: { title: "Надпись", lines: ["день 14…", "они не придут"] },
         list:  { title: "Список", lines: ["Претенденты:", "Борн", "Иса Кель", "~~Ари~~ [[не претендент]]", "Тамир"] },
-        jacket: { title: "Страница", lines: ["Шкуру — внутрь, хвосты — на швы."] }
+        jacket: { title: "Кожаная куртка", lines: ["Образцам — куртки. Мёрзнут — портятся."] }
       },
       scene: {
         me:   [["ari", "…Это я?"]],
@@ -1265,7 +1336,7 @@ const FLOORS = {
       foe: { oldroach: "Старый таракан" },
       wakeText: "Пахнет едой. Давно остывшей.",
       narr: { books: "Учебники. Зачитаны до дыр." },
-      note: { potion: { title: "Страница", lines: ["Травы и хитин — на огонь. Не пробовать."] } },
+      note: { potion: { title: "Зелье лечения", lines: ["Тараканий отвар. Студенты пьют и не спрашивают."] } },
       scene: {
         student: [["student", "ПРИЗРАК! Сюда сбрасывают мёртвых! Я знаю, я тут уже три раза умирал!"], ["ari", "…Три раза?"],
                   ["narr", "Он уронил зелье. Призракам зелья не нужны. Тебе — пригодится."]],
@@ -1317,7 +1388,7 @@ const FLOORS = {
               H: "Коридор", I: "Дальний зал", J: "Проход", K: "Подсобка", L: "Подъём", M: "Лестница" },
       wakeText: "Бумага, пыль и тишина. Факел в руке разгорается.",
       narr: { stage: "Там кто‑то стоит. Уже нет." },
-      note: { brand: { title: "Страница", lines: ["Хворост в бумагу. Туго."] } },
+      note: { brand: { title: "Факел", lines: ["Бумага на палке. Журналы не жечь. Особенно мои."] } },
       scene: {
         academy: [["pipe", "Это подвал академии. Наверху — экзамен. Внизу — те, кого экзамен не взял."],
                   ["pipe", "Когда факел гаснет, приходит Тень. Не дерись с ней. Просто уходи."],
@@ -1367,7 +1438,7 @@ const FLOORS = {
               H: "Логово вожака", I: "Решётка", J: "Убежище" },
       wakeText: "Сток. Вода по щиколотку. Впереди пищат.",
       narr: { bones: "Кости. Мелкие. Крысы своих не хоронят." },
-      note: { trap: { title: "Страница", lines: ["Лом и хвост. Пусть приходят сами."] } },
+      note: { trap: { title: "Крысоловка", lines: ["Сыр не нужен. Хвост своих они чуют."] } },
       scene: {
         face:    [["helper", "…Ну. Выглядишь хуже, чем по голосу.", 1200], ["ari", "Спасибо."]],
         shelter: [["helper", "Это моё. Ну, теперь наше. Здесь Тень не ходит."], ["helper", "Учёный не знает про это место. Пусть так и останется."]]
@@ -1401,11 +1472,11 @@ const FLOORS = {
       climb: { type: "stairs", room: "K", box: [60, 0, 120, 44],     at: [90, 49] }
     },
     foes: {
-      spider1:   { beast: "spider", max: 16, xp: 35, loot: "silk", home: "B", moves: SPIDER },
-      spider2:   { beast: "spider", max: 16, xp: 35, loot: "silk", home: "E", moves: SPIDER },
-      oldspider: { beast: "spider", max: 40, xp: 90, loot: "gland", home: "J", look: ["#d8cdb4", .22],
-                   moves: [{ k: "bite", dmg: 4 }, { k: "weave", dmg: 0, prep: true }, { k: "web", dmg: 0, lunge: true, tangle: 2 },
-                           { k: "raise", dmg: 0, prep: true }, { k: "sting", dmg: 12, lunge: true }] }
+      spider1:   { beast: "spider", max: 20, xp: 35, loot: "silk", home: "B", moves: SPIDER },
+      spider2:   { beast: "spider", max: 20, xp: 35, loot: "silk", home: "E", moves: SPIDER },
+      oldspider: { beast: "spider", max: 50, xp: 90, loot: "gland", home: "J", look: ["#d8cdb4", .22],
+                   moves: [{ k: "bite", dmg: 5 }, { k: "weave", dmg: 0, prep: true }, { k: "web", dmg: 0, lunge: true, tangle: 2 },
+                           { k: "raise", dmg: 0, prep: true }, { k: "sting", dmg: 15, lunge: true }] }
     },
     goals: ["oldspider", "climb"],
     camp: [],
@@ -1451,12 +1522,12 @@ const FLOORS = {
       climb: { type: "stairs", room: "K", box: [60, 0, 120, 44],   at: [90, 49] }
     },
     foes: {
-      bat1:     { beast: "bat", max: 12, spd: 4, xp: 25, loot: "wing", home: "B", moves: BAT },
-      bat2:     { beast: "bat", max: 12, spd: 4, xp: 25, loot: "wing", home: "C", moves: BAT },
-      bat3:     { beast: "bat", max: 12, spd: 4, xp: 25, loot: "wing", home: "C", moves: BAT, i0: 1 },
-      bat4:     { beast: "bat", max: 12, spd: 4, xp: 25, loot: "wing", home: "H", moves: BAT },
-      nightbat: { beast: "bat", max: 30, spd: 5, xp: 80, loot: ["wing", "wing"], home: "J", look: ["#3a1830", .35],
-                  moves: [{ k: "circle", dmg: 0 }, { k: "dive", dmg: 5 }, { k: "soar", dmg: 0, prep: true }, { k: "drop", dmg: 12, lunge: true }] }
+      bat1:     { beast: "bat", max: 15, spd: 4, xp: 25, loot: "wing", home: "B", moves: BAT },
+      bat2:     { beast: "bat", max: 15, spd: 4, xp: 25, loot: "wing", home: "C", moves: BAT },
+      bat3:     { beast: "bat", max: 15, spd: 4, xp: 25, loot: "wing", home: "C", moves: BAT, i0: 1 },
+      bat4:     { beast: "bat", max: 15, spd: 4, xp: 25, loot: "wing", home: "H", moves: BAT },
+      nightbat: { beast: "bat", max: 38, spd: 5, xp: 80, loot: ["wing", "wing"], home: "J", look: ["#3a1830", .35],
+                  moves: [{ k: "circle", dmg: 0 }, { k: "dive", dmg: 6 }, { k: "soar", dmg: 0, prep: true }, { k: "drop", dmg: 15, lunge: true }] }
     },
     goals: ["nightbat", "climb"],
     camp: [],
@@ -1466,7 +1537,7 @@ const FLOORS = {
               G: "Карниз", H: "Чердак", I: "Балка", J: "Верх звонницы", K: "Лестница" },
       foe: { nightbat: "Ночница" },
       wakeText: "Колодец уходит вверх. Над головой шуршат крылья.",
-      note: { boots: { title: "Страница", lines: ["Крыло пришить к подошве. Ниток не жалеть."] } },
+      note: { boots: { title: "Лёгкие ботинки", lines: ["Крыло к подошве — образец бегает вдвое. Проверено на втором."] } },
       scene: { thief: [["elf", "Моё!"], ["narr", "Сундук уходит. На двух ногах."]] }
     },
     actors: { thief: { img: "elf", at: [100, 30], off: "N", met: "elf" } }
@@ -1495,11 +1566,11 @@ const FLOORS = {
       climb: { type: "stairs", room: "L", box: [60, 0, 120, 44],   at: [90, 49] }
     },
     foes: {
-      bat1: { beast: "bat", max: 12, spd: 4, xp: 25, loot: "wing", home: "G", moves: BAT },
-      bat2: { beast: "bat", max: 12, spd: 4, xp: 25, loot: "wing", home: "G", moves: BAT, i0: 1 },
-      // 36 HP, gives up at 12: only the duel gives his xp; caught, he hands the crystal back
-      elf:  { beast: "elf", max: 36, spd: 6, xp: 170, loot: "crystal", home: "D", runs: ["B", "C", "D", "E", "K", "J", "I", "H"], yield: 12, bark: "slow",
-              moves: [{ k: "shoot", dmg: 4 }, { k: "evade", dmg: 0, stance: "evade" }, { k: "aim", dmg: 0, prep: true }, { k: "shot", dmg: 10, lunge: true }] }
+      bat1: { beast: "bat", max: 15, spd: 4, xp: 25, loot: "wing", home: "G", moves: BAT },
+      bat2: { beast: "bat", max: 15, spd: 4, xp: 25, loot: "wing", home: "G", moves: BAT, i0: 1 },
+      // 45 HP, gives up at 15 (v2.1): only the duel gives his xp; caught, he hands the crystal back
+      elf:  { beast: "elf", max: 45, spd: 6, xp: 170, loot: "crystal", home: "D", runs: ["B", "C", "D", "E", "K", "J", "I", "H"], yield: 15, bark: "slow",
+              moves: [{ k: "shoot", dmg: 5 }, { k: "evade", dmg: 0, stance: "evade" }, { k: "aim", dmg: 0, prep: true }, { k: "shot", dmg: 13, lunge: true }] }
     },
     goals: ["elf", "climb"],
     camp: [],
@@ -1542,11 +1613,11 @@ const FLOORS = {
       climb: { type: "stairs", room: "K", box: [60, 0, 120, 44],     at: [90, 49] }
     },
     foes: {
-      mold1: { beast: "mold", max: 20, spd: 0, xp: 40, loot: "spore", home: "B", immune: ["poison"], moves: MOLD },
-      mold2: { beast: "mold", max: 20, spd: 0, xp: 40, loot: "spore", home: "G", immune: ["poison"], moves: MOLD },
-      mold3: { beast: "mold", max: 20, spd: 0, xp: 40, loot: "spore", home: "J", immune: ["poison"], moves: MOLD, i0: 1 },
-      clump: { beast: "mold", max: 44, spd: 0, xp: 80, loot: ["spore", "spore"], home: "K", immune: ["poison"], look: ["#5a7a1a", .3],
-               moves: [{ k: "spores", dmg: 0, poison: 3 }, { k: "swell", dmg: 0 }, { k: "bloat", dmg: 0, prep: true }, { k: "burst", dmg: 12, poison: 3, lunge: true }] }
+      mold1: { beast: "mold", max: 25, spd: 0, xp: 40, loot: "spore", home: "B", immune: ["poison"], moves: MOLD },
+      mold2: { beast: "mold", max: 25, spd: 0, xp: 40, loot: "spore", home: "G", immune: ["poison"], moves: MOLD },
+      mold3: { beast: "mold", max: 25, spd: 0, xp: 40, loot: "spore", home: "J", immune: ["poison"], moves: MOLD, i0: 1 },
+      clump: { beast: "mold", max: 55, spd: 0, xp: 80, loot: ["spore", "spore"], home: "K", immune: ["poison"], look: ["#5a7a1a", .3],
+               moves: [{ k: "spores", dmg: 0, poison: 4 }, { k: "swell", dmg: 0 }, { k: "bloat", dmg: 0, prep: true }, { k: "burst", dmg: 15, poison: 4, lunge: true }] }
     },
     goals: ["clump", "climb"],
     camp: [],
@@ -1556,7 +1627,7 @@ const FLOORS = {
               H: "Лаборантская", G: "Тупик", I: "Проход", J: "Оранжерея", K: "Лестница" },
       foe: { clump: "Плесневый ком" },
       wakeText: "Пахнет сыростью и чем‑то сладким. Здесь что‑то выращивают.",
-      note: { antidote: { title: "Страница", lines: ["Споры к розе. Пропорция — на глаз."] } },
+      note: { antidote: { title: "Противоядие", lines: ["Споры и роза. Лаборантам. Образцам не давать."] } },
       scene: { scientist: [["scientist", "Три… четыре… а, нет, четвёртого уже нет. Не путаться."]] }
     },
     actors: { scientist: { img: "scientist", at: [40, 0], off: "E", walk: true, behind: true } }
@@ -1584,15 +1655,15 @@ const FLOORS = {
       climb:   { type: "stairs", room: "I", box: [60, 0, 120, 44],    at: [90, 49] }
     },
     foes: {
-      rat1:  { beast: "rat", max: 8, xp: 30, loot: "tail", home: "B", moves: RAT3 },
-      rat2:  { beast: "rat", max: 8, xp: 30, loot: "tail", home: "B", moves: RAT3, i0: 1 },
-      // sample 3 (brief): the floor 1 wolf's sprite, twice the size; at 40 HP the second phase. Its howl calls two rats, once
-      guard: { beast: "wolf", max: 80, xp: 200, loot: ["pelt", "pelt"], home: "H", at: { H: [40, 22] }, scale: 2, look: ["#2a2230", .3], roar: true,
-               moves: [{ k: "bite", dmg: 5 }, { k: "growl", dmg: 0 }, { k: "howl", dmg: 0, summon: ["pup1", "pup2"], once: true },
-                       { k: "bite", dmg: 5 }, { k: "prep", dmg: 0, prep: true }, { k: "lunge", dmg: 14, lunge: true }],
-               phases: [{ below: 40, moves: [{ k: "bite", dmg: 6 }, { k: "prep", dmg: 0, prep: true }, { k: "lunge", dmg: 14, lunge: true }] }] },
-      pup1:  { beast: "rat", max: 8, xp: 0, loot: null, home: "H", at: { H: [12, 104] }, summoned: true, moves: RAT3 },
-      pup2:  { beast: "rat", max: 8, xp: 0, loot: null, home: "H", at: { H: [129, 104] }, summoned: true, moves: RAT3, i0: 1 }
+      rat1:  { beast: "rat", max: 10, xp: 30, loot: "tail", home: "B", moves: RAT4 },
+      rat2:  { beast: "rat", max: 10, xp: 30, loot: "tail", home: "B", moves: RAT4, i0: 1 },
+      // sample 3 (brief): the floor 1 wolf's sprite, twice the size; at 50 HP the second phase (v2.1). Its howl calls two rats, once
+      guard: { beast: "wolf", max: 100, xp: 200, loot: ["pelt", "pelt"], home: "H", at: { H: [40, 22] }, scale: 2, look: ["#2a2230", .3], roar: true,
+               moves: [{ k: "bite", dmg: 6 }, { k: "growl", dmg: 0 }, { k: "howl", dmg: 0, summon: ["pup1", "pup2"], once: true },
+                       { k: "bite", dmg: 6 }, { k: "prep", dmg: 0, prep: true }, { k: "lunge", dmg: 18, lunge: true }],
+               phases: [{ below: 50, moves: [{ k: "bite", dmg: 8 }, { k: "prep", dmg: 0, prep: true }, { k: "lunge", dmg: 18, lunge: true }] }] },
+      pup1:  { beast: "rat", max: 10, xp: 0, loot: null, home: "H", at: { H: [12, 104] }, summoned: true, moves: RAT4 },
+      pup2:  { beast: "rat", max: 10, xp: 0, loot: null, home: "H", at: { H: [129, 104] }, summoned: true, moves: RAT4, i0: 1 }
     },
     goals: ["guard", "climb"],
     camp: ["key"],
@@ -1603,10 +1674,252 @@ const FLOORS = {
       foe: { guard: "Волк-сторож" },
       wakeText: "Приёмная. Таблички, двери, тишина. За стеной рычат.",
       narr: { bowl: "На миске выцарапано: 3." },
-      note: { journal: { title: "Журнал опытов", lines: ["…уголёк — в древко. Держать сухим.", "Образец 3 — сторож. Послушный.", "Образец 4 — ~~отдан~~ сбежал. Упрямый."] } },
+      note: { journal: { title: "Журнал опытов", lines: ["Древко и уголь. Для тех, кто ещё верит в искры.", "Образец 3 — сторож. Послушный.", "Образец 4 — ~~отдан~~ сбежал. Упрямый."] } },
       scene: { shelter: [["helper", "«Сбежал». Конечно. Он всегда пишет «сбежал».", 0, "read:journal"]] }
     },
     after: "shelter"
+  },
+  // floor 11, «гордость»: the bucket's «Прячется», the cauldron's splash ≈; the lid in the artifact slot; the student is back
+  11: {
+    start: "A", par: 16, flee: "any", torch: 40, queue: true,
+    rooms: {
+      A: { at: [0, 2], kind: "room", torches: [124], seed: 301, deco: "steps" },
+      B: { at: [1, 2], kind: "room", torches: [30], seed: 303, deco: "closet" },
+      F: { at: [1, 3], kind: "room", torches: [124], seed: 305, deco: "crates", dark: .44 },
+      G: { at: [2, 3], kind: "room", torches: [30, 124], seed: 307, deco: "drying" },
+      C: { at: [2, 2], kind: "room", torches: [124], seed: 309, deco: "damp" },
+      D: { at: [3, 2], kind: "hall", torches: [30], seed: 311, deco: "cracks" },
+      E: { at: [4, 2], kind: "room", torches: [], seed: 313, deco: "deadEnd", dark: .48 },
+      I: { at: [2, 1], kind: "room", torches: [30], seed: 315, deco: "crates" },
+      H: { at: [1, 1], kind: "hall", torches: [124], seed: 317, deco: "cracks" },
+      L: { at: [3, 1], kind: "hall", torches: [30], seed: 319, deco: "drain" },
+      J: { at: [2, 0], kind: "hall", torches: [124], seed: 321, deco: "cracks" },
+      K: { at: [3, 0], kind: "room", torches: [30, 124], seed: 323, deco: "bakery", exit: true, scene: "student" }
+    },
+    edges: ["AB", "BF", "FG", "BC", "CG", "CD", "DE", "CI", "BH", "HI", "IJ", "JK", "DL", "LK"],
+    objects: {
+      chest: { type: "chest",  room: "F", box: [118, 40, 145, 61], at: [132, 29], loot: ["club"] },
+      torch: { type: "torch",  room: "G", box: [22, 22, 40, 50],   x: 30, n: 10 },
+      climb: { type: "stairs", room: "K", box: [60, 0, 120, 44],   at: [90, 49] }
+    },
+    foes: {
+      // the first bucket drops the lid (it goes on by itself); the others drop scrap (UNIQUE)
+      bucket1:  { beast: "bucket", max: 34, xp: 40, loot: "lid", home: "B", moves: BUCKET },
+      bucket2:  { beast: "bucket", max: 34, xp: 40, loot: "lid", home: "C", moves: BUCKET, i0: 1 },
+      bucket3:  { beast: "bucket", max: 34, xp: 40, loot: "lid", home: "I", moves: BUCKET, i0: 2 },
+      cauldron: { beast: "cauldron", max: 57, xp: 80, loot: ["scrap", "scrap"], home: "K",
+                  moves: [{ k: "bubble", dmg: 0 }, { k: "splash", dmg: 7 }, { k: "boil", dmg: 0, prep: true }, { k: "douse", dmg: 16, splash: true }] }
+    },
+    goals: ["cauldron", "climb"],
+    camp: [],
+    str: {
+      goal: "Пройди прачечную", goals: ["Котёл", "Лестница"],
+      room: { A: "Служебная лестница", B: "Подсобка", F: "Чулан швабр", G: "Сушилка", C: "Прачечная", D: "Коридор", E: "Тупик",
+              I: "Бельевая", H: "Проход", L: "Проход", J: "Проход", K: "Котельная" },
+      wakeText: "Пахнет мылом и ржавчиной. Где‑то звякает ведро.",
+      scene: { student: [["student", "Я больше не убегаю. Ну, почти. Можно я с тобой? Чуть‑чуть."]] }
+    },
+    actors: { student: { img: "cat", at: [104, 92], off: "N" } }
+  },
+  // floor 12, «дружба»: the student fights by Ari's side (ally); the mop sweeps both (aoe) and pierces the Block ⇣;
+  // the page «Копьё · Дубина» and the workbench
+  12: {
+    start: "A", par: 16, flee: "any", torch: 40, queue: true,
+    ally: { img: "cat", hp: 26, dmg: 4, hideAt: 8, leave: "bye" },
+    rooms: {
+      A: { at: [0, 2], kind: "room", torches: [124], seed: 331, deco: "reception" },
+      B: { at: [1, 2], kind: "room", torches: [30, 124], seed: 333, deco: "desk", scene: "won" },
+      F: { at: [1, 3], kind: "room", torches: [124], seed: 335, deco: "archive", dark: .42 },
+      G: { at: [2, 3], kind: "room", torches: [30], seed: 337, deco: "crates" },
+      C: { at: [2, 2], kind: "room", torches: [124], seed: 339, deco: "study" },
+      D: { at: [3, 2], kind: "hall", torches: [30, 124], seed: 341, deco: "cracks" },
+      E: { at: [4, 2], kind: "room", torches: [], seed: 343, deco: "books", dark: .46 },
+      H: { at: [1, 1], kind: "hall", torches: [124], seed: 345, deco: "cracks" },
+      I: { at: [1, 0], kind: "hall", torches: [30], seed: 347, deco: "beams" },
+      J: { at: [2, 0], kind: "hall", torches: [124], seed: 349, deco: "cracks" },
+      L: { at: [3, 1], kind: "hall", torches: [30], seed: 351, deco: "cracks" },
+      K: { at: [3, 0], kind: "room", torches: [30, 124], seed: 353, deco: "tracks", exit: true, scene: "bye" }
+    },
+    edges: ["AB", "BF", "FG", "BC", "CG", "CD", "DE", "BH", "HI", "IJ", "JK", "DL", "LK"],
+    objects: {
+      chest: { type: "chest",  room: "F", box: [118, 40, 145, 61],   at: [132, 29], loot: ["crystal", "sticks"] },
+      page:  { type: "note",   room: "F", box: [128, 118, 156, 136], note: "spear", recipe: ["spear", "club"] },
+      bench: { type: "bench",  room: "G", box: [60, 58, 119, 91],    at: [90, 47] },
+      torch: { type: "torch",  room: "D", box: [22, 22, 40, 50],     x: 30, n: 10 },
+      climb: { type: "stairs", room: "K", box: [60, 0, 120, 44],     at: [90, 49] }
+    },
+    foes: {
+      mop1:   { beast: "mop", max: 39, xp: 60, loot: "shaft", home: "B", moves: MOP },
+      mop2:   { beast: "mop", max: 39, xp: 60, loot: "shaft", home: "C", moves: MOP, i0: 1 },
+      mop3:   { beast: "mop", max: 39, xp: 60, loot: "shaft", home: "K", moves: MOP },
+      bucket: { beast: "bucket", max: 34, xp: 40, loot: "lid", home: "K", moves: BUCKET, i0: 1 }
+    },
+    goals: ["mop3", "climb"],
+    camp: [],
+    str: {
+      goal: "Пройди классы", goals: ["Бой у лестницы", "Лестница"],
+      room: { A: "Коридор классов", B: "Класс", F: "Кладовая пособий", G: "Класс труда", C: "Учительская", D: "Коридор", E: "Тупик",
+              H: "Проход", I: "Проход", J: "Проход", L: "Проход", K: "Лестница" },
+      wakeText: "Коридор классов. Ученик держится рядом и старается не шуметь.",
+      note: { spear: { title: "Копьё · Дубина", lines: ["Первокурсникам: древко годится на всё."] } },
+      scene: {
+        won: [["student", "Мы их сделали! Мы! Ладно, в основном ты."]],
+        bye: [["student", "Наверху встретимся? Обещай."], ["ari", "Посмотрим."]],
+        shelter: [["helper", "Алхимия — это не магия. Это когда ты не ждёшь, пока мир на тебя откликнется."]]
+      }
+    },
+    actors: { bye: { img: "cat", at: [104, 92], off: "N" } },
+    after: "shelter"
+  },
+  // floor 13, «ужас»: skeletons get up again if their bones aren't finished; poison doesn't take them, fire does
+  13: {
+    start: "A", par: 18, flee: "any", torch: 44, queue: true,
+    rooms: {
+      A: { at: [0, 2], kind: "room", torches: [124], seed: 361, deco: "steps" },
+      B: { at: [1, 2], kind: "room", torches: [30, 124], seed: 363, deco: "lab" },
+      K: { at: [1, 3], kind: "room", torches: [124], seed: 365, deco: "closet", dark: .44 },
+      L: { at: [2, 3], kind: "room", torches: [30], seed: 367, deco: "vault" },
+      C: { at: [2, 2], kind: "hall", torches: [124], seed: 369, deco: "cracks", scene: "tickets" },
+      D: { at: [3, 2], kind: "hall", torches: [30, 124], seed: 371, deco: "cracks" },
+      E: { at: [4, 2], kind: "room", torches: [], seed: 373, deco: "deadEnd", dark: .48 },
+      F: { at: [3, 1], kind: "room", torches: [30], seed: 375, deco: "desk" },
+      G: { at: [2, 1], kind: "hall", torches: [124], seed: 377, deco: "cracks" },
+      H: { at: [2, 0], kind: "room", torches: [30, 124], seed: 379, deco: "cages" },
+      I: { at: [1, 0], kind: "hall", torches: [30], seed: 381, deco: "beams" },
+      J: { at: [0, 0], kind: "room", torches: [124], seed: 383, deco: "tracks", exit: true }
+    },
+    edges: ["AB", "BK", "KL", "BC", "CL", "CD", "DE", "DF", "FG", "CG", "GH", "HI", "IJ"],
+    objects: {
+      chest: { type: "chest",  room: "K", box: [118, 40, 145, 61], at: [132, 29], loot: ["potion", "crystal"] },
+      torch: { type: "torch",  room: "D", box: [22, 22, 40, 50],   x: 30, n: 10 },
+      climb: { type: "stairs", room: "J", box: [60, 0, 120, 44],   at: [90, 49] }
+    },
+    foes: {
+      skel1:   { ...SKELETON_FOE, home: "B" },
+      skel2:   { ...SKELETON_FOE, home: "L", i0: 1 },
+      skel3:   { ...SKELETON_FOE, home: "F" },
+      // the exhibit: its own sprite (skin), counted as a skeleton; it gets up once, with 32 HP
+      exhibit: { beast: "skeleton", skin: "exhibit", labelIn: true, max: 65, xp: 110, loot: "skull", home: "H", immune: ["poison"],
+                 rebuild: { turns: 2, hp: 32, once: true },
+                 moves: [{ k: "scrape", dmg: 8 }, { k: "raisebone", dmg: 0, prep: true }, { k: "bone", dmg: 18, lunge: true }, { k: "rattle", dmg: 0 }] }
+    },
+    goals: ["exhibit", "climb"],
+    camp: [],
+    str: {
+      goal: "Пройди анатомичку", goals: ["Скелет-экспонат", "Лестница"],
+      room: { A: "Анатомическая лестница", B: "Анатомичка", K: "Шкаф пособий", L: "Препараторская", C: "Коридор", D: "Развилка",
+              E: "Тупик", F: "Учебный зал", G: "Проход", H: "Демонстрационный зал", I: "Проход", J: "Лестница" },
+      foe: { exhibit: "Скелет-экспонат" },
+      wakeText: "Пахнет формалином. В шкафах кости — не все на месте.",
+      scene: { tickets: [["narr", "Кто‑то впереди повторяет билеты. Вслух. Без конца."]] }
+    }
+  },
+  // floor 14, «жалость»: a repeat of what was learnt; the expelled — the first human foe, the only one with a portrait
+  14: {
+    start: "A", par: 20, flee: "any", torch: 44, queue: true,
+    rooms: {
+      A: { at: [0, 2], kind: "room", torches: [124], seed: 391, deco: "steps" },
+      B: { at: [1, 2], kind: "hall", torches: [30, 124], seed: 393, deco: "cells" },
+      E: { at: [1, 3], kind: "room", torches: [124], seed: 395, deco: "cell", dark: .44 },
+      F: { at: [2, 3], kind: "room", torches: [30], seed: 397, deco: "cell4" },
+      C: { at: [2, 2], kind: "room", torches: [124], seed: 399, deco: "cell" },
+      G: { at: [3, 3], kind: "room", torches: [30, 124], seed: 401, deco: "guard" },
+      D: { at: [3, 2], kind: "hall", torches: [30], seed: 403, deco: "cracks" },
+      H: { at: [1, 1], kind: "hall", torches: [124], seed: 405, deco: "cracks" },
+      I: { at: [2, 1], kind: "hall", torches: [30], seed: 407, deco: "cells" },
+      J: { at: [3, 1], kind: "hall", torches: [124], seed: 409, deco: "cracks" },
+      K: { at: [3, 0], kind: "room", torches: [], seed: 411, deco: "count", dark: .46 },
+      L: { at: [4, 0], kind: "room", torches: [30], seed: 413, deco: "tracks", exit: true }
+    },
+    edges: ["AB", "BE", "EF", "BC", "CF", "CD", "FG", "DG", "BH", "HI", "CI", "IJ", "DJ", "JK", "KL"],
+    objects: {
+      chest: { type: "chest",  room: "E", box: [118, 40, 145, 61], at: [132, 29], loot: ["shortsword"] },
+      torch: { type: "torch",  room: "G", box: [22, 22, 40, 50],   x: 30, n: 10 },
+      climb: { type: "stairs", room: "L", box: [60, 0, 120, 44],   at: [90, 49] }
+    },
+    foes: {
+      spider:   { beast: "spider", max: 26, xp: 35, loot: "silk", home: "B",
+                  moves: [{ k: "bite", dmg: 7 }, { k: "weave", dmg: 0, prep: true }, { k: "web", dmg: 0, lunge: true, tangle: 1 }, { k: "bite", dmg: 7 }] },
+      mold:     { beast: "mold", max: 31, spd: 0, xp: 40, loot: "spore", home: "C", immune: ["poison"], moves: [{ k: "spores", dmg: 0, poison: 4 }, { k: "swell", dmg: 0 }] },
+      skel:     { ...SKELETON_FOE, home: "F" },
+      // he mutters ticket scraps (a bubble each time); his grab ⟲ tangles; his last words before he falls
+      expelled: { beast: "expelled", max: 91, spd: 2, xp: 165, loot: "badge", home: "K", last: "dying",
+                  moves: [{ k: "mutter", dmg: 0, prep: true, bark: "tickets" }, { k: "grab", dmg: 0, lunge: true, tangle: 1 }, { k: "hits", dmg: 8 },
+                          { k: "swing", dmg: 0, prep: true }, { k: "blow", dmg: 20, lunge: true }] }
+    },
+    goals: ["expelled", "climb"],
+    camp: [],
+    str: {
+      goal: "Пройди карцер", goals: ["Отчисленный", "Лестница"],
+      room: { A: "Лестница карцера", B: "Коридор камер", E: "Карцер 1", F: "Карцер 2", C: "Карцер 3", G: "Сторожка", D: "Проход",
+              H: "Проход", I: "Проход", J: "Проход", K: "Карцер отчисленного", L: "Лестница" },
+      wakeText: "Карцер. Двери с окошками. За одной кто‑то бормочет.",
+      bark: { tickets: ["Билет семь… нет…", "Вопрос третий…", "Опять не то…", "Я знал. Знал!", "Зачёт… зачёт…"] },
+      scene: {
+        dying: [["expelled", "Ты… тебя же забрали наверх. Я видел. Седой…"]],
+        shelter: [["helper", "Он учился с моим… с одним человеком.", 0, "has:badge"]]
+      },
+      hook: "Вот что бывает с теми, кто не выбрался. Ты выберешься."
+    },
+    after: "shelter"
+  },
+  // floor 15, «триумф с горечью»: the Rat King — three phases, his rats, armour, a stitch that poison and fire spoil,
+  // splash and leaps, the Shadow from turn 20 (the torch doesn't burn in his fight); the scientist's note; the interlude
+  15: {
+    start: "A", par: 24, flee: "any", torch: 30, queue: true, end: "interlude",
+    shadowAt: { F: [146, 62] },
+    rooms: {
+      A: { at: [0, 2], kind: "hall", torches: [124], seed: 421, deco: "sewer" },
+      B: { at: [1, 2], kind: "room", torches: [30], seed: 423, deco: "drain" },
+      D: { at: [1, 3], kind: "room", torches: [124], seed: 425, deco: "crates", dark: .44 },
+      C: { at: [2, 2], kind: "room", torches: [30, 124], seed: 427, deco: "claws" },
+      E: { at: [3, 2], kind: "room", torches: [30, 124], seed: 429, deco: "archive" },
+      F: { at: [2, 1], kind: "room", torches: [30, 124], seed: 431, deco: "lair", dark: .4, intro: "king" },
+      G: { at: [3, 1], kind: "room", torches: [124], seed: 433, deco: "study" },
+      H: { at: [3, 0], kind: "room", torches: [30, 124], seed: 435, deco: "steps", exit: true, scene: "goodbye" }
+    },
+    edges: ["AB", "BD", "BC", "CE", "CF", "FG", "GH"],
+    objects: {
+      chest:  { type: "chest",  room: "D", box: [118, 40, 145, 61],   at: [132, 29], loot: ["potion", "potion"] },
+      record: { type: "note",   room: "E", box: [70, 30, 110, 50],    note: "record", wall: true },
+      torch:  { type: "torch",  room: "E", box: [22, 22, 40, 50],     x: 30, n: 10 },
+      letter: { type: "note",   room: "G", box: [26, 40, 54, 58],     at: [40, 31], note: "letter", after: "lasttime" },
+      climb:  { type: "stairs", room: "H", box: [60, 0, 120, 44],     at: [90, 49] }
+    },
+    foes: {
+      rat1:    { beast: "rat", max: 10, xp: 30, loot: "tail", home: "B", moves: RAT4 },
+      rat2:    { beast: "rat", max: 10, xp: 30, loot: "tail", home: "B", moves: RAT4, i0: 1 },
+      swarm:   { beast: "swarm", max: 24, swarm: 6, xp: 60, loot: "tail", home: "C", moves: BITES },
+      // the boss: 210 HP, armour 2 in the second phase; his rats come back while he calls; his name and intent over his sprite
+      ratking: { beast: "ratking", max: 210, spd: 3, xp: 330, loot: "crown", home: "F", at: { F: [35, 6] }, labelIn: true, roar: true,
+                 notorch: true, shadowAt: 20,
+                 moves: [{ k: "bite", dmg: 8 }, { k: "callrats", dmg: 0, summon: ["kingrat1", "kingrat2"] }, { k: "bite", dmg: 8 },
+                         { k: "prep", dmg: 0, prep: true }, { k: "lunge", dmg: 21, lunge: true }],
+                 phases: [{ below: 140, armor: 2, moves: [{ k: "bite", dmg: 10 }, { k: "stitch", dmg: 0, heal: 17 }, { k: "lash", dmg: 14, splash: true }] },
+                          { below: 70, armor: 0, moves: [{ k: "gape", dmg: 0, prep: true }, { k: "tear", dmg: 25, lunge: true }, { k: "bite", dmg: 10 }] }] },
+      kingrat1: { beast: "rat", max: 10, xp: 0, loot: null, home: "F", at: { F: [4, 124] }, summoned: true, moves: RAT4 },
+      kingrat2: { beast: "rat", max: 10, xp: 0, loot: null, home: "F", at: { F: [137, 124] }, summoned: true, moves: RAT4, i0: 1 }
+    },
+    goals: ["ratking", "climb"],
+    camp: [],
+    str: {
+      goal: "Дойди до трона", goals: ["Крысиный король", "Выход"],
+      room: { A: "Нижний ход", B: "Крысиные норы", D: "Кладовая", C: "Преддверие", E: "Стена записей", F: "Тронный зал",
+              G: "Кабинет учёного", H: "Выход" },
+      wakeText: "Нижний ход. Отовсюду пахнет крысами. Много крыс.",
+      intro: { king: { name: "Крысиный король", line: "Король. Неудача. Всё ещё ест. Не кормить.", img: "img/boss-15.png" } },
+      note: {
+        record: { title: "Запись", lines: ["Король. Неудача.", "Всё ещё ест. Не кормить."] },
+        // the signature: the brief's «— Л.» (the doc leaves it ____; the initial isn't decided, doc §9)
+        letter: { title: "Записка", lines: ["Снова дошёл. Быстрее, чем в прошлый раз.", "Наверху тебя ждут — веди себя хорошо.", "— Л."] }
+      },
+      scene: {
+        lasttime: [["ari", "…В прошлый раз?"]],
+        goodbye: [["helper", "Иди. Я догоню. Наверное."]]
+      },
+      cleared: "Подвал пройден"
+    },
+    actors: { goodbye: { img: "helper", at: [118, 96], off: "E" } }
   },
   // the test floor: a chest with a dagger, a rat in the corridor, the stairs; only at ?floor=dev, writes no save
   dev: {
@@ -1634,6 +1947,9 @@ const FLOORS = {
 // the build Ari enters a floor with on a first pass (doc §2), used when the save hasn't reached the floor (?floor=n by hand):
 // that run is a trial and writes no save. Without heroes in the save the level comes from here too (a save from before 02.12).
 // Levels by the placeholder curve of 03.12: a level a floor, floor n entered at Lv n. The class is ?cls= (Rogue by default)
+const B10 = [["jacket", 1], ["ring", 1], ["pet", 1], ["oldboots", 1], ["lockbox", 1], ["bentbar", 1], ["paper", 2], ["knife", 1], ["scroll", 1],
+             ["scrap", 1], ["chitin", 6], ["sling", 1], ["tail", 6], ["hatchet", 1], ["sticks", 1], ["wand", 1], ["silk", 3], ["gland", 1],
+             ["wing", 7], ["spear", 1], ["crystal", 1], ["spore", 3], ["rose", 1]];   // the bag on floor 10's way in, the base of 11–15
 const ENTRY = {
   1: { lv: 1, xp: 0, hand: null, gear: {}, belt: [null, null, null], bag: [] },
   2: { lv: 2, xp: 0, hand: "viper", gear: {}, belt: [null, null, null], bag: [["pelt", 1], ["lockbox", 1]] },
@@ -1661,7 +1977,19 @@ const ENTRY = {
   10: { lv: 10, xp: 0, sub: "poisoner", hand: "viper", wlv: 13, gear: { armor: "jacket", ring: "ring", pet: "pet", boots: "oldboots" }, belt: ["antidote", null, null],
         bag: [["jacket", 1], ["ring", 1], ["pet", 1], ["oldboots", 1], ["lockbox", 1], ["bentbar", 1], ["paper", 2], ["knife", 1], ["scroll", 1],
               ["scrap", 1], ["chitin", 6], ["sling", 1], ["tail", 6], ["hatchet", 1], ["sticks", 1], ["wand", 1], ["silk", 3], ["gland", 1],
-              ["wing", 7], ["spear", 1], ["crystal", 1], ["spore", 3], ["rose", 1]] }
+              ["wing", 7], ["spear", 1], ["crystal", 1], ["spore", 3], ["rose", 1]] },
+  // floors 11–15 (doc v2.1 §7): the viper Lv 13 on 11, 14 from 12; the lid worn from 12; a potion and an antidote on the belt
+  11: { lv: 11, xp: 0, sub: "poisoner", hand: "viper", wlv: 13, gear: { armor: "jacket", ring: "ring", pet: "pet", boots: "oldboots" }, belt: ["potion", "antidote", null],
+        bag: [...B10, ["ember", 1], ["key", 1], ["pelt", 2]] },
+  12: { lv: 12, xp: 0, sub: "poisoner", hand: "viper", wlv: 14, gear: { armor: "jacket", ring: "ring", pet: "pet", boots: "oldboots", artifact: "lid" },
+        belt: ["potion", "antidote", null], bag: [...B10, ["ember", 1], ["key", 1], ["pelt", 2], ["lid", 1], ["club", 1], ["scrap", 3]] },
+  13: { lv: 13, xp: 0, sub: "poisoner", hand: "viper", wlv: 14, gear: { armor: "jacket", ring: "ring", pet: "pet", boots: "oldboots", artifact: "lid" },
+        belt: ["potion", "antidote", null], bag: [...B10, ["ember", 1], ["key", 1], ["pelt", 2], ["lid", 1], ["club", 1], ["scrap", 3], ["shaft", 2]] },
+  14: { lv: 14, xp: 0, sub: "poisoner", hand: "viper", wlv: 14, gear: { armor: "jacket", ring: "ring", pet: "pet", boots: "oldboots", artifact: "lid" },
+        belt: ["potion", "antidote", null], bag: [...B10, ["ember", 1], ["key", 1], ["pelt", 2], ["lid", 1], ["club", 1], ["scrap", 3], ["shaft", 2], ["skull", 1]] },
+  15: { lv: 15, xp: 0, sub: "poisoner", hand: "viper", wlv: 14, gear: { armor: "jacket", ring: "ring", pet: "pet", boots: "oldboots", artifact: "lid" },
+        belt: ["potion", "antidote", null], bag: [...B10, ["ember", 1], ["key", 1], ["pelt", 2], ["lid", 1], ["club", 1], ["scrap", 3], ["shaft", 2], ["skull", 1],
+        ["shortsword", 1], ["badge", 1], ["silk", 1], ["spore", 1]] }
 };
 
 // which floor: ?floor=N, else the one after the saved floor; never past the last one built. ?floor=dev is the test floor
@@ -1689,11 +2017,11 @@ const BUILD = (() => {
   if (TRIAL) {
     const E = ENTRY[FN], c = CLASS_MOVE[QCLS] ? QCLS : "rogue";
     return { ...blank, ...E, cls: E.lv >= 2 ? [[c, E.lv]] : [], sub: E.lv >= 5 ? SUBS[c][0] : null, open: Object.keys(CLASS_MOVE),
-             moves: ["strike", "reflex"], bag: E.bag.map(([k, n]) => ({ k, n })) };
+             moves: ["strike", "reflex"], bag: Object.entries(E.bag.reduce((m, [k, n]) => (m[k] = (m[k] || 0) + n, m), {})).map(([k, n]) => ({ k, n })) };   // a key twice in ENTRY: one stack
   }
   const h = (SAVE.heroes && SAVE.heroes[HID]) || {}, top = k => h[k] != null ? h[k] : SAVE[k];
   const cls = Array.isArray(h.cls) ? h.cls.filter(c => Array.isArray(c) && typeof c[0] === "string").map(c => [c[0], c[1] | 0]) : [];
-  const was = ENTRY[Math.min((SAVE.floor | 0) + 1, 10)] || ENTRY[1];   // a save from before 02.12 has no level: the doc's
+  const was = ENTRY[Math.min((SAVE.floor | 0) + 1, BUILT)] || ENTRY[1];   // a save from before 02.12 has no level: the doc's
   const lv = Math.max(1, (h.lv | 0) || cls.reduce((n, c) => n + c[1], 0) || was.lv);
   const belt = Array.isArray(top("belt")) ? top("belt").slice(0, 3) : [];
   while (belt.length < 3) belt.push(null);
@@ -1713,16 +2041,16 @@ loadSprite("hero", HID === "heir" ? "heir-skin" : "ari-skin", "#e0565a");
 // it (another hero, or the file didn't load) the standing sprite bobs and turns
 if (HID !== "heir") { const im = new Image(); im.onload = () => SPR.walk = im; im.src = "img/ari-walk.png"; }
 // actors drawn full size instead of their 16×16 icon, once loaded
-const ACTOR = { helper: Object.assign(new Image(), { src: "img/helper-skin.png" }) };
+const ACTOR = { helper: Object.assign(new Image(), { src: "img/helper-skin.png", foot: 62 }), cat: Object.assign(new Image(), { src: "img/ally-cat.png", foot: 38, split: 26 }) };
 const FOE = {};   // the floor's foes with their creature's look
 for (const k in FL.foes) {
-  const B = BEASTS[FL.foes[k].beast], F = FOE[k] = { ...B, ...FL.foes[k] }, sc = F.scale || 1;
+  const B = BEASTS[FL.foes[k].skin || FL.foes[k].beast], F = FOE[k] = { ...B, ...FL.foes[k] }, sc = F.scale || 1;
   F.w = B.w * sc; F.h = B.h * sc; F.split = B.split * sc;
 }
 // the Shadow (doc §1): on every floor with a torch, it comes when the torch is out. Not killed, not targeted; only Flee.
 // Faster than anyone: it reaches as it comes in, so its first move is the grab
 if (FL.torch) FOE.shadow = { ...BEASTS.shadow, beast: "shadow", max: 1, xp: 0, loot: null, home: null, immortal: true, free: true, spd: 9,
-  moves: [{ k: "reach", dmg: 0 }, { k: "grab", dmg: 0, grab: true }] };
+  moves: [{ k: "reach", dmg: 0 }, { k: "grab", dmg: 0, grab: true }], ...(FL.shadowAt ? { at: FL.shadowAt } : {}) };   // shadowAt: its spot in a boss room
 const foeName = k => (FS.foe && FS.foe[k]) || STR.foe[FOE[k].beast];
 // a floor's own narrator line, once per player; floor 1 keeps the keys it had before the table
 const floorKey = k => FN === 1 ? k : FN + "." + k;
@@ -1756,17 +2084,20 @@ SLOTS.start = SLOTS.S;
 // the floor's creatures: sprite and white flash by beast (two rats share one picture); a variant's washed look and the
 // shadow by foe, since a foe may be bigger (scale)
 const FSPR = {}, FFLASH = {}, FLOOK = {}, FSHADOW = {};
-for (const b of new Set(Object.values(FOE).map(F => F.beast))) {
-  const looks = im => { for (const k in FOE) if (FOE[k].beast === b && FOE[k].look) FLOOK[k] = wash(im, FOE[k].look); };
+const skinOf = F => F.skin || F.beast;   // the sprite a foe is drawn with: its own skin, else its creature's
+for (const b of new Set(Object.values(FOE).map(skinOf))) {
+  const looks = im => { for (const k in FOE) if (skinOf(FOE[k]) === b && FOE[k].look) FLOOK[k] = wash(im, FOE[k].look); };
   if (BEASTS[b].icon) { const im = ITEM[BEASTS[b].icon]; FSPR[b] = im; FFLASH[b] = tint(im, "#fff"); looks(im); }
   else loadSprite(b, BEASTS[b].img, "#fff", FSPR, FFLASH, looks);
 }
+if (Object.values(FOE).some(F => F.rebuild)) loadSprite("bones", BEASTS.bones.img, "#fff", FSPR, FFLASH);   // a skeleton's heap
 for (const k in FOE) { const F = FOE[k], sc = F.scale || 1; FSHADOW[k] = blob(F.shadow[0] * sc, F.shadow[1], `rgba(0,0,0,${F.shadow[2]})`); }
-const foeImg = k => FLOOK[k] || FSPR[FOE[k].beast];
+const foeImg = k => FLOOK[k] || FSPR[skinOf(FOE[k])];
 // a flier (fly) hangs that many px over the spot its shadow lies on
 function geom(k) {
   const F = FOE[k], f = S.foes[k], [sx, gy] = (F.at && F.at[f.at]) || f.pos || [MID - (F.w >> 1), 50], sy = gy - (F.fly || 0);
-  return { sx, sy, cx: sx + (F.w >> 1), foot: gy + F.h - 1, top: sy - 3, mid: sy + (F.h >> 1), box: [sx - 1, sy - 1, sx + F.w, sy + F.h], labelY: sy - 15 };
+  return { sx, sy, cx: sx + (F.w >> 1), foot: gy + F.h - 1, top: sy - 3, mid: sy + (F.h >> 1), box: [sx - 1, sy - 1, sx + F.w, sy + F.h], labelY: F.labelIn ? Math.max(sy + 3, 21) : sy - 15,   // over its sprite, clear of the goal bar
+           chipY: F.labelIn ? Math.max(sy + 24, 32) : gy + F.h + 4 };
 }
 // spots for whoever is in Ari's room without a fixed one: the ones that can be called in keep a spot, the Shadow goes last
 function layoutFoes() {
@@ -1783,6 +2114,7 @@ function layoutFoes() {
   });
 }
 const SHADOWS = { hero: blob(11, 3, "rgba(0,0,0,.45)"), item: blob(7, 2, "rgba(0,0,0,.4)") };
+const ALLY_FLASH = FL.ally ? { icon: tint(ITEM[FL.ally.img], "#fff"), big: null } : null;
 const HEART = "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z";
 const HERO_RING = ring(15, 4, "rgba(134,208,176,.55)");
 const FLAMES = [
@@ -2568,7 +2900,18 @@ function frame(now) {
     const ghost = F.ghost ? .62 + .18 * Math.sin(now / 70) * (Math.sin(now / 900) > .6 ? 1.8 : 1) : 1;
     list.push([G.foot, () => {
       g.globalAlpha = a * (F.ghost ? .5 : 1); g.drawImage(FSHADOW[k], G.cx - (FSHADOW[k].width >> 1) + ox, G.foot - 2 + oy); g.globalAlpha = 1;
-      drawBody(k, img, FFLASH[F.beast], G.sx + ox, G.sy + oy, F.split, now, a * ghost, false, F.scale || 1);
+      if (f.bones) { const B = FSPR.bones || ITEM.bones; drawBody(k, B, FFLASH.bones, G.cx - (B.width >> 1), G.foot - B.height + 1, BEASTS.bones.split, now, a, false, 1); }   // a heap where it stood
+      else drawBody(k, img, FFLASH[skinOf(F)], G.sx + ox, G.sy + oy, F.split, now, a * ghost, false, F.scale || 1);
+    }]);
+  }
+  // the student (floor 12) by Ari's side; hiding, faded behind him
+  if (S.ally && !V.gone) {
+    const [ax, af] = allyAt(hx, hf), up = allyUp();
+    list.push([af, () => {
+      g.drawImage(SHADOWS.hero, ax - 11, af - 3);
+      const big = ACTOR[FL.ally.img];
+      if (big && big.naturalWidth) drawBody("ally", big, ALLY_FLASH.big || (ALLY_FLASH.big = tint(big, "#fff")), ax - (big.width >> 1), af - big.foot, big.split, now, up ? 1 : .55, false, 1);
+      else drawBody("ally", ITEM[FL.ally.img], ALLY_FLASH.icon, ax - 16, af - 31, 16, now, up ? 1 : .55, false, 2);
     }]);
   }
   // chests stand where their tap area starts, an item to pick up lies there, a note on paper lies in the middle of its area;
@@ -2682,11 +3025,11 @@ function mountRoom() {
     const F = FOE[k], G = geom(k), lx = clamp(G.cx, 30, VW - 30);
     // name, HP, poison and armour; the Shadow has a name only
     const label = place(el("div", "at flabel", F.immortal ? `<span class="nm">${foeName(k)}</span>`
-      : `<span class="nm">${foeName(k)}<span></span><em hidden><i class="drop"></i><b></b></em><em class="fire" hidden>${ICON.fire}<b></b></em>${F.armor ? `<u>${ICON.shield}${F.armor}</u>` : ""}<u class="imm" hidden><i class="drop"></i></u></span><span class="fbar"><s></s><i></i><b></b></span>`), lx, G.labelY);
-    const chip = place(el("div", "at chip"), lx, G.foot + 5);
+      : `<span class="nm">${foeName(k)}<span></span><em hidden><i class="drop"></i><b></b></em><em class="fire" hidden>${ICON.fire}<b></b></em><u class="farm" hidden>${ICON.shield}<b></b></u><u class="imm" hidden><i class="drop"></i></u></span><span class="fbar"><s></s><i></i><b></b></span>`), lx, G.labelY);
+    const chip = place(el("div", "at chip"), lx, G.chipY);
     const hit = hitbox(k, [G.sx - 6, G.labelY - 2, G.sx + F.w + 5, G.foot + 12], foeName(k), () => pick(k));
     UI[k] = { label, chip, hit, hp: label.querySelector(".nm>span"), psn: label.querySelector("em"), psnN: label.querySelector("em b"), imm: label.querySelector(".imm"),
-              fire: label.querySelector(".fire"), fireN: label.querySelector(".fire b"),
+              fire: label.querySelector(".fire"), fireN: label.querySelector(".fire b"), arm: label.querySelector(".farm"), armN: label.querySelector(".farm b"),
               fbar: label.querySelector(".fbar"), trail: label.querySelector("s"), bar: label.querySelector(".fbar i"), ghost: label.querySelector(".fbar b") };
   }
   for (const k in OBJ) {
@@ -2701,10 +3044,14 @@ function mountRoom() {
   OUI.doors = {};
   for (const d in N.doors) OUI.doors[d] = hitbox("door:" + d, DOORS[d], STR.door[d], () => go(d));
   UI.hstat = place(el("div", "at hstat"), ...hstatAt());   // the Poisoner's blade, by Ari's side away from the wall
+  if (S.ally) {   // the student's name and HP over him, in a fight
+    const label = el("div", "at flabel ally gone", `<span class="nm">${STR.speaker.student}<span></span></span><span class="fbar"><s></s><i></i><b></b></span>`);
+    UI.ally = { label, hp: label.querySelector(".nm>span"), trail: label.querySelector("s"), bar: label.querySelector(".fbar i"), ghost: label.querySelector(".fbar b") };
+  }
   layout();
 }
 // beside Ari at the waist, on the side toward the middle: foes stand above or across, never there
-const hstatAt = () => [S.hx < MID ? S.hx + 26 : S.hx - 30, S.hf - 40];
+const hstatAt = () => (S.hx < MID) !== !!S.ally ? [S.hx + 26, S.hf - 40] : [S.hx - 30, S.hf - 40];   // the student takes the middle side
 addEventListener("resize", layout);
 
 function float(x, y, html, cls) {
@@ -2753,15 +3100,17 @@ function toast(text, key) {
 
 /* ================= state ================= */
 let S, V;
-// HP and armour (doc §2): 15 + 6 a level, plus what is worn (the jacket 6 and 1, the lid 5 and 1)
+// HP and armour (doc v2.1 §2): 15 + 6 a level to Lv 6, then + 3 a level, plus what is worn (the jacket 6 and 1, the lid 5 and 1)
 const gearSum = k => Object.values(S.gear).reduce((n, v) => n + ((GEAR[v] && GEAR[v][k]) || 0), 0);
-function calcStats() { S.max = 15 + 6 * (S.lv - 1) + gearSum("hp"); S.arm = gearSum("arm"); }
-// the strike (doc §2): the weapon's power + (level − 2, not below 0); the viper strikes 4 from its own level 13 (save.levels)
+const hpOfLv = lv => 15 + 6 * (Math.min(lv, 6) - 1) + 3 * Math.max(0, lv - 6);
+function calcStats() { S.max = hpOfLv(S.lv) + gearSum("hp"); S.arm = gearSum("arm"); }
+// the strike (doc v2.1 §2): the weapon's power + (level − 2, not below 0) to Lv 6, then + 1 every other level;
+// the viper strikes 4 from its own level 13 (save.levels)
 function power() {
   const D = DEF[S.hand];
   if (!D || !D.weapon) return 0;
   const wl = TRIAL && BUILD.wlv ? BUILD.wlv : weaponLv(S.hand);
-  return (D.up && wl >= 13 ? D.up : D.dmg) + Math.max(0, S.lv - 2);
+  return (D.up && wl >= 13 ? D.up : D.dmg) + Math.max(0, Math.min(S.lv, 6) - 2) + Math.floor(Math.max(0, S.lv - 6) / 2);
 }
 // the moves Ari has: the weapon gives Strike (and the viper Reflex), the Poisoner gives Яд. The saved order stays,
 // a new one goes to the first free slot of four with "новый" on it
@@ -2796,14 +3145,15 @@ function reset() {
         turn: 1, target: null, busy: true, over: false, fresh: null, newMoves: new Set(), found: [], met: new Set(), wins: {}, recipes: [], deaths: 0,
         used: {}, read: {}, heavy: {}, slots: [null, null], made: null, fight: null, fightFrom: null, killer: null, scenes: {}, playing: null,
         goals: FL.goals.map(() => 0), log: [], preview: null, acting: null, foes: {},
-        acts: 0, died: false, fled: false };   // for the stars: moves made in fights, a death, a flight that counts
+        acts: 0, died: false, fled: false,   // for the stars: moves made in fights, a death, a flight that counts
+        ally: FL.ally ? { hp: FL.ally.hp } : null };   // the student (floor 12) until his str.scene FL.ally.leave
   calcStats(); S.hp = S.max; syncMoves(true);
   S.lv0 = S.lv; XPK = FLOOR_XP ? Math.max(1, (xpNext(S.lv) - S.xp) / (.8 * FLOOR_XP)) : 1;
   for (const k in FOE) {
     const F = FOE[k];
     S.foes[k] = { at: F.home, here: !F.summoned && !F.hidden, out: !!F.summoned, hid: !!F.hidden, lurk: false,
                   hp: F.max, i: F.i0 || 0, dead: false, dodged: false, psn: 0, pos: null, ph: 0, evade: false, called: false, barked: false, yielded: false, gone: false,
-                  burn: 0, trapped: false };
+                  burn: 0, trapped: false, hide: false, bones: 0, rebuilt: false, lastBy: null };
   }
   // a chest someone ran off with on an earlier pass stays gone (floor 7)
   for (const k in OBJ) if (OBJ[k].thief && ONCE.has(sceneKey(OBJ[k].thief))) S.used[k] = true;
@@ -2838,8 +3188,9 @@ const lurkers = () => Object.keys(FOE).filter(k => { const f = S.foes[k]; return
 const beastOf = k => k ? FOE[k].beast : null;
 const fight = () => foesHere().length > 0;
 const shadowHere = () => !!FOE.shadow && alive("shadow");
-// a foe's moves now: its phase's once its HP is that low (the wolf-guard), else its own
-const movesOf = k => { const F = FOE[k], p = S.foes[k].ph; return p ? F.phases[p - 1].moves : F.moves; };
+// a foe's moves now: a skeleton's bones only mend; its phase's once its HP is that low (the wolf-guard, the Rat King), else its own
+const BONES = [{ k: "mend", dmg: 0 }];
+const movesOf = k => { const F = FOE[k], f = S.foes[k], p = f.ph; return f.bones ? BONES : p ? F.phases[p - 1].moves : F.moves; };
 const intent = k => { const m = movesOf(k); return m[S.foes[k].i % m.length]; };
 // speed (doc §1): Ari 2, +1 for the ring and for boots; foes by their spd. The faster acts first, Ari wins a tie
 const spdOf = k => k === "ari" ? 2 + gearSum("spd") : FOE[k].spd ?? 1;
@@ -2862,10 +3213,20 @@ function hitsOf(k) {
   const one = Math.max(1, mv.dmg - S.arm);
   return mv.swarm ? Array(Math.ceil(S.foes[k].hp / (F.swarm || 6))).fill(one) : [one];
 }
-const landing = k => hitsOf(k).reduce((a, b) => a + b, 0);
+/* the ally (doc v2.1 §7, floor 12): the student, FL.ally = { img, hp, dmg, hideAt, leave: the str.scene he leaves in }. He acts
+   right after Ari (a scratch on Ari's target); at hideAt HP or less he hides behind Ari: no foe picks him, he doesn't hit, he
+   can't die. A foe hits whoever struck it last (lastBy), else Ari; an aoe move hits both, a splash ≈ can't be dodged */
+const allyUp = () => !!S.ally && S.ally.hp > FL.ally.hideAt;
+const aimOf = k => intent(k).aoe ? "all" : S.foes[k].lastBy === "ally" && allyUp() ? "ally" : "ari";
+const onAri = k => aimOf(k) === "ally" ? [] : hitsOf(k);
+const onAlly = k => { const mv = intent(k); return aimOf(k) === "ari" || !allyUp() || !mv.dmg ? 0 : mv.dmg; };
+const landing = k => onAri(k).reduce((a, b) => a + b, 0);
+// where the student stands: beside Ari toward the room's middle; hiding, close behind him
+const allyAt = (hx = S.hx, hf = S.hf) => { const side = hx < MID ? 1 : -1, up = allyUp(); return [hx + side * (up ? 26 : 14), hf - (up ? 6 : 2)]; };
 function intentText(k) {
-  const n = hitsOf(k).length, sum = landing(k);
-  return `${STR.intent[intent(k).k]}${n > 1 ? " ×" + n : ""}${sum ? " · " + sum : ""}`;
+  const mv = intent(k), n = onAri(k).length, sum = landing(k), mark = mv.splash ? " ≈" : mv.pierce ? " ⇣" : "";
+  if (aimOf(k) === "ally") return `${STR.intent[mv.k]}${mark}${onAlly(k) ? ` → ${STR.speaker.student} · ${onAlly(k)}` : ""}`;   // a wind-up names no one
+  return `${STR.intent[mv.k]}${mark}${n > 1 ? " ×" + n : ""}${sum ? " · " + sum : ""}`;
 }
 // moves: four slots, Pokémon-style; what they do is for the player to find out (no numbers on the buttons, doc §8)
 // doc v2 §1: twin — two strikes on the target; block — a stance: the first hit on Ari this turn is halved (none with the lid),
@@ -2892,13 +3253,18 @@ function usable(m) {
 }
 const takeRage = d => { if (!S.rage) return d; S.rage--; return d * 2; };   // a strike while rage lasts hits twice as hard
 // the reflex only answers a hit that was announced the turn before (a lunge: ⟲); against anything else it's wasted
-const counters = k => !!k && !!intent(k).lunge;
-const strikeOn = (k, dmg) => Math.max(1, dmg - (FOE[k].armor || 0));
+const counters = k => !!k && !!intent(k).lunge && aimOf(k) !== "ally";
+// a foe's armour now: its phase's if that phase sets one (the Rat King: 2 in the second), else its own
+const armorOf = k => { const F = FOE[k], p = S.foes[k].ph, P = p && F.phases[p - 1]; return (P && P.armor != null ? P.armor : F.armor) || 0; };
+// «Прячется» (doc v2.1 §7): a stance at the start of the turn; a strike on it (Ari's, the Block's answer, the student's) lands
+// at half, rounded up; poison, fire and Sparks land whole
+const hides = k => !!S.foes[k].hide || (!S.busy && intent(k).stance === "hide");
+const strikeOn = (k, dmg) => Math.max(1, (hides(k) ? Math.ceil(dmg / 2) : dmg) - armorOf(k));
 function incoming(pv) {
   let sum = 0, block = pv === "block" || S.blockUp;
   for (const k of turnOrder().filter(w => w !== "ari")) {
     if (S.foes[k].dodged || S.foes[k].trapped || (pv === "reflex" && S.target === k && counters(k))) continue;
-    const hs = hitsOf(k);
+    const hs = onAri(k);
     if (block && hs.length && !intent(k).pierce) { sum += blockedHit(k) - hs[0]; block = false; }
     sum += hs.reduce((a, b) => a + b, 0);
   }
@@ -2911,7 +3277,7 @@ function blockedHit(k) {
   return Math.max(1, Math.ceil(raw / 2) - (mv.grab ? 0 : S.arm));
 }
 // a foe that evades this turn: Ari's strikes miss it (doc §1, «Уклон»)
-const evades = k => S.foes[k].evade || (!S.busy && !!intent(k).stance);
+const evades = k => S.foes[k].evade || (!S.busy && intent(k).stance === "evade");
 function setHand(h) { S.hand = h; syncMoves(); }
 const ownedNow = k => S.hand === k || Object.values(S.gear).includes(k) || S.belt.includes(k) || S.bag.some(b => b.k === k);
 // loot: a potion to the belt, a ring onto the finger if its slot is empty, a weapon to an empty hand, the rest to the bag.
@@ -2988,6 +3354,7 @@ scene.addEventListener("click", e => {
 // the torch (doc §1): −1 for each way into a room and each move Ari makes in a fight
 function burn(n) {
   if (!FL.torch || S.torch <= 0) return;
+  if (foesHere().some(k => FOE[k].notorch)) return;   // the boss fight (floor 15): the torch doesn't burn
   S.torch = Math.max(0, S.torch - n);
   if (!S.torch) { S.outN = 0; log(STR.torch + " · 0"); buzz("medium"); }
 }
@@ -3060,6 +3427,7 @@ function shadowIn() {
 // the floor's first Shadow is staged, a scene plays
 async function arrive() {
   const id = S.room, N = NODES[id];
+  if (N.intro && fight()) await bossIntro(N.intro);
   if (fight()) { S.fightFrom = S.prev; startFight(); }
   if (fight() || objsIn(id).some(usableObj)) fnarr(N.narr);
   if (foesHere().some(k => FOE[k].roar)) { replay(scene, "roar"); buzz("heavy"); }
@@ -3070,6 +3438,21 @@ async function arrive() {
     fnarr("stage");
   }
   if (!fight()) await maybeScene(id);
+}
+
+// a boss's card (brief §5, moment 5): its art over the floor 4 Shadow's silhouette, its name, a line from the scientist's
+// journal (str.intro[id] = { name, line, img }); once per player, before the fight
+function bossIntro(id) {
+  const I = FS.intro && FS.intro[id];
+  if (!I || !once(floorKey("intro." + id))) return Promise.resolve();
+  S.busy = true; render();
+  const B = foesHere().map(k => FOE[k]).find(F => F.phases);   // the boss in the room: the one with phases
+  track("boss_intro", { floor: FN, boss: B ? B.beast : id });
+  return new Promise(res => {
+    openModal(I.name, `<div class="boss"><img class="under" src="img/foe-shadow.png" alt=""><img class="art" src="${I.img}" alt=""></div>
+      <div class="note page"><p>${I.line}</p></div><button class="btn" id="toFight">${STR.toFight}</button>`, "intro");
+    $("toFight").onclick = () => { closeModal(); S.busy = false; res(); };
+  });
 }
 
 /* ================= fights ================= */
@@ -3099,12 +3482,13 @@ function pick(k) {
   S.target = k; buzz("tick");
   render();
 }
-// spell: not a strike (Sparks) — the Poisoner's blade doesn't lay poison with it
-function hitFoe(k, dmg, big, spell) {
-  const f = S.foes[k], G = geom(k);
-  f.hp = Math.max(0, f.hp - dmg);
+// how: "spell" — not a strike (Sparks): the Poisoner's blade doesn't lay poison with it; "ally" — the student's scratch.
+// The foe remembers who hit it last: that one is its target (doc v2.1 §1)
+function hitFoe(k, dmg, big, how) {
+  const f = S.foes[k], G = geom(k), spell = !!how;
+  f.hp = Math.max(0, f.hp - dmg); f.lastBy = how === "ally" ? "ally" : "ari";
   V.hit[k] = performance.now();
-  V.fx.push({ t0: performance.now(), x: G.cx, y: G.mid, big, col: spell ? "#c9bdf2" : S.venom ? "#c9e8a8" : null });
+  V.fx.push({ t0: performance.now(), x: G.cx, y: G.mid, big, col: how === "spell" ? "#c9bdf2" : how === "ally" ? "#f9a42b" : S.venom ? "#c9e8a8" : null });
   float(G.cx, G.top, "−" + dmg, big ? "big" : "");
   buzz(big ? "heavy" : "light");
   if (S.venom && !spell) {   // the Poisoner's blade: each of the next hits lays poison, unless poison doesn't take on it
@@ -3137,21 +3521,24 @@ function gainXP(n) {
 }
 function levelCheck() {
   let up = 0;
-  while (S.xp >= xpNext(S.lv)) { S.xp -= xpNext(S.lv); S.lv++; S.hp += 6; up++; log(STR.lvlUp(S.lv)); track("level_up", { floor: FN, lv: S.lv }); }
+  while (S.xp >= xpNext(S.lv)) {
+    S.xp -= xpNext(S.lv); S.lv++; const g = hpOfLv(S.lv) - hpOfLv(S.lv - 1); S.hp += g; up += g;   // +6 to Lv 6, then +3 (v2.1)
+    log(STR.lvlUp(S.lv)); track("level_up", { floor: FN, lv: S.lv });
+  }
   if (!up) return false;
   calcStats(); S.hp = Math.min(S.hp, S.max);
   setTimeout(() => levelFx(up), 450);
   return true;
 }
-// what a level looks like: a plate over the room with the new level and the HP it gave, a gold flash round Ari, the bar glows
-function levelFx(up) {
+// what a level looks like: a plate over the room with the new level and the HP it gave (hp), a gold flash round Ari, the bar glows
+function levelFx(hp) {
   const b = $("lvup");
-  b.innerHTML = `<b>${STR.lvlUp(S.lv)}</b><span><svg viewBox="0 0 24 24"><path d="${HEART}"/></svg>+${6 * up}</span>`;
+  b.innerHTML = `<b>${STR.lvlUp(S.lv)}</b><span><svg viewBox="0 0 24 24"><path d="${HEART}"/></svg>+${hp}</span>`;
   replay(b, "on");
   const fx = $("vflash");
   fx.style.setProperty("--fx", S.hx / VW * 100 + "%"); fx.style.setProperty("--fy", (S.hf - 30) / VH * 100 + "%");
   fx.classList.add("gold"); replay(fx, "on"); setTimeout(() => fx.classList.remove("gold"), 1200);
-  float(S.hx, S.hf - 46, "+" + 6 * up, "heal");
+  float(S.hx, S.hf - 46, "+" + hp, "heal");
   burst(S.hx, S.hf - 30, ["#f4d27c", "#e3b55f", "#fff2c0"], 22, .06);
   replay(document.querySelector(".hpw"), "up");
   buzz("ok"); chime();
@@ -3185,8 +3572,16 @@ async function settleDeaths() {
     const f = S.foes[k], F = FOE[k];
     const gives = !!F.yield && f.hp > 0 && f.hp <= F.yield;   // it gives up (the elf): the fight is won, it stays standing
     if ((f.hp && !gives) || F.immortal) continue;
+    if (!f.hp && F.rebuild && !f.bones && !(F.rebuild.once && f.rebuilt)) {   // a skeleton falls to bones (1 HP, «Собирается…»)
+      const G = geom(k);
+      Object.assign(f, { bones: F.rebuild.turns, hp: 1, i: 0, psn: 0, ph: 0 });
+      burst(G.cx, G.mid, F.bits, 16); float(G.cx, G.top, STR.bones, "miss"); log(`${foeName(k)}: ${STR.bones}`); buzz("medium");
+      render(); await wait(300);
+      continue;
+    }
+    if (F.last && !gives) await playScene(F.last);   // its last words (the expelled, floor 14)
     const G = geom(k);
-    f.dead = true; f.psn = 0; f.burn = 0;
+    f.dead = true; f.psn = 0; f.burn = 0; f.bones = 0;
     if (gives) { f.yielded = true; float(G.cx, G.top, STR.gaveUp, "miss"); }
     else { V.die[k] = performance.now(); burst(G.cx, G.mid, F.bits, 22); }
     S.wins[F.beast] = (S.wins[F.beast] || 0) + 1;
@@ -3200,10 +3595,13 @@ async function settleDeaths() {
     if (S.target === k) S.target = targets()[0] || null;
     render(); await wait(380);
   }
+  // the boss's Shadow (floor 15, from turn 20) goes with him while Ari's torch still burns
+  if (shadowHere() && !torchOut() && !targets().length) { Object.assign(S.foes.shadow, { at: null, here: false }); $("dusk").classList.remove("on"); mountRoom(); }
   if (fight()) return false;
   endFight("win");
   buzz("ok");
   S.vita = 3; S.turn = 1; S.newMoves.clear();
+  if (S.ally) S.ally.hp = FL.ally.hp;   // the student patches himself up between fights (not in the doc: decided here)
   render();
   return true;
 }
@@ -3250,8 +3648,8 @@ async function heroMove(m, k, counter) {
     render(); await wait(160);
     for (const t of targets()) {
       const G = geom(t);
-      if (m === "flame") { S.foes[t].burn += BURN; burst(G.cx, G.mid, ["#e57c32", "#f7c35c", "#fff2c0"], 14, .04); }
-      else { burst(G.cx, G.mid, ["#c9bdf2", "#8f7ad1", "#f3d36b"], 12, .05); hitFoe(t, M.dmg, false, true); }
+      if (m === "flame") { S.foes[t].burn += BURN; S.foes[t].lastBy = "ari"; burst(G.cx, G.mid, ["#e57c32", "#f7c35c", "#fff2c0"], 14, .04); }
+      else { burst(G.cx, G.mid, ["#c9bdf2", "#8f7ad1", "#f3d36b"], 12, .05); hitFoe(t, M.dmg, false, "spell"); }
     }
     log(`${M.name} → ${targets().map(foeName).join(", ") || "—"}`);
     return done();
@@ -3295,13 +3693,14 @@ async function heroMove(m, k, counter) {
 async function round(heroAct, dodgeK) {
   if (S.st.tangle) S.st.tangle--;   // the turn the web held Ari for is spent
   if (dodgeK) S.foes[dodgeK].dodged = true;
-  for (const k of foesHere()) if (intent(k).stance) S.foes[k].evade = true;
+  for (const k of foesHere()) { const st = intent(k).stance; if (st === "evade") S.foes[k].evade = true; if (st === "hide") S.foes[k].hide = true; }
   const order = turnOrder();
   render();
   for (const who of order) {
     if (who === "ari") {
       await heroAct();
       if (await settleDeaths()) return afterWin();
+      if (allyUp()) { await allyAct(); if (await settleDeaths()) return afterWin(); }   // the student acts right after Ari
       continue;
     }
     if (!alive(who)) continue;
@@ -3343,9 +3742,12 @@ async function endRound() {
     render(); await wait(450);
     if (!S.hp) return fall();
   }
-  for (const k in S.foes) { S.foes[k].dodged = false; S.foes[k].evade = false; }
+  for (const k in S.foes) { S.foes[k].dodged = false; S.foes[k].evade = false; S.foes[k].hide = false; }
   S.blockUp = false;
   S.turn++;
+  // a boss with shadowAt (the Rat King): from that turn of the fight the Shadow joins it, torch or not (doc v2.1 §2)
+  const boss = foesHere().find(k => FOE[k].shadowAt);
+  if (boss && FOE.shadow && !shadowHere() && S.turn >= FOE[boss].shadowAt) { shadowIn(); fnarr("shadow"); }
   S.vita = Math.min(S.vitaMax, S.vita + 1);
   S.busy = false;
   render();
@@ -3408,6 +3810,31 @@ function summon(mv, by) {
   log(`${foeName(by)}: ${STR.called.toLowerCase()}`);
   buzz("medium");
 }
+const oneOf = v => Array.isArray(v) ? v[Math.random() * v.length | 0] : v;
+// the student takes a hit: he can't die; at hideAt HP or less he hides behind Ari and the foes leave him be
+function hurtAlly(d) {
+  const A = S.ally, was = allyUp(), [ax, af] = allyAt();
+  A.hp = Math.max(1, A.hp - d);
+  V.hit.ally = performance.now();
+  float(ax, af - 36, "−" + d, "hurt");
+  if (was && !allyUp()) {
+    setTimeout(() => float(ax, af - 48, STR.hides, "miss"), 300);
+    log(`${STR.speaker.student}: ${STR.hides}`);
+    for (const k in S.foes) if (S.foes[k].lastBy === "ally") S.foes[k].lastBy = "ari";
+  }
+}
+// the student's part of the turn: a scratch on Ari's target, right after Ari
+async function allyAct() {
+  const k = S.target && alive(S.target) && !FOE[S.target].immortal ? S.target : targets()[0];
+  if (!k) return;
+  const G = geom(k), [ax] = allyAt();
+  S.acting = "ally";
+  V.lunge.ally = { t0: performance.now(), dx: Math.sign(G.cx - ax) * 6, dy: -3 };
+  render(); await wait(160);
+  if (S.foes[k].evade) { float(G.cx, G.top, STR.missed, "miss"); log(`${STR.speaker.student}: ${STR.scratch.toLowerCase()} · ${STR.missed}`); }
+  else { const d = strikeOn(k, FL.ally.dmg); hitFoe(k, d, false, "ally"); log(`${STR.speaker.student}: ${STR.scratch.toLowerCase()} → ${foeName(k)} · −${d}`); }
+  S.acting = null; render(); await wait(360);
+}
 // a foe's words in a fight: a bubble over it, once a fight (brief §3)
 function bark(k, text) {
   if (!text) return;
@@ -3418,9 +3845,18 @@ function bark(k, text) {
 }
 // one foe's part of the turn: its stance is already up; a call, a hit, a status (the web, poison) — a dodge takes it all
 async function foeAct(k) {
-  const F = FOE[k], f = S.foes[k], mv = intent(k), G = geom(k), hits = hitsOf(k);
+  const F = FOE[k], f = S.foes[k], mv = intent(k), G = geom(k), aim = aimOf(k), hits = aim === "ally" ? [] : hitsOf(k), toAlly = onAlly(k);
   S.acting = k; render();
   await wait(220);
+  if (f.bones) {   // a skeleton's bones: if they aren't finished within their turns, it stands up again (doc v2.1 §2)
+    if (--f.bones <= 0) {
+      Object.assign(f, { bones: 0, rebuilt: true, hp: F.rebuild.hp, i: 0 });
+      V.enter[k] = performance.now(); burst(G.cx, G.mid, F.bits, 14, .04);
+      float(G.cx, G.top, STR.rises, "miss"); log(`${foeName(k)}: ${STR.rises}`); buzz("medium");
+    } else log(`${foeName(k)}: ${STR.intent.mend.toLowerCase()}`);
+    S.acting = null; render(); await wait(420);
+    return;
+  }
   if (f.trapped) {   // the rat trap: this turn is lost, its pattern goes on
     f.trapped = false; float(G.cx, G.top, STR.trapped, "miss");
     log(`${foeName(k)}: ${STR.trapped}`);
@@ -3428,16 +3864,26 @@ async function foeAct(k) {
     S.acting = null; render(); await wait(380);
     return;
   }
-  if (F.bark && !f.barked && FS.bark) { f.barked = true; bark(k, FS.bark[F.bark]); }
+  if (F.bark && !f.barked && FS.bark) { f.barked = true; bark(k, oneOf(FS.bark[F.bark])); }
+  if (mv.bark && FS.bark) bark(k, oneOf(FS.bark[mv.bark]));   // a move that speaks each time (the expelled mutters)
   if (mv.stance) log(`${foeName(k)}: ${STR.intent[mv.k].toLowerCase()}`);
   else if (mv.summon) summon(mv, k);
-  else if (hits.length || mv.tangle || mv.poison) {
-    V.lunge[k] = { t0: performance.now(), dx: Math.sign(S.hx - G.cx) * (mv.lunge ? 12 : 5), dy: mv.lunge ? 6 : 3 };
+  else if (mv.heal) {   // «Зашивается» (the Rat King): poison or fire on him spoils it
+    if (f.psn || f.burn) { float(G.cx, G.top, STR.noStitch, "miss"); log(`${foeName(k)}: ${STR.intent[mv.k].toLowerCase()} · ${STR.noStitch}`); }
+    else { const h = Math.min(mv.heal, F.max - f.hp); f.hp += h; V.hit[k] = performance.now(); float(G.cx, G.top, "+" + h, "heal"); log(`${foeName(k)}: ${STR.intent[mv.k].toLowerCase()} · +${h}`); }
+  }
+  else if (hits.length || toAlly || mv.tangle || mv.poison) {
+    const tx = aim === "ally" ? allyAt()[0] : S.hx;
+    V.lunge[k] = { t0: performance.now(), dx: Math.sign(tx - G.cx) * (mv.lunge ? 12 : 5), dy: mv.lunge ? 6 : 3 };
     await wait(140);
     if (f.dodged) {
       float(S.hx, S.hf - 46, STR.dodge, "miss");
       log(`${foeName(k)}: ${STR.intent[mv.k].toLowerCase()} · ${STR.dodge}`);
+    } else if (aim === "ally") {
+      hurtAlly(toAlly);
+      log(`${foeName(k)}: ${STR.intent[mv.k].toLowerCase()} → ${STR.speaker.student} · −${toAlly}`);
     } else {
+      if (toAlly) hurtAlly(toAlly);
       let d = hits.reduce((a, b) => a + b, 0), held = false;
       if (S.blockUp && hits.length && !mv.pierce) { d += blockedHit(k) - hits[0]; S.blockUp = false; held = true; float(S.hx - 14, S.hf - 60, STR.move.block, "miss"); }
       if (d) {
@@ -3481,6 +3927,7 @@ function deathMeet() {
   if (killer === "shadow" && once("death.shadow")) return { who, id: "shadow", lines: [[who, STR.death.shadow]] };
   if (who === "pipe") return once("death.voice") ? { who, id: "voice", lines: [[who, STR.death.voice]] } : pool(who, STR.death.pool, "pool");
   if (once("death.helper")) return { who, id: "helper", lines: STR.death.helper };
+  if (killer === "expelled" && once("death.expelled")) return { who, id: "expelled", lines: [[who, STR.death.expelled]], away: true };
   for (const [hit, id] of [[wolfAgain, "wolf"], [killer === "elf", "elf"], [killer === "mold", "mold"]])
     if (hit && once("death." + id)) return { who, id, lines: [[who, STR.death[id]]] };
   if (S.deaths >= 3 && once("death.third")) return { who, id: "third", lines: [[who, STR.death.third]] };
@@ -3488,7 +3935,7 @@ function deathMeet() {
 }
 function meetHTML(m) {
   const sp = SPEAKER[m.who];
-  return `<div class="meet ${sp.cls || ""}" style="--spk:${sp.col || "var(--line-hi)"}">${sp.img ? `<span class="face"><img src="${sp.img}" alt=""></span>` : ""}<div class="lines">${
+  return `<div class="meet ${sp.cls || ""}${m.away ? " away" : ""}" style="--spk:${sp.col || "var(--line-hi)"}">${sp.img ? `<span class="face"><img src="${m.away && sp.away || sp.img}" alt=""></span>` : ""}<div class="lines">${
     m.lines.map(([w, t]) => `<p>${w === "narr" ? `<i>${t}</i>` : `<b>${STR.speaker[w]}</b>${t}`}</p>`).join("")}</div></div>`;
 }
 async function fall() {
@@ -3509,12 +3956,14 @@ function getUp() {
   closeModal();
   const room = S.room, N = NODES[room];
   S.hp = S.max; S.vita = 3; S.turn = 1; S.venom = 0; S.killer = null; S.fight = null; S.newMoves.clear();
+  if (S.ally) S.ally.hp = FL.ally.hp;
   if (FL.torch) { S.torch = FL.torch; S.outN = 0; }
   for (const k in FOE) {
     const f = S.foes[k], F = FOE[k];
     if (F.immortal) Object.assign(f, { at: null, here: false });
     else if (F.summoned) Object.assign(f, { at: F.home, here: false, out: true, dead: false, hp: F.max, psn: 0 });
-    else if (f.at === room && !f.dead) Object.assign(f, { hp: F.max, i: F.i0 || 0, dodged: false, psn: 0, ph: 0, evade: false, called: false, burn: 0, trapped: false });
+    else if (f.at === room && !f.dead) Object.assign(f, { hp: F.max, i: F.i0 || 0, dodged: false, psn: 0, ph: 0, evade: false, called: false, burn: 0, trapped: false,
+                                                          hide: false, bones: 0, rebuilt: false, lastBy: null });
   }
   $("dusk").classList.remove("on");
   for (const k in SHADE) delete SHADE[k];
@@ -3613,9 +4062,10 @@ function showCards() {
 const SPEAKER = {
   ari:     { img: HID === "heir" ? "img/heir-head.png" : "img/ari-head.png", col: "var(--gold)" },   // the lobby's head, not the older painted one
   pipe:    { img: ICON_URL.grate, col: "#9aa3ad", side: "right", cls: "pipe" },
-  helper:  { img: "img/helper-head.png", col: "#86d0b0", side: "right" },   // PixelLab 03.12: lab coat, braids, round glasses
-  student: { img: ICON_URL.cat, col: "#d98a3d", side: "right" },
+  helper:  { img: "img/helper-head.png", away: "img/helper-head-away.png", col: "#86d0b0", side: "right" },   // PixelLab 03.12: lab coat, braids, round glasses
+  student: { img: "img/cat-head.png", col: "#d98a3d", side: "right" },
   elf:     { img: ICON_URL.elf, col: "#9bc455", side: "right" },
+  expelled: { img: "img/expelled-head.png", col: "#8a8790", side: "right" },   // the only foe with a portrait (brief §8), «безумие»
   // the scientist behind the grate: a silhouette and bars, the face never shown (brief §9)
   scientist: { img: (() => { const c = canvas(16, 16), x = c.getContext("2d"); x.fillStyle = "#3a3430"; x.fillRect(0, 0, 16, 16); x.drawImage(ITEM.scientist, 0, 1);
     for (const bx of [2, 6, 10, 14]) { x.fillStyle = OUT; x.fillRect(bx - 1, 0, 3, 16); x.fillStyle = "#7d838b"; x.fillRect(bx, 0, 1, 16); } return c.toDataURL(); })(), col: "#8a8f96", side: "right" },
@@ -3691,6 +4141,7 @@ async function playScene(sc) {
   if (!once(sceneKey(sc))) { S.scenes[sc] = 1; return; }
   const was = S.busy, A = FL.actors && FL.actors[sc];
   S.busy = true; S.preview = null; S.playing = sc; render();
+  if (FL.ally && FL.ally.leave === sc && S.ally) { S.ally = null; mountRoom(); }   // the student goes his own way (floor 12)
   const leave = () => {
     if (V.actor && !V.actor.run) V.actor.run = { t0: performance.now(), dur: 650, ...runTo(A) };
     if (!S.scenes[sc]) { S.scenes[sc] = 1; for (const k of objsIn(S.room, "item")) if (OBJ[k].after === sc) { const [x0, y0] = OBJ[k].box; burst(x0 + 8, y0 + 8, ["#f4d27c", "#cf4656", "#fff2c0"], 10, .04); } }
@@ -3698,7 +4149,7 @@ async function playScene(sc) {
   };
   if (A && !V.gone) {
     const big = ACTOR[A.img];   // a full-size skin when there is one (the helper): where the 2× icon's middle and feet were
-    V.actor = big && big.naturalWidth ? { img: big, x: A.at[0] + 16 - (big.width >> 1), y: A.at[1] + 32 - 62, sc: 1, behind: !!A.behind }
+    V.actor = big && big.naturalWidth ? { img: big, x: A.at[0] + 16 - (big.width >> 1), y: A.at[1] + 32 - big.foot, sc: 1, behind: !!A.behind }
       : { img: ITEM[A.img], x: A.at[0], y: A.at[1], sc: 2, behind: !!A.behind };
     if (A.walk) V.actor.run = { t0: performance.now(), dur: 5200, ...runTo(A) };   // he doesn't stop (brief, floor 9)
     if (A.met) { S.met.add(A.met); toast(STR.newAlmanac(STR.foe[A.met]), "toast.almanac." + A.met); }
@@ -3794,18 +4245,20 @@ function takeTorch(k) {
 }
 // a note: a card in someone's hand; ~~crossed out~~, [[another hand]]. Its scene (after) plays the first time it's put down
 let noteAfter = null;
-// a recipe page (doc v2 §1): the scientist's line and a sketch of the parts; what they make stays a ? until it has been made
+// a recipe page (doc v2.1 §1, §4): titled with the thing's name, the scientist's line and a sketch of the parts and the thing
+// (its name and look are seen, never what it does)
 const madeBefore = k => S.made2.includes(k) || ownedNow(k) || !!(SAVE && Array.isArray(SAVE.bag) && SAVE.bag.some(b => b && b.key === k));
 function openNote(k) {
-  const O = OBJ[k], N = FS.note[O.note], P = O.recipe && PAGES[O.recipe];
+  const O = OBJ[k], N = FS.note[O.note], RS = [].concat(O.recipe || []).filter(r => PAGES[r]), P = RS.length > 0;   // a page may hold two (floor 12)
   const fmt = l => l.replace(/~~(.+?)~~/g, "<s>$1</s>").replace(/\[\[(.+?)\]\]/g, '<span class="alt">$1</span>');
   const first = !S.read[k];
   S.read[k] = 1;
   track("note_open", { id: O.note, floor: FN });
-  const sketch = P ? `<div class="sketch">${P.in.map(([i, n]) => itemImg(i) + (n > 1 ? `×${n}` : "")).join("<span>+</span>")}<span>→</span>${madeBefore(O.recipe) ? itemImg(O.recipe) : "<span>?</span>"}</div>` : "";
+  const sketch = RS.map(r => `<div class="sketch">${PAGES[r].in.map(([i, n]) => itemImg(i) + (n > 1 ? `×${n}` : "")).join("<span>+</span>")}<span>→</span>${itemImg(r)}</div>`).join("");
   openModal(N.title, `<div class="note${O.wall ? " wall" : ""}${P ? " page" : ""}">${N.lines.map(l => `<p>${fmt(l)}</p>`).join("")}${sketch}</div>`, "note");
-  if (P && first && !knownR(O.recipe)) {   // the recipe goes into the book (save.recipes) and the camp's
-    S.recipes.push(O.recipe); S.pages.push(O.recipe);
+  const fresh = first ? RS.filter(r => !knownR(r)) : [];
+  if (fresh.length) {   // the recipe goes into the book (save.recipes) and the camp's
+    for (const r of fresh) { S.recipes.push(r); S.pages.push(r); }
     toast(STR.newPage);
   }
   noteAfter = O.after || null;
@@ -3891,6 +4344,8 @@ async function climb() {
 function endButtons(prev) {
   const a = (to, href, text, cls = "") => `<a class="btn ${cls}" data-to="${to}" href="${href}">${text}</a>`;
   if (FN === "dev") return a("lobby", LINK.lobby, STR.toLobby);
+  // the last floor of the basement (doc v2.1 §7): no «Дальше» — the interlude (a stub in the lobby for now) and the lobby
+  if (FL.end === "interlude") return `${a("interlude", LINK.lobby + "?interlude", STR.interlude)}<div class="btns">${a("lobby", LINK.lobby, STR.toLobby, "alt")}</div>`;
   const camp = LINK.camp + "?save";
   if (WRITES && (FL.camp || []).includes("shelter") && once("end.shelter")) return a("shelter", camp, STR.toShelter);
   const now = loadSave(), more = WRITES && ((FL.camp || []).length > 0 || ((now && now.makeable) | 0) > ((prev && prev.makeable) | 0) || S.pages.length > 0);
@@ -3939,7 +4394,7 @@ function renderBench() {
   const m = benchMatch(), lit = B.sel ? PAGES[B.sel].in.map(([k]) => k) : [];
   const items = [...(S.hand ? [S.hand] : []), ...worn(), ...S.bag.map(b => b.k)].filter((k, i, a) => a.indexOf(k) === i && free2(k) > 0);
   const slot = (v, i) => `<button class="slot${v ? " full" : ""}" data-bs="${i}" aria-label="${v ? NAME(v) : STR.empty}">${v ? itemImg(v) : ""}</button>`;
-  const row = r => `<button class="rrow${B.sel === r ? " on" : ""}" data-r="${r}"><span class="res">${madeBefore(r) ? itemImg(r) : "?"}</span><span class="parts">${
+  const row = r => `<button class="rrow${B.sel === r ? " on" : ""}" data-r="${r}"><span class="res">${itemImg(r)}</span><span class="parts">${
     PAGES[r].in.map(([k, c]) => { const h = own2(k); return `<span class="${h >= c ? "ok" : ""}" title="${NAME(k)}">${itemImg(k)}${c > 1 ? `${Math.min(h, c)}/${c}` : h ? "✓" : "0/1"}</span>`; }).join("")}</span></button>`;
   $("bench").innerHTML = `${rs.length ? `<div class="rlist">${rs.map(row).join("")}</div>` : ""}
     <div class="slots">${B.slots.map(slot).join("")}<i>=</i><div class="slot res${B.made ? " made" : m ? " ready" : ""}">${B.made ? itemImg(B.made) : m ? "?" : ""}</div></div>
@@ -4068,7 +4523,14 @@ function render() {
   // the turn's order, from floor 7: Ari's face and the foes' sprites, the one acting lit
   const qOn = war && !!FL.queue && !S.over;
   $("queue").hidden = !qOn;
-  if (qOn) $("queue").innerHTML = turnOrder().map(w => `<img class="${w === "ari" ? "me" : ""}${S.acting === w ? " now" : ""}" src="${w === "ari" ? SPEAKER.ari.img : qImg(w)}" alt="">`).join("");
+  const ord = turnOrder();
+  if (allyUp()) ord.splice(ord.indexOf("ari") + 1, 0, "ally");   // the student right after Ari
+  if (qOn) $("queue").innerHTML = ord.map(w => `<img class="${w === "ari" ? "me" : ""}${S.acting === w ? " now" : ""}" src="${w === "ari" ? SPEAKER.ari.img : w === "ally" ? SPEAKER.student.img : qImg(w)}" alt="">`).join("");
+  if (UI.ally) {
+    const [ax, af] = allyAt(), toHim = war && idle ? Math.min(S.ally ? S.ally.hp - 1 : 0, foesHere().reduce((n, k) => n + onAlly(k), 0)) : 0;
+    UI.ally.label.classList.toggle("gone", !war || !S.ally);
+    if (S.ally) { const big = ACTOR[FL.ally.img]; place(UI.ally.label, clamp(ax, 24, VW - 24), af - (big && big.naturalWidth ? big.foot : 31) - 15); UI.ally.hp.textContent = S.ally.hp; bar(UI.ally.trail, UI.ally.bar, UI.ally.ghost, S.ally.hp, FL.ally.hp, Math.max(0, toHim)); }
+  }
   // the torch: a flame and what is left, from floor 4
   $("tcw").hidden = !FL.torch; $("stats").classList.toggle("lit", !!FL.torch);
   if (FL.torch) { $("torch").textContent = S.torch; $("tcw").classList.toggle("low", S.torch > 0 && S.torch <= 5); $("tcw").classList.toggle("out", S.torch <= 0); }
@@ -4088,8 +4550,9 @@ function render() {
       u.psn.hidden = !f.psn; u.psnN.textContent = f.psn;
       u.fire.hidden = !f.burn; u.fireN.textContent = f.burn;
       u.imm.hidden = !S.immune.has(k);
+      if (u.arm) { const a = armorOf(k); u.arm.hidden = !a; u.armN.textContent = a; }
     }
-    const ic = mv.stance ? ICON.dodge : mv.tangle ? ICON.web : mv.poison && !n ? '<i class="drop"></i>' : n ? ICON.bite : ICON.wait;
+    const ic = mv.stance === "hide" ? ICON.shield : mv.stance ? ICON.dodge : f.bones ? ICON.wait : mv.tangle ? ICON.web : mv.poison && !n ? '<i class="drop"></i>' : n ? ICON.bite : ICON.wait;
     u.chip.innerHTML = ic + `<span>${intentText(k)}</span>`;
     u.chip.classList.toggle("warn", (n >= 5 || !!mv.tangle) && !f.dodged);
     u.chip.classList.toggle("prep", !!mv.prep);
@@ -4163,7 +4626,7 @@ function openModal(title, html, kind) {
   ($("getUp") || ($("mClose").hidden ? $("mBody").querySelector("button") : $("mClose"))).focus();
 }
 function closeModal() { $("modal").hidden = true; modalKind = null; }
-const closeSheet = () => ({ wake, fall: getUp, end: () => {}, cards: () => {}, note: closeNote }[modalKind] || closeModal)();
+const closeSheet = () => ({ wake, fall: getUp, end: () => {}, cards: () => {}, note: closeNote, intro: () => $("toFight").click() }[modalKind] || closeModal)();
 function showChronicle() {
   const rows = S.log.length
     ? S.log.slice().reverse().map(l => `<div class="logl"><em>${pad2(l.turn)}</em><span>${l.text}</span></div>`).join("")
