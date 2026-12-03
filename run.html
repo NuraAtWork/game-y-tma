@@ -512,12 +512,12 @@ const STR = {
   tip: { table: "Стол алхимика. Положи на него два предмета — посмотрим, что выйдет.",
          bench: "Верстак. Разложи части по рецепту со страницы — посмотрим, что соберётся." },
   // who talks: the plate over the portrait (names not decided yet stay as roles, doc §9)
-  speaker: { ari: "Ари", pipe: "Голос из трубы", helper: "Помощница", student: "Ученик", elf: "Эльф", scientist: "Учёный", expelled: "Отчисленный" },
+  speaker: { ari: "Ари", pipe: "Голос из трубы", helper: "Помощница", student: "Ученица", elf: "Эльф", scientist: "Учёный", expelled: "Отчисленный" },
   // Ari's statuses (doc §1): chips over the health bar, no words on them; the names are for screen readers
   status: { tangle: "Спутан", psn: "Яд" },
   missed: "мимо", immune: "иммунитет", locked2: "Заперто", gaveUp: "сдаётся",
   // floors 11–15: the ally's scratch, a skeleton's bones, a heal that poison or fire spoils, the boss card, the interlude
-  scratch: "Царапает", hides: "прячется", bones: "кости", rises: "встал", noStitch: "не выходит", toFight: "В бой", interlude: "Интерлюдия",
+  scratch: "Стреляет", hides: "прячется", bones: "кости", rises: "встал", noStitch: "не выходит", toFight: "В бой", interlude: "Интерлюдия",
   cls: { rogue: "Разбойник", warrior: "Воин", mage: "Маг" },
   sub: { poisoner: "Отравитель", archer: "Стрелок", berserker: "Берсерк", duelist: "Дуэлянт", alchemist: "Алхимик", elementalist: "Стихийник" },
   pickCls: "Класс", pickSub: "Подкласс", locked: "закрыт",
@@ -1161,7 +1161,7 @@ let roomArt = null;
         half, rounded up; poison, fire and Sparks whole), splash (≈: the Reflex can't dodge it, the Block cuts it), pierce
         (⇣: the Block doesn't hold it), aoe (hits Ari and the student), heal (HP back, spoilt while poison or fire is on it),
         bark (a str.bark key, a list: one of its lines as a bubble each time the move is played).
-        A foe hits whoever struck it last (Ari or the student), else Ari; its intent shows «→ Ученик» then.
+        A foe hits whoever struck it last (Ari or the student), else Ari; its intent shows «→ Ученица» then.
         A note's recipe may be a list: one page, two recipes (floor 12).
       - str: goal, goals, room (id → name), wakeText, ari (Ari's first lines, once), narr (the floor's narrator lines,
         once per player; floor 1 keeps its old once keys, other floors get "n." in front), foe (names of the floor's own
@@ -1338,9 +1338,9 @@ const FLOORS = {
       narr: { books: "Учебники. Зачитаны до дыр." },
       note: { potion: { title: "Зелье лечения", lines: ["Тараканий отвар. Студенты пьют и не спрашивают."] } },
       scene: {
-        student: [["student", "ПРИЗРАК! Сюда сбрасывают мёртвых! Я знаю, я тут уже три раза умирал!"], ["ari", "…Три раза?"],
-                  ["narr", "Он уронил зелье. Призракам зелья не нужны. Тебе — пригодится."]],
-        iron:    [["pipe", "Кошак? Он безобидный. Беги от того, что пахнет железом."]]
+        student: [["student", "ПРИЗРАК! Сюда сбрасывают мёртвых! Я знаю, я тут уже три раза умирала!"], ["ari", "…Три раза?"],
+                  ["narr", "Она уронила зелье. Призракам зелья не нужны. Тебе — пригодится."]],
+        iron:    [["pipe", "Кошка? Она безобидная. Беги от того, что пахнет железом."]]
       }
     },
     actors: { student: { img: "cat", at: [112, 60], off: "E" } }
@@ -1760,7 +1760,7 @@ const FLOORS = {
       goal: "Пройди классы", goals: ["Бой у лестницы", "Лестница"],
       room: { A: "Коридор классов", B: "Класс", F: "Кладовая пособий", G: "Класс труда", C: "Учительская", D: "Коридор", E: "Тупик",
               H: "Проход", I: "Проход", J: "Проход", L: "Проход", K: "Лестница" },
-      wakeText: "Коридор классов. Ученик держится рядом и старается не шуметь.",
+      wakeText: "Коридор классов. Ученица держится рядом и старается не шуметь.",
       note: { spear: { title: "Копьё · Дубина", lines: ["Первокурсникам: древко годится на всё."] } },
       scene: {
         won: [["student", "Мы их сделали! Мы! Ладно, в основном ты."]],
@@ -2041,7 +2041,7 @@ loadSprite("hero", HID === "heir" ? "heir-skin" : "ari-skin", "#e0565a");
 // it (another hero, or the file didn't load) the standing sprite bobs and turns
 if (HID !== "heir") { const im = new Image(); im.onload = () => SPR.walk = im; im.src = "img/ari-walk.png"; }
 // actors drawn full size instead of their 16×16 icon, once loaded
-const ACTOR = { helper: Object.assign(new Image(), { src: "img/helper-skin.png", foot: 62 }), cat: Object.assign(new Image(), { src: "img/ally-cat.png", foot: 38, split: 26 }) };
+const ACTOR = { helper: Object.assign(new Image(), { src: "img/helper-skin.png", foot: 62 }), cat: Object.assign(new Image(), { src: "img/ally-cat.png", foot: 36, split: 22 }) };
 const FOE = {};   // the floor's foes with their creature's look
 for (const k in FL.foes) {
   const B = BEASTS[FL.foes[k].skin || FL.foes[k].beast], F = FOE[k] = { ...B, ...FL.foes[k] }, sc = F.scale || 1;
