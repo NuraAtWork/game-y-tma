@@ -1,14 +1,37 @@
 // Telegram Mini App glue for the Game Y build. The pages call window.GY?.… so they also run without it
 // (in the design artifacts and in a plain browser, where Telegram.WebApp has no initData).
 
+// One device, several Telegram accounts (since 03.12): the live gamey.* keys belong to one account at a time,
+// gamey.owner. Another account's launch parks them under gy~<owner>~<key> and brings back its own, so a new account
+// starts clean. The first account to open after this landed keeps the save already on the device. The pages still
+// read and write plain gamey.* keys. A plain browser has no Telegram user: one save, as before.
+function swapAccount(me, ls) {
+  const owner = ls.getItem("gamey.owner");
+  if (owner === me) return;
+  if (owner) {
+    const live = Object.keys(ls).filter(k => k.startsWith("gamey.") && k !== "gamey.owner");
+    live.forEach(k => { ls.setItem(`gy~${owner}~${k}`, ls.getItem(k)); ls.removeItem(k); });
+    const mine = `gy~${me}~`;
+    Object.keys(ls).filter(k => k.startsWith(mine)).forEach(k => { ls.setItem(k.slice(mine.length), ls.getItem(k)); ls.removeItem(k); });
+  }
+  ls.setItem("gamey.owner", me);
+}
+(() => {
+  try {
+    const tg = window.Telegram && window.Telegram.WebApp, u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+    if (u && u.id) swapAccount(String(u.id), localStorage);
+  } catch (e) {}
+})();
+
 // A clean start for testing: the bot link t.me/<bot>?startapp=reset (or a page opened with ?reset) wipes the
 // progress before the page reads it. Telegram keeps the start param for the whole launch, so it runs once per launch.
+// Only the account that opened it: gamey.owner and the other accounts' parked gy~ keys stay.
 (() => {
   try {
     const tg = window.Telegram && window.Telegram.WebApp;
     const asked = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param === "reset") || /[?&]reset\b/.test(location.search);
     if (!asked || sessionStorage.getItem("gamey.reset")) return;
-    Object.keys(localStorage).filter(k => k.startsWith("gamey.")).forEach(k => localStorage.removeItem(k));
+    Object.keys(localStorage).filter(k => k.startsWith("gamey.") && k !== "gamey.owner").forEach(k => localStorage.removeItem(k));
     Object.keys(sessionStorage).filter(k => k.startsWith("gamey.")).forEach(k => sessionStorage.removeItem(k));   // not Telegram's own launch data
     sessionStorage.setItem("gamey.reset", "1");
   } catch (e) {}
