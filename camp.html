@@ -220,6 +220,8 @@ img{image-rendering:pixelated}
 .hsk img.spr{width:80px;height:80px;margin-bottom:6px}
 .hcard.shard .hsk img.spr{filter:none;opacity:.9}
 .hcard.later{border-style:dashed;background:transparent;cursor:default}
+.hcard.story{border-style:dashed;cursor:default}   /* joins by the story (Вася on floor 15), not by shards */
+.hcard.story .hsk img{opacity:.6}
 .hcard.later:active{transform:none}
 .hcard .up{position:absolute;top:6px;left:6px;z-index:2;background:var(--star);color:var(--torch-ink)}
 .hname .sbar,.sbar{display:block;height:5px;border-radius:3px;background:var(--seg);overflow:hidden}
@@ -234,6 +236,7 @@ img{image-rendering:pixelated}
 .price img{width:16px;height:16px}
 .price:active{transform:translateY(1px)}
 .plinth img.art{width:112px;height:112px;border-radius:8px;object-fit:cover;image-rendering:auto}
+.plinth img.art.pix{image-rendering:pixelated}   /* a pixel head, not a painting (Gunnar) */
 .sdesc{margin:0;font-size:14px;color:var(--muted)}
 .facts dd.short{color:var(--blood)}
 /* a hero's build as a paper doll: the full-height skin in the middle, gear on both sides */
@@ -669,7 +672,7 @@ const STR = {
   "foe.swarm": "Rat swarm", "foe.spider": "Spider", "foe.bat": "Bat", "foe.mold": "Mold", "foe.bucket": "Living bucket", "foe.mop": "Living mop",
   "foe.ratlord": "Rat leader", "foe.elf": "Elf", "foe.cauldron": "Cauldron", "foe.skeleton": "Lab skeleton", "foe.expelled": "Dropout",
   "foe.ratking": "Rat King",
-  "hero.dwarf": "Dwarf", "hero.next": "???", "later": "Later", "side": "Different, not stronger.",
+  "hero.dwarf": "Gunnar Meadbeard", "hero.cat": "Vasya", "hero.story": "Floor {n}", "hero.next": "???", "later": "Later", "side": "Different, not stronger.",
   "shards.of": "{a} / {b} shards", "shards.spare": "Spare {n}", "shards.rateup": "Rate-up", "shards.joined": "Joined",
   "shards.upNow": "Rate-up now", "shards.upIn": "Rate-up in {n} d", "shards.free": "Free", "shards.freeSub": "Farm · Campaigns · Daily",
   "shards.chest": "Hero chest", "shards.shop": "Shop", "shards.trade": "Spare shards", "shards.rate": "{n} → 1", "shards.tradeGo": "Trade",
@@ -800,11 +803,16 @@ const STUDY = { stats: 1, intents: 3, studied: 5 };   // wins for stages 2, 3, 4
 const SLOTS = ["armor", "boots", "artifact", "ring", "pet"];
 const HEROES = {   // the player's own hero and the ones from the shop's banner (shop.heroes in 09); art from states/img
   ari:  { face:"img/ari-face.jpg",  bust:"img/ari-bust.jpg",  skin:"img/ari-skin.png",  race:"human" },
-  heir: { face:"img/heir-face.jpg", bust:"img/heir-bust.jpg", skin:"img/heir-skin.png", race:"dragon", rar:5 }
+  heir: { face:"img/heir-face.jpg", bust:"img/heir-bust.jpg", skin:"img/heir-skin.png", race:"dragon", rar:5 },
+  cat:  { face:"img/cat-head.png",  bust:"img/cat-head.png",  skin:"img/cat-skin.png",  race:"cat", pix:true },   // Вася, PixelLab 03.12
+  dwarf: { face:"img/dwarf-head.png", bust:"img/dwarf-head.png", skin:"img/dwarf-skin.png", race:"dwarf", pix:true }   // Gunnar Meadbeard, PixelLab 04.12
 };
 /* shards: a copy of the numbers in 09-shop-tma.html. A hero joins when his bar is full; past that, shards turn spare.
    No hero slots: no custom hero for now, Ari is the flexible one */
 const SHARD_HEROES = { heir: {}, dwarf: { spr:"dwarf", tbd:true }, next: { later:true } };   // the shop's order; heir's art is in HEROES
+// heroes who join by the story, not by shards: a dimmed card with the floor until save.heroes has them (Вася: rescued on 15,
+// docs/Game_Y_onboarding_1-15.md §11; the rescue is not built yet)
+const STORY_HEROES = { cat: { floor: 15 } };
 const NEED = 50, SHARD = { pack: 10, gems: 240, trade: 2 }, GEM_TO_STAR = 1;
 const ROT = { start: "2026-12-01", days: 7, heroes: ["heir", "dwarf"] };   // the rate-up hero of the hero chest, by the calendar
 /* the hero: race, classes, level, stats, moves. From Notion ("Расы", "Гейм-дизайн") and mockups/06-weapon.html, 07-build.html; numbers are drafts */
@@ -2137,6 +2145,7 @@ function rosterHTML() {   // the heroes the player has; the one with the torch g
       <span class="hname"><b>${firstName(h)}</b><span>${hd.rar ? rarity(hd.rar) : ""}${t("hero.lvShort", { n: save.heroes[h].lv })}</span></span>
     </button>`;
   });
+  Object.keys(STORY_HEROES).filter(h => !save.heroes[h]).forEach(h => cards.push(storyCard(h)));   // then the ones the story brings
   Object.keys(SHARD_HEROES).filter(h => !save.heroes[h]).forEach(h => cards.push(shardCard(h)));   // then the ones still being collected
   const sp = spareN();
   return `<h3 class="sec">${t("camp.heroes")}${sp ? ` <span>${t("shards.spare", { n: sp })}</span>` : ""}</h3><div class="roster">${cards.join("")}</div>`;
@@ -2174,7 +2183,11 @@ function adultS() {   // the shop asks once, before the first paid chest; under 
   return y >= 18;
 }
 const shardPic = (h, cls) => { const hd = HEROES[h], S = SHARD_HEROES[h] || {};
-  return hd ? `<img${cls ? ` class="${cls}"` : ""} src="${cls === "art" ? hd.face : hd.skin}" alt=""${cls ? "" : ` onerror="this.onerror=null;this.src='${hd.bust}';this.className='paint'"`}>` : S.spr ? img(S.spr, "spr") : `<img class="spr" src="${silURL("player", SIL)}" alt="">`; };
+  return hd ? `<img${cls ? ` class="${cls}${hd.pix ? " pix" : ""}"` : ""} src="${cls === "art" ? hd.face : hd.skin}" alt=""${cls ? "" : ` onerror="this.onerror=null;this.src='${hd.bust}';this.className='paint'"`}>` : S.spr ? img(S.spr, "spr") : `<img class="spr" src="${silURL("player", SIL)}" alt="">`; };
+function storyCard(h) {
+  const when = t("hero.story", { n: STORY_HEROES[h].floor });
+  return `<div class="hcard story" role="img" aria-label="${t("hero." + h)}: ${when}"><span class="hsk"><img src="${HEROES[h].skin}" alt=""></span><span class="hname"><b>${firstName(h)}</b><span>${when}</span></span></div>`;
+}
 function shardCard(h) {
   const S = SHARD_HEROES[h];
   if (S.later) return `<div class="hcard later" role="img" aria-label="${t("hero.next")}: ${t("later")}"><span class="hsk">${shardPic(h)}</span><span class="hname"><b>${t("hero.next")}</b><span>${t("later")}</span></span></div>`;
