@@ -1442,6 +1442,264 @@ function toast(type, text) {   // recipe | unlock, and stub for prototype placeh
   toastT = setTimeout(() => { el.hidden = true; toastT = 0; const n = toastNext; toastNext = null; if (n) toast(...n); }, 2000);
 }
 const haptic = k => { if (window.GY && window.GY.haptic) window.GY.haptic(k); };
+/* ================= sound: one registry, the same block in 01, 03, 08 and 09 (docs/Game_Y_sound_queue.md) =================
+   Every sound has a key, a synth recipe and src "synth": Web Audio, nothing to load, a stand-in until PixelLab Tier 2.
+   A file replaces one without touching the game: put states/sfx/<key>.ogg, set file: "sfx/<key>.ogg" and src: "pixellab"
+   on its entry in all four pages; while the file is missing or won't decode, the synth plays. Beds are entries too
+   (bed_<name>), their files loop. gamey.sound = "off" turns it all off (no audio graph at all); it starts on the first
+   tap (iOS), sleeps while the page is hidden or Telegram is in the background. No stacking: a key plays at most once per
+   its gap, and not more than 8 sounds start within 250 ms. Checking without ears: SND.trace, SND.graph(); ?sndlog logs */
+const SND = (() => {
+  const LEVEL = .8, LOG = /[?&]sndlog\b/.test(location.search);
+  let ctx = null, master = null, fx = null, raw = null, bedBus = null, white = null, brown = null, cur = null, P = 1;
+  let on = true, away = false, bedName = null, moodName = null, tapT = 0, burst0 = 0, burstN = 0, meterA = null;
+  try { on = localStorage.getItem("gamey.sound") !== "off"; } catch (e) {}
+  const trace = [], files = {}, layer = {};
+  const note = (key, how) => { trace.push({ key, how, t: Math.round(performance.now()) }); if (trace.length > 300) trace.shift(); if (LOG) console.debug("[snd]", key, how); };
+  const live = () => !!ctx && ctx.state === "running" && on;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+
+  /* what every recipe is made of: a tone with a glide, filtered noise, a music-box tine, a slow wobble, a stone room's echo */
+  function env(g, t, a, peak, dur) { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + dur); }
+  function tone(f, dur, { type = "sine", vol = .1, at = 0, a = .005, to = 0, lp = 0, bus = cur } = {}) {
+    const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f * P, t); if (to) o.frequency.exponentialRampToValueAtTime(to * P, t + dur);
+    env(g, t, Math.min(a, dur * .8), vol, dur);
+    let n = o; if (lp) { n = ctx.createBiquadFilter(); n.type = "lowpass"; n.frequency.value = lp; o.connect(n); }
+    n.connect(g).connect(bus); o.start(t); o.stop(t + dur + .05);
+  }
+  function hiss(dur, { kind = "bandpass", f = 1000, to = 0, q = 1, vol = .1, at = 0, a = .003, buf = white, bus = cur } = {}) {
+    const t = ctx.currentTime + at, n = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+    n.buffer = buf; fl.type = kind; fl.Q.value = q;
+    fl.frequency.setValueAtTime(f * P, t); if (to) fl.frequency.exponentialRampToValueAtTime(to * P, t + dur);
+    env(g, t, Math.min(a, dur * .8), vol, dur);
+    n.loop = true; n.connect(fl).connect(g).connect(bus); n.start(t, Math.random() * buf.duration); n.stop(t + dur + .05);
+  }
+  function tine(f, at, vol, bus = cur) { tone(f, 2.6, { vol, at, a: .004, bus }); tone(f * 2.01, 1.1, { vol: vol * .3, at, a: .003, bus }); tone(f * 3.98, .45, { vol: vol * .1, at, bus }); }
+  function lfo(rate, depth, param) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = rate; g.gain.value = depth; o.connect(g).connect(param); o.start(); }
+  function drone(out, list, lpf, level) {   // [freq, type, cents, gain] → one low-passed group
+    const lp = ctx.createBiquadFilter(), g = ctx.createGain();
+    lp.type = "lowpass"; lp.frequency.value = lpf; lp.Q.value = .7; g.gain.value = level;
+    list.forEach(([f, type, c, v = 1]) => { const o = ctx.createOscillator(), og = ctx.createGain(); o.type = type; o.frequency.value = f; o.detune.value = c; og.gain.value = v; o.connect(og).connect(lp); o.start(); });
+    lp.connect(g).connect(out);
+    return { lp, g };
+  }
+  function cave(out, time = .23, fb = .35) {   // dry plus a dark repeating echo
+    const inp = ctx.createGain(), d = ctx.createDelay(1), f = ctx.createBiquadFilter(), back = ctx.createGain(), wet = ctx.createGain();
+    d.delayTime.value = time; f.type = "lowpass"; f.frequency.value = 1600; back.gain.value = fb; wet.gain.value = .6;
+    inp.connect(out); inp.connect(d); d.connect(f).connect(back).connect(d); f.connect(wet).connect(out);
+    return inp;
+  }
+  function every(min, max, fn, first) { const go = () => { if (live()) fn(); setTimeout(go, rnd(min, max)); }; setTimeout(go, first != null ? first : rnd(min, max)); }   // a bed's random events
+
+  /* the registry. vol: the whole sound, set so that on a phone (above 250 Hz) steps and blips sit at the bed's level,
+     the interface a little over it and fights well over it (SND.meter().phone); gap: ms before the same key may play again; jit: random pitch, so repeats differ.
+     play(key, { v, p, ... }): v scales the volume, p the pitch; the rest goes to the recipe */
+  const REG = {
+    // the interface
+    tap:      { src: "synth", vol: 0.56, gap: 40, jit: .04, synth() { tone(820, .045, { to: 560, vol: .06 }); hiss(.02, { f: 2400, q: 2, vol: .025 }); } },
+    deny:     { src: "synth", vol: 0.75, gap: 150, synth() { tone(220, .08, { type: "triangle", to: 180, vol: .09, lp: 900 }); tone(200, .08, { type: "triangle", to: 160, vol: .07, lp: 900, at: .09 }); } },
+    confirm:  { src: "synth", gap: 150, synth() { tone(523.25, .22, { type: "triangle", vol: .05 }); tone(783.99, .4, { type: "triangle", vol: .045, at: .08 }); } },
+    coin:     { src: "synth", vol: 1.4, gap: 70, jit: .03, synth(o) { for (let i = 0; i < (o.n || 1); i++) { tone(1568, .12, { type: "triangle", vol: .045, at: i * .09 }); tone(2093, .22, { vol: .035, at: i * .09 + .035 }); hiss(.02, { kind: "highpass", f: 4000, vol: .025, at: i * .09 }); } } },
+    equip:    { src: "synth", vol: 2.3, gap: 100, jit: .05, synth() { hiss(.1, { f: 1800, q: .8, vol: .06, a: .02 }); tone(900, .03, { type: "square", vol: .02, lp: 2000, at: .07 }); } },
+    page:     { src: "synth", vol: 2.3, gap: 200, synth() { hiss(.12, { f: 3000, q: .7, vol: .05, a: .01 }); hiss(.1, { f: 2200, q: .7, vol: .04, at: .08, a: .02 }); } },
+    dialog_blip: { src: "synth", vol: 1.4, gap: 45, jit: .03, synth(o) { tone(o.f || 520, .035, { type: "square", vol: .016, a: .003, lp: o.lp || 1400 }); } },
+    // moving about
+    step:     { src: "synth", vol: 2.1, gap: 120, jit: .1, synth() { hiss(.045, { kind: "lowpass", f: 600, q: .7, vol: .035 }); tone(150, .04, { type: "triangle", to: 110, vol: .03 }); } },
+    door:     { src: "synth", vol: 2.2, gap: 300, jit: .05, synth(o) { const h = o.heavy ? 1.4 : 1;
+      tone(190 / h, .3, { type: "sawtooth", to: 240 / h, vol: .025 * h, lp: 700, a: .06 });   // the hinge
+      hiss(.12, { f: 400, q: .8, vol: .09 * h, at: .26 }); tone(140 / h, .12, { type: "triangle", to: 90 / h, vol: .1 * h, at: .26 }); } },
+    locked:   { src: "synth", vol: 1.8, gap: 300, synth() { [0, .06, .12].forEach((at, i) => tone(i % 2 ? 820 : 700, .03, { type: "square", vol: .04, lp: 2000, at })); tone(160, .05, { type: "triangle", vol: .06 }); } },
+    stairs:   { src: "synth", gap: 1000, synth() { [0, .18, .36].forEach((at, i) => tone(150 + i * 30, .05, { type: "triangle", to: 110 + i * 30, vol: .04, at })); [392, 493.88, 587.33].forEach((f, i) => tine(f, .45 + i * .06, .03)); } },
+    // things
+    pickup:   { src: "synth", vol: 1.33, gap: 90, jit: .03, synth() { tone(659.25, .14, { type: "triangle", vol: .06 }); tone(987.77, .22, { type: "triangle", vol: .05, at: .07 }); } },
+    chest:    { src: "synth", gap: 300, synth() { hiss(.2, { f: 600, to: 900, q: 2, vol: .05, a: .05 }); tone(240, .04, { type: "square", vol: .04, lp: 900 }); [783.99, 987.77, 1174.66].forEach((f, i) => tine(f, .2 + i * .08, .035)); } },
+    potion:   { src: "synth", gap: 300, synth() { [0, .08, .17].forEach(at => tone(300, .06, { to: 520, vol: .07, at })); tone(880, .4, { type: "triangle", vol: .03, at: .28 }); tone(1318.5, .5, { vol: .02, at: .32 }); } },
+    craft:    { src: "synth", vol: 1.45, gap: 300, synth() { tone(1046.5, .1, { type: "triangle", vol: .05 }); tone(1318.5, .12, { type: "triangle", vol: .04, at: .08 }); [.14, .22].forEach(at => tone(350, .06, { to: 600, vol: .05, at })); tine(1567.98, .34, .025); tine(2093, .42, .018); } },
+    feed:     { src: "synth", vol: 1.85, gap: 250, jit: .05, synth() { [0, .1, .2].forEach(at => { hiss(.05, { f: 1400, q: 1.5, vol: .1, at }); tone(200, .05, { type: "triangle", to: 150, vol: .06, at }); }); tone(659.25, .1, { type: "triangle", to: 880, vol: .04, at: .3 }); } },
+    trap:     { src: "synth", gap: 200, synth() { tone(1200, .04, { type: "square", vol: .04, lp: 3000 }); tone(400, .08, { type: "triangle", to: 200, vol: .1 }); hiss(.04, { kind: "highpass", f: 2000, vol: .06 }); } },
+    torch_up: { src: "synth", vol: 2.4, gap: 300, synth() { hiss(.35, { f: 300, to: 1500, q: .9, vol: .11, a: .08 }); [.12, .2, .31].forEach(at => hiss(.012, { kind: "highpass", f: 3000, vol: .04, at })); } },
+    torch_out: { src: "synth", gap: 1000, synth() { hiss(.6, { f: 3000, to: 600, q: 1, vol: .09, a: .01 }); tone(200, .5, { type: "triangle", to: 80, vol: .06, at: .1 }); } },
+    level_up: { src: "synth", vol: 0.8, gap: 500, synth() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, .55, { type: "triangle", vol: .12, at: .02 + i * .09, a: .02 })); } },   // the run's old chime()
+    reveal:   { src: "synth", gap: 300, synth(o) { [783.99, 987.77, 1174.66, 1567.98].slice(0, 1 + (o.rank | 0)).forEach((f, i) => tine(f, i * .09, .04)); } },   // rank 0–3: the rarer, the longer
+    // fights
+    hit:      { src: "synth", gap: 50, jit: .06, synth() { hiss(.09, { f: 1500, to: 500, q: .9, vol: .2 }); tone(260, .1, { type: "triangle", to: 110, vol: .16, lp: 1200 }); } },
+    crit:     { src: "synth", gap: 80, jit: .04, synth() { hiss(.14, { f: 2000, to: 400, q: .9, vol: .26 }); tone(300, .16, { type: "triangle", to: 90, vol: .2, lp: 1400 }); tone(1250, .3, { vol: .03, at: .01 }); } },
+    miss:     { src: "synth", vol: 3, gap: 60, jit: .08, synth() { hiss(.16, { f: 500, to: 1800, q: 1.4, vol: .09, a: .05 }); } },
+    block:    { src: "synth", vol: 1.5, gap: 80, jit: .03, synth() { tone(980, .09, { type: "square", vol: .03, lp: 2500 }); tone(1470, .2, { type: "triangle", vol: .04 }); hiss(.04, { f: 3000, q: 3, vol: .08 }); tone(200, .07, { type: "triangle", to: 140, vol: .1 }); } },
+    hurt:     { src: "synth", vol: 1.46, gap: 80, jit: .05, synth() { tone(180, .14, { type: "triangle", to: 90, vol: .22, lp: 900 }); tone(160, .12, { type: "sawtooth", to: 120, vol: .05, lp: 700, at: .02 }); hiss(.08, { kind: "lowpass", f: 700, vol: .12 }); } },
+    sparks:   { src: "synth", vol: 1.8, gap: 120, synth() { [0, .05].forEach(at => tone(1800, .12, { type: "square", to: 600, vol: .025, lp: 3500, at })); hiss(.1, { kind: "highpass", f: 2500, vol: .06 }); } },
+    buff:     { src: "synth", gap: 200, synth() { hiss(.3, { f: 400, to: 1400, q: 1.2, vol: .05, a: .1 }); tone(330, .3, { type: "triangle", to: 660, vol: .04, a: .08 }); } },
+    poison:   { src: "synth", vol: 1.2, gap: 150, jit: .06, synth() { hiss(.25, { f: 1200, q: 4, vol: .06, a: .03 }); tone(420, .09, { to: 260, vol: .045, at: .03 }); tone(380, .09, { to: 240, vol: .04, at: .12 }); } },
+    burn:     { src: "synth", vol: 2, gap: 150, jit: .06, synth() { hiss(.3, { f: 700, to: 1800, q: .8, vol: .09, a: .04 }); [.05, .13, .22].forEach(at => hiss(.015, { kind: "highpass", f: 3000, vol: .05, at: at + rnd(0, .04) })); } },
+    web:      { src: "synth", vol: 1.3, gap: 300, synth() { tone(300, .25, { type: "sawtooth", to: 600, vol: .035, lp: 900, a: .05 }); hiss(.2, { f: 2000, q: 6, vol: .03 }); } },
+    bones:    { src: "synth", vol: 1.9, gap: 200, synth() { for (let i = 0; i < 6; i++) { tone(rnd(900, 1400), .025, { type: "square", vol: .04, lp: 3000, at: i * .045 + rnd(0, .02) }); hiss(.03, { kind: "highpass", f: 2500, vol: .03, at: i * .045 }); } } },
+    foe_die:  { src: "synth", vol: 1.2, gap: 120, jit: .05, synth() { tone(420, .32, { type: "sawtooth", to: 120, vol: .07, lp: 1100 }); hiss(.3, { f: 900, to: 250, vol: .12, a: .01 }); tone(150, .18, { type: "triangle", to: 70, vol: .16, at: .22 }); } },
+    roar:     { src: "synth", gap: 600, jit: .05, synth() { tone(95, .7, { type: "sawtooth", to: 70, vol: .1, lp: 600, a: .06 }); tone(142, .65, { type: "sawtooth", to: 105, vol: .06, lp: 500, a: .08 }); hiss(.6, { kind: "lowpass", f: 500, vol: .08, a: .1 }); } },
+    boss_phase: { src: "synth", gap: 800, synth() { tone(95, .9, { type: "sawtooth", to: 62, vol: .13, lp: 650, a: .05 }); tone(142, .85, { type: "sawtooth", to: 95, vol: .08, lp: 550, a: .07 }); tone(60, 1.2, { type: "triangle", to: 40, vol: .12 }); hiss(1.2, { kind: "lowpass", f: 300, vol: .1, a: .05 }); } },
+    summon:   { src: "synth", gap: 400, jit: .08, synth() { [0, .12, .2].forEach(at => tone(1100, .07, { to: 1500, vol: .035, lp: 3000, at })); } },
+    shadow:   { src: "synth", gap: 2000, synth() { tone(110, 2.2, { type: "sawtooth", vol: .08, lp: 400, a: .6 }); tone(116.5, 2.2, { type: "sawtooth", vol: .06, lp: 400, a: .6 }); hiss(2.2, { f: 1200, to: 300, q: 2, vol: .06, a: .8 }); } },
+    vita:     { src: "synth", gap: 1000, synth() { hiss(.3, { f: 800, to: 3000, q: 1, vol: .07, a: .25 }); tine(1318.5, .28, .06); tine(1975.5, .28, .03); } },
+    ari_die:  { src: "synth", vol: 0.67, gap: 1000, synth() { tone(330, 1.2, { type: "triangle", to: 110, vol: .1, lp: 900, a: .02 }); tone(247, 1.4, { to: 82, vol: .06 }); hiss(1, { kind: "lowpass", f: 600, to: 150, vol: .07 }); [.1, .55].forEach(at => tone(120, .12, { type: "triangle", to: 60, vol: .15, at })); } },
+
+    // beds: synth(out) builds a loop into out
+    bed_lobby: { src: "synth", synth(out) {   // the lobby's, as it was: a low drone on A, airy wind, a music-box phrase every ~20 s
+      const d = drone(out, [[55, "triangle", -4], [82.41, "sine", 3], [110, "sine", 6]], 300, .05); d.lp.Q.value = 1; lfo(.05, .02, d.g.gain);
+      const w = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), wg = ctx.createGain();
+      w.buffer = white; w.loop = true; bp.type = "bandpass"; bp.frequency.value = 700; bp.Q.value = .6; wg.gain.value = .018;
+      lfo(.06, .014, wg.gain); lfo(.031, 260, bp.frequency);
+      w.connect(bp).connect(wg).connect(out); w.start();
+      const M = [[0, 4, 7, 4], [9, 7, 4, 2], [4, 2, 0, -3], [0, 2, 4, 7, 9]]; let m = 0;
+      every(17000, 24000, () => { const s = M[m++ % M.length]; s.forEach((st, i) => tine(523.25 * Math.pow(2, st / 12), i * .62 + (i === s.length - 1 ? .3 : 0), .035, out)); }, 5000);
+    } },
+    bed_basement: { src: "synth", synth(out) {   // a dull hum, air through the corridors, drips in a stone room, far knocks
+      const h = drone(out, [[65.41, "triangle", 0], [65.41, "sawtooth", 7, .35], [98, "sine", -5, .5]], 380, .04);   // the saw's overtones reach a phone speaker
+      lfo(.07, .012, h.g.gain); lfo(.019, 70, h.lp.frequency);
+      const a = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), ag = ctx.createGain();
+      a.buffer = brown; a.loop = true; bp.type = "bandpass"; bp.frequency.value = 420; bp.Q.value = .5; ag.gain.value = .035;
+      lfo(.043, .014, ag.gain); lfo(.023, 160, bp.frequency);
+      a.connect(bp).connect(ag).connect(out); a.start();
+      const echo = cave(out), drip = (vol, at = 0) => { const f = rnd(900, 1500); tone(f, .09, { to: f * .55, vol, at, a: .002, bus: echo }); };
+      every(2200, 6500, () => { drip(rnd(.025, .045)); if (Math.random() < .25) drip(.02, rnd(.12, .3)); });
+      every(17000, 38000, () => Math.random() < .5 ? tone(rnd(120, 150), .22, { type: "triangle", to: 95, vol: .03, lp: 420, bus: echo })
+        : [0, .11].forEach(at => tone(rnd(1150, 1300), .12, { type: "triangle", vol: .008, at, bus: echo })));
+    } },
+    bed_boss: { src: "synth", synth(out) {   // over the basement in a boss's room or with the Shadow: a drone a semitone apart that beats, a slow pulse
+      const d = drone(out, [[55, "sawtooth", 0], [58.27, "sawtooth", 0], [110, "triangle", 4, .6]], 330, .035); lfo(.11, .01, d.g.gain);
+      every(1500, 1500, () => { if (moodName === "boss") [0, .24].forEach((at, i) => { tone(i ? 70 : 82, .2, { type: "triangle", to: 50, vol: i ? .05 : .07, at, lp: 380, bus: out }); tone(i ? 140 : 164, .12, { type: "triangle", to: 100, vol: .015, at, bus: out }); }); }, 400);
+    } },
+    bed_camp: { src: "synth", synth(out) {   // warmer: an open drone on G, the fire's soft roar and crackle, a few music-box notes now and then
+      const d = drone(out, [[98, "triangle", -3], [146.83, "sine", 4, .6], [196, "sine", 0, .4], [246.94, "sine", -6, .18]], 520, .03); lfo(.06, .01, d.g.gain);
+      const fr = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), fg = ctx.createGain();
+      fr.buffer = brown; fr.loop = true; fl.type = "lowpass"; fl.frequency.value = 800; fg.gain.value = .035;
+      lfo(.7, .009, fg.gain); lfo(.13, 200, fl.frequency);
+      fr.connect(fl).connect(fg).connect(out); fr.start();
+      every(70, 420, () => hiss(rnd(.004, .016), { f: rnd(1800, 4200), q: 1.2, vol: rnd(.006, .02), bus: out }));
+      every(2500, 7000, () => { hiss(.03, { f: rnd(1200, 2400), q: .8, vol: .05, bus: out }); hiss(.012, { kind: "highpass", f: 3000, vol: .03, at: .04, bus: out }); });   // a log snaps
+      const M = [[0, 4, 7], [7, 4, 2, 0], [4, 7, 9, 7], [0, 2, 4]]; let m = 0;
+      every(24000, 34000, () => M[m++ % M.length].forEach((st, i) => tine(392 * Math.pow(2, st / 12), i * .7, .022, out)), 9000);
+    } }
+  };
+
+  /* files: fetched once at the start; until one has loaded (or if it never does) the synth plays */
+  function load(url) {
+    let F = files[url];
+    if (F) return F.p;
+    F = files[url] = { buf: null, bad: false };
+    F.p = fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
+      .then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no)))
+      .then(buf => (F.buf = buf), e => { F.bad = true; throw e; });
+    F.p.catch(() => {});
+    return F.p;
+  }
+  function layerOn(name, level) {   // a bed layer: its file looping, else its synth
+    const R = REG["bed_" + name]; if (!R || layer[name]) return;
+    const g = ctx.createGain(), L = layer[name] = { g, src: "synth" };
+    g.gain.value = level; g.connect(bedBus);
+    const synth = () => { L.src = "synth"; R.synth(g); };
+    note("bed_" + name, R.file ? "file?" : "synth");
+    if (!R.file) return synth();
+    L.src = "loading";
+    load(R.file).then(buf => { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(g); s.start(); L.src = "file"; }, synth);
+  }
+  function moodGains(t) {
+    if (!layer.boss) return;
+    const b = moodName === "boss";
+    layer.boss.g.gain.setTargetAtTime(b ? 1 : 0, t, b ? .8 : 1.5);
+    layer.basement.g.gain.setTargetAtTime(b ? .45 : 1, t, 1);
+  }
+  function start() {   // browsers allow sound only after a tap: the first tap builds the graph, a later one wakes it
+    if (!on) return;
+    if (ctx) return wake();
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    try { ctx = new AC(); } catch (e) { ctx = null; return; }
+    const comp = ctx.createDynamicsCompressor(), muffle = ctx.createBiquadFilter();
+    comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 3; comp.attack.value = .004; comp.release.value = .25;
+    master = ctx.createGain(); master.gain.value = .0001; master.connect(comp).connect(ctx.destination);
+    muffle.type = "lowpass"; muffle.frequency.value = 5200; muffle.Q.value = .5; muffle.connect(master);   // soft and a bit muffled, not arcade
+    fx = cur = ctx.createGain(); fx.connect(muffle);
+    raw = ctx.createGain(); raw.connect(master);   // files play as they are
+    bedBus = ctx.createGain(); bedBus.connect(master);
+    const sr = ctx.sampleRate;
+    white = ctx.createBuffer(1, sr * 2, sr);
+    const w = white.getChannelData(0); for (let i = 0; i < w.length; i++) w[i] = Math.random() * 2 - 1;
+    brown = ctx.createBuffer(1, sr * 6, sr);   // six seconds, its ends made to meet so the loop has no click
+    const b = brown.getChannelData(0); let x = 0;
+    for (let i = 0; i < b.length; i++) { x = (x + .02 * (Math.random() * 2 - 1)) / 1.02; b[i] = x; }
+    const drift = b[b.length - 1] - b[0], peak = b.reduce((m, v) => Math.max(m, Math.abs(v)), 1e-6);
+    for (let i = 0; i < b.length; i++) b[i] = (b[i] - drift * i / (b.length - 1)) / peak * .9;
+    for (const k in REG) if (REG[k].file && !k.startsWith("bed_")) load(REG[k].file);   // effects' files (beds load their own)
+    if (bedName) { layerOn(bedName, bedName === "basement" && moodName === "boss" ? .45 : 1); if (bedName === "basement") layerOn("boss", moodName === "boss" ? 1 : 0); }
+    master.gain.setTargetAtTime(LEVEL, ctx.currentTime, 1.2);   // fades in
+    note("start", ctx.state);
+  }
+  function sleep() { if (ctx && ctx.state === "running") ctx.suspend(); }
+  function wake() { if (ctx && on && !away && !document.hidden && ctx.state !== "running") ctx.resume(); }
+  function play(key, o = {}) {
+    const R = REG[key];
+    if (!R || key.startsWith("bed_")) return;
+    if (key !== "tap") clearTimeout(tapT);   // a button that makes its own sound doesn't tick as well
+    if (!live()) return note(key, "off");
+    const now = performance.now();
+    if (now - (R.last || -1e9) < (R.gap || 60)) return note(key, "skip");
+    if (now - burst0 > 250) { burst0 = now; burstN = 0; }
+    if (++burstN > 8) return note(key, "skip");
+    R.last = now;
+    const F = R.file && files[R.file];
+    if (F && F.buf) {
+      const s = ctx.createBufferSource(), g = ctx.createGain();
+      s.buffer = F.buf; g.gain.value = (R.fileVol || 1) * (o.v || 1); s.connect(g).connect(raw); s.start();
+      return note(key, "file");
+    }
+    const vg = ctx.createGain(); vg.gain.value = (R.vol || 1) * (o.v || 1); vg.connect(fx);
+    cur = vg; P = (o.p || 1) * (1 + rnd(-1, 1) * (R.jit || 0));
+    try { R.synth(o); } catch (e) {} finally { cur = fx; P = 1; }
+    note(key, "synth");
+  }
+  ["pointerdown", "touchend", "click", "keydown"].forEach(ev => document.addEventListener(ev, start, { capture: true, passive: true }));
+  document.addEventListener("click", e => {   // any button or link ticks, unless its handler plays something of its own
+    const b = e.target.closest && e.target.closest("button, a[href], [role=button]");
+    if (b && !b.disabled) { clearTimeout(tapT); tapT = setTimeout(() => play("tap"), 0); }
+  }, true);
+  document.addEventListener("visibilitychange", () => (document.hidden ? sleep() : wake()));
+  addEventListener("pagehide", sleep);
+  addEventListener("pageshow", e => { if (e.persisted && ctx) { master.gain.setTargetAtTime(on ? LEVEL : .0001, ctx.currentTime, .3); wake(); } });   // back from the cache after leave()
+  try {   // Telegram in the background (Bot API 8.0)
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg && tg.onEvent) { tg.onEvent("deactivated", () => { away = true; sleep(); }); tg.onEvent("activated", () => { away = false; wake(); }); }
+  } catch (e) {}
+  return (window.SND = {   // on window too: three of the pages wrap their code, the console still reaches it
+    start, play,
+    bed(name) { bedName = name; if (ctx && !layer[name]) layerOn(name, 1); },   // set before the first tap: lobby | basement | camp
+    mood(m) { if (m === moodName) return; moodName = m; note("mood", m); if (ctx) moodGains(ctx.currentTime); },   // basement | boss
+    isOn: () => on,
+    setOn(v) {
+      on = !!v;
+      try { localStorage.setItem("gamey.sound", on ? "on" : "off"); } catch (e) {}
+      note("switch", on ? "on" : "off");
+      if (on) { if (!ctx) return start(); wake(); master.gain.setTargetAtTime(LEVEL, ctx.currentTime, .15); return; }
+      if (ctx) { master.gain.setTargetAtTime(.0001, ctx.currentTime, .08); setTimeout(() => { if (!on) sleep(); }, 450); }
+    },
+    leave(go) { if (!live()) return go(); master.gain.setTargetAtTime(.0001, ctx.currentTime, .1); setTimeout(go, 350); },   // fade out, then leave
+    trace, REG,
+    meter() {   // the master's level now, in dBFS: { rms, peak, phone } — phone: above 250 Hz only, what a phone speaker plays
+      if (!ctx) return null;
+      if (!meterA) {
+        meterA = [ctx.createAnalyser(), ctx.createAnalyser()];
+        const h1 = ctx.createBiquadFilter(), h2 = ctx.createBiquadFilter();
+        h1.type = h2.type = "highpass"; h1.frequency.value = h2.frequency.value = 250;
+        master.connect(meterA[0]); master.connect(h1); h1.connect(h2).connect(meterA[1]);
+      }
+      const db = x => x > 0 ? +(20 * Math.log10(x)).toFixed(1) : -99;
+      const read = an => { const a = new Float32Array(2048); an.getFloatTimeDomainData(a); let s = 0, pk = 0; for (const v of a) { s += v * v; pk = Math.max(pk, Math.abs(v)); } return { rms: db(Math.sqrt(s / a.length)), peak: db(pk) }; };
+      return { ...read(meterA[0]), phone: read(meterA[1]) };
+    },
+    graph: () => ({ state: ctx ? ctx.state : "none", on, away, hidden: document.hidden, bed: bedName, mood: moodName, master: master ? +master.gain.value.toFixed(4) : 0,
+      layers: Object.fromEntries(Object.entries(layer).map(([k, L]) => [k, { src: L.src, gain: +L.g.gain.value.toFixed(3) }])),
+      files: Object.fromEntries(Object.entries(files).map(([k, F]) => [k, F.buf ? "loaded" : F.bad ? "missing" : "loading"])) })
+  });
+})();
+SND.bed("lobby");   // the shop is one of the lobby's tabs: the same bed
 
 /* ================= the keeper's strip (pixel art, 3 screen px per art px) ================= */
 const hash = n => { n = (n ^ 61) ^ (n >>> 16); n = Math.imul(n, 9); n ^= n >>> 4; n = Math.imul(n, 0x27d4eb2d); n ^= n >>> 15; return n >>> 0; };
@@ -1962,7 +2220,7 @@ function openPacks(source, quiet) {   // from the + in the top bar, or on its ow
   const deal = o && o.trigger === "low_gems" ? slotCard(o.sku, givesLine(o.gives), until(shop.offer.until, "clock", "timer")) : "";
   openSheet("", t("packs.title"), t("packs.sub"), `${deal}${stipendCard()}<div class="packs">${rows}</div>`);
 }
-function lowGems() { if (trigger("low_gems")) render(); openPacks("low_gems"); }
+function lowGems() { SND.play("deny"); if (trigger("low_gems")) render(); openPacks("low_gems"); }
 function openGot(sku, got) { openSheet(img(sprOf(sku)), nameOf(sku), t("got.sub"), `<div class="list">${gotRows(got)}</div>`); }
 function openAge(sku) {   // once, before the first paid chest; under 18 the paid chests go away
   cancelPending();
@@ -2013,7 +2271,7 @@ function buyStars(sku) {
   pay(sku).then(paid => {
     if (!paid) { track("purchase_cancel", o); return; }
     const before = snap(), got = grantStars(sku);
-    persist(); track("purchase_success", o); haptic("ok"); paint(); render();
+    persist(); track("purchase_success", o); haptic("ok"); SND.play("coin", { n: 2 }); paint(); render();
     openGot(sku, got); joinedToasts(got); recipeToast(before);
   });
 }
@@ -2039,7 +2297,7 @@ function confirmBuy(sku) {
   if (g.cat === "bundle") got = grant({ items: g.items, frame: g.frame });
   if (sku === "bag") { shop.bagX++; toast("unlock", t("toast.bag", { n: g.slots })); }
   else if (g.cat === "supply") shop.stock[sku] = (shop.stock[sku] | 0) + 1;
-  persist(); haptic("ok"); paint(); render();
+  persist(); haptic("ok"); SND.play("coin"); paint(); render();
   if (got) { openGot(sku, got); recipeToast(before); } else closeSheet();
 }
 function openChest(sku) {   // a component or coin chest: it rattles, opens, and the find drops into the bag
@@ -2048,7 +2306,7 @@ function openChest(sku) {   // a component or coin chest: it rattles, opens, and
   const drops = Array.from({ length: g.n }, () => rollParts(c));
   drops.forEach(d => give(d.key, 1));
   const best = drops.reduce((b, d) => RANK[d.rar] > RANK[b.rar] ? d : b);
-  persist();
+  persist(); SND.play("chest", { v: .8 });
   track("chest_open", { chest: c, n: g.n, rarity: best.rar, pity_before: pityBefore });
   const found = drops.length > 1
     ? `<div class="drops wait">${drops.map((d, i) => `<span class="drop r-${d.rar}" style="animation-delay:${i * 60}ms">${img(item(d.key).spr)}<span>${item(d.key).name}</span></span>`).join("")}</div>`
@@ -2063,7 +2321,7 @@ function openHeroChest(sku) {   // the hero chest: stacks of shards; a full bar 
   const drops = Array.from({ length: g.n }, rollHero), joined = [];
   drops.forEach(d => { if (addShards(d.hero, d.n, true)) joined.push(d.hero); });
   const best = drops.reduce((b, d) => d.n > b.n || (d.n === b.n && d.hero === up && b.hero !== up) ? d : b);
-  persist();
+  persist(); SND.play("chest", { v: .8 });
   track("chest_open", { chest: "hero", n: g.n, hero: best.hero, stack: best.n, up, pity_before: pityBefore });
   const sums = {}; drops.forEach(d => { sums[d.hero] = (sums[d.hero] || 0) + d.n; });
   const tally = `<div class="list wait">${Object.entries(sums).map(([h, n]) => `<div class="lrow">${heroPic(h)}<b>${heroName(h, 1)}</b><span>+${n} · ${hasHero(h) ? t("owned") : `${shardsOf(h)}/${NEED}`}</span></div>`).join("")}</div>`;
@@ -2086,7 +2344,7 @@ function reveal(lid, rar, after) {   // the lid comes off, the best find rises, 
     box.src = sprURL(lid); box.classList.remove("shake");
     pl.querySelector(".loot").hidden = false;
     $("sheet").querySelectorAll(".wait").forEach(el => el.classList.remove("wait"));
-    haptic(RANK[rar] >= RANK.super ? "ok" : "light");
+    haptic(RANK[rar] >= RANK.super ? "ok" : "light"); SND.play("reveal", { rank: Math.min(3, RANK[rar] | 0) });   // the rarer, the longer the run of notes
     after();
   }, still ? 0 : 650);
 }
@@ -2097,7 +2355,7 @@ function claimDaily() {
   const r = DAILY[dayNo() % DAILY.length], before = snap();
   const got = grant(r); shop.daily = day(); persist();
   track("daily_claim", { reward: rewardTag(r) });
-  haptic("ok"); paint(); render(); joinedToasts(got); recipeToast(before);
+  haptic("ok"); SND.play("coin", { n: 2 }); paint(); render(); joinedToasts(got); recipeToast(before);
 }
 function watchAd() {
   if (shop.ad === day() || adBusy) return;
@@ -2106,7 +2364,7 @@ function watchAd() {
     const before = snap();
     grant(AD); shop.ad = day(); persist();
     track("ad_claim", { reward: rewardTag(AD), skipped: cardOn() });
-    haptic("ok"); paint(); render(); recipeToast(before);
+    haptic("ok"); SND.play("coin"); paint(); render(); recipeToast(before);
   };
   if (cardOn()) return done();
   adBusy = true; toast("stub", t("stub.ad")); render();
@@ -2116,7 +2374,7 @@ function claimCard() {
   if (!cardOn() || shop.cardDay === day()) return;
   grant({ gems: CARD.daily }); shop.cardDay = day(); persist();
   track("card_claim", { gems: CARD.daily });
-  haptic("ok"); paint(); render();
+  haptic("ok"); SND.play("coin", { n: 2 }); paint(); render();
 }
 
 /* ================= navigation and input ================= */
