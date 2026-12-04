@@ -341,7 +341,7 @@ button.price{cursor:pointer}
 
 /* ---------- new in this mockup: three tabs, one loud thing per screen ---------- */
 img.art{image-rendering:auto}   /* painted art, not pixels */
-img.art.pix{image-rendering:pixelated}   /* pixel heroes (Gunnar) */
+img.art.pix{image-rendering:pixelated}   /* pixel heroes (Gunnar, Val) */
 .hart img.art.pix{object-fit:contain;object-position:50% 100%;padding:10px 0 0}   /* the whole 48×64 skin on the banner, not a crop */
 .seg{grid-template-columns:repeat(3,minmax(0,1fr))}
 .card,.row{border-color:transparent}   /* quiet by default: flat panels; only the hero of the week has a frame */
@@ -490,7 +490,7 @@ const STR = {
   "offer.eyebrow": "Offer", "offer.boss_death": "Rematch kit", "offer.biome_clear": "Next biome kit", "offer.low_gems": "Crystal deal",
   "bundles.sec": "Bundles", "kit_pyro": "Pyromancer kit", "kit_hunter": "Hunter kit", "kit_smith": "Smith kit",
   "left": "{t} left", "in.d": "{n} d", "in.h": "{n} h", "in.m": "{n} min",
-  "hero.ari": "Ari", "hero.heir": "Corvin Ashvale", "hero.heir.short": "Corvin", "hero.dwarf": "Gunnar Meadbeard", "hero.dwarf.short": "Gunnar", "hero.next": "???",
+  "hero.ari": "Ari", "hero.heir": "Corvin Ashvale", "hero.heir.short": "Corvin", "hero.dwarf": "Gunnar Meadbeard", "hero.dwarf.short": "Gunnar", "hero.val": "Valpurga Morrigan", "hero.val.short": "Val", "hero.next": "???",
   "heroes.shards": "Heroes", "rateup": "Rate-up", "rateup.in": "Rate-up in {t}", "rateup.now": "Rate-up · {t} left",
   "spare": "Spare shards", "spare.rate": "{n} → 1", "spare.own": "Extra shards go to spare",
   "trade.go": "Trade", "trade.sub": "{a} → {b}",
@@ -570,12 +570,13 @@ const STARTER = { sku: "starter", stars: 99, hours: 48, gives: { gems: 300, shar
 const HEROES = {   // heroes come from shards now; "next" is a slot for a hero not designed yet
   heir:  { face: IMG + "heir-face.jpg", art: IMG + "heir-banner.jpg", bust: IMG + "heir-bust.jpg" },
   dwarf: { face: IMG + "dwarf-head.png", art: IMG + "dwarf-skin.png", pix: true, tbd: true },   // Gunnar Meadbeard, PixelLab 04.12: pixel art, not painted
+  val:   { face: IMG + "val-head.png", art: IMG + "val-skin.png", pix: true },   // Valpurga Morrigan, PixelLab 04.12; design: docs/kb/val.md, her page: mockups/14-hero-val.html
   next:  { later: true }
 };
 const HERO_IDS = Object.keys(HEROES);
 const NEED = 50;                                     // shards to a hero
 const SHARD = { pack: 10, gems: 240, trade: 2 };     // ten shards of the hero you pick for 240; spare shards trade 2 for 1
-const ROT = { start: "2026-12-01", days: 7, heroes: ["heir", "dwarf"] };   // the rate-up hero changes every 7 days, on a real calendar
+const ROT = { start: "2026-12-01", days: 7, heroes: ["heir", "dwarf", "val"] };   // the rate-up hero changes every 7 days, on a real calendar
 const HCHEST = { gems: 120, gems10: 1080, up: 70, stacks: { 5: 70, 10: 25, 25: 5 }, big: 25 };   // % for the rate-up hero, then % per stack
 const CATALOG = {   // subclasses are picked in the class tree at the camp, not sold
   bundles: [
@@ -643,7 +644,7 @@ const DEMO_SAVE = { v: 1, floor: 3,
   bag: [{ key: "viper", n: 1 }, { key: "pelt", n: 1 }], hand: "viper", moves: ["strike", "reflex"],
   creatures: { snake: { seen: 1, wins: 1 }, wolf: { seen: 1, wins: 1 } },
   recipes: ["sharp", "viper"], camp: ["table", "almanac"], makeable: 0, time: { 1: 241 },
-  wallet: { coins: 600, gems: 420 }, shop: { shards: { heir: 34, dwarf: 12 }, spare: 16 } };
+  wallet: { coins: 600, gems: 420 }, shop: { shards: { heir: 34, dwarf: 12, val: 20 }, spare: 16 } };
 const clone = o => JSON.parse(JSON.stringify(o));
 function readSave() {
   const s = readJSON("gamey.save", null);

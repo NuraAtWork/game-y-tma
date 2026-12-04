@@ -236,7 +236,7 @@ img{image-rendering:pixelated}
 .price img{width:16px;height:16px}
 .price:active{transform:translateY(1px)}
 .plinth img.art{width:112px;height:112px;border-radius:8px;object-fit:cover;image-rendering:auto}
-.plinth img.art.pix{image-rendering:pixelated}   /* a pixel head, not a painting (Gunnar) */
+.plinth img.art.pix{image-rendering:pixelated}   /* a pixel head, not a painting (Gunnar, Val) */
 .sdesc{margin:0;font-size:14px;color:var(--muted)}
 .facts dd.short{color:var(--blood)}
 /* a hero's build as a paper doll: the full-height skin in the middle, gear on both sides */
@@ -598,7 +598,7 @@ const STR = {
   "hero.lv": "{race} · Lv {n}", "hero.lvShort": "Lv {n}", "camp.heroes": "Heroes", "aria.moveFree": "Free move slot", "moves.now": "Available", "moves.later": "Locked",
   "build.race": "Race", "build.class": "Class", "build.stats": "Stats", "build.moves": "Moves", "build.sub": "Subclass", "build.second": "Second class",
   "build.lvAt": "Lv {n}", "build.main": "Main stat", "build.variant": "Variation of", "build.hp1": "HP at Lv 1", "build.xp": "{a} / {b}",
-  "race.lizard": "Lizardfolk", "main.even": "Balanced", "main.cdmg": "Crit damage",
+  "race.lizard": "Lizardfolk", "race.tiefling": "Tiefling", "main.even": "Balanced", "main.cdmg": "Crit damage", "main.mdef": "Magic def",
   "cls.rogue": "Rogue", "cls.warrior": "Warrior", "cls.mage": "Mage",
   "sub.poisoner": "Poisoner", "sub.archer": "Archer", "sub.berserker": "Berserker", "sub.duelist": "Duelist",
   "sub.alchemist": "Alchemist", "sub.elementalist": "Elementalist",
@@ -672,7 +672,7 @@ const STR = {
   "foe.swarm": "Rat swarm", "foe.spider": "Spider", "foe.bat": "Bat", "foe.mold": "Mold", "foe.bucket": "Living bucket", "foe.mop": "Living mop",
   "foe.ratlord": "Rat leader", "foe.elf": "Elf", "foe.cauldron": "Cauldron", "foe.skeleton": "Lab skeleton", "foe.expelled": "Dropout",
   "foe.ratking": "Rat King",
-  "hero.dwarf": "Gunnar Meadbeard", "hero.cat": "Vasya", "hero.story": "Floor {n}", "hero.next": "???", "later": "Later", "side": "Different, not stronger.",
+  "hero.dwarf": "Gunnar Meadbeard", "hero.val": "Valpurga Morrigan", "hero.val.short": "Val", "hero.cat": "Vasya", "hero.story": "Floor {n}", "hero.next": "???", "later": "Later", "side": "Different, not stronger.",
   "shards.of": "{a} / {b} shards", "shards.spare": "Spare {n}", "shards.rateup": "Rate-up", "shards.joined": "Joined",
   "shards.upNow": "Rate-up now", "shards.upIn": "Rate-up in {n} d", "shards.free": "Free", "shards.freeSub": "Farm · Campaigns · Daily",
   "shards.chest": "Hero chest", "shards.shop": "Shop", "shards.trade": "Spare shards", "shards.rate": "{n} → 1", "shards.tradeGo": "Trade",
@@ -805,20 +805,22 @@ const HEROES = {   // the player's own hero and the ones from the shop's banner 
   ari:  { face:"img/ari-face.jpg",  bust:"img/ari-bust.jpg",  skin:"img/ari-skin.png",  race:"human" },
   heir: { face:"img/heir-face.jpg", bust:"img/heir-bust.jpg", skin:"img/heir-skin.png", race:"dragon", rar:5 },
   cat:  { face:"img/cat-head.png",  bust:"img/cat-head.png",  skin:"img/cat-skin.png",  race:"cat", pix:true },   // Вася, PixelLab 03.12
-  dwarf: { face:"img/dwarf-head.png", bust:"img/dwarf-head.png", skin:"img/dwarf-skin.png", race:"dwarf", pix:true }   // Gunnar Meadbeard, PixelLab 04.12
+  dwarf: { face:"img/dwarf-head.png", bust:"img/dwarf-head.png", skin:"img/dwarf-skin.png", race:"dwarf", pix:true },   // Gunnar Meadbeard, PixelLab 04.12
+  val:   { face:"img/val-head.png",   bust:"img/val-head.png",   skin:"img/val-skin.png",   race:"tiefling", pix:true }   // Valpurga Morrigan, PixelLab 04.12; docs/kb/val.md
 };
 /* shards: a copy of the numbers in 09-shop-tma.html. A hero joins when his bar is full; past that, shards turn spare.
    No hero slots: no custom hero for now, Ari is the flexible one */
-const SHARD_HEROES = { heir: {}, dwarf: { spr:"dwarf", tbd:true }, next: { later:true } };   // the shop's order; heir's art is in HEROES
+const SHARD_HEROES = { heir: {}, dwarf: { spr:"dwarf", tbd:true }, val: {}, next: { later:true } };   // the shop's order; heir's art is in HEROES
 // heroes who join by the story, not by shards: a dimmed card with the floor until save.heroes has them (Вася: rescued on 15,
 // docs/Game_Y_onboarding_1-15.md §11; the rescue is not built yet)
 const STORY_HEROES = { cat: { floor: 15 } };
 const NEED = 50, SHARD = { pack: 10, gems: 240, trade: 2 }, GEM_TO_STAR = 1;
-const ROT = { start: "2026-12-01", days: 7, heroes: ["heir", "dwarf"] };   // the rate-up hero of the hero chest, by the calendar
+const ROT = { start: "2026-12-01", days: 7, heroes: ["heir", "dwarf", "val"] };   // the rate-up hero of the hero chest, by the calendar
 /* the hero: race, classes, level, stats, moves. From Notion ("Расы", "Гейм-дизайн") and mockups/06-weapon.html, 07-build.html; numbers are drafts */
 const RACES = {   // main stat and HP at Lv 1 (Notion "Расы")
   human:  { main:"even", hp:80 },
-  dragon: { main:"cdmg", hp:92, of:"lizard" }
+  dragon: { main:"cdmg", hp:92, of:"lizard" },
+  tiefling: { main:"mdef", hp:76 }   // Val; docs/kb/races.md, draft
 };
 const CLASSES = { rogue:{ spr:"sharp" }, warrior:{ spr:"shield" }, mage:{ spr:"staff" } };   // all three open at class Lv 2 (doc v2 §1); heroes.<id>.open lists them
 const CLASS_MOVES = { rogue:"twin", warrior:"block", mage:"sparks" };   // the main class's own move (doc v2 §1); no item opens a class any more
@@ -910,7 +912,7 @@ const VET_SAVE = { v: 1, floor: 14,   // Ari after floor 14 of the basement: eve
   heroes: { ari:  { cls:[["rogue", 15]], sub:"poisoner", open:["rogue", "warrior", "mage"], tree:{ rogue:{ r_hands:3, r_low:2, r_step:1, poisoner:1, r_venom:3, r_shade:2 } }, xp:822, hand:"viper", gear:{ armor:"jacket", boots:"oldboots", artifact:"lid", ring:"ring", pet:"pet" },
                     moves:["strike", "reflex", "twin", "envenom"], belt:["potion", "potion", null] },
             heir: { cls:[["warrior", 3]], tree:{ warrior:{ w_grip:2 } }, xp:120, hand:"shortsword", gear:{}, moves:["slash"], belt:[null, null, null] } },   // Corvin came from the banner: a short sword from floor 14, nothing worn yet
-  active: "ari", shop: { heroes: { heir: 1 }, shards: { dwarf: 12 }, spare: 16 }, stars: { 14: [1, 0, 1] } };
+  active: "ari", shop: { heroes: { heir: 1 }, shards: { dwarf: 12, val: 20 }, spare: 16 }, stars: { 14: [1, 0, 1] } };
 const VET_SEEN = ["snake", "wolf", "rat", "roach", "shadow", "mimic", "swarm", "ratlord", "spider", "bat", "elf", "mold", "bucket", "cauldron", "mop", "skeleton"];   // the demo has looked at these; the dropout (floor 14) is new
 const clone = o => JSON.parse(JSON.stringify(o));
 const obj = o => o && typeof o === "object" && !Array.isArray(o) ? o : {};
@@ -2006,7 +2008,7 @@ const atCap = k => lvOf(k).lv >= capLv(k);
 const holder = k => Object.keys(save.heroes).find(h => save.heroes[h].hand === k) || null;   // whose hand holds it
 const wearer = k => Object.keys(save.heroes).find(h => SLOTS.some(s => save.heroes[h].gear[s] === k)) || null;   // who wears it
 const worn = k => !!wearer(k);
-const firstName = h => t("hero." + h).split(" ")[0];
+const firstName = h => STR["hero." + h + ".short"] ? t("hero." + h + ".short") : t("hero." + h).split(" ")[0];   // Val, not Valpurga
 const known = r => save.recipes.includes(r.out);
 const revealed = r => known(r) || (!r.clue && !r.page);   // a page recipe shows once its page is in recipes
 const short = r => r.in.filter(([k, n]) => have(k) < n || (k === r.up && !atCap(k)));
