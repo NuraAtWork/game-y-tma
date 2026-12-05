@@ -46,6 +46,9 @@ img{max-width:100%}
   --star:#f3d36b;
   --arcane:#8f7ad1;
   --gem:#c9bdf2;
+  --seg:#2c262d;              /* Campaigns (mockups/17): the Val page's (14) warm greys for Campaigns */
+  --well:#0e0c10;
+  --vbg:#141216;
   --ink:#0e0a15;              /* pixel outline */
   --plate:#191322;
   --plate-hi:#251d33;
@@ -279,6 +282,125 @@ html.tg .nav{height:auto;padding-bottom:calc(var(--tg-safe-area-inset-bottom, 0p
 .cmgo:active{transform:translateY(2px)}
 .cmtag{padding:5px 8px;box-shadow:inset 0 0 0 1px var(--plate-edge);font:500 12px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .camps .floors{flex:none;overflow:visible}
+/* Campaigns (mockups/17): Campaigns in the language of the Val page (mockups/14): warm greys, Golos for the text, Pixelify for the title and buttons,
+   lists as panels of rows, a scene for the tower and the event, sheets with a grab handle */
+.camps{gap:10px;padding:6px 12px 16px;background:var(--vbg)}
+.camps > h2{margin:6px 4px 0;font:500 22px/1 var(--display);color:var(--fg);text-shadow:none}
+.cseg{flex:none;position:sticky;top:-6px;z-index:3;margin:0 -12px;padding:6px 12px;background:var(--vbg)}
+.cwell{display:flex;gap:3px;padding:3px;border-radius:9px;background:var(--well);box-shadow:inset 0 0 0 1px var(--line)}
+.cwell button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;border:0;border-radius:6px;background:none;font:600 14px/1 var(--body);color:var(--muted);cursor:pointer}
+.cwell button[aria-selected="true"]{background:var(--panel-hi);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
+.sdot{width:6px;height:6px;border-radius:50%;background:var(--torch)}
+.cmpane{display:flex;flex-direction:column;gap:10px}
+.cmpane[hidden]{display:none}
+.csec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:6px 2px -2px;font:600 15px/1 var(--body);color:var(--fg)}
+.csec small{display:inline-flex;align-items:center;gap:4px;font:500 12px/1 var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
+.csec small img{width:14px;height:14px}
+.csec small.st{font-weight:700;font-size:13px;color:var(--star)}
+/* buttons and pills */
+.cbtn{flex:none;display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 12px;border:0;border-radius:6px;background:var(--torch);color:var(--torch-ink);font:500 15px/1 var(--display);cursor:pointer}
+.cbtn.ghost{background:var(--panel-hi);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
+.cbtn.big{min-height:50px;font-size:18px}
+.cbtn:disabled{opacity:.4;cursor:default}
+.cbtn:not(:disabled):active{transform:translateY(1px)}
+.cpill{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;font:700 11px/1 var(--body);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.cpill.up{background:var(--star);color:var(--torch-ink)}
+.cpill.soon{background:var(--seg);color:var(--muted)}
+/* lists: a panel of rows, as the Val page's passives */
+.clist{display:flex;flex-direction:column;border-radius:8px;background:var(--panel);overflow:hidden}
+.crow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 12px;border:0;background:none;color:var(--fg);text-align:left;cursor:pointer}
+.crow+.crow{border-top:1px solid var(--line)}
+.crow.off{cursor:default}
+.crow.off > :not(.cpill){opacity:.5}
+.cic{width:40px;height:40px;display:grid;place-items:center;border-radius:6px;background:var(--seg);box-shadow:inset 0 0 0 1px var(--line)}
+.cic img{max-width:34px;max-height:30px;object-fit:contain;image-rendering:pixelated}
+.cic.q{font:700 20px/1 var(--display);color:var(--muted)}
+.cic.n{font:700 16px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--fg)}
+.cic.boss{box-shadow:inset 0 0 0 1px rgba(226,178,76,.55)}
+.sil{filter:brightness(0) opacity(.6)}   /* a boss stays a silhouette until beaten */
+.ctx{min-width:0}
+.ctx b{display:block;font:600 15px/1.2 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctx span{display:block;margin-top:2px;font-size:13px;line-height:1.3;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chev{color:var(--muted);font:600 18px/1 var(--body)}
+/* Story: the tower on a scene as the Val page's stage, its floors as a bar, the chapters as boss tiles */
+.tscene{position:relative;flex:none;height:206px;margin:-4px -12px 0;background:linear-gradient(180deg,var(--vbg) 0%,rgba(20,18,22,.25) 24%,rgba(20,18,22,.35) 50%,var(--vbg) 96%),var(--art) center 34%/cover no-repeat;image-rendering:pixelated}
+.tscene .tw{position:absolute;left:16px;right:16px;bottom:8px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.tscene h3{margin:0;font:700 34px/.95 var(--body);letter-spacing:-.01em;color:var(--fg);text-shadow:0 2px 0 var(--bezel)}
+.tscene p{margin:6px 0 0;font-size:14px;color:var(--fg);opacity:.8;white-space:nowrap}
+.tscene .cbtn{height:46px;padding:0 18px;font-size:18px}
+.cbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin:0 2px;font:600 13px/1 var(--body)}
+.cbar img{width:16px;height:16px;vertical-align:-3px;margin-right:5px}
+.cbar .bar{display:block;height:6px;border-radius:3px;background:var(--seg);overflow:hidden}
+.cbar .bar i{display:block;width:calc(var(--p) * 100%);height:100%;background:var(--star)}
+.chap{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chc{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0;padding:8px;border:0;border-radius:8px;background:var(--panel);color:var(--fg);text-align:left;cursor:pointer}
+.chc .art{display:grid;place-items:center;height:60px;border-radius:6px;background:var(--seg)}
+.chc .art img{width:72px;height:50px;object-fit:contain;image-rendering:pixelated}
+.chc b{font:600 13px/1 var(--body);font-variant-numeric:tabular-nums}
+.chc .chst{display:flex;align-items:center;gap:4px;height:14px;font:700 12px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--star)}
+.chc .chst img{width:14px;height:14px}
+.chc .chst em{font:600 12px/1 var(--body);font-style:normal;color:var(--torch)}
+.chc.on{box-shadow:inset 0 0 0 1px var(--torch)}
+.chc.lock{cursor:default;opacity:.5}
+.chc.lock .art img{filter:brightness(0) opacity(.5)}
+.chc:not(.lock):active{transform:translateY(1px)}
+/* Events: the event as a stage card, the weekly challenge as a card with its rules as chips */
+.ev{position:relative;flex:none;display:block;width:100%;height:220px;padding:0;border:0;border-radius:8px;overflow:hidden;background:var(--art) center 18%/cover no-repeat;color:var(--fg);text-align:left;cursor:pointer}
+.ev::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,18,22,.55) 0%,rgba(20,18,22,0) 28%,rgba(20,18,22,0) 46%,rgba(32,28,34,.96) 92%)}
+.ev > *{position:absolute;left:12px;right:12px}
+.ev .etop{top:12px;display:flex;justify-content:space-between;align-items:center}
+.ev .timer{font:500 13px/1 var(--body);font-variant-numeric:tabular-nums;opacity:.9;text-shadow:0 1px 0 var(--bezel)}
+.ev .ebot{bottom:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.ev .eh{display:block;font:700 28px/1 var(--body);letter-spacing:-.01em;text-shadow:0 2px 0 var(--bezel)}
+.wk{display:flex;flex-direction:column;width:100%;padding:0 0 12px;border:0;border-radius:8px;background:var(--panel);color:var(--fg);text-align:left;cursor:pointer}
+.wk .crow{cursor:inherit}
+.wk.off{cursor:default}
+.wk.off .crow > *{opacity:.5}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px}
+.chip{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:14px;background:var(--seg);font:600 12px/1 var(--body);color:var(--fg);white-space:nowrap}
+/* sheets in the Val style: the page's grey, a grab handle, a head with a 56 px icon */
+.panel.vs{gap:12px;padding:10px 16px 30px;background:var(--vbg);border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:none;clip-path:none}
+.vs .grab{flex:none;align-self:center;width:36px;height:4px;border-radius:2px;background:var(--line)}
+.mhead{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center}
+.mhead .cic{width:56px;height:56px}
+.mhead .cic img{width:48px;height:44px;max-width:none;max-height:none}
+.mhead .cic.n{font-size:22px}
+.mhead h3{margin:0;font:600 18px/1.1 var(--body);color:var(--fg)}
+.mhead div > span{display:block;margin-top:4px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.mhead .st{display:flex;align-items:center;gap:4px;font:700 14px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--star)}
+.mhead .st img{width:16px;height:16px}
+.vs .clist{flex:none;overflow-y:auto}
+.vs .crow{min-height:56px;padding:8px 12px;cursor:default}
+.vs .crow.tap{cursor:pointer}
+.vs .crow.off > *{opacity:.45}
+.ms{display:flex;gap:2px}
+.ms img{width:18px;height:18px}
+.crow em{font:600 13px/1 var(--body);font-style:normal;color:var(--torch)}
+.btns{display:flex;gap:6px}
+.facts{margin:0;padding:0 12px;border-radius:8px;background:var(--panel)}
+.facts div{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:42px;padding:6px 0;font-size:14px}
+.facts div+div{border-top:1px solid var(--line)}
+.facts dt{color:var(--muted)}
+.facts dt.on{color:var(--fg)}
+.facts dd{margin:0;display:flex}
+.facts dd img{width:20px;height:20px}
+.acts{display:grid;grid-template-columns:1fr 1.25fr;gap:8px}
+.cost{display:flex;gap:8px}
+.cost span{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;background:var(--panel);font:500 13px/1 var(--body);color:var(--muted)}
+.cost img{width:16px;height:16px;image-rendering:pixelated}
+.cost b{font-weight:600;color:var(--fg)}
+.vsmall{margin:0;font-size:13px;color:var(--muted)}
+.rules{margin:0;padding:0 12px;list-style:none;border-radius:8px;background:var(--panel)}
+.rules li{display:flex;align-items:center;gap:10px;min-height:42px;font-size:14px}
+.rules li+li{border-top:1px solid var(--line)}
+.rules li::before{content:"";flex:none;width:6px;height:6px;border-radius:1px;background:var(--torch)}
+.vlabel{margin:2px 2px -4px;font:600 12px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+/* the map keeps its own look: a lair's badge on a pin, its row in the place sheet */
+.cmgo-s{display:flex;align-items:center;height:34px;font-size:14px}
+.cmgo:disabled{opacity:.4;cursor:default}
+.pin .lair{position:absolute;top:-12px;right:-20px;display:grid;place-items:center;width:34px;height:28px;background:rgba(14,10,21,.92);box-shadow:inset 0 0 0 2px var(--torch-deep);clip-path:var(--notch)}
+.pin .lair img{max-width:28px;max-height:22px;image-rendering:pixelated}
+.lairimg{width:48px;height:36px;object-fit:contain;image-rendering:pixelated}
 /* the profile sheet: the lead's head, then almanac, mail, sound */
 .pf{gap:6px}
 .pfhead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
@@ -364,16 +486,36 @@ html.tg .nav{height:auto;padding-bottom:calc(var(--tg-safe-area-inset-bottom, 0p
       <!-- CAMPAIGNS: the story (the tower's floors), then the other ways to fight; over the scene, the tab bar stays -->
       <section class="camps hud" id="camps" hidden>
         <h2 data-t="tab.campaigns"></h2>
-        <div class="cm main">
-          <img data-spr="tower" alt="">
-          <span class="cmb"><small data-t="cm.story"></small><b data-t="tower.name"></b><span id="cmSub"></span></span>
-          <button class="cmgo" type="button" id="cmGo" data-t="lobby.climb"></button>
+        <!-- Campaigns (mockups/17): three tabs over the panes; the last one is remembered (gamey.cm), ?cm=story|farm|events opens one -->
+        <div class="cseg"><div class="cwell" role="tablist" id="cmSeg">
+          <button type="button" role="tab" data-cm="story" data-t="cm.tab.story"></button>
+          <button type="button" role="tab" data-cm="farm"><span data-t="cm.tab.farm"></span><i class="sdot" id="cmFarmDot" hidden></i></button>
+          <button type="button" role="tab" data-cm="events"><span data-t="cm.tab.events"></span><i class="sdot" id="cmEvDot" hidden></i></button>
+        </div></div>
+        <div class="cmpane" data-pane="story" role="tabpanel">
+          <div class="tscene" style="--art:url(img/lobby-tower.png)">
+            <div class="tw"><div><h3 data-t="tower.name"></h3><p id="cmSub"></p></div><button class="cbtn" type="button" id="cmGo" data-t="lobby.climb"></button></div>
+          </div>
+          <div class="cbar"><span><img data-spr="tower" alt=""><span data-t="cm.floors"></span></span><span class="bar" id="cmBar"><i></i></span><span class="num" id="cmBarN"></span></div>
+          <ol class="floors" id="floors" hidden></ol>
+          <h3 class="csec"><span data-t="ch.title"></span><small class="st" id="cmStars"></small></h3>
+          <div class="chap" id="chap"></div>
+          <div class="clist"><div class="crow off"><span class="cic q">?</span><span class="ctx"><b data-t="tower.next"></b><span data-t="cm.towerNext"></span></span><span class="cpill soon" data-t="cm.soon"></span></div></div>
         </div>
-        <ol class="floors" id="floors"></ol>
-        <button class="cm" type="button" data-stub="errands"><img data-spr="scroll" alt=""><span class="cmb"><b data-t="lobby.errands"></b><span data-t="cm.errands"></span></span><span class="cmtag" data-t="cm.soon"></span></button>
-        <button class="cm" type="button" data-stub="farm"><img data-spr="sack" alt=""><span class="cmb"><b data-t="lobby.farm"></b><span data-t="cm.farm"></span></span><span class="cmtag" data-t="cm.soon"></span></button>
-        <button class="cm" type="button" data-stub="trial"><img data-spr="star" alt=""><span class="cmb"><b data-t="lobby.trial"></b><span data-t="cm.trial"></span></span><span class="cmtag" data-t="cm.soon"></span></button>
-        <button class="cm" type="button" data-stub="events"><img data-spr="chest" alt=""><span class="cmb"><b data-t="lobby.events"></b><span data-t="cm.events"></span></span><span class="cmtag" data-t="cm.soon"></span></button>
+        <div class="cmpane" data-pane="farm" role="tabpanel" hidden>
+          <h3 class="csec"><span data-t="cm.lairs"></span><small id="cmLairs"></small></h3>
+          <div class="clist" id="lairList"></div>
+          <h3 class="csec"><span data-t="cm.abyss"></span></h3>
+          <div class="clist"><button class="crow" type="button" data-mode="abyss"><span class="cic"><img src="img/foe-shadow.png" alt=""></span><span class="ctx"><b data-t="cm.abyssSub"></b><span data-t="cm.abyssLine"></span></span><span class="cpill soon" data-t="cm.soon"></span></button></div>
+        </div>
+        <div class="cmpane" data-pane="events" role="tabpanel" hidden>
+          <button class="ev" type="button" data-mode="event" style="--art:url(img/silas-banner.jpg)">
+            <span class="etop"><span class="cpill up" data-t="cm.ev.kind"></span><span class="timer" id="cmEvLeft"></span></span>
+            <span class="ebot"><b class="eh" data-t="cm.ev.name"></b><span class="cpill soon" data-t="cm.soon"></span></span>
+          </button>
+          <h3 class="csec"><span data-t="cm.weekly"></span><small id="wkLeft"></small></h3>
+          <button class="wk" type="button" data-mode="weekly" id="wkCard"></button>
+        </div>
       </section>
 
       <!-- MAP: the tower's surroundings (img/world-map.png, PixelLab). A hero on a place farms its loot by the hour, up to 8 h (save.farm) -->
@@ -420,6 +562,24 @@ html.tg .nav{height:auto;padding-bottom:calc(var(--tg-safe-area-inset-bottom, 0p
         <button class="scrim" type="button" data-close data-ta="aria.close"></button>
         <div class="panel fm"><h2 id="fmTitle"></h2><div id="fmBody"></div></div>
       </div>
+      <div class="sheet" id="chSheet" hidden>
+        <button class="scrim" type="button" data-close data-ta="aria.close"></button>
+        <div class="panel vs"><span class="grab"></span><div class="mhead" id="chHead"></div><div class="clist" id="chRows"></div></div>
+      </div>
+      <div class="sheet" id="floorSheet" hidden>
+        <button class="scrim" type="button" data-close data-ta="aria.close"></button>
+        <div class="panel vs"><span class="grab"></span><div class="mhead" id="fsHead"></div><dl class="facts" id="fsList"></dl>
+          <div class="acts"><button class="cbtn big ghost" type="button" id="flSweep" data-t="fl.sweep"></button><button class="cbtn big" type="button" id="flReplay" data-t="fl.replay"></button></div>
+          <p class="vsmall" id="flNote" data-t="fl.sweepLock"></p></div>
+      </div>
+      <div class="sheet" id="wkSheet" hidden>
+        <button class="scrim" type="button" data-close data-ta="aria.close"></button>
+        <div class="panel vs"><span class="grab"></span><div class="mhead" id="wkHead"></div>
+          <p class="vlabel" data-t="wk.rules"></p><ul class="rules" id="wkRules"></ul>
+          <div class="cost" id="wkPay"></div>
+          <p class="vsmall" id="wkBest"></p>
+          <button class="cbtn big" type="button" id="wkGo" data-t="bs.fight"></button></div>
+      </div>
       <span class="homebar" aria-hidden="true"></span>
     </div>
   </div>
@@ -447,9 +607,20 @@ const STR = {
   "aria.coins": "Coins: {n}", "aria.gems": "Crystals: {n}. Get more", "aria.gift": "Gift", "aria.giftNew": "Gift, new",
   "stub.floor": "Floor {n} is not built yet.",
   "end.title": "Interlude", "end.text": "The basement is behind you. The tower waits above. Not built yet.", "end.ok": "Back",
-  "cm.subEnd": "Basement cleared · ★ {s}/45",
-  "tab.campaigns": "Campaigns", "cm.story": "Story", "cm.sub": "Basement · floor {n} · ★ {s}/45", "cm.soon": "Soon",
+  "cm.subEnd": "Basement cleared",
+  "tab.campaigns": "Campaigns", "cm.story": "Story", "cm.sub": "Basement · floor {n}", "cm.soon": "Soon",
   "cm.errands": "Four a day", "cm.farm": "Cleared floors, again", "cm.trial": "One try a week", "cm.events": "For a while only",
+  "cm.lairs": "Ascension bosses", "cm.lairsSub": "Ascension mats", "cm.locked": "Floor {n}",
+  "lair.viper": "Old Viper", "lair.nightwing": "Nightwing", "lair.rotheap": "Rot Heap", "lair.brood": "Old Brood", "lair.locked": "After floor {n}",
+  "cm.weekly": "Weekly challenge", "wk.sub": "{boss} · 3 rules", "wk.best": "Best: {n} turns",
+  "wk.r.hp": "Foes +50% HP", "wk.r.hit": "Foes hit +2", "wk.r.potions": "No potions", "wk.r.vita": "Start with 1 vita", "wk.r.reflex": "No Reflex", "wk.r.shadow": "Shadow from turn 10",
+  "ch.kicker": "Floors {a}–{b}", "ch.title": "Chapters", "ch.range": "{a}–{b}", "cm.floors": "Floors", "cm.towerNext": "The next tower", "cm.abyssLine": "Endless floors", "wk.rules": "Rules", "wk.lockSub": "A story boss, three rules", "wk.gems": "Gems", "wk.shards": "Shards", "wk.floor": "{boss} · floor {n}", "fl.sub": "Floors {a}–{b}", "ch.locked": "After floor {n}", "ch.next": "Next",
+  "cm.tab.story": "Story", "cm.tab.farm": "Farm", "cm.tab.events": "Events", "tower.next": "Tower II", "cm.mapSub": "Heroes, by the hour", "cm.go": "Go", "cm.sweep": "Sweep",
+  "fl.title": "Floor {n}", "fl.replay": "Replay", "fl.sweep": "Sweep", "fl.sweepLock": "Sweep opens at ★★★.",
+  "star.nodeath": "No death", "star.turns": "{n} turns or less", "star.noflee": "No flee",
+  "cm.ev.kind": "Event", "cm.ev.name": "Silas Graves", "cm.ev.left": "{t} left", "cm.ev.note": "One event at a time.", "cm.bosses": "Weekly bosses", "cm.bossSub": "{n} rewards a week", "cm.abyss": "Abyss", "cm.abyssSub": "No bottom",
+  "bs.fight": "Fight", "bs.floor": "Floor {n}", "bs.left": "{n}/{m}",
+  "boss.ratlord": "Ratlord", "boss.warden": "Warden wolf", "boss.ratking": "Rat King",
   "lobby.trial": "Weekly trial",
   "loc.forest": "Forest", "loc.cave": "Cave", "loc.swamp": "Swamp", "loc.ruins": "Ruins",
   "map.floor": "Floor {n}", "map.opens": "Opens after floor {n}", "map.send": "Send", "map.yield": "In 8 hours:",
@@ -553,6 +724,11 @@ const VET_SAVE = { v: 1, floor: 14,
     heir: { cls: [["warrior", 3]], sub: null, xp: 120, lv: 3, hand: "dagger", gear: {}, moves: ["strike"], belt: [null, null, null] }
   },
   active: "ari" };
+/* the basement cleared — the veteran after the Rat King on floor 15 (the «Прошёл все 15» button) */
+const ALL_SAVE = { ...VET_SAVE, floor: 15,
+  stars: { ...VET_SAVE.stars, 15: [1, 1, 0] },
+  creatures: { ...VET_SAVE.creatures, ratking: { seen: 1, wins: 1 } },
+  heroes: { ...VET_SAVE.heroes, ari: { ...VET_SAVE.heroes.ari, lv: 16, cls: [["rogue", 16]] } } };
 
 /* ================= sound: one registry, the same block in 01, 03, 08 and 09 (docs/Game_Y_sound_queue.md) =================
    Every sound has a key, a synth recipe and src "synth": Web Audio, nothing to load, a stand-in until PixelLab Tier 2.
@@ -1140,7 +1316,8 @@ function renderMap() {
     const slot = !open ? `<span class="slot lock">${t("map.floor", { n: L.floor })}</span>`
       : spot ? `<span class="slot"><img src="${heroOf(spot.hero).face}" alt=""></span><span class="bar"><i style="width:${Math.min(100, (Date.now() - spot.since) / (FARM_CAP * 36e3))}%"></i></span>`
       : `<span class="slot">+</span>`;
-    b.innerHTML = slot + `<span class="pname">${t("loc." + L.id)}</span>`;
+    const lair = open && lairOf(L.id);   // Campaigns (mockups/17): the place's ascension boss
+    b.innerHTML = slot + `<span class="pname">${t("loc." + L.id)}</span>` + (lair ? `<span class="lair"><img src="${lair.img}" alt=""></span>` : "");
     b.setAttribute("aria-label", t("aria.pin", { place: t("loc." + L.id), state: !open ? t("aria.locked") : spot ? `${heroOf(spot.hero).name}, ${timeText(spot)}` : t("aria.free") }));
     art.appendChild(b);
   });
@@ -1180,6 +1357,8 @@ function openSpot(loc) {
       ${h ? "" : `<p class="fmnote">${t("map.yield")}</p>`}<div class="fmloot">${lootHTML(lootOf(L, h || FARM_CAP))}</div>
       <div class="fmbtns"><button class="cmgo" type="button" data-collect="${loc}"${h ? "" : " disabled"}>${t("map.collect")}</button><button class="row fmrecall" type="button" data-recall="${loc}">${t("map.recall")}</button></div>`;
   }
+  const lair = lairOf(loc);   // Campaigns (mockups/17): the lair sits on top of the farm
+  if (lair) $("#fmBody").insertAdjacentHTML("afterbegin", `<button class="row fmh" type="button" data-lair="${loc}"><img class="lairimg" src="${lair.img}" alt=""><span>${t("lair." + lair.id)}</span><span class="cmgo cmgo-s">${t("bs.fight")}</span></button>`);
   openSheet("#farmSheet");
 }
 function sendHero(loc, id) {
@@ -1205,9 +1384,11 @@ function collect(loc, recall) {
 }
 function renderCamps() {
   let sum = 0; for (let f = 1; f <= 15; f++) sum += starsOf(f);
-  $("#cmSub").textContent = END ? t("cm.subEnd", { s: sum }) : t("cm.sub", { n: NEXT, s: sum });
+  $("#cmSub").textContent = END ? t("cm.subEnd") : t("cm.sub", { n: NEXT });
   $("#cmGo").textContent = t("lobby.climb");
-  renderFloors();
+  $("#cmBar").style.setProperty("--p", Math.min(1, DONE / 15)); $("#cmBarN").textContent = `${Math.min(DONE, 15)}/15`;
+  $("#cmStars").innerHTML = `<img src="${sprURL("star")}" alt="">${sum}/45`;
+  renderFloors(); renderModes(); renderChap();
 }
 // the interlude (doc v2.1 §7): a stub sheet until it is designed (doc §9); the run's floor 15 summary links here with ?interlude
 function openEnd(from) {
@@ -1225,12 +1406,137 @@ addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
 document.querySelectorAll("[data-stub]").forEach(b => b.addEventListener("click", () => {
   track("lobby_tap", { target: b.dataset.stub }); toast(t("lobby.soon", { what: t("lobby." + b.dataset.stub) }));
 }));
-$("#floors").addEventListener("click", e => { if (e.target.closest("[data-end]")) return openEnd("lobby"); const li = e.target.closest("[data-floor]"); if (li) climb(+li.dataset.floor); });
-$("#floors").addEventListener("keydown", e => { const li = e.target.closest("[data-floor],[data-end]"); if (li && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); if ("end" in li.dataset) openEnd("lobby"); else climb(+li.dataset.floor); } });
+$("#floors").addEventListener("click", e => { if (e.target.closest("[data-end]")) return openEnd("lobby"); const li = e.target.closest("[data-floor]"); if (li) openFloor(+li.dataset.floor); });
+$("#floors").addEventListener("keydown", e => { const li = e.target.closest("[data-floor],[data-end]"); if (li && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); if ("end" in li.dataset) openEnd("lobby"); else openFloor(+li.dataset.floor); } });
 $("#me").addEventListener("click", () => { track("lobby_tap", { target: "profile" }); renderProfile(); openSheet("#meSheet"); });
 $("#pfHero").addEventListener("click", () => { track("lobby_tap", { target: "hero" }); go(LINK.camp + "?hero=" + lead); });
 $("#pfAlm").addEventListener("click", () => openAlm());
 $("#cmGo").addEventListener("click", () => climb(NEXT));
+/* Campaigns (mockups/17): the modes (docs/kb/modes.md).
+   Ascension bosses (Farm, and on the map): one lair per map place, not story; they drop ascension mats. Awake after floor 15.
+   Weekly challenge (Events): one story boss a week with 3 rules, scored in turns. Abyss: endless floors, a stub for now */
+const LAIR_FLOOR = 15;   // both modes come with the interlude (onboarding: «после 15»)
+const LAIRS = [
+  { loc: "forest", id: "viper",     img: "img/foe-snake.png" },
+  { loc: "cave",   id: "nightwing", img: "img/foe-bat.png" },
+  { loc: "swamp",  id: "rotheap",   img: "img/foe-mold.png" },
+  { loc: "ruins",  id: "brood",     img: "img/foe-spider.png" }];
+const BOSSES = [   // the story's bosses: the weekly challenge picks one of the cleared ones
+  { id: "ratlord", floor: 5,  img: "img/foe-rat.png" },
+  { id: "warden",  floor: 10, img: "img/foe-wolf.png" },
+  { id: "ratking", floor: 15, img: "img/boss-15.png" }];
+const RULES = ["wk.r.hp", "wk.r.hit", "wk.r.potions", "wk.r.vita", "wk.r.reflex", "wk.r.shadow"];
+const WEEK = Math.floor((Date.now() - 4 * 864e5) / (7 * 864e5));   // weeks from Monday 00:00 UTC (1 Jan 1970 was a Thursday)
+const awake = () => DONE >= LAIR_FLOOR;
+const lairOf = loc => awake() ? LAIRS.find(l => l.loc === loc) : null;
+function weekBoss() { const open = BOSSES.filter(b => DONE >= b.floor); return awake() && open.length ? open[WEEK % open.length] : null; }
+const weekRules = () => [0, 2, 4].map(k => RULES[(WEEK + k) % RULES.length]);
+function weekLeft() {
+  const n = new Date(), d = (8 - n.getUTCDay()) % 7 || 7, ms = Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + d) - Date.now();
+  const m = Math.floor(ms / 6e4), dd = Math.floor(m / 1440), hh = Math.floor(m / 60) % 24;
+  return dd ? t("lobby.leftD", { d: dd, h: hh }) : t("lobby.leftH", { h: hh, m: m % 60 });
+}
+function renderModes() {
+  const on = awake();
+  $("#cmLairs").textContent = on ? t("cm.lairsSub") : t("lair.locked", { n: LAIR_FLOOR });
+  $("#cmFarmDot").hidden = !on;
+  $("#lairList").innerHTML = LAIRS.map(l => `<div class="crow${on ? "" : " off"}"><span class="cic"><img${on ? "" : ' class="sil"'} src="${l.img}" alt=""></span>`
+    + `<span class="ctx"><b>${on ? t("lair." + l.id) : "???"}</b><span>${t("loc." + l.loc)}</span></span>`
+    + (on ? `<button class="cbtn" type="button" data-lair="${l.loc}">${t("bs.fight")}</button>` : "<span></span>") + `</div>`).join("");
+  const wk = weekBoss(), b = wk || BOSSES[1];
+  $("#wkLeft").textContent = wk ? t("cm.ev.left", { t: weekLeft() }) : t("lair.locked", { n: LAIR_FLOOR });
+  $("#wkCard").classList.toggle("off", !wk); $("#wkCard").disabled = !wk;
+  $("#wkCard").innerHTML = `<span class="crow"><span class="cic${wk ? " boss" : ""}"><img${wk ? "" : ' class="sil"'} src="${b.img}" alt=""></span>`
+    + `<span class="ctx"><b>${wk ? t("boss." + wk.id) : "???"}</b><span>${wk ? t("wk.best", { n: "—" }) : t("wk.lockSub")}</span></span>`
+    + `<span class="chev">${wk ? "›" : ""}</span></span>`
+    + (wk ? `<span class="chips">${weekRules().map(r => `<span class="chip">${t(r)}</span>`).join("")}</span>` : "");
+  $("#wkCard").style.paddingBottom = wk ? "" : "0";
+  $("#cmEvDot").hidden = !wk;
+  const c = BANNER_DAYS * 864e5, ms = Math.floor(Date.now() / c) * c + c - Date.now(), m = Math.floor(ms / 6e4), d = Math.floor(m / 1440), hh = Math.floor(m / 60) % 24;
+  $("#cmEvLeft").textContent = t("cm.ev.left", { t: d ? t("lobby.leftD", { d, h: hh }) : t("lobby.leftH", { h: hh, m: m % 60 }) });
+}
+function openWeekly() {
+  const wk = weekBoss();
+  if (!wk) return;
+  track("lobby_tap", { target: "weekly" });
+  $("#wkHead").innerHTML = `<span class="cic boss"><img src="${wk.img}" alt=""></span><div><h3>${t("cm.weekly")}</h3><span>${t("wk.floor", { boss: t("boss." + wk.id), n: wk.floor })}</span></div><span class="vsmall num">${weekLeft()}</span>`;
+  $("#wkRules").innerHTML = weekRules().map(r => `<li>${t(r)}</li>`).join("");
+  $("#wkPay").innerHTML = `<span><img src="${sprURL("gem")}" alt="">${t("wk.gems")} <b>?</b></span><span><img src="img/heir-head.png" alt="">${t("wk.shards")} <b>?</b></span>`;
+  $("#wkBest").textContent = t("wk.best", { n: "—" });
+  openSheet("#wkSheet");
+}
+$("[data-mode=weekly]").addEventListener("click", openWeekly);
+$("#wkGo").addEventListener("click", () => { const wk = weekBoss(); if (wk) toast(t("lobby.soon", { what: t("cm.weekly") })); });
+$("[data-mode=abyss]").addEventListener("click", () => toast(t("lobby.soon", { what: t("cm.abyss") })));
+$("#lairList").addEventListener("click", e => { const b = e.target.closest("[data-lair]"); if (b) { const l = lairOf(b.dataset.lair); if (l) toast(t("lobby.soon", { what: t("lair." + l.id) })); } });
+$("[data-mode=event]").addEventListener("click", () => toast(t("lobby.soon", { what: t("cm.ev.name") })));
+/* Campaigns (mockups/17): a cleared floor opens a sheet: its three stars, Replay, and Sweep once all three are taken (the sweep lives in Story) */
+const PAR = { 1:10, 2:12, 3:14, 4:14, 5:20, 6:16, 7:15, 8:12, 9:16, 10:13, 11:16, 12:16, 13:18, 14:20, 15:24 };   // a copy of PAR in 08
+function openFloor(f) {
+  track("lobby_tap", { target: "floor:" + f });
+  const st = (save && save.stars && save.stars[f]) || [0, 0, 0], n = starsOf(f), c = CHAPS.find(x => f >= x.from && f <= x.to);
+  $("#fsHead").innerHTML = `<span class="cic n${f === c.to ? " boss" : ""}">${f}</span><div><h3>${t("fl.title", { n: f })}</h3><span>${t("fl.sub", { a: c.from, b: c.to })}</span></div><span class="st"><img src="${sprURL("star")}" alt="">${n}/3</span>`;
+  $("#fsList").innerHTML = ["nodeath", "turns", "noflee"].map((r, i) =>
+    `<div><dt${st[i] ? ' class="on"' : ""}>${t("star." + r, { n: PAR[f] || 12 })}</dt><dd><img src="${sprURL(st[i] ? "star" : "starE")}" alt=""></dd></div>`).join("");
+  $("#flReplay").dataset.floor = f;
+  $("#flSweep").disabled = n < 3; $("#flNote").hidden = n >= 3;
+  openSheet("#floorSheet");
+}
+$("#flReplay").addEventListener("click", e => { const f = +e.currentTarget.dataset.floor; closeSheet(); climb(f); });
+$("#flSweep").addEventListener("click", () => toast(t("lobby.soon", { what: t("fl.sweep") })));
+/* Campaigns (mockups/17): Story: the chapters as a grid of boss cards (Вожак, Волк-сторож, Лоскутник; silhouettes until beaten) with their floors
+   and stars. A card opens a sheet with its five floors: a cleared one has Sweep (from ★★★) and Replay, the next one Climb.
+   A tap on a cleared floor's row (not its buttons) opens that floor's sheet with its three stars */
+const CHAPS = [{ from: 1, to: 5, boss: "ratlord" }, { from: 6, to: 10, boss: "warden" }, { from: 11, to: 15, boss: "ratking" }];
+const chapStars = c => { let st = 0; for (let f = c.from; f <= c.to; f++) st += starsOf(f); return st; };
+function renderChap() {
+  const cur = END ? -1 : CHAPS.findIndex(c => NEXT >= c.from && NEXT <= c.to);
+  $("#chap").innerHTML = CHAPS.map((h, i) => {
+    const b = BOSSES.find(x => x.id === h.boss), open = DONE >= h.from - 1, beat = DONE >= h.to;
+    const line = !open ? "" : i === cur && !chapStars(h) ? `<em>${t("ch.next")}</em>` : `<img src="${sprURL("star")}" alt="">${chapStars(h)}/${(h.to - h.from + 1) * 3}`;
+    return `<button class="chc${i === cur ? " on" : ""}${open ? "" : " lock"}" type="button" data-ch="${i}"${open ? "" : " disabled"} aria-label="${t("ch.kicker", { a: h.from, b: h.to })}">`
+      + `<span class="art"><img${beat ? "" : ' class="sil"'} src="${b.img}" alt=""></span><b>${t("ch.kicker", { a: h.from, b: h.to })}</b><span class="chst">${line}</span></button>`;
+  }).join("");
+}
+let chOpen = 0;
+function openChapter(i) {
+  chOpen = i; const c = CHAPS[i];
+  track("lobby_tap", { target: "chapter:" + (i + 1) });
+  const beat = DONE >= c.to, b = BOSSES.find(x => x.id === c.boss);
+  $("#chHead").innerHTML = `<span class="cic boss"><img${beat ? "" : ' class="sil"'} src="${b.img}" alt=""></span><div><h3>${beat ? t("boss." + c.boss) : "???"}</h3><span>${t("ch.kicker", { a: c.from, b: c.to })}</span></div>`
+    + `<span class="st"><img src="${sprURL("star")}" alt="">${chapStars(c)}/${(c.to - c.from + 1) * 3}</span>`;
+  let rows = "";
+  for (let f = c.from; f <= c.to; f++) {
+    const done = f <= DONE, next = !END && f === NEXT, n = starsOf(f);
+    const cls = "crow" + (done ? " tap" : next ? "" : " off");
+    const mid = done ? `<span class="ms">${starImgs(n)}</span>` : next ? `<em>${t("ch.next")}</em>` : `<span></span>`;
+    const bt = done ? `<button class="cbtn ghost" type="button" data-sweep="${f}"${n < 3 ? " disabled" : ""}>${t("fl.sweep")}</button><button class="cbtn" type="button" data-replay="${f}">${t("fl.replay")}</button>`
+      : next ? `<button class="cbtn" type="button" data-climb="${f}">${t("lobby.climb")}</button>` : "";
+    rows += `<div class="${cls}" data-f="${f}"><span class="cic n${f === c.to ? " boss" : ""}">${f}</span>${mid}<span class="btns">${bt}</span></div>`;
+  }
+  $("#chRows").innerHTML = rows;
+  openSheet("#chSheet");
+}
+$("#chap").addEventListener("click", e => { const ch = e.target.closest("[data-ch]"); if (ch && !ch.disabled) openChapter(+ch.dataset.ch); });
+$("#chRows").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (b && b.dataset.replay) { closeSheet(); return climb(+b.dataset.replay); }
+  if (b && b.dataset.climb) { closeSheet(); return climb(+b.dataset.climb); }
+  if (b && b.dataset.sweep) return toast(t("lobby.soon", { what: t("fl.sweep") }));
+  const r = e.target.closest(".crow.tap"); if (r) openFloor(+r.dataset.f);
+});
+let cmTab = "story";
+try { cmTab = localStorage.getItem("gamey.cm") || "story"; } catch (e) {}
+{ const q = new URLSearchParams(location.search).get("cm"); if (q) cmTab = q; }
+function showCm(k) {
+  if (!document.querySelector(`[data-pane="${k}"]`)) k = "story";
+  cmTab = k; try { localStorage.setItem("gamey.cm", k); } catch (e) {}
+  document.querySelectorAll("#cmSeg [data-cm]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.cm === k)));
+  document.querySelectorAll(".cmpane").forEach(p => { p.hidden = p.dataset.pane !== k; });
+  $("#camps").scrollTop = 0;
+}
+$("#cmSeg").addEventListener("click", e => { const b = e.target.closest("[data-cm]"); if (b) { track("lobby_tap", { target: "cm:" + b.dataset.cm }); showCm(b.dataset.cm); } });
+showCm(cmTab);
 $("#mapGo").addEventListener("click", () => showView("map"));
 $("#mapBack").addEventListener("click", () => showView("tower"));
 $("#mapArt").addEventListener("click", e => { const p = e.target.closest(".pin"); if (p) openSpot(p.dataset.loc); });
@@ -1240,6 +1546,7 @@ $("#fmBody").addEventListener("click", e => {
   else if (b.dataset.collect) collect(b.dataset.collect, false);
   else if (b.dataset.recall) collect(b.dataset.recall, true);
   else if ("summon" in b.dataset) toShop("", "farm");
+  else if (b.dataset.lair) { const l = lairOf(b.dataset.lair); if (l) toast(t("lobby.soon", { what: t("lair." + l.id) })); }
 });
 setInterval(() => { renderMapDot(); if (view === "map") renderMap(); }, 30e3);   // the bars and the dot move on
 document.querySelectorAll(".nt[data-view]").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
@@ -1713,6 +2020,7 @@ document.querySelectorAll("[data-dev]").forEach(b => b.addEventListener("click",
     if (d === "clear") { ["gamey.save", "gamey.once", "gamey.tab"].forEach(k => localStorage.removeItem(k)); sessionStorage.removeItem("gamey.sid"); }
     if (d === "demo") localStorage.setItem("gamey.save", JSON.stringify(DEMO_SAVE));
     if (d === "vet") localStorage.setItem("gamey.save", JSON.stringify(VET_SAVE));
+    if (d === "all") localStorage.setItem("gamey.save", JSON.stringify(ALL_SAVE));
     if (d === "farm8") { const sv = readJSON("gamey.save", null); if (sv && sv.farm) { for (const k in sv.farm) sv.farm[k].since -= FARM_CAP * 36e5; localStorage.setItem("gamey.save", JSON.stringify(sv)); } }
   } catch (e) {}
   location.reload();
