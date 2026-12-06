@@ -1,0 +1,2068 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="tg.js"></script>
+<style>
+html,body{margin:0;padding:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#0b0a0c}
+img{max-width:100%}
+[hidden]:not([hidden=until-found i]){display:none!important}
+/* the Telegram build is always the phone layout: no device frame, no design notes */
+.stage{display:block!important;height:100%!important;min-height:0!important;padding:0!important}
+.device{width:100%!important;height:100%!important;aspect-ratio:auto!important;padding:0!important;border-radius:0!important;box-shadow:none!important}
+.app{border-radius:0!important}
+.statusbar,.homebar,.notes{display:none!important}
+/* in full screen, stay clear of the phone's status bar and Telegram's own buttons */
+:root{--tg-top:calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));--tg-bottom:var(--tg-safe-area-inset-bottom, 0px)}
+.top{padding-top:calc(var(--tg-top) + 10px)!important}
+.bottom{padding-bottom:calc(var(--tg-bottom) + 10px)!important}
+.topbar{padding-top:calc(var(--tg-top) + 8px)!important}
+.tabbar{padding-bottom:calc(var(--tg-bottom) + 8px)!important}
+.sheet{padding-bottom:calc(var(--tg-bottom) + 16px)!important}
+</style>
+</head>
+<body>
+<meta charset="utf-8">
+<title>Game Y · Бездна</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Golos+Text:wght@400;500;600;700;800&display=swap">
+<style>
+/* 18: the Abyss (docs/kb/modes.md). The entry speaks the Val page's language (14, as Campaigns in 17); the descent keeps the run's dark plates.
+   All Cyrillic on the phone is Golos: Pixelify's В reads as 8, У as Y, д as a */
+:root{
+  --stage:#0c0a0d; --bg:#0f0b16; --panel:#201c22; --panel-hi:#29232b; --line:#3a3238;
+  --fg:#ece3d2; --cream:#fff4dc; --muted:#9d929a;
+  --torch:#e2b24c; --torch-deep:#a8741f; --torch-ink:#1a1209;
+  --blood:#cf4656; --star:#f3d36b; --arcane:#8f7ad1; --gem:#c9bdf2; --venom:#7cc36a; --flame:#e6893a;
+  --seg:#2c262d; --well:#0e0c10; --vbg:#141216;
+  --ink:#0e0a15; --plate:#191322; --plate-hi:#251d33; --plate-edge:#3d3154;
+  --bezel:#050406; --bezel-edge:#2c262e; --void:#0b0910;
+  --display:"Pixelify Sans","Courier New",monospace;
+  --body:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --o2:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink),2px 2px var(--ink),-2px 2px var(--ink),2px -2px var(--ink),-2px -2px var(--ink);
+  --notch:polygon(3px 0,calc(100% - 3px) 0,100% 3px,100% calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,0 calc(100% - 3px),0 3px);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--stage);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
+*{font-variant-ligatures:none!important}
+button,a{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+img,canvas,.px{image-rendering:pixelated}
+.sp{display:inline-block;flex:none;background-repeat:no-repeat;image-rendering:pixelated}
+:focus-visible{outline:2px solid var(--torch);outline-offset:2px}
+.num{font-family:var(--body);font-variant-numeric:tabular-nums}
+
+/* ---------- stage & device (as in 17) ---------- */
+.stage{min-height:100%;display:flex;align-items:center;justify-content:center;gap:56px;padding:24px 16px;background:radial-gradient(60% 55% at 50% 45%, rgba(143,122,209,.08), transparent 70%)}
+.device{position:relative;flex:none;height:clamp(640px, calc(100vh - 48px), 864px);height:clamp(640px, calc(100dvh - 48px), 864px);aspect-ratio:410/864;padding:10px;border-radius:58px;background:var(--bezel);box-shadow:0 0 0 1px var(--bezel-edge), 0 40px 90px -30px var(--bezel)}
+.app{position:relative;width:100%;height:100%;border-radius:48px;overflow:hidden;background:var(--bg);isolation:isolate;user-select:none;-webkit-user-select:none}
+.statusbar{position:absolute;z-index:8;left:0;right:0;top:0;height:50px;display:flex;align-items:center;justify-content:space-between;padding:6px 28px 0 36px;font:600 15px/1 var(--body);color:var(--fg);pointer-events:none}
+.island{position:absolute;top:11px;left:50%;width:118px;height:33px;margin-left:-59px;border-radius:17px;background:var(--bezel)}
+.sys{display:flex;gap:6px;align-items:center}
+.homebar{position:absolute;z-index:8;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--fg);opacity:.75;pointer-events:none}
+.view{position:absolute;left:0;right:0;top:50px;bottom:0;display:flex;flex-direction:column;min-height:0}
+
+/* ---------- shared bits in the Val style ---------- */
+.cbtn{flex:none;display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 14px;border:0;border-radius:8px;background:var(--torch);color:var(--torch-ink);font:700 15px/1 var(--body);text-decoration:none;cursor:pointer}
+.cbtn.ghost{background:var(--panel-hi);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
+.cbtn:disabled{opacity:.38;cursor:default}
+.cbtn:not(:disabled):active{transform:translateY(1px)}
+.cbtn.big{flex:1;flex-direction:column;gap:4px;height:58px;background:linear-gradient(#f3cf6e,var(--torch) 45%,var(--torch-deep));box-shadow:inset 0 -3px var(--torch-deep)}
+.cbtn.big b{font:800 21px/1 var(--body);letter-spacing:.06em;text-transform:uppercase}
+.cbtn.big small{font:600 12px/1 var(--body);opacity:.75}
+.cpill{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;font:700 11px/1 var(--body);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.cpill.up{background:var(--star);color:var(--torch-ink)}
+.cpill.soon{background:var(--seg);color:var(--muted)}
+.csec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:6px 2px -2px;font:600 15px/1 var(--body);color:var(--fg)}
+.csec small{font:500 12px/1 var(--body);color:var(--muted)}
+.facts{margin:0;padding:0 12px;border-radius:8px;background:var(--panel)}
+.facts div{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:6px 0;font-size:14px}
+.facts div+div{border-top:1px solid var(--line)}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;font:700 18px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--fg)}
+.rules{margin:0;padding:0 12px;list-style:none;border-radius:8px;background:var(--panel)}
+.rules li{display:flex;align-items:center;gap:10px;min-height:42px;font-size:14px}
+.rules li+li{border-top:1px solid var(--line)}
+.rules li::before{content:"";flex:none;width:6px;height:6px;border-radius:1px;background:var(--torch)}
+.vlabel{margin:2px 2px -4px;font:600 12px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.loot{display:flex;flex-wrap:wrap;gap:6px}
+.li{display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 10px 0 4px;border-radius:8px;background:var(--panel);font:700 14px/1 var(--body);color:var(--cream)}
+.li.lost{opacity:.45}
+.li.lost b{text-decoration:line-through}
+.none{color:var(--muted);font-size:14px}
+
+/* ---------- 1. the entry: a scene of the pit, the record, milestones, party, three rules, Down ---------- */
+.entry,.end{background:var(--vbg)}
+.ebar{flex:none;display:flex;align-items:center;gap:10px;padding:4px 12px 6px}
+.back{display:grid;place-items:center;width:36px;height:36px;border-radius:8px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);font:600 24px/1 var(--body);color:var(--fg);text-decoration:none}
+.ebar span{font:600 14px/1 var(--body);color:var(--muted)}
+.escroll{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:0 12px 14px;scrollbar-width:none}
+.pit{position:relative;flex:none;aspect-ratio:16/9;margin:0 -12px;overflow:hidden;background:#07060a}
+.pit canvas{position:absolute;inset:0;width:100%;height:100%}
+.pit::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,18,22,.35) 0%,rgba(20,18,22,0) 22%,rgba(20,18,22,0) 55%,var(--vbg) 98%);pointer-events:none}
+.pitTxt{position:absolute;z-index:1;left:16px;right:16px;bottom:6px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.pitTxt h1{margin:0;font:700 34px/.95 var(--body);letter-spacing:-.01em;color:var(--fg);text-shadow:0 2px 0 var(--bezel)}
+.pitTxt p{margin:0 0 6px;font:600 13px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--gem);text-shadow:0 1px 0 var(--bezel)}
+.miles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.mile{display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 2px 9px;border:0;border-radius:8px;background:var(--panel);color:var(--fg);cursor:pointer}
+.mile .mi{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:6px;background:var(--seg);box-shadow:inset 0 0 0 1px var(--line)}
+.mile b{font:600 13px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--muted)}
+.mile.done .mi > :not(.ok){opacity:.35}
+.mile .ok{position:absolute;right:-5px;bottom:-5px;width:18px;height:18px;border-radius:50%;background:var(--star);box-shadow:0 0 0 2px var(--panel);color:var(--torch-ink);font:800 11px/18px var(--body);text-align:center}
+.mile.next{box-shadow:inset 0 0 0 1px var(--torch)}
+.mile.next b{color:var(--torch)}
+.party{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pm{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 2px 9px;border:0;border-radius:8px;background:var(--panel);color:var(--fg);cursor:pointer}
+.pm .face{display:grid;place-items:center;width:52px;height:52px;border-radius:6px;background:radial-gradient(circle at 50% 35%,#3a2e5a,#120e1b 80%)}
+.pm .face img{width:48px;height:48px}
+.pm b{font:600 14px/1 var(--body)}
+.pm.lead{box-shadow:inset 0 0 0 1px var(--torch)}
+.pm .face{position:relative}
+.pm .wp{position:absolute;right:-7px;bottom:-7px;display:grid;place-items:center;width:26px;height:26px;border-radius:6px;background:var(--panel-hi);box-shadow:0 0 0 2px var(--panel)}
+.pm:disabled{opacity:.35;cursor:default}
+.pm .face .wp img{width:20px;height:20px}
+.ego{flex:none;display:flex;gap:8px;padding:10px 12px 24px;border-top:1px solid var(--line);background:var(--vbg)}
+.ego .cbtn.ghost{height:58px}
+
+/* ---------- 2. the descent: depth, torch, bag; gifts and rules; the floor map or the fight; health, vita, moves ---------- */
+.run{background:var(--void)}
+.rh{flex:none;display:flex;align-items:center;gap:6px;padding:2px 10px 6px}
+.rmenu{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:8px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
+.rmenu i{display:block;width:16px;height:12px;background:linear-gradient(var(--muted) 0 2px,transparent 2px 5px,var(--muted) 5px 7px,transparent 7px 10px,var(--muted) 10px 12px)}
+.rmenu:disabled{opacity:.35;cursor:default}
+.depth{display:flex;flex-direction:column;justify-content:center;gap:4px;height:40px;padding:0 10px;background:linear-gradient(#3a2e5a,#241b38);box-shadow:inset 0 0 0 2px var(--arcane);clip-path:var(--notch)}
+.depth b{font:700 14px/1 var(--body);color:var(--cream);white-space:nowrap}
+.card .num{font-weight:800}
+.segbar{display:flex;align-items:center;gap:3px}
+.segbar i{width:8px;height:6px;border-radius:1px;background:#1b1527}
+.segbar i.done{background:var(--arcane)}
+.segbar i.cur{background:var(--torch)}
+.segbar i.boss{width:7px;height:7px;transform:rotate(45deg);margin-left:1px}
+.res{margin-left:auto;display:flex;gap:6px}
+.pill{display:flex;align-items:center;gap:5px;height:36px;padding:0 9px 0 6px;border:0;border-radius:8px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);font:700 16px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--cream);cursor:pointer}
+.pill img{height:26px;width:auto}
+.pill.torch img{animation:flick .5s steps(2) infinite}
+.pill.torch.low b{color:var(--flame)}
+.pill.torch.out{box-shadow:inset 0 0 0 1px var(--blood)}
+.pill.torch.out img{animation:none;height:28px}
+.pill.torch.out b{color:var(--blood)}
+@keyframes flick{50%{filter:brightness(1.25)}}
+.bump{animation:bump .35s}
+@keyframes bump{40%{transform:scale(1.12)}}
+.boons{flex:none;display:flex;align-items:center;gap:4px;height:34px;padding:0 10px 4px;overflow-x:auto;scrollbar-width:none}
+.boon{flex:none;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:6px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
+.boon.merc{position:relative;overflow:hidden;background:#2a2140}
+.boon.merc img{width:24px;height:24px}
+.boon.merc i{position:absolute;left:3px;bottom:2px;height:2px;border-radius:1px;background:#6fbf73}
+.boon.rule{width:auto;padding:0 8px;box-shadow:inset 0 0 0 1px rgba(207,70,86,.7);font:600 11px/1 var(--body);color:#f0a3ad;white-space:nowrap}
+.field{position:relative;flex:1;min-height:0;overflow:hidden;background:#050407}
+/* the room as in the story's run (03): one room at a time from above, whole CSS px per art px; the camera follows the hero, a fight is framed */
+#cv{position:absolute;left:0;top:0;cursor:pointer;touch-action:none}
+.units{position:absolute;inset:0;z-index:2;pointer-events:none}
+.mini{position:absolute;z-index:3;top:6px;right:6px;padding:4px;border:0;border-radius:6px;background:rgba(8,6,12,.8);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
+.mini canvas{display:block;width:44px;height:44px}
+/* zoom: the room whole, as is, closer; whole CSS px per art px, so the pixels stay sharp */
+.zoom{position:absolute;z-index:3;top:62px;right:6px;display:flex;flex-direction:column;gap:4px}
+.zoom button{display:grid;place-items:center;width:28px;height:28px;margin-left:auto;padding:0;border:0;border-radius:6px;background:rgba(8,6,12,.8);box-shadow:inset 0 0 0 1px var(--line);font:700 18px/1 var(--body);color:var(--fg);cursor:pointer}
+.zoom button:disabled{color:#4a424c;cursor:default}
+.fmap{display:block;width:300px;height:300px;margin:0 auto;image-rendering:pixelated;cursor:pointer}
+.field.slam{animation:slam .2s}
+@keyframes slam{30%{translate:0 2px}65%{translate:0 -1px}}
+.fade{position:absolute;inset:0;z-index:4;background:#050407;opacity:0;transition:opacity .2s;pointer-events:none}
+.fade.on{opacity:1}
+.u{position:absolute;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);pointer-events:none}
+.u > img{display:block}
+.u.foe{pointer-events:auto;cursor:pointer}
+.u.foe > img{filter:drop-shadow(0 0 3px rgba(143,122,209,.55))}
+.u.foe.elite > img{filter:drop-shadow(0 0 3px rgba(255,196,80,.95)) drop-shadow(0 0 6px rgba(226,140,40,.6))}
+.plate{margin-bottom:2px;padding:3px 5px;border-radius:4px;background:rgba(10,8,14,.9);box-shadow:inset 0 0 0 1px var(--line);font:600 10px/1 var(--body);color:var(--fg);white-space:nowrap}
+.plate b{color:#ff8b98}
+.plate .g{color:var(--venom)}
+.plate .mk{color:var(--torch)}
+.plate .to{color:var(--gem)}
+.plate.big{box-shadow:inset 0 0 0 1px var(--torch)}
+.plate.quiet{color:var(--muted)}
+.hb{width:calc(var(--k) * 26px);height:5px;margin-bottom:2px;background:#2a1418;box-shadow:0 0 0 1px #0b0910}
+.hb i{display:block;height:100%;background:var(--blood)}
+.u.hero .hb i{background:#6fbf73}
+.sts{display:flex;gap:2px;margin-bottom:1px}
+.st{padding:2px 3px;border-radius:3px;font:800 9px/1 var(--body);color:#0b0910}
+.st.p{background:var(--venom)}
+.st.f{background:var(--flame)}
+.st.w{background:var(--gem)}
+.u.tgt::after{content:"";position:absolute;left:50%;bottom:-3px;width:74%;height:8px;transform:translateX(-50%);border-radius:50%;box-shadow:0 0 0 2px var(--torch)}
+.u.hid > img{opacity:.4}
+.u.dead{visibility:hidden}
+.u.die > img{animation:die .55s forwards}
+.u.die > :not(img){visibility:hidden}
+.u.hit > img{animation:hit .3s}
+.u .flip{scale:-1 1}
+@keyframes hit{25%{translate:3px 0;filter:brightness(2.4)}60%{translate:-3px 0}}
+@keyframes die{to{opacity:0;translate:0 6px;filter:brightness(3)}}
+.fl{position:absolute;z-index:6;transform:translate(-50%,0);font:800 17px/1 var(--body);color:var(--cream);text-shadow:var(--o2);white-space:nowrap;pointer-events:none;animation:rise .95s ease-out forwards;display:flex;align-items:center;gap:3px}
+.fl.crit{font-size:22px;color:var(--star)}
+.fl.dmg{color:#ff8b98}
+.fl.heal{color:#8be08f}
+.fl.g{color:var(--venom)}
+.fl.info{font:600 13px/1 var(--body);color:var(--gem)}
+@keyframes rise{0%{opacity:0;translate:0 6px}15%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -30px}}
+/* the foot: health and vita, then map actions or the four moves */
+.rf{flex:none;display:flex;flex-direction:column;gap:8px;padding:9px 10px 22px;background:linear-gradient(var(--plate-hi),var(--plate));box-shadow:0 -2px var(--ink),inset 0 2px var(--plate-edge)}
+.hpl{display:flex;align-items:center;gap:8px;min-height:26px}
+.hpl > img{width:24px;height:24px;border-radius:4px;background:#2a2140}
+.hpl .bar{flex:1;height:10px;border-radius:3px;background:#2a1418;overflow:hidden;box-shadow:inset 0 0 0 1px #3a1d22}
+.hpl .bar i{display:block;height:100%;background:linear-gradient(#e46b78,var(--blood));transition:width .25s}
+.hpl > b{font:700 14px/1 var(--body);font-variant-numeric:tabular-nums}
+.hpl .sts .st{font-size:10px;padding:3px 4px}
+.vita{display:flex;gap:2px}
+.drop{display:inline-block;width:9px;height:12px;background:var(--arcane);clip-path:polygon(50% 0,100% 58%,82% 92%,50% 100%,18% 92%,0 58%)}
+.drop.off{background:#2e2640}
+.acts{display:flex;gap:6px}
+.acts .cbtn{height:48px}
+.acts .pot{gap:4px;padding:0 12px 0 6px;font:700 15px/1 var(--body)}
+.acts .flee{flex:1}
+.acts .wpn{gap:2px;padding:0 10px 0 6px;font:700 15px/1 var(--body)}
+.down{flex:1;height:48px;font-size:20px;letter-spacing:.06em;text-transform:uppercase;background:linear-gradient(#f3cf6e,var(--torch) 45%,var(--torch-deep));box-shadow:inset 0 -3px var(--torch-deep);animation:gopulse 2s ease-in-out infinite}
+@keyframes gopulse{50%{filter:drop-shadow(0 0 10px rgba(226,178,76,.55))}}
+.moves{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mv{display:flex;align-items:center;justify-content:space-between;gap:8px;height:48px;padding:0 12px;border:0;border-radius:8px;background:var(--panel-hi);box-shadow:inset 0 0 0 1px var(--line),inset 0 -3px #17121c;font:600 16px/1 var(--body);color:var(--cream);cursor:pointer}   /* moves in Golos, as the run (03): Pixelify's Cyrillic У and д misread small */
+.mv span{display:flex;gap:2px}
+.mv:disabled{opacity:.36;cursor:default}
+.mv:not(:disabled):active{transform:translateY(1px)}
+
+/* ---------- overlays: gift, ledge, bag, menu; the floor card; the Shadow's grab ---------- */
+.over{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;justify-content:flex-end}
+.scrim{position:absolute;inset:0;border:0;padding:0;background:rgba(6,5,9,.72);cursor:pointer}
+.scrim.hold{cursor:default}
+.ocard{position:relative;display:flex;flex-direction:column;gap:12px;max-height:86%;overflow-y:auto;padding:10px 16px 28px;background:var(--vbg);border-top:1px solid var(--line);border-radius:16px 16px 0 0;animation:up .22s ease-out;scrollbar-width:none}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+.grab{flex:none;align-self:center;width:36px;height:4px;border-radius:2px;background:var(--line)}
+.ohead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.ohead h2{margin:0;font:700 21px/1.1 var(--body);color:var(--fg)}
+.ohead small{font:600 13px/1 var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
+.gifts{display:flex;flex-direction:column;gap:8px}
+.gift{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;width:100%;padding:10px 12px;border:0;border-radius:10px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);color:var(--fg);text-align:left;cursor:pointer}
+.gift .gi{display:grid;place-items:center;width:56px;height:56px;border-radius:8px;background:radial-gradient(circle at 50% 40%,#3a2e5a,#141018 80%)}
+.gift b{display:block;font:600 16px/1.2 var(--body)}
+.gift span{display:block;margin-top:3px;font-size:13px;color:var(--muted)}
+.gift:hover,.gift.on{box-shadow:inset 0 0 0 1px var(--torch)}
+.gift.on .gi{background:radial-gradient(circle at 50% 40%,#6a5420,#1a1408 80%)}
+.gift:active{transform:translateY(1px)}
+.gift.static{cursor:default}
+.gift.static:hover{box-shadow:inset 0 0 0 1px var(--line)}
+/* weapon card, workbench rows */
+.wcard{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.wcard.new{box-shadow:inset 0 0 0 1px var(--torch)}
+.wcard .gi,.rec .gi{display:grid;place-items:center;width:48px;height:48px;border-radius:8px;background:radial-gradient(circle at 50% 40%,#3a2e5a,#141018 80%)}
+.wcard b,.rec b{display:block;font:600 16px/1.2 var(--body)}
+.wcard span span{display:block;margin-top:3px;font-size:13px;color:var(--muted)}
+.pips{display:flex;gap:3px}
+.pips i{width:7px;height:7px;border-radius:1px;background:var(--seg)}
+.pips i.on{background:var(--star)}
+.recs{display:flex;flex-direction:column;gap:6px}
+.rec{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;width:100%;padding:8px 12px;border:0;border-radius:10px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);color:var(--fg);text-align:left;cursor:pointer}
+.rec b{font-size:15px}
+.rec:not(.ok){opacity:.62}
+.rec.ok{box-shadow:inset 0 0 0 1px var(--torch)}
+.rec.ok:active{transform:translateY(1px)}
+.parts{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.part{display:inline-flex;align-items:center;gap:2px;height:24px;padding:0 6px 0 2px;border-radius:6px;background:var(--seg)}
+.part b{font:700 12px/1 var(--body);color:var(--cream)}
+.part.no b{color:#ff8b98}
+.cbtn.wide{width:100%;height:48px}
+.cbtn.big .cost{display:flex;align-items:center;gap:3px}
+.rowbtn .rb{display:flex;align-items:center;gap:10px}
+.rowbtn .chev{font:600 20px/1 var(--body);color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.two .cbtn{height:54px}
+.rowbtn{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0 14px;border:0;border-radius:8px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);font:600 16px/1 var(--body);color:var(--fg);cursor:pointer;text-align:left}
+.rowbtn small{font:500 13px/1.2 var(--body);color:var(--muted)}
+.rowbtn.warn{color:#ff8b98}
+.card{position:absolute;z-index:5;left:0;right:0;top:34%;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+.card small{font:700 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--gem);text-shadow:var(--o2)}
+.card b{font:800 38px/1 var(--body);color:var(--cream);text-shadow:var(--o2),0 4px var(--ink)}
+.card span{margin-top:4px;padding:6px 10px;border-radius:6px;background:rgba(10,8,14,.92);box-shadow:inset 0 0 0 1px rgba(207,70,86,.7);font:600 13px/1 var(--body);color:#f0a3ad}
+.card.on{animation:card 1.4s ease-out forwards}
+.card.on.long{animation-duration:2.3s}
+@keyframes card{0%{opacity:0;transform:scale(.94)}12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
+.grabfx{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(circle at 50% 45%,rgba(70,0,22,.5),rgba(5,3,8,.94) 70%);pointer-events:none}
+.grabfx img{width:120px;height:auto;animation:reach 1.2s ease-out}
+.grabfx b{font:800 30px/1 var(--body);color:var(--blood);text-shadow:var(--o2)}
+.grabfx span{font:700 14px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.grabfx.on{animation:grabin 1.25s ease-out forwards}
+@keyframes grabin{0%{opacity:0}12%{opacity:1}75%{opacity:1}100%{opacity:0}}
+@keyframes reach{0%{transform:scale(.6) translateY(30px);opacity:0}30%{transform:scale(1.05);opacity:1}100%{transform:scale(1)}}
+.toast{position:absolute;z-index:9;top:44%;left:50%;transform:translateX(-50%);max-width:86%;padding:10px 16px;background:var(--ink);box-shadow:inset 0 0 0 2px var(--plate-edge);clip-path:var(--notch);font:600 14px/1.3 var(--body);color:var(--cream);text-align:center;pointer-events:none;animation:toast .2s ease-out}
+@keyframes toast{from{opacity:0;transform:translate(-50%,-8px)}}
+
+/* ---------- 3. the end: how deep, the record, what came up and what stayed down ---------- */
+.end .pit{aspect-ratio:16/8}
+.endnum{display:flex;align-items:baseline;gap:8px}
+
+/* ---------- notes beside the phone ---------- */
+.notes{display:none;flex:0 1 320px;max-width:320px;max-height:calc(100vh - 48px);overflow-y:auto;scrollbar-width:thin;flex-direction:column;gap:22px}
+.brand{font:700 34px/1 var(--display);color:var(--torch)}
+.lede{margin:8px 0 0;font-size:15px;color:var(--muted)}
+.note h3{margin:0 0 8px;font:500 12px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.note ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:14px}
+.note code{font-size:12px;color:var(--muted)}
+.note a,.note .dev{color:var(--torch);text-underline-offset:3px}
+.note .dev{padding:0;border:0;background:none;font-size:14px;text-decoration:underline;cursor:pointer;text-align:left}
+@media (min-width:1000px){.notes{display:flex}}
+
+/* ---------- on a real phone: no frame ---------- */
+@media (max-width:599px){
+  body{background:var(--bg)}
+  .stage{display:block;height:100%;min-height:0;padding:0;background:var(--bg)}
+  .device{width:100%;height:100%;aspect-ratio:auto;padding:0;border-radius:0;background:var(--bg);box-shadow:none}
+  .app{border-radius:0}
+  .statusbar,.homebar{display:none}
+  .view{top:0;padding-top:env(safe-area-inset-top,0px)}
+  .rf,.ego{padding-bottom:max(10px, env(safe-area-inset-bottom, 0px))}
+}
+html.tg .view{top:0;padding-top:var(--tg-top, 0px)}
+html.tg .rf,html.tg .ego{padding-bottom:calc(var(--tg-bottom, 0px) + 12px)}
+html.tg .ocard{padding-bottom:calc(var(--tg-bottom, 0px) + 28px)}
+@media (prefers-reduced-motion:reduce){.field.slam,.pill.torch img,.room.go,.down,.ocard,.toast,.fl,.card.on,.grabfx.on,.grabfx img{animation:none}}
+</style>
+<div class="stage">
+  <div class="device">
+    <div class="app" id="app">
+      <div class="statusbar"><span>9:41</span><span class="island"></span>
+        <span class="sys"><svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1" opacity=".35"/></svg><svg width="26" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor"><rect x=".5" y=".5" width="22" height="11" rx="3" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor" stroke="none"/><path d="M24.5 4v4" opacity=".5"/></svg></span>
+      </div>
+
+      <!-- 1. the entry (Campaigns → Farm → Бездна) -->
+      <section class="view entry" id="vEntry">
+        <div class="ebar"><a class="back" href="index.html" data-lobby aria-label="Назад">‹</a><span>Farm</span></div>
+        <div class="escroll">
+          <div class="pit"><canvas id="pitCv" width="128" height="72"></canvas>
+            <div class="pitTxt"><div><p>Без дна</p><h1>Бездна</h1></div></div>
+          </div>
+          <dl class="facts">
+            <div><dt>Рекорд</dt><dd id="eBest"></dd></div>
+            <div><dt>Страж</dt><dd id="eWins"></dd></div>
+          </dl>
+          <h3 class="csec">Вехи</h3>
+          <div class="miles" id="eMiles"></div>
+          <h3 class="csec">Герой</h3>
+          <div class="party" id="eHeroes"></div>
+          <ul class="rules">
+            <li>Один герой, простое оружие</li>
+            <li>Один факел на весь спуск</li>
+            <li>Три этажа, на третьем — страж</li>
+            <li>Смерть забирает добычу после уступа</li>
+          </ul>
+        </div>
+        <div class="ego">
+          <button class="cbtn ghost" id="eQuit" type="button" hidden>Сдаться</button>
+          <button class="cbtn big" id="eGo" type="button"><b id="eGoT">Вниз</b><small id="eGoS">этаж 1</small></button>
+        </div>
+      </section>
+
+      <!-- 2. the descent -->
+      <section class="view run" id="vRun" hidden>
+        <header class="rh">
+          <button class="rmenu" id="rMenu" type="button" aria-label="Пауза"><i></i></button>
+          <div class="depth"><b id="rDepth"></b><span class="segbar" id="rSeg" aria-hidden="true"></span></div>
+          <div class="res">
+            <button class="pill torch" id="rTorch" type="button" aria-label="Факел"></button>
+            <button class="pill" id="rCoin" type="button" aria-label="Монеты"></button>
+            <button class="pill" id="rHaul" type="button" aria-label="Сумка"></button>
+          </div>
+        </header>
+        <div class="boons" id="rBoons"></div>
+        <div class="field" id="field">
+          <canvas id="cv" width="180" height="240"></canvas>
+          <div class="units" id="units"></div>
+          <button class="mini" id="mini0" type="button" aria-label="Карта"><canvas id="mini" width="44" height="44"></canvas></button>
+          <div class="zoom" id="zoom"><button type="button" id="zIn" aria-label="Ближе">+</button><button type="button" id="zOut" aria-label="Дальше">−</button></div>
+          <div class="fade" id="fade"></div>
+        </div>
+        <footer class="rf">
+          <div class="hpl"><img class="px" id="hpHead" src="img/ari-head.png" alt=""><div class="bar"><i id="hpFill"></i></div><span class="sts" id="ariSts"></span><b id="hpNum"></b><span class="vita" id="vita" hidden></span></div>
+          <div class="acts" id="mapActs">
+            <button class="cbtn ghost pot" id="mPot" type="button" aria-label="Зелье"></button>
+            <button class="cbtn ghost wpn" id="mWpn" type="button" aria-label="Оружие"></button>
+          </div>
+          <div class="moves" id="moves" hidden></div>
+          <div class="acts" id="fightActs" hidden>
+            <button class="cbtn ghost pot" id="fPot" type="button" aria-label="Зелье"></button>
+            <button class="cbtn ghost flee" id="fFlee" type="button">Бежать</button>
+          </div>
+        </footer>
+      </section>
+
+      <!-- 3. the end of a descent -->
+      <section class="view end" id="vEnd" hidden>
+        <div class="escroll">
+          <div class="pit"><canvas id="endCv" width="128" height="64"></canvas>
+            <div class="pitTxt"><div><p id="endKick"></p><h1 id="endTitle"></h1></div><span class="cpill up" id="endRec" hidden>Рекорд</span></div>
+          </div>
+          <dl class="facts" id="endFacts"></dl>
+          <div id="endWpn"></div>
+          <h3 class="csec" id="keptH">Унесено</h3>
+          <div class="loot" id="endKept"></div>
+          <h3 class="csec" id="lostH">Пропало</h3>
+          <div class="loot" id="endLost"></div>
+        </div>
+        <div class="ego">
+          <a class="cbtn ghost" href="index.html" data-lobby>В лобби</a>
+          <button class="cbtn big" id="endAgain" type="button"><b>Ещё раз</b></button>
+        </div>
+      </section>
+
+      <div class="card" id="card" hidden></div>
+      <div class="over" id="over" hidden></div>
+      <div class="grabfx" id="grab" hidden><img class="px" src="img/foe-shadow.png" alt=""><span>Тень</span><b></b></div>
+      <div class="toast" id="toast" hidden></div>
+      <div class="homebar"></div>
+    </div>
+  </div>
+
+  </div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const ri = (r, n) => Math.floor(r() * n);
+const pickR = (r, a) => a[ri(r, a.length)];
+function shuffle(r, a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = ri(r, i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function isoWeek(d) {
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), day = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - day);
+  return [t.getUTCFullYear(), Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7)];
+}
+const [WYEAR, WEEK] = isoWeek(new Date());
+const SEED = +new URLSearchParams(location.search).get("seed") || WYEAR * 100 + WEEK;   // the week's seed: everyone gets the same floors (?seed= for another week)
+
+/* ================= pixel sprites: items from the almanac (05, the catalog), plus the stairs and a workbench ================= */
+function mk(rows, pal) {
+  const c = document.createElement("canvas"); c.width = rows[0].length; c.height = rows.length;
+  const g = c.getContext("2d");
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== "." && pal[ch]) { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); } }));
+  return c.toDataURL();
+}
+const SPR = {"knife":[["................","................","...........aa...","..........abc...","........debac...","........ebdf....",".......ebdc.....","......ebdaf.....",".....gheff......","....gijg........","...gijk.........","..gljj..........",".gigk...........","..jj............","................","................"],{"a":"#7182ba","b":"#f6f6f8","c":"#58689f","d":"#a7aecb","e":"#8694c4","f":"#384c86","g":"#733a0f","h":"#fbc43b","i":"#985310","j":"#56230a","k":"#371609","l":"#d47e16"}],"sharp":[["................","............abc.","...........adae.",".........aadae..","........addae...",".......abdbeb...","....fgaddach....","....ffadach.....","....ifjach......",".....gkfh.......","....lmmffk......","...limniik......",".kkfm...........",".ifkm...........","..ll............","................"],{"a":"#8694c4","b":"#a7aecb","c":"#58689f","d":"#f6f6f8","e":"#384c86","f":"#de9a19","g":"#d47e16","h":"#20346e","i":"#985310","j":"#fde159","k":"#ad6e0e","l":"#733a0f","m":"#371609","n":"#141017"}],"dirk":[[".............aaa","............abac","..........ddbdc.",".........ddbdc..","........aebded..",".......fabfeg...","......dabdeg....","...hhiabdeg.....","...jklbdeg......","....mkdeg.......","....nohj........","...pnnphj.......",".jqpn..pp.......","jrjn............","phjp............",".pp............."],{"a":"#7182ba","b":"#f6f6f8","c":"#384c86","d":"#8694c4","e":"#58689f","f":"#a7aecb","g":"#20346e","h":"#de9a19","i":"#84869d","j":"#ad6e0e","k":"#fde159","l":"#95846c","m":"#d47e16","n":"#371609","o":"#985310","p":"#733a0f","q":"#56230a","r":"#fbc43b"}],"kris":[["..............ab",".............cba","............cbad",".........efebcd.","........ceeecag.","...h....cbaddg..","..hih..cbeg.....","..jkihcbea......","...lkihead......","....lkiddg......","....mmlhj.......","...mnopkqj......","hnmnop..ll......","kqnmo...........","kikr............",".jll............"],{"a":"#58689f","b":"#f6f6f8","c":"#7182ba","d":"#384c86","e":"#a7aecb","f":"#8694c4","g":"#20346e","h":"#de9a19","i":"#fde159","j":"#ad6e0e","k":"#d47e16","l":"#985310","m":"#a41b22","n":"#ca2523","o":"#7a1315","p":"#56230a","q":"#fbc43b","r":"#733a0f"}],"sling":[["..........abcdb.",".........aecfdgh","........aijfdkba",".......li.abgbhm","......ll...mhhmn",".....lo....aannp","....oim.....anq.","....nm.....elp..","...er......rp...","...rl.....ip....","...ln..mira.....",".ssiparrpp......","tuul............","u.lu............","s..t............","rvvl............"],{"a":"#511d08","b":"#3b3c5a","c":"#b4c4df","d":"#818da7","e":"#6c4534","f":"#6c7aa1","g":"#555c7c","h":"#2b273b","i":"#974b17","j":"#393347","k":"#47496a","l":"#854210","m":"#5b250a","n":"#76360d","o":"#6b2d0a","p":"#3b1509","q":"#481908","r":"#9d5618","s":"#b6720f","t":"#ca8c0e","u":"#fede38","v":"#e6a50e"}],"bow":[["................","..........aaabc.",".......deeddfg..",".....eeefh..i...","....jedf...i....","....ek....i.....","...ad....i......","...ed...l.......","..ak...i........","..ek..l.........",".am..i..........",".bk.i...........",".adi............",".en.............",".o..............","................"],{"a":"#854210","b":"#76360d","c":"#ca8c0e","d":"#511d08","e":"#974b17","f":"#3b1509","g":"#bb7812","h":"#481908","i":"#d1b174","j":"#98724c","k":"#5b250a","l":"#e0bf6b","m":"#6b2d0a","n":"#b79050","o":"#db9a10"}],"longbow":[["..........abbbbc",".......adefffgch","....aeeiii...j..","...ekll.....j...","...ma......j....","..bba.....j.....","..bg.....n......",".bd.....j.......",".bf....j........",".bi...n.........","ba...j..........","ba..j...........","bf.j............","baj.............","do..............","k..............."],{"a":"#6b2d0a","b":"#76360d","c":"#ab6609","d":"#854210","e":"#974b17","f":"#5b250a","g":"#481908","h":"#6c4534","i":"#511d08","j":"#d1b174","k":"#bb7812","l":"#3b1509","m":"#9d5618","n":"#e0bf6b","o":"#ca8c0e"}],"greatbow":[["........abccbcde","......bfghffcij.","...kclfmnooooj..","...ggcoop...q...","..lrsp.....q....",".fhcp.....q.....",".fhm.....q......",".hii....t.......","rgnp...t........","ccup..t.........","bbm..q..........","bbu.q...........","fioq............","buv.............","wj..............","l..............."],{"a":"#5e6481","b":"#76360d","c":"#6b2d0a","d":"#f1af0b","e":"#ab6609","f":"#854210","g":"#b4c4df","h":"#974b17","i":"#5b250a","j":"#bb7812","k":"#807779","l":"#9d5618","m":"#511d08","n":"#555c7c","o":"#3b1509","p":"#2a2941","q":"#d1b174","r":"#6c7aa1","s":"#4b5375","t":"#e0bf6b","u":"#481908","v":"#ca8c0e","w":"#fecd22"}],"shortsword":[["................","............aaa.","...........bcbd.","..........ecbfg.",".........ecbdg..","........acba....","....hi.acbjk....","....lmjcnnk.....","....olmejk......",".....olip.......","....qrslit......","...urq.pq.......","..ltq...........","..vr............","................","................"],{"a":"#3a5eb5","b":"#a2c0e3","c":"#f8fafa","d":"#08126e","e":"#587abe","f":"#4c669f","g":"#0b0b54","h":"#dfcf7b","i":"#f4c20c","j":"#284291","k":"#152977","l":"#ca880a","m":"#fdf63a","n":"#7195cb","o":"#130e3f","p":"#6c5d58","q":"#40180c","r":"#985312","s":"#2c130f","t":"#ac7911","u":"#744140","v":"#845423"}],"sword":[[".............abc","............defg","...........dedah","..........febdh.",".........febbg..","........deabh...","...i...deabg....","...ej.aekbg.....","...lmnekbh......","...oimpag.......","....qjro........","...hnstrr.......","..uvsqgjiv......",".tjs...po.......",".ntu............",".qw............."],{"a":"#587abe","b":"#7195cb","c":"#3a5eb5","d":"#a2c0e3","e":"#f8fafa","f":"#c6def2","g":"#08126e","h":"#0b0b54","i":"#e4ac13","j":"#ca880a","k":"#4c669f","l":"#f9c90b","m":"#fdf863","n":"#8b541d","o":"#1e182d","p":"#8494b9","q":"#130e3f","r":"#fce212","s":"#472116","t":"#af6d12","u":"#2c2959","v":"#7a3d0f","w":"#5d576e"}],"longsword":[["..............aa","............bcca","...........dccae","..........dcfdg.",".........dcfae..","........fcfag...",".......dcfae....","......dcfag.....","...hidcfag......","...hjkbag.......","...lmhkg........","...gnojp........","..qrnstmu.......",".vwn..qu........","omn.............","ww.............."],{"a":"#7195cb","b":"#8cabd8","c":"#f8fafa","d":"#a2c0e3","e":"#08126e","f":"#c6def2","g":"#0b0b54","h":"#f9c90b","i":"#ac9067","j":"#fdef2d","k":"#4c669f","l":"#ac7911","m":"#eab30f","n":"#40180c","o":"#ca880a","p":"#b9b597","q":"#1b0e4e","r":"#7a3d0f","s":"#212457","t":"#d99f1a","u":"#1e182d","v":"#3d1928","w":"#915318"}],"greatsword":[["...........aabbc","..........cdbcef",".........ccbcgch",".........cbcgagi","........ebagahj.","..k....ebagahi..","..lm..ebahahi...","..klnobahahj....","..pkqdfhfhi.....","...rsqgahj......","...fnsqri.......","...tmusqv.......","..utu.pkwk......",".wvup..pnn......","swuj............","pvj............."],{"a":"#8cabd8","b":"#f8fafa","c":"#a2c0e3","d":"#c6def2","e":"#587abe","f":"#748fbf","g":"#4c669f","h":"#3f5693","i":"#08126e","j":"#0b0b54","k":"#eab30f","l":"#fdf63a","m":"#6c5d58","n":"#845423","o":"#3a5eb5","p":"#180f35","q":"#fce212","r":"#282245","s":"#d29412","t":"#985312","u":"#4a2016","v":"#af6d12","w":"#f9c90b"}],"hatchet":[["................","........ab......",".......acde.....","......bcdfg.....",".....bcdfhijklm.",".....adnhfijopq.",".....arfeikops..","......gggtlpu...","........tluv....",".......mou......",".......ou.......",".....wou........","....wop.........","...vopu.........","...lp...........","................"],{"a":"#3a5eb5","b":"#7195cb","c":"#f8fafa","d":"#c6def2","e":"#284291","f":"#4c669f","g":"#08126e","h":"#587abe","i":"#3f5693","j":"#0b0b54","k":"#5d576e","l":"#985312","m":"#2b0e22","n":"#8cabd8","o":"#b16712","p":"#7a3d0f","q":"#0e0418","r":"#a2c0e3","s":"#272961","t":"#2e192b","u":"#40180c","v":"#624142","w":"#54281a"}],"handaxe":[[".......abc......","......aadce..fgh",".....addcijklmh.",".....ndcbjjophi.","....ndcijjjqfrk.","...idcijkefshjj.","....cilk.tmujo..","....ie..htu.o...","...ve..htu......","......mth.......",".....wth........","....mth.........","...wth..........","..xth...........",".txh............",".gx............."],{"a":"#a2c0e3","b":"#7195cb","c":"#8cabd8","d":"#f8fafa","e":"#08126e","f":"#3a3f6a","g":"#b16712","h":"#40180c","i":"#587abe","j":"#4c669f","k":"#0b0b54","l":"#284291","m":"#7a3d0f","n":"#c6def2","o":"#3f5693","p":"#5d576e","q":"#7b7c9a","r":"#212457","s":"#504043","t":"#985312","u":"#2c130f","v":"#152977","w":"#845423","x":"#54281a"}],"battleaxe":[[".........aa.....",".......bcdae....",".......afcgehi..","......adcjjhkl..","......mfgjnnopp.",".......qqorojap.","........pksggbp.",".......tilqgbp..","......lil.uupa..",".....lil........","....sil.........","...lil..........","..sil...........",".til............","vwl.............","skv............."],{"a":"#587abe","b":"#8cabd8","c":"#7195cb","d":"#dfecf6","e":"#0b0b54","f":"#a2c0e3","g":"#3f5693","h":"#504043","i":"#985312","j":"#4c669f","k":"#7a3d0f","l":"#40180c","m":"#3a5eb5","n":"#6c5d58","o":"#3a3f6a","p":"#284291","q":"#08126e","r":"#5d576e","s":"#3d1928","t":"#241131","u":"#152977","v":"#54281a","w":"#ca880a"}],"greataxe":[["........aaa.....","......baccd.....",".....bccefg..a..",".....acehij.kl..","....acefmminl.op","....hefmmiqrdohp","....faojoqrmifep","....po.dnliifecp","......stlgdfbca.",".....stl.jheca..","....jtl..abad...","...gtls.........","..stlj..........",".jtls...........","ttlb............","ut.............."],{"a":"#587abe","b":"#a2c0e3","c":"#f8fafa","d":"#284291","e":"#c6def2","f":"#7195cb","g":"#08126e","h":"#8cabd8","i":"#3f5693","j":"#0b0b54","k":"#54281a","l":"#40180c","m":"#4c669f","n":"#7a3d0f","o":"#152977","p":"#3a5eb5","q":"#655a63","r":"#3a3f6a","s":"#130e3f","t":"#955314","u":"#fdf63a"}],"wand":[[".............aa.","............aaa.","...........bcdb.","..........addbae",".........ebbabe.",".........aaeee..","........faee....",".......ghei.....","......jhk.......",".....jhjf.......","....khjf........","...khjf.........","..khkg..........",".lmkg...........",".nlm............",".mm............."],{"a":"#0c6c79","b":"#0ba0a9","c":"#faf9f4","d":"#59e2e4","e":"#083b4d","f":"#110909","g":"#1c0b07","h":"#aa5a1b","i":"#131730","j":"#3a1706","k":"#280f07","l":"#925d0b","m":"#62310c","n":"#fce73a"}],"staff2":[["............abcd","...........defgc","..........hbggcb","..........ijcbcc","..........kljjb.",".........kmknk..","........nmko....",".......kmkp.....","......kmqo......",".....kmqo.......","....krqo........","...nrqp.........","..orqo..........",".nrqo...........","khqp............","nso............."],{"a":"#0c6c79","b":"#063075","c":"#1758ad","d":"#083b4d","e":"#6cc3fb","f":"#faf9f4","g":"#4c99eb","h":"#925d0b","i":"#844412","j":"#141d4d","k":"#3a1706","l":"#c38108","m":"#be6b23","n":"#280f07","o":"#1c0b07","p":"#110909","q":"#522406","r":"#aa5a1b","s":"#6b3e07"}],"longstaff":[["...........aaa..","..........abcba.",".........dceebba","........fgbcbbha","........igjbhhhk","........lfmnhhk.","........lfjmmj..",".......lopqqj...","......lopq......",".....lolq.......","....lol.........","...pol..........","..popq..........",".popr...........","posr............","gsr............."],{"a":"#4b128e","b":"#993eed","c":"#c79ef7","d":"#6b3e07","e":"#faf9f4","f":"#925d0b","g":"#f8c514","h":"#610eb9","i":"#844412","j":"#62310c","k":"#2b0a54","l":"#280f07","m":"#e19c0e","n":"#643655","o":"#aa5a1b","p":"#3a1706","q":"#1c0b07","r":"#110909","s":"#522406"}],"scepter":[["........a..a..a.","........baacaaba",".......acdeddcdf",".......adddgddeh",".......adgiijgeh","........geikjgal","........hhhaaafm","........nchoolo.",".......acao.....","......acap......",".....hbep.......","....acal........","...acal.........","..acen..........","..ngal..........","...pp..........."],{"a":"#925d0b","b":"#fcf381","c":"#fce73a","d":"#f8c514","e":"#c38108","f":"#844412","g":"#e19c0e","h":"#6b3e07","i":"#e61e2f","j":"#5d0404","k":"#ae040c","l":"#3a1706","m":"#1c0b07","n":"#62310c","o":"#280f07","p":"#522406"}],"jacket":[["................","....abcddbd.....","..ebfghihbjkh...","..jjgjdhhjbkgh..",".ejglglhibbgabc.","efgbalgiebakbai.","ejgemnledakibli.","ejgconledae.eli.","ejacollkege.eli.","ejac.pjjdkj.eni.","enac.fkiifk.eli.","dngc.ggkiai.gnc.",".ccc.llkdge.cc..","....cjledgc.....",".....ccdchc.....","................"],{"a":"#8d4b1a","b":"#814213","c":"#38190e","d":"#452213","e":"#643113","f":"#da9220","g":"#97531c","h":"#271312","i":"#512714","j":"#c77d23","k":"#723a16","l":"#a45d1e","m":"#8b6447","n":"#b4681a","o":"#dbd3c7","p":"#f1af15"}],"boots":[["................",".......aaabb....","......cdedfg....","hi....adefjg....","khil..aemmcg....","kilhl.aemmcg....","noklhiaemmcg....","pnqqklcemmcbr...","qq..ppbfmmmfjg..","......bemfffejs.","......bmttffffmg","......saaccccccr","......uvvvvwwwwu","......vuuuuuuuuu","................","................"],{"a":"#723a16","b":"#643113","c":"#814213","d":"#da9220","e":"#c77d23","f":"#b4681a","g":"#452213","h":"#ced4de","i":"#95a2b7","j":"#8d4b1a","k":"#656f85","l":"#788198","m":"#a45d1e","n":"#545c72","o":"#8791a7","p":"#343749","q":"#242531","r":"#38190e","s":"#512714","t":"#97531c","u":"#271312","v":"#543f3d","w":"#5b3829"}],"stone":[["................","................","................","....abbbaaaaac..","...bdeeeeeffgfh.","..bdgddgffffigjk",".adggfffffligmjk","cfeegggggggejnak","olmmmmmmmmmmjbbk","olmnmmmmmjjmmbbk","hpmmmmmmmmmmbbhk","onnmmmjnmmjnnok.",".hnbnnnnnnnnhk..","..kkhhhhhhkkhk..","................","................"],{"a":"#404558","b":"#484f63","c":"#373b4d","d":"#fafafa","e":"#ededed","f":"#bfc7d4","g":"#d2d9e2","h":"#242531","i":"#95a2b7","j":"#656f85","k":"#1d1b25","l":"#a8b2c3","m":"#788198","n":"#545c72","o":"#2f3041","p":"#8791a7"}],"sticks":[["...............a",".ba...........cd","..ef.........ceb","...da.......ce..","....gc....hcf...",".....bccabifg...","......gijjak....",".....fjlicg.....",".....aiijcd.f...","...bcmcjcdcg....","....gcfdg.da....","....cbe....db...","...cad......gg..","..acg........kg.",".bgg..........gk","................"],{"a":"#864c19","b":"#643410","c":"#9e561c","d":"#3b1c09","e":"#331909","f":"#744116","g":"#53240d","h":"#95693e","i":"#d3842b","j":"#b26923","k":"#43240b","l":"#f8ae52","m":"#fcfbf9"}],"paper":[["..aaaaaaaab.....","..acccccccdb....","..aceeeecedab...","..acaaaaaedddb..","..accccceaaaba..","..aceeeeeeeeea..","..acaaaaaaaaea..","..aceeeeeeeeea..","..acaaaaaaacea..","..aceeeeeeeeea..","..acaaaaaaaaea..","..aceeeeeeeeea..","..acaaaaaeeefa..","..aeeeeeeeeffa..","..baaaaaaaaabb..","................"],{"a":"#646578","b":"#474559","c":"#f3eee6","d":"#8e95aa","e":"#dedddd","f":"#b8bec9"}],"herb":[["................","......g.g.......",".....gGg.g.g....","....g.gGgGgG....","...gGg.gGGg.g...","....gGgGgGgG....",".....gGGgGg.....","......GgGG......",".......bb.......","......bccb......",".......bb.......","......Gbb.......",".....G.bb.G.....","........b.......","................","................"],{"g":"#7aa266","G":"#4a6e3e","b":"#8a6a3a","c":"#c9a24a"}],"ember":[["................","........a.......",".......abb......","......abcd......","......dceb......",".....dbeeca.....",".....aceeca.....","...fghgbcafgii..","..jkklhjajllhfm.",".jkhjjhadjjhjhfi",".jljdnhhhdjhhjfi",".gjohhjjhbojfffi",".ifhhjjdjhjoffmi","..ifjjfnfjjgfii.","...ifffgffffii..","...giiiiiiii...."],{"a":"#f56013","b":"#fc9725","c":"#feca29","d":"#fa7118","e":"#fff35f","f":"#2b2137","g":"#1d1929","h":"#43394f","i":"#0d0a18","j":"#392e43","k":"#727489","l":"#484759","m":"#13101e","n":"#ee3d34","o":"#f75536"}],"skull":[["................","................",".....oooooo.....","....oeeeeeeo....","...oeeeeeeeeo...","...oeeeeeeeMo...","...oeddeeddMo...","...oedddedddo...","...oeddeeddMo...","...oeeeddeeMo...","....oeeddeMo....","....oMeeeeMo....",".....oememo.....",".....oeMeMo.....","......oooo......","................"],{"o":"#2a2530","e":"#e9e2cf","M":"#a89f8a","d":"#1a1418","m":"#6e6656"}],"shaft":[[".............abc","............dead","...........decdf","..........deadf.",".........decdf..","........deagf...",".......aecgf....","......decdf.....",".....aecgf......","....decdf.......","...deadh........","..deadf.........",".deagh..........","deadf...........","dagh............","fhf............."],{"a":"#7c3b0a","b":"#e4a016","c":"#9d550b","d":"#662d06","e":"#cb7f17","f":"#290904","g":"#4c1b05","h":"#370e08"}],"spore":[["................","................","...........oo...","..........ollo..","....ooooo.oggo..","...ollgggo.oo...","..olggggggo.....","..oggggggdo.....","..ogggggddo..o..","...oggdddo..olo.","....ooooo...odo.",".............o..","..y.....y.......","......y.........","................","................"],{"o":"#304e1d","l":"#d8f07a","g":"#7eca49","d":"#499642","y":"#c8d86a"}],"brand":[["................","......r.........",".....oor........","....ooyo........","....oyyoo.......","...ooywyo.......","....oyyo........",".....aa.........","....aAAa........",".....aA.........","......aA........",".......aA.......","........aA......",".........aA.....","..........a.....","................"],{"r":"#b8462a","o":"#e57c32","y":"#f7c35c","w":"#fff2c0","a":"#7a5838","A":"#5a3e26"}],"crystal":[["..a.....bb......",".cdc...efgb.....","..c...ehhgib....","......ejhhkil...",".....ejhkiigb...",".....ehjkiigb...",".....ehkfiigb...",".....ehkfkkgb...",".....ehkgfigb...","..mb.ehkgiig....","..fkbehkgigib...","..efgbkkiigb....","..mhgbgkigib....","..bkgebkgib.....","...bgi.bgb......","....bb..b......."],{"a":"#f6c54e","b":"#1b2848","c":"#e5ac44","d":"#fbdd9b","e":"#2c517d","f":"#b1f0f1","g":"#037cc4","h":"#1ed9eb","i":"#0455a2","j":"#fcfcfd","k":"#05ace0","l":"#241b27","m":"#474559"}],"scrap":[["................","................","............aab.","...........acdeb","..........afdgeb",".........acddehb","........accigeb.",".......accddeb..","..aaaaaccddeeb..",".aecccccddeeb...",".ecgdccddeea....",".edjgddddeab....",".baeeeeeeeb.....","..bbbbbbbb......","................","................"],{"a":"#474559","b":"#241b27","c":"#b8bec9","d":"#8e95aa","e":"#646578","f":"#dedddd","g":"#803e1d","h":"#372f37","i":"#a85f25","j":"#592314"}],"tail":[["............ab..",".............cd.","..............be","............cabe","..........afbae.",".........afaggh.","........abag....","........idg.....",".........cbe....",".........abce...","........abag....","..jkllkbbae.....","..kjmmnbg.......",".kopqrsg........",".ssnrt..........","...ut..........."],{"a":"#c7435e","b":"#ee7383","c":"#b82045","d":"#f9929f","e":"#770a2c","f":"#fdb7b4","g":"#911b3b","h":"#61071f","i":"#b12f54","j":"#bfc7d4","k":"#373b4d","l":"#404558","m":"#95a2b7","n":"#545c72","o":"#ededed","p":"#8791a7","q":"#656f85","r":"#484f63","s":"#2f3041","t":"#1d1b25","u":"#242531"}],"chitin":[["................",".....aaaaaa.....",".....bccaad.....","...aefghiijdk...","..clfliiijjjcd..",".aaddddddddddmm.",".diehiiiiiiijjd.",".djiiijjjjjjjam.",".dddddddddddddm.","..dnhnniiiijak..","..ajjjjjjjjjjk..","..mkkaaaaaakkk..",".....kkkkkk.....","................","................","................"],{"a":"#4e2a0d","b":"#53240d","c":"#643410","d":"#43240b","e":"#daa637","f":"#fcfbf9","g":"#f6eacd","h":"#b26923","i":"#864c19","j":"#744116","k":"#331909","l":"#f6d884","m":"#3b1c09","n":"#9e561c"}],"fang":[["....abbbc.......","....bbbbcd......","....ccccee......","....fffaaag.....",".....fffaag.....","......ffaag.....","......fffag.....","......affag.....",".......ffag.....",".......afag.....","........aag.....",".........ag.....",".........ag.....","..........g.....","..........h.....","................"],{"a":"#dfd6ca","b":"#c89768","c":"#ac7447","d":"#7b4829","e":"#a0673d","f":"#f6f1e7","g":"#beac9c","h":"#668337"}],"pelt":[[".ab..........bbc",".bba...ad...beec",".febb..ad...bebc","..fgabbeabhbgbc.","...fggiiigdgajj.","...bgklgegggafj.","..aeigglgggeeafj","..bggegggeeebeac","..hdmlggeeeeeanj","...beimgeeeaenc.","...hieeeeeeagbc.","..bodnaeeeacaehc",".bgac.ndeaj.jbdj",".acc...ndn...jcc","........bj......","........jb......"],{"a":"#535469","b":"#484759","c":"#0d0a18","d":"#5f5e75","e":"#727489","f":"#392e43","g":"#8a8ba2","h":"#43394f","i":"#9e9eb1","j":"#13101e","k":"#fcfbf9","l":"#e0e2e6","m":"#d7cec7","n":"#1d1929","o":"#b3b2bf"}],"silk":[[".......a........",".......b........","......cdb.......","......dde.......",".....fgghe......","....chhdde......","....fggdhce.....","...adgggdhef....","...ahhggghhie...","...addhhgghje...","...adkgghhhbe...","...acdgggdcie...","....bhhhddae....",".....fhdhal.....","......ahbl......",".......be......."],{"a":"#9e9eb1","b":"#8a8ba2","c":"#b3b2bf","d":"#f6eacd","e":"#5f5a80","f":"#9e949e","g":"#fdfae7","h":"#d7cec7","i":"#5f5e75","j":"#727489","k":"#fcfbf9","l":"#535469"}],"wing":[["................","..........a.....",".........aab....",".......cadecf...","......ghaficjf..",".....fhaececihf.","....bhcieaicikeb","...jhkchkceigiej","..jkkaekckiicel.",".hkiaeiigkiicl..","jkkghiiiceijch..","jjjgjjiicjjkji..","...j..jcjj...j..",".......m........",".......h........","................"],{"a":"#b3b2bf","b":"#535469","c":"#9e9eb1","d":"#d7cec7","e":"#2b2137","f":"#727489","g":"#8a8ba2","h":"#1d1929","i":"#392e43","j":"#13101e","k":"#43394f","l":"#0d0a18","m":"#484759"}],"potion":[["......aaaa......","......bcad......",".....efghij.....",".....ehkljk.....","....emjjllik....","...ehjjekllil...","..khgikkklllie..",".eimejkkkllllik.",".ehnomooonnnpie.",".ehnmfnnnnppqie.",".ehnonnnnpppqie.",".ehnnnnnpppqqie.",".ehpnnnnpppqqil.","..khppppppqqik..","...kiqqqqqqik...","....kiiiiiik...."],{"a":"#803e1d","b":"#a85f25","c":"#e5ac44","d":"#592314","e":"#474559","f":"#dedddd","g":"#fcfcfd","h":"#b8bec9","i":"#8e95aa","j":"#646578","k":"#372f37","l":"#241b27","m":"#f3eee6","n":"#f21e2f","o":"#fe663e","p":"#b3121f","q":"#88111d"}]};
+const IT = {};
+for (const k in SPR) IT[k] = mk(SPR[k][0], SPR[k][1]);
+IT.stairs = mk(["................",".qqqqqqqqqqqqqq.",".qaaaaaaaaaaaaq.",".qbbbbbbbbbbbbq.",".qkkkqaaaaaaaaq.",".qkkkqbbbbbbbbq.",".qkkkkkkqaaaaaq.",".qkkkkkkqbbbbbq.",".qkkkkkkkkkqaaq.",".qkkkkkkkkkqbbq.",".qkkkkkkkkkkkkq.",".qkkkkkkkkkkkkq.",".qqqqqqqqqqqqqq.","................","................","................"],
+  { q:"#0e0a15", a:"#9a90a8", b:"#4f4858", k:"#050407" });
+IT.bench = mk(["................","....qqqq........","...qMeeMq.......","...qMMMMq.......","....qqyq........","..qqqqyqqqqqqq..",".qwwwwwwwwwwwwq.",".qYYYYYYYYYYYYq.",".qqqqqqqqqqqqqq.","..qYq......qYq..","..qYq......qYq..","..qYqqqqqqqqYq..","..qYYYYYYYYYYq..","..qYq......qYq..","..qqq......qqq..","................"],
+  { q:"#120e14", w:"#c08a4a", Y:"#6e4426", y:"#a3713c", M:"#83869a", e:"#c4c6cf" });   // a map object, not an item: not in the almanac
+const HUD = { h1: ["img/hud-icons.png", 9], h2: ["img/hud-icons-2.png", 6] };   // h1: gift map scroll bag chest helmet tower book fire · h2: map gift coin gem star sword
+function ico(ref, s = 32) {
+  if (ref[0] === "it") return `<img class="px" src="${IT[ref[1]]}" width="${s}" height="${s}" alt="">`;
+  if (ref[0] === "img") return `<img class="px" src="${ref[1]}" style="height:${s}px;width:auto" alt="">`;
+  const [src, n] = HUD[ref[0]];
+  return `<i class="sp" style="width:${s}px;height:${s}px;background-image:url(${src});background-size:${n * s}px ${s}px;background-position:-${ref[1] * s}px 0"></i>`;
+}
+
+/* materials: the almanac's own, named in Russian; they stay in the Abyss */
+const MAT = { tail: "Крысиный хвост", chitin: "Хитин", fang: "Клык змеи", wing: "Крыло мыши", silk: "Паучий шёлк", spore: "Споры", scrap: "Железный лом",
+  shaft: "Древко", skull: "Череп", pelt: "Волчья шкура", sticks: "Палки", paper: "Бумага", stone: "Точило", herb: "Травы", ember: "Уголёк", crystal: "Осколок кристалла" };
+const LOOT = { coin: { ico: ["h2", 2], name: "Монеты" }, gem: { ico: ["h2", 3], name: "Кристаллы" }, potion: { ico: ["it", "potion"], name: "Зелье лечения" }, gift: { ico: ["h1", 0], name: "Подарок" } };
+for (const k in MAT) LOOT[k] = { ico: ["it", k], name: MAT[k] };
+
+/* ================= weapons: the almanac's lines, tiers 1–4 here, sharpened to +3, one modifier ================= */
+const LINES = {
+  dagger: { L: "scrap",  hit: -1, line: "Узкий, ищет щель.",         tiers: [["knife", "Нож"], ["sharp", "Кинжал"], ["dirk", "Кортик"], ["kris", "Крис"]] },
+  bow:    { L: "silk",   hit: -1, line: "Стрела летит дальше цели.", tiers: [["sling", "Праща", "f"], ["bow", "Лук"], ["longbow", "Длинный лук"], ["greatbow", "Большой лук"]] },
+  sword:  { L: "scrap",  hit: 0,  line: "Ровный и надёжный.",        tiers: [["shortsword", "Короткий меч"], ["sword", "Меч"], ["longsword", "Длинный меч"], ["greatsword", "Двуручный меч"]] },
+  axe:    { L: "scrap",  hit: 2,  line: "Тяжёлый в руке.",           tiers: [["hatchet", "Топорик"], ["handaxe", "Ручной топор"], ["battleaxe", "Боевой топор"], ["greataxe", "Секира", "f"]] },
+  staff:  { L: "sticks", hit: -1, line: "Тёплый на ощупь.",          tiers: [["wand", "Жезл"], ["staff2", "Посох"], ["longstaff", "Длинный посох"], ["scepter", "Скипетр"]] },
+};
+const TIER_HIT = [6, 8, 11, 14];
+const MODS = { fang: ["Гадючий", "Гадючья"], ember: ["Огненный", "Огненная"] };
+const wTier = w => LINES[w.line].tiers[w.t];
+function wName(w) {
+  const [, n, g] = wTier(w);
+  return (w.mod ? MODS[w.mod][g === "f" ? 1 : 0] + " " + n[0].toLowerCase() + n.slice(1) : n) + (w.sharp ? " +" + w.sharp : "");
+}
+const wHit = w => TIER_HIT[w.t] + LINES[w.line].hit + 2 * w.sharp;
+const critMult = w => w.line === "dagger" ? 3 : w.line === "axe" ? 1.5 : 2;
+const wIcon = (w, s) => `<img class="px" src="${IT[wTier(w)[0]]}" width="${s}" height="${s}" alt="">`;
+const pips = w => `<span class="pips" aria-hidden="true">${[0, 1, 2, 3].map(i => `<i${i <= w.t ? ' class="on"' : ""}></i>`).join("")}</span>`;
+const wCard = (w, cls = "") => `<div class="wcard ${cls}"><span class="gi">${wIcon(w, 40)}</span><span><b>${wName(w)}</b><span>${LINES[w.line].line}</span></span>${pips(w)}</div>`;
+
+/* ================= who goes down: one hero, Abyss HP and a plain weapon; the rest wait on the floors for hire ================= */
+const HEROES = {
+  ari:   { name: "Ари",  head: "img/ari-head.png", skin: "img/ari-skin.png", max: 60, line: "dagger", ambush: true,
+           moves: [{ k: "strike", name: "Удар", cost: 0 }, { k: "reflex", name: "Рефлекс", cost: 2 }, { k: "feint", name: "Финт", cost: 2 }, { k: "venom", name: "Яд", cost: 2 }] },
+  vasya: { name: "Вася", head: "img/cat-head.png", skin: "img/cat-skin.png", max: 52, line: "bow", ambush: true,
+           moves: [{ k: "strike", name: "Удар", cost: 0 }, { k: "knock", name: "Сбить", cost: 2 }, { k: "feint", name: "Финт", cost: 2 }, { k: "reflex", name: "Рефлекс", cost: 2 }] },
+  val:   { name: "Вал",  head: "img/val-head.png", skin: "img/val-skin.png", max: 66, line: "sword",
+           moves: [{ k: "strike", name: "Удар", cost: 0 }, { k: "sparks", name: "Шквал искр", cost: 2 }, { k: "fireball", name: "Фаербол", cost: 2 }, { k: "barrage", name: "Барраж", cost: 4 }] },
+};
+const PICK = ["ari", "vasya", "val"];
+const MERCS = {   // a merc's own move, as a campaign companion (kb/companions.md)
+  ari:    { name: "Ари",    head: "img/ari-head.png",  skin: "img/ari-skin.png",  max: 40, hit: 6, move: "Исподтишка", ai: "assist", line: "Бьёт туда же, куда ты." },
+  vasya:  { name: "Вася",   head: "img/cat-head.png",  skin: "img/cat-skin.png",  max: 36, hit: 6, move: "Стреляет",   ai: "snipe",  line: "Снимает тех, кто замахнулся." },
+  val:    { name: "Вал",    head: "img/val-head.png",  skin: "img/val-skin.png",  max: 42, hit: 5, move: "Искра",      ai: "spark",  line: "Поджигает самого крепкого." },
+  corvin: { name: "Корвин", head: "img/heir-head.png", skin: "img/heir-skin.png", max: 38, hit: 8, move: "Выпад",      ai: "lunge",  line: "Первым бьёт по целому." },
+  mari:   { name: "Мари",   head: "img/mari-head.png", skin: "img/mari-skin.png", max: 34, hit: 4, move: "Лечит",      ai: "heal",   line: "Латает раненых." },
+};
+const mercPrice = n => 30 + 10 * n;
+
+/* ================= the Abyss's beasts: the basement's; d is damage before scaling ================= */
+const SIZE = { "foe-rat": [39, 21], "foe-roach": [39, 31], "foe-snake": [28, 30], "foe-bat": [38, 22], "foe-spider": [40, 35], "foe-mold": [37, 33],
+  "foe-bucket": [29, 37], "foe-mop": [26, 48], "foe-skeleton": [34, 51], "foe-wolf": [50, 33], "boss-15": [110, 100] };
+const FOES = {
+  rat:      { name: "Крыса", img: "foe-rat", flip: true, hp: 12, loot: "tail", pat: [{ n: "Кусает", d: 3 }, { n: "Пищит" }] },
+  roach:    { name: "Таракан", img: "foe-roach", hp: 12, loot: "chitin", pat: [{ n: "Кусает", d: 3 }, { n: "Шуршит" }] },
+  snake:    { name: "Змея", img: "foe-snake", hp: 14, loot: "fang", pat: [{ n: "Кусает", d: 4 }, { n: "Свивается" }] },
+  bat:      { name: "Летучая мышь", img: "foe-bat", hp: 16, loot: "wing", pat: [{ n: "Кружит" }, { n: "Пикирует", d: 5 }] },
+  spider:   { name: "Паук", img: "foe-spider", hp: 26, loot: "silk", pat: [{ n: "Кусает", d: 5 }, { n: "Плетёт" }, { n: "Паутина", web: 1, tag: "⟲" }, { n: "Кусает", d: 5 }] },
+  mold:     { name: "Плесень", img: "foe-mold", hp: 28, loot: "spore", immune: true, pat: [{ n: "Споры", poison: 3 }, { n: "Пухнет" }] },
+  bucket:   { name: "Живое ведро", img: "foe-bucket", hp: 30, loot: "scrap", pat: [{ n: "Прячется", hide: true }, { n: "Плещет", d: 6 }, { n: "Звенит" }] },
+  mop:      { name: "Живая швабра", img: "foe-mop", hp: 34, loot: "shaft", pat: [{ n: "Метёт", d: 4, all: true }, { n: "Замах" }, { n: "Удар древком", d: 14, tag: "⟲" }] },
+  skeleton: { name: "Скелет", img: "foe-skeleton", hp: 30, loot: "skull", immune: true, pat: [{ n: "Скребёт", d: 6 }, { n: "Гремит" }, { n: "Скребёт", d: 6 }] },
+};
+const GUARDS = [   // the basement's bosses in the Abyss's version, in turn: floor 5 Вожак, 10 Волк-сторож, 15 Лоскутник, 20 Вожак again, stronger
+  { name: "Вожак", img: "foe-rat", flip: true, big: 2, hp: 70, loot: "tail", lootN: 3, pat: [{ n: "Кусает", d: 5 }, { n: "Зовёт", call: "rat" }, { n: "Кусает", d: 5 }, { n: "Готовит прыжок" }, { n: "Прыжок", d: 12, tag: "⟲" }] },
+  { name: "Волк-сторож", img: "foe-wolf", big: 1.5, hp: 120, loot: "pelt", lootN: 2, pat: [{ n: "Кусает", d: 7 }, { n: "Рычит" }, { n: "Воет", call: "rat" }, { n: "Кусает", d: 7 }, { n: "Готовит прыжок" }, { n: "Прыжок", d: 16, tag: "⟲" }] },
+  { name: "Лоскутник", img: "boss-15", big: .7, hp: 180, loot: "crystal", lootN: 2, pat: [{ n: "Кусает", d: 8 }, { n: "Зовёт крыс", call: "rat" }, { n: "Хлещет хвостами", d: 9, all: true, tag: "≈" }, { n: "Разевает пасть" }, { n: "Рвёт", d: 20, tag: "⟲" }] },
+  // G3: the demo's guard on floor 3, Лоскутник for a hero three floors deep
+  { name: "Лоскутник", img: "boss-15", big: .7, hp: 190, loot: "crystal", lootN: 2, pat: [{ n: "Кусает", d: 9 }, { n: "Зовёт крыс", call: "rat" }, { n: "Хлещет хвостами", d: 7, all: true, tag: "≈" }, { n: "Разевает пасть" }, { n: "Рвёт", d: 20, tag: "⟲" }] },
+];
+// elites: one strong beast in a side room, a gold glow; more of its part and a weapon after
+const ELITES = [
+  { name: "Паучиха", img: "foe-spider", big: 1.3, hp: 88, loot: "silk", lootN: 2, pat: [{ n: "Кусает", d: 7 }, { n: "Плетёт" }, { n: "Паутина", web: 1, tag: "⟲" }, { n: "Жалит", d: 5, poison: 3 }] },
+];
+const POOLS = [["rat", "roach", "snake", "bat"], ["rat", "bat", "snake", "spider", "mold", "bucket"], ["bat", "spider", "mold", "bucket", "mop", "skeleton"]];
+const keyPool = n => n >= 5 ? ["stone", "scrap", "sticks", "crystal"] : ["stone", "scrap", "sticks"];   // a chest's first part always feeds the weapon
+function chestPool(n) {   // what a chest holds, by depth
+  const a = ["stone", "scrap", "scrap", "sticks", "paper", "herb", "silk", "pelt", "chitin", "tail"];
+  if (n >= 5) a.push("crystal", "ember", "spore", "stone");
+  if (n >= 10) a.push("shaft", "skull", "crystal");
+  return a;
+}
+
+/* the Weekly challenge's pool: from floor 11, one more rule every 10 floors, in the week's order */
+const RULES = [
+  { k: "hp", name: "Враги +50 % HP" }, { k: "hit", name: "Враги бьют +2" }, { k: "nopot", name: "Без зелий" },
+  { k: "vita", name: "Бой с 1 витой" }, { k: "noreflex", name: "Без Рефлекса" }, { k: "shadow", name: "Тень чаще" },
+];
+const RULE_ORDER = shuffle(mulberry(SEED), RULES.map(r => r.k));
+const rulesAt = n => RULE_ORDER.slice(0, Math.floor((n - 1) / 10));
+const ruleOn = k => R && rulesAt(R.n).includes(k);
+
+/* gifts of the Abyss: a name and a line, no numbers. Passives once a descent; Масло, Привал, Находка any number of times */
+const GIFTS = {
+  eyes:   { name: "Глаза в темноте", line: "Карта этажа видна вся.", ico: ["h1", 1], once: true },
+  step:   { name: "Лёгкий шаг", line: "Каждый второй шаг — даром.", ico: ["it", "wing"], once: true },
+  ember:  { name: "Тлеющий клинок", line: "Удар оставляет Пламя.", ico: ["it", "ember"], once: true },
+  blood:  { name: "Кровь Бездны", line: "Победа лечит.", ico: ["it", "fang"], once: true },
+  cold:   { name: "Холодная кровь", line: "Тень хватает слабее.", ico: ["it", "crystal"], once: true },
+  cup:    { name: "Полная чаша", line: "Бой с полной витой.", ico: ["h2", 3], once: true },
+  greed:  { name: "Жадность", line: "Сундуки щедрее.", ico: ["h1", 4], once: true },
+  thorns: { name: "Шипы", line: "Кто бьёт — получает в ответ.", ico: ["it", "chitin"], once: true },
+  oil:    { name: "Масло", line: "Факел ярче.", ico: ["img", "img/lobby-torch.png"] },
+  rest:   { name: "Привал", line: "Раны затягиваются.", ico: ["h1", 8] },
+  find:   { name: "Находка", line: "Что‑то блестит.", ico: ["h1", 3] },
+};
+
+/* the workbench: one tap, the parts go in. The weapon first, then things */
+const RECIPES = [
+  { k: "sharp",  w: true, ico: () => wIcon(R.wpn, 36), name: () => wName({ ...R.wpn, sharp: R.wpn.sharp + 1 }),
+    need: () => [{ stone: 1 }, { stone: 1, scrap: 1 }, { stone: 2, scrap: 2 }][R.wpn.sharp] || null },
+  { k: "tier",   w: true, ico: () => wIcon({ ...R.wpn, t: R.wpn.t + 1 }, 36), name: () => wName({ ...R.wpn, t: R.wpn.t + 1 }), need: () => R.wpn.t >= 3 ? null : tierCost(R.wpn) },
+  { k: "fang",   w: true, ico: () => ico(["it", "fang"], 36), name: () => wName({ ...R.wpn, mod: "fang" }), need: () => R.wpn.mod === "fang" ? null : { fang: 2 } },
+  { k: "ember",  w: true, ico: () => ico(["it", "ember"], 36), name: () => wName({ ...R.wpn, mod: "ember" }), need: () => R.wpn.mod === "ember" ? null : { ember: 1, scrap: 1 } },
+  { k: "jacket", ico: () => ico(["it", "jacket"], 36), name: () => "Кожаная куртка", need: () => R.gear.jacket ? null : { pelt: 1, tail: 3 } },
+  { k: "boots",  ico: () => ico(["it", "boots"], 36), name: () => "Лёгкие ботинки", need: () => R.gear.boots ? null : { wing: 2, tail: 1 } },
+  { k: "potion", ico: () => ico(["it", "potion"], 36), name: () => "Зелье лечения", need: () => ({ herb: 2, spore: 1 }) },
+  { k: "brand",  ico: () => ico(["it", "brand"], 36), name: () => "Факел", need: () => ({ sticks: 1, paper: 1 }) },
+];
+function tierCost(w) {
+  const o = { ...[{ sticks: 1 }, { chitin: 2 }, { shaft: 1, crystal: 2 }][w.t] }, L = LINES[w.line].L;
+  o[L] = (o[L] || 0) + [1, 3, 3][w.t];
+  return o;
+}
+const START_TORCH = 10, WALL_TORCH = 3, OIL = 3, LEDGE_OIL = 6, BRAND = 2, JACKET = 12;   // a door burns 1
+const MILES = [{ d: 2, loot: "coin", n: 100 }, { d: 3, loot: "crystal", n: 2 }, { d: 4, loot: "gem", n: 20, name: "Страж" }];   // floor 2, floor 3, the guard beaten
+const mileDone = m => m.d > DEMO ? META.wins > 0 : META.best >= m.d;
+
+/* ================= the record and a saved descent ================= */
+const KEY = "gamey.abyss";
+function loadMeta() {
+  let m = null;
+  try { m = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (!m || m.v !== 3) m = { v: 3, best: 2, wins: 0, hero: "ari", run: null };   // the demo: one try behind, the guard not yet beaten
+  return m;
+}
+let META = loadMeta();
+const saveMeta = () => { try { localStorage.setItem(KEY, JSON.stringify(META)); } catch (e) {} };
+let R = null, F = null, C = null, busy = false, VIEW = "entry";
+const hero = () => HEROES[R.hero];
+const has = k => !!R && R.gifts.includes(k);
+const save = () => { if (R) { META.run = R; saveMeta(); } };
+function newRun(h) {
+  const H = HEROES[h];
+  return { hero: h, n: 1, hp: H.max, max: H.max, torch: START_TORCH, shade: null, pots: 1, gifts: [],
+    wpn: { line: H.line, t: 0, sharp: 0, mod: null }, gear: {}, mats: {}, mercs: [],
+    coins: 0, gems: 0, safeCoins: 0, safeGems: 0, safe: 0,
+    steps: 0, at: null, prev: null, been: [], done: [], wounds: {}, ledge: false };
+}
+function heal(n) { const b = R.hp; R.hp = Math.min(R.max, R.hp + n); return R.hp - b; }
+function addMat(k, n) { if (n) R.mats[k] = (R.mats[k] || 0) + n; }
+const matCount = () => Object.values(R.mats).reduce((s, v) => s + v, 0);
+const enough = need => Object.entries(need).every(([k, n]) => (R.mats[k] || 0) >= n);
+const haulList = (c, g) => [...(c > 0 ? [{ k: "coin", n: c }] : []), ...(g > 0 ? [{ k: "gem", n: g }] : [])];
+const safeNow = () => [Math.min(R.safeCoins, R.coins), Math.min(R.safeGems, R.gems)];   // coins spent after the ledge come out of what was safe
+
+/* ================= the floor: big rooms on a 3×3 grid, doors between them; every room has its own size and things.
+   The demo's three floors are drawn by hand and the same every descent (FLOORS); the generator (genFloor) waits for deeper floors ================= */
+const GRID = 3, STEP = { E: [1, 0], W: [-1, 0], S: [0, 1], N: [0, -1] }, OPP = { N: "S", S: "N", W: "E", E: "W" };
+const WALL = 28, SIDE = 9, BOT = 8;   // art px: the back wall's face, a side wall, the south wall's top (as the story's rooms, 03)
+const DEMO = 3;                       // the demo's descent: floors 1–3, the guard on the third, then up
+// a room: grid spot, size, doors (N/S: x on that wall, W/E: y of the floor at it), things;
+// a thing: [kind, x, y, more]; up, torch and bench stand against the back wall and take only x
+const FLOORS = [null,
+  [ // 1: one rat first; a side room with a chest and a wall torch; a pair before the stairs
+    { at: [1, 2], w: 236, h: 300, doors: { N: 150 }, things: [["up", 70]] },
+    { at: [1, 1], w: 268, h: 360, doors: { S: 140, W: 210, N: 160 }, things: [["foes", 160, 196, { foes: ["rat"] }]] },
+    { at: [0, 1], w: 236, h: 320, doors: { E: 200 }, things: [["torch", 90], ["chest", 112, 240]] },
+    { at: [1, 0], w: 280, h: 380, doors: { S: 150 }, things: [["foes", 130, 204, { foes: ["rat", "roach"] }], ["stairs", 196, 112]] },
+  ],
+  [ // 2: a quiet room with the bench, a merc and a chest; three under the wall torch; the elite's side room; the stairs past a pair
+    { at: [0, 0], w: 236, h: 300, doors: { E: 180 }, things: [["up", 110]] },
+    { at: [1, 0], w: 300, h: 340, doors: { W: 190, E: 200, S: 160 }, things: [["foes", 176, 168, { foes: ["bat", "rat"] }]] },
+    { at: [2, 0], w: 260, h: 330, doors: { W: 200 }, things: [["bench", 100], ["merc", 184, 206, { mseed: 1 }], ["chest", 92, 262]] },
+    { at: [1, 1], w: 320, h: 400, doors: { N: 150, W: 240, S: 180 }, things: [["torch", 252], ["foes", 176, 236, { foes: ["snake", "roach", "rat"] }]] },
+    { at: [0, 1], w: 260, h: 360, doors: { E: 230 }, things: [["foes", 124, 186, { foes: ["E0"], elite: true }], ["chest", 82, 292]] },
+    { at: [1, 2], w: 280, h: 360, doors: { N: 170 }, things: [["foes", 130, 196, { foes: ["bat", "snake"] }], ["stairs", 204, 284]] },
+  ],
+  [ // 3: a crossroads of three; a pair over a chest, a spider over another; the bench and a torch before the guard's hall
+    { at: [1, 2], w: 236, h: 300, doors: { N: 150 }, things: [["up", 70]] },
+    { at: [1, 1], w: 320, h: 380, doors: { S: 150, W: 220, E: 210, N: 180 }, things: [["foes", 164, 206, { foes: ["rat", "snake", "bat"] }]] },
+    { at: [0, 1], w: 260, h: 340, doors: { E: 210 }, things: [["foes", 122, 178, { foes: ["roach", "bat"] }], ["chest", 80, 280]] },
+    { at: [2, 1], w: 260, h: 360, doors: { W: 200 }, things: [["foes", 156, 170, { foes: ["spider"] }], ["chest", 192, 272]] },
+    { at: [1, 0], w: 280, h: 320, doors: { S: 170, E: 190 }, things: [["bench", 80], ["torch", 206]] },
+    { at: [2, 0], w: 340, h: 420, doors: { W: 236 }, things: [["foes", 214, 196, { foes: ["G3"], guard: true }]] },
+  ],
+];
+// a door's tap box, its mouth (where he stands inside) and its exit (just outside), from where it sits on its wall
+function doorAt(D, d, W, H, p) {
+  if (d === "N" || d === "S") {
+    D.x = p;
+    if (d === "N") Object.assign(D, { box: [p - 22, 0, p + 22, WALL + 12], mouth: [p, WALL + 26], exit: [p, WALL + 4] });
+    else Object.assign(D, { box: [p - 24, H - BOT - 12, p + 24, H], mouth: [p, H - BOT - 16], exit: [p, H + 34] });
+  } else {
+    D.y = p;
+    if (d === "W") Object.assign(D, { box: [0, p - 60, SIDE + 14, p + 6], mouth: [SIDE + 26, p], exit: [-14, p] });
+    else Object.assign(D, { box: [W - SIDE - 14, p - 60, W, p + 6], mouth: [W - SIDE - 26, p], exit: [W + 14, p] });
+  }
+}
+// where he stands to use a thing: beside it, so it stays in sight
+function useAt(t, W) {
+  const side = t.x < W / 2 ? 1 : -1;
+  if (t.kind === "up") return [t.x, WALL + 36];
+  if (t.kind === "torch" || t.kind === "bench") return [t.x + side * (t.kind === "bench" ? 30 : 18), WALL + 40];
+  if (t.kind === "foes") return [t.x, t.y];
+  return [t.x + side * (t.kind === "stairs" ? 38 : 22), t.y + (t.kind === "stairs" ? 12 : 4)];
+}
+function fixedFloor(n) {
+  const rooms = {}, things = {};
+  let start = null, stairs = null, boss = null;
+  for (const def of FLOORS[n]) {
+    const [gx, gy] = def.at, id = rid(gx, gy), W = def.w, H = def.h;
+    const rm = rooms[id] = { id, x: gx, y: gy, w: W, h: H, doors: {}, things: [], seed: n * 1009 + gx * 101 + gy * 7 + 1 };
+    for (const d in def.doors) { const D = rm.doors[d] = { to: rid(gx + STEP[d][0], gy + STEP[d][1]) }; doorAt(D, d, W, H, def.doors[d]); }
+    def.things.forEach(([kind, x, y, more], i) => {
+      const t = { id: id + "/" + i, room: id, kind, x, y: kind === "bench" ? WALL + 30 : kind === "up" || kind === "torch" ? WALL + 19 : y, ...(more || {}) };
+      t.use = useAt(t, W);
+      rm.things.push(t); things[t.id] = t;
+      if (kind === "up") start = id;
+      if (kind === "stairs") stairs = id;
+      if (t.guard) boss = id;
+    });
+  }
+  return { n, rooms, things, start, stairs, boss, guard: !!boss };
+}
+const buildFloor = n => FLOORS[n] ? fixedFloor(n) : genFloor(n);
+const PACK = [[[0, 0]], [[-16, -8], [16, 6]], [[-22, -10], [4, 10], [24, -8]], [[-24, -10], [2, 12], [26, -6], [2, -24]]];
+function rid(x, y) { return x + "," + y; }
+function group(r, n) {
+  const pool = POOLS[n < 5 ? 0 : n < 10 ? 1 : 2];
+  const size = n < 3 ? 1 + ri(r, 2) : n < 12 ? 2 : 2 + ri(r, 2);
+  return Array.from({ length: size }, () => pickR(r, pool));
+}
+function genFloor(n) {
+  const r = mulberry(SEED * 1013 + n * 7919);
+  const guard = n % 5 === 0, bench = !guard && n % 2 === 0, merc = !guard && n >= 2 && r() < .5;
+  const want = guard ? 3 : clamp(3 + Math.floor(n / 8) + ri(r, 2) + (bench ? 1 : 0), 3, 6);
+  const rooms = {};
+  const add = (x, y) => { const k = rid(x, y); rooms[k] = { id: k, x, y, doors: {}, things: [] }; return k; };
+  const join = (a, b) => { const A = rooms[a], B = rooms[b], d = B.x > A.x ? "E" : B.x < A.x ? "W" : B.y > A.y ? "S" : "N"; A.doors[d] = { to: b }; B.doors[OPP[d]] = { to: a }; };
+  const start = add(ri(r, GRID), ri(r, GRID));
+  let last = start, tries = 0;
+  while (Object.keys(rooms).length < want && tries++ < 900) {
+    const from = guard && r() < .85 ? last : pickR(r, Object.keys(rooms));   // a guard floor is a short corridor
+    const [dx, dy] = pickR(r, Object.values(STEP)), x = rooms[from].x + dx, y = rooms[from].y + dy;
+    if (x < 0 || y < 0 || x >= GRID || y >= GRID || rooms[rid(x, y)]) continue;
+    const k = add(x, y); join(from, k); last = k;
+  }
+  if (!guard && r() < .4) {   // sometimes a loop
+    const ks = shuffle(r, Object.keys(rooms));
+    outer: for (const a of ks) for (const d in STEP) { const b = rid(rooms[a].x + STEP[d][0], rooms[a].y + STEP[d][1]); if (rooms[b] && !rooms[a].doors[d]) { join(a, b); break outer; } }
+  }
+  const dist = { [start]: 0 }, q = [start];
+  while (q.length) { const a = q.shift(); for (const d in rooms[a].doors) { const b = rooms[a].doors[d].to; if (!(b in dist)) { dist[b] = dist[a] + 1; q.push(b); } } }
+  const ids = Object.keys(rooms);
+  const stairs = ids.reduce((a, b) => dist[b] > dist[a] ? b : a, start);
+  const put = (k, kind, o = {}) => rooms[k].things.push({ id: k + "/" + rooms[k].things.length, room: k, kind, ...o });
+  const rest = shuffle(r, ids.filter(k => k !== start && k !== stairs));
+  put(start, "up"); put(stairs, "stairs");
+  if (guard) {
+    put(stairs, "foes", { foes: ["G" + ((n / 5 - 1) % 3)], guard: true });
+    rest.forEach(k => put(k, "foes", { foes: group(r, n) }));
+    if (rest.length) put(rest[0], r() < .55 ? "torch" : "chest");
+  } else {
+    const list = [];
+    for (let j = 0; j < 2 + (n >= 8 ? 1 : 0); j++) list.push(["foes", { foes: group(r, n) }]);
+    if (bench) list.push(["bench", {}]);
+    if (merc) list.push(["merc", { mseed: ri(r, 1000) }]);
+    list.push(["chest", {}]);
+    if (ids.length >= 5) list.push(["chest", {}]);
+    if (r() < .5) list.push(["torch", {}]);
+    const order = [...rest, stairs], load = k => rooms[k].things.filter(t => t.kind !== "up" && t.kind !== "stairs").length;
+    for (const [kind, o] of list) {   // each to the emptiest room; one pack a room, more foes join it when rooms run out
+      const ok = order.filter(k => kind !== "foes" || !rooms[k].things.some(t => t.kind === "foes"));
+      if (!ok.length) { const p = rooms[order[0]].things.find(t => t.kind === "foes"); p.foes = [...p.foes, ...o.foes].slice(0, 4); continue; }
+      put(ok.reduce((a, b) => load(b) < load(a) ? b : a), kind, o);
+    }
+  }
+  for (const k of ids) layoutRoom(rooms[k], r);
+  const things = {};
+  for (const k of ids) for (const t of rooms[k].things) things[t.id] = t;
+  return { n, rooms, things, start, stairs, boss: guard ? stairs : null, guard };
+}
+// a room's size from what's in it; doors a little off the middle; wall things by the back wall, the rest spread over the floor
+const PRI = { up: 0, torch: 0, bench: 0, stairs: 1, foes: 2, merc: 3, chest: 4 };
+function layoutRoom(rm, r) {
+  const n = rm.things.filter(t => t.kind !== "up").length, big = clamp(n - 1, 0, 2);   // bigger than the screen: the camera walks with the hero
+  const W = rm.w = (n ? 236 + 64 * big : 220) + 12 * ri(r, 3), H = rm.h = (n ? 336 + 72 * big : 300) + 12 * ri(r, 3);
+  rm.seed = 1 + ri(r, 2e9);
+  const my = Math.round((WALL + H) / 2);
+  for (const d of Object.keys(rm.doors).sort()) {
+    const s = ri(r, 3) - 1;
+    doorAt(rm.doors[d], d, W, H, d === "N" || d === "S" ? Math.round(W / 2 + s * (W / 2 - 60) * .7) : Math.round(my + s * (H - WALL) * .2));
+  }
+  const mouths = Object.values(rm.doors).map(D => D.mouth), used = [], wall = [];
+  const nx = rm.doors.N ? rm.doors.N.x : -999;
+  const near = (p, list) => list.reduce((m, o) => Math.min(m, Math.hypot(p[0] - o[0], p[1] - o[1])), 999);
+  const y0 = WALL + 44, y1 = H - BOT - 22, ctr = [W / 2, (y0 + y1) / 2], cand = [];
+  for (let y = y0; y <= y1; y += 8) for (let x = SIDE + 30; x <= W - SIDE - 30; x += 8) cand.push([x, y]);
+  for (const t of [...rm.things].sort((a, b) => PRI[a.kind] - PRI[b.kind])) {
+    if (t.kind === "up" || t.kind === "torch" || t.kind === "bench") {
+      const gap = t.kind === "up" ? 44 : 30, xs = [];
+      for (let x = SIDE + gap; x <= W - SIDE - gap; x += 6) if (Math.abs(x - nx) > gap + 30 && wall.every(u => Math.abs(x - u) > 50)) xs.push(x);
+      const x = t.x = xs.length ? pickR(r, xs) : Math.round(W / 2);
+      wall.push(x);
+      t.y = t.kind === "bench" ? WALL + 30 : WALL + 19;
+      t.use = useAt(t, W);
+      used.push(t.use);
+      continue;
+    }
+    const foes = t.kind === "foes";
+    let best = null, bs = -1e9;
+    for (const p of cand) {
+      const dm = near(p, mouths), du = near(p, used), dc = Math.hypot(p[0] - ctr[0], p[1] - ctr[1]);
+      if (dm < (foes ? 88 : 40) || du < (foes ? 78 : 44)) continue;
+      const s = Math.min(du, 110) + .5 * Math.min(dm, 110) + (foes ? -.8 * dc : t.kind === "chest" ? .4 * dc : 0) + 10 * r();
+      if (s > bs) { bs = s; best = p; }
+    }
+    if (!best) best = cand.reduce((a, p) => near(p, [...used, ...mouths]) > near(a, [...used, ...mouths]) ? p : a, cand[0]);
+    t.x = best[0]; t.y = best[1];
+    t.use = useAt(t, W);
+    used.push([t.x, t.y]);
+  }
+}
+function assignMercs() {   // who waits in the merc's corner: not the hero, not one already hired
+  const pool = Object.keys(MERCS).filter(k => k !== R.hero && !R.mercs.some(m => m.id === k));
+  for (const t of Object.values(F.things)) if (t.kind === "merc") t.merc = pool.length ? pool[t.mseed % pool.length] : null;
+}
+function known() {   // the minimap: rooms walked, and the rooms their doors lead to
+  if (has("eyes")) return new Set(Object.keys(F.rooms));
+  const s = new Set(R.been);
+  R.been.forEach(k => Object.values(F.rooms[k].doors).forEach(D => s.add(D.to)));
+  return s;
+}
+const cleared = id => R.done.includes(id);
+
+/* ================= views ================= */
+function show(v) {
+  VIEW = v;
+  $("#vEntry").hidden = v !== "entry"; $("#vRun").hidden = v !== "run"; $("#vEnd").hidden = v !== "end";
+  if (v === "entry") renderEntry();
+  if (v === "run") requestAnimationFrame(fit);
+}
+let toastT = 0;
+function toast(text) { const t = $("#toast"); t.innerHTML = text.replace(/\d+/g, '<span class="num">$&</span>');
+  t.hidden = false; t.style.animation = "none"; void t.offsetWidth; t.style.animation = ""; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 1800); }
+function openOver(html, hold) {
+  const o = $("#over");
+  o.innerHTML = `<button class="scrim${hold ? " hold" : ""}" type="button" ${hold ? "tabindex=-1" : "data-close"} aria-label="Закрыть"></button><div class="ocard">${hold ? "" : '<div class="grab"></div>'}${html}</div>`;
+  o.hidden = false;
+}
+function closeOver() { const o = $("#over"); o.hidden = true; o.innerHTML = ""; }
+function lootGrid(list, cls = "") {
+  const m = {}; list.forEach(h => m[h.k] = (m[h.k] || 0) + h.n);
+  const ks = Object.keys(m).filter(k => m[k] > 0);
+  if (!ks.length) return `<span class="none">—</span>`;
+  return ks.map(k => `<span class="li ${cls}" title="${LOOT[k].name}">${ico(LOOT[k].ico, 28)}<b class="num">${m[k]}</b></span>`).join("");
+}
+
+/* ---------- 1. entry ---------- */
+function renderEntry() {
+  $("#eBest").textContent = META.best || "—";
+  $("#eWins").textContent = META.wins || "—";
+  const next = MILES.find(m => !mileDone(m));
+  $("#eMiles").innerHTML = MILES.map(m => {
+    const done = mileDone(m);
+    return `<button class="mile${done ? " done" : ""}${m === next ? " next" : ""}" type="button" data-mile="${m.d}"><span class="mi">${ico(LOOT[m.loot].ico, 32)}${done ? '<i class="ok">✓</i>' : ""}</span><b>${m.name || m.d}</b></button>`;
+  }).join("");
+  const run = META.run, pick = run ? run.hero : META.hero;
+  $("#eHeroes").innerHTML = PICK.map(k => {
+    const h = HEROES[k];
+    return `<button class="pm${k === pick ? " lead" : ""}" type="button" data-hero="${k}" aria-pressed="${k === pick}"${run && k !== pick ? " disabled" : ""}><span class="face"><img class="px" src="${h.head}" alt=""><span class="wp">${wIcon({ line: h.line, t: 0 }, 20)}</span></span><b>${h.name}</b></button>`;
+  }).join("");
+  $("#eGoT").textContent = run ? "Дальше" : "Вниз";
+  $("#eGoS").textContent = "этаж " + (run ? run.n : 1);
+  $("#eQuit").hidden = !run;
+}
+
+/* ---------- 2. the descent ---------- */
+function render() {
+  if (!R || VIEW !== "run") return;
+  renderHud(); renderFight(); drawMini(); renderFoot();
+  $("#zoom").hidden = !!C; $("#zIn").disabled = ZOOM >= 1; $("#zOut").disabled = ZOOM <= -1;
+}
+function renderHud() {
+  $("#rDepth").innerHTML = `Этаж <span class="num">${R.n}</span>`;
+  $("#rSeg").innerHTML = Array.from({ length: DEMO }, (_, i) => { const f = i + 1; return `<i class="${f < R.n ? "done" : f === R.n ? "cur" : ""}${f === DEMO ? " boss" : ""}"></i>`; }).join("");
+  const t = $("#rTorch");
+  if (R.torch > 0) { t.className = "pill torch" + (R.torch <= 8 ? " low" : ""); t.innerHTML = `<img class="px" src="img/lobby-torch.png" alt=""><b>${R.torch}</b>`; }
+  else { t.className = "pill torch out"; t.innerHTML = `<img class="px" src="img/foe-shadow.png" alt=""><b>${Math.max(1, R.shade || 1)}</b>`; }
+  $("#rCoin").innerHTML = ico(LOOT.coin.ico, 24) + `<b>${R.coins}</b>`;
+  $("#rHaul").innerHTML = ico(["h1", 3], 26) + `<b>${matCount()}</b>`;
+  $("#rBoons").innerHTML = R.mercs.map(m => `<button class="boon merc" type="button" data-merc="${m.id}" aria-label="${MERCS[m.id].name}"><img class="px" src="${MERCS[m.id].head}" alt=""><i style="width:${Math.round(24 * Math.max(0, m.hp) / m.max)}px"></i></button>`).join("")
+    + R.gifts.map(k => `<button class="boon" type="button" data-gift-info="${k}" aria-label="${GIFTS[k].name}">${ico(GIFTS[k].ico, 24)}</button>`).join("")
+    + rulesAt(R.n).map(k => `<button class="boon rule" type="button" data-rule="${k}">${RULES.find(r => r.k === k).name}</button>`).join("");
+  $("#hpHead").src = hero().head;
+  $("#hpFill").style.width = (R.hp / R.max * 100) + "%";
+  $("#hpNum").textContent = R.hp + " / " + R.max;
+  $("#ariSts").innerHTML = C ? (C.pois ? `<i class="st p">яд ${C.pois}</i>` : "") + (C.web ? `<i class="st w">спутан</i>` : "") : "";
+  $("#vita").hidden = !C;
+  if (C) $("#vita").innerHTML = [0, 1, 2, 3, 4].map(i => `<i class="drop${i < C.vita ? "" : " off"}"></i>`).join("");
+  $("#rMenu").disabled = !!C;
+}
+// the minimap in the room's corner: rooms walked, the doors' rooms as outlines; in a walked room what is still there
+function drawMini() {
+  const x = $("#mini").getContext("2d"), S = known(), all = has("eyes");
+  x.clearRect(0, 0, 44, 44);
+  const mid = k => [F.rooms[k].x * 16 + 6, F.rooms[k].y * 16 + 6];
+  x.fillStyle = "#3d3546";
+  for (const k of S) for (const d in F.rooms[k].doors) {
+    const b = F.rooms[k].doors[d].to; if (!S.has(b)) continue;
+    const [ax, ay] = mid(k), [bx, by] = mid(b);
+    x.fillRect(Math.min(ax, bx) - 1, Math.min(ay, by) - 1, Math.abs(ax - bx) + 2, Math.abs(ay - by) + 2);
+  }
+  for (const k of S) {
+    const rm = F.rooms[k], X = rm.x * 16, Y = rm.y * 16, been = R.been.includes(k);
+    x.fillStyle = k === R.at ? "#e2b24c" : k === F.boss && bossLive() ? "#a8323f" : been ? "#4a4058" : "#2e2834"; x.fillRect(X, Y, 12, 12);
+    x.fillStyle = been ? "#2a2433" : "#15121b"; x.fillRect(X + 1, Y + 1, 10, 10);
+    if (!been && !all) continue;
+    let i = 0;
+    const dot = col => { x.fillStyle = col; x.fillRect(X + 2 + (i % 3) * 3, Y + 2 + Math.floor(i / 3) * 3, 2, 2); i++; };
+    for (const t of rm.things) {
+      if (t.kind === "foes" && live(t)) dot(t.guard ? "#ff5a6a" : t.elite ? "#f0a040" : "#cf4656");
+      else if (t.kind === "chest" && live(t)) dot("#e2b24c");
+      else if (t.kind === "merc" && t.merc && live(t)) dot("#7cc36a");
+      else if (t.kind === "torch" && live(t)) dot("#e6893a");
+      else if (t.kind === "bench") dot("#a3713c");
+    }
+    if (k === F.stairs) { x.fillStyle = "#c9bdf2"; x.fillRect(X + 3, Y + 7, 6, 2); x.fillRect(X + 4, Y + 9, 4, 1); }   // the way down
+  }
+}
+// the whole floor, from the minimap: every room it knows to scale, what is in the rooms walked, where he stands
+function openMap() {
+  if (!R || busy || C) return;
+  openOver(`<div class="ohead"><h2>Карта</h2><small>этаж ${R.n}</small></div><canvas class="fmap" id="fmap" width="600" height="600" data-close></canvas>`);
+  drawFloorMap($("#fmap").getContext("2d"));
+}
+function drawFloorMap(x) {   // 600 px for 300 CSS px; a room of the 3×3 grid in a 200 px cell
+  const S = known(), all = has("eyes"), CELL = 200, sc = .4;
+  const org = k => { const rm = F.rooms[k]; return [Math.round(rm.x * CELL + (CELL - rm.w * sc) / 2), Math.round(rm.y * CELL + (CELL - rm.h * sc) / 2)]; };
+  const P = (k, [a, b]) => { const [ox, oy] = org(k); return [Math.round(ox + a * sc), Math.round(oy + b * sc)]; };
+  const gap = (k, d) => { const rm = F.rooms[k], D = rm.doors[d]; return P(k, d === "N" ? [D.x, 0] : d === "S" ? [D.x, rm.h] : [d === "W" ? 0 : rm.w, D.y - 35]); };
+  x.clearRect(0, 0, 600, 600);
+  x.fillStyle = "#3d3546";
+  for (const k of S) for (const d in F.rooms[k].doors) {   // a corridor from doorway to doorway, with one bend
+    const b = F.rooms[k].doors[d].to; if (!S.has(b) || (d !== "E" && d !== "S")) continue;
+    const [ax, ay] = gap(k, d), [bx, by] = gap(b, OPP[d]);
+    if (d === "E") { const m = Math.round((ax + bx) / 2); x.fillRect(ax, ay - 3, m - ax + 3, 6); x.fillRect(m - 3, Math.min(ay, by) - 3, 6, Math.abs(by - ay) + 6); x.fillRect(m, by - 3, bx - m, 6); }
+    else { const m = Math.round((ay + by) / 2); x.fillRect(ax - 3, ay, 6, m - ay + 3); x.fillRect(Math.min(ax, bx) - 3, m - 3, Math.abs(bx - ax) + 6, 6); x.fillRect(bx - 3, m, 6, by - m); }
+  }
+  for (const k of S) {
+    const rm = F.rooms[k], [ox, oy] = org(k), w = Math.round(rm.w * sc), h = Math.round(rm.h * sc), been = all || R.been.includes(k);
+    x.fillStyle = k === R.at ? "#e2b24c" : k === F.boss && bossLive() ? "#a8323f" : been ? "#4a4058" : "#2e2834";
+    x.fillRect(ox - 3, oy - 3, w + 6, h + 6);
+    x.fillStyle = been ? "#1f1a26" : "#120f16"; x.fillRect(ox, oy, w, h);
+    if (!been) continue;
+    x.fillStyle = "#2c2534"; x.fillRect(ox, oy, w, Math.round(WALL * sc));
+    const sq = ([a, b], col, s = 8) => { x.fillStyle = "#0e0a15"; x.fillRect(a - s / 2 - 2, b - s / 2 - 2, s + 4, s + 4); x.fillStyle = col; x.fillRect(a - s / 2, b - s / 2, s, s); };
+    for (const t of rm.things) {
+      const p = P(k, [t.x, t.kind === "up" || t.kind === "torch" || t.kind === "bench" ? WALL / 2 : t.y - 8]);
+      if (t.kind === "foes" && live(t)) sq(p, t.guard ? "#ff5a6a" : t.elite ? "#f0a040" : "#cf4656", t.guard ? 16 : t.elite ? 12 : 10);
+      else if (t.kind === "chest") sq(p, live(t) ? "#e2b24c" : "#5a4a2c");
+      else if (t.kind === "merc" && t.merc && live(t)) sq(p, "#7cc36a");
+      else if (t.kind === "torch" && live(t)) sq(p, "#e6893a");
+      else if (t.kind === "bench") sq(p, "#a3713c");
+      else if (t.kind === "up") sq(p, "#d8cfa8", 12);
+      else if (t.kind === "stairs") { sq(p, "#c9bdf2", 14); x.fillStyle = "#0e0a15"; x.fillRect(p[0] - 7, p[1] - 1, 14, 2); x.fillRect(p[0] - 7, p[1] + 3, 14, 2); }
+    }
+  }
+  const [hx, hy] = P(R.at, [R.pos[0], R.pos[1] - 10]);
+  x.fillStyle = "#0e0a15"; x.fillRect(hx - 7, hy - 7, 14, 14); x.fillStyle = "#fff4dc"; x.fillRect(hx - 5, hy - 5, 10, 10);
+}
+function renderFoot() {
+  const fight = !!C, nopot = ruleOn("nopot");
+  $("#mapActs").hidden = fight; $("#moves").hidden = !fight; $("#fightActs").hidden = !fight;
+  const pot = `${ico(["it", "potion"], 26)}<span class="num">${R.pots}</span>`;
+  $("#mPot").innerHTML = pot; $("#fPot").innerHTML = pot;
+  $("#mPot").disabled = busy || R.pots <= 0 || nopot || R.hp >= R.max;
+  if (!fight) {
+    $("#mWpn").innerHTML = wIcon(R.wpn, 28) + (R.wpn.sharp ? `<span class="num">+${R.wpn.sharp}</span>` : "");
+    $("#mWpn").setAttribute("aria-label", wName(R.wpn));
+  } else {
+    $("#moves").innerHTML = hero().moves.map(m => `<button class="mv" type="button" data-move="${m.k}" ${canUse(m.k) ? "" : "disabled"}>${m.name}<span>${'<i class="drop"></i>'.repeat(m.cost)}</span></button>`).join("");
+    $("#fPot").disabled = !canUse("potion");
+    $("#fFlee").disabled = busy || C.web > 0;
+  }
+}
+
+/* ---------- walking: a step burns the torch; with no fire left, the Shadow comes after one step, then every two ---------- */
+function burnTorch(n) { if (R.torch <= 0) return; R.torch = Math.max(0, R.torch - n); if (R.torch === 0) R.shade = 1; }
+async function stepCost() {
+  if (R.torch > 0) {
+    R.steps++;
+    const free = (has("step") && R.steps % 2 === 0) || (R.gear.boots && R.steps % 3 === 0);
+    if (!free) burnTorch(1);
+    renderHud(); return false;
+  }
+  R.shade = (R.shade || 1) - 1;
+  if (R.shade <= 0) { R.shade = ruleOn("shadow") ? 1 : 2; return shadowGrab(); }
+  renderHud(); return false;
+}
+async function shadowGrab() {
+  let d = Math.ceil(R.max / 4); if (has("cold")) d = Math.ceil(d / 2);
+  R.hp = Math.max(0, R.hp - d);
+  const fx = $("#grab"); fx.querySelector("b").textContent = "−" + d;
+  fx.hidden = false; fx.classList.remove("on"); void fx.offsetWidth; fx.classList.add("on");
+  renderHud();
+  await wait(1250); fx.hidden = true;
+  if (R.hp <= 0) { endRun("death"); return true; }
+  return false;
+}
+/* ---------- in the room: tap the floor to walk, a thing to go and use it, a door to go through.
+   A room with foes: the doors slam shut behind him and they come at once ---------- */
+const SPEED = .13;   // art px per ms
+function walk(to, fast) {
+  return new Promise(res => {
+    if (V.walk) { const w = V.walk; V.walk = null; w.res(false); }
+    const from = R.pos.slice(), d = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    if (V.instant || d < 1) { R.pos = to.slice(); trail(); return res(true); }   // the balance bot: no frames
+    V.walk = { from, to: to.slice(), t0: performance.now(), dur: d / (fast ? SPEED * 1.7 : SPEED), res };
+  });
+}
+function stepWalk(now) {
+  const w = V.walk; if (!w) return;
+  const p = clamp((now - w.t0) / w.dur, 0, 1);
+  R.pos = [w.from[0] + (w.to[0] - w.from[0]) * p, w.from[1] + (w.to[1] - w.from[1]) * p];
+  trail();
+  if (p >= 1) { V.walk = null; w.res(true); }
+}
+function ambush() { const t = R && !C && VIEW === "run" && packHere(); if (t) startFight(t); }
+function trail() { const T = V.trail, l = T[T.length - 1]; if (!l || Math.hypot(R.pos[0] - l[0], R.pos[1] - l[1]) >= 2) { T.push(R.pos.slice()); if (T.length > 240) T.shift(); } }
+function trailAt(dist) {   // the point of the hero's way that far behind him; null while he hasn't come that far
+  const T = V.trail; let s = 0;
+  for (let i = T.length - 1; i > 0; i--) { s += Math.hypot(T[i][0] - T[i - 1][0], T[i][1] - T[i - 1][1]); if (s >= dist) return T[i - 1]; }
+  return null;
+}
+function stepMates(dt) {   // the mercs walk his way, one behind the other
+  if (C) return;
+  R.mercs.forEach((m, i) => {
+    const p = V.mpos[i] || (V.mpos[i] = R.pos.slice()), to = trailAt(24 * (i + 1));
+    V.mmove[i] = null;
+    if (!to) return;
+    const dx = to[0] - p[0], dy = to[1] - p[1], d = Math.hypot(dx, dy);
+    if (d < .5) return;
+    const s = Math.min(d, SPEED * 1.25 * dt);
+    p[0] += dx / d * s; p[1] += dy / d * s; V.mmove[i] = [dx, dy];
+  });
+}
+function resetFollow() {
+  V.cam = null; V.walk = null; V.tween = null; V.trail = [R.pos.slice()];
+  V.mpos = R.mercs.map((m, i) => onFloor([R.pos[0] + (i ? 22 : -22), R.pos[1] + 6 + 4 * i]));
+}
+const onFloor = ([x, y]) => [clamp(x, SIDE + 8, room().w - SIDE - 8), clamp(y, WALL + 12, room().h - BOT - 4)];
+async function goTo(p) { if (busy || C || !R) return; ++V.go; if (await walk(onFloor(p))) save(); }
+async function goThing(t) {
+  if (busy || C || !R) return;
+  const id = ++V.go;
+  if (t.kind === "foes") return startFight(t);
+  if (!(await walk(t.use)) || id !== V.go || C || !R) return;
+  save(); useThing(t);
+}
+function useThing(t) {
+  if (t.kind === "chest" && live(t)) { const w = openChest(t, false); save(); if (w) setTimeout(() => { if (R && !C) openFind(w); }, V.instant ? 0 : 650); return; }
+  if (t.kind === "torch" && live(t)) { R.done.push(t.id); R.torch += WALL_TORCH; R.shade = null; save(); render(); bump("#rTorch"); floatAt([t.x, t.y - 30], `<img class="px" src="img/lobby-torch.png" style="height:22px" alt="">+${WALL_TORCH}`); return; }
+  if (t.kind === "bench") return openBench();
+  if (t.kind === "merc" && t.merc && live(t)) return openMerc(t);
+  if (t.kind === "stairs" && !packHere()) return F.guard ? openLedge() : openGift();
+}
+async function goDoor(d) {
+  if (busy || C || !R) return;
+  const D = room().doors[d]; if (!D) return;
+  const id = ++V.go;
+  if (!(await walk(D.mouth)) || id !== V.go || C || !R) return;
+  busy = true;
+  await through(d);
+  if (!R) return;
+  busy = false; save(); render(); ambush();
+}
+async function through(d, fast) {   // out by that door, in by its other side; the step burns the torch
+  const D = room().doors[d];
+  await walk(D.exit, true);
+  $("#fade").classList.add("on");
+  await wait(V.instant ? 0 : 220);
+  R.prev = R.at; R.at = D.to; R.from = OPP[d];
+  if (!R.been.includes(R.at)) R.been.push(R.at);
+  const E = room().doors[R.from];
+  R.pos = E.exit.slice(); V.trail = [R.pos.slice()]; V.mpos = R.mercs.map(() => E.exit.slice()); V.cam = null;
+  render();
+  $("#fade").classList.remove("on");
+  if (await stepCost()) return;
+  await walk(E.mouth, fast);
+}
+function openChest(t, big) {
+  if (!big) R.done.push(t.id);
+  const n = R.n, greed = has("greed");
+  const coins = (big ? 60 + 10 * n : 15 + 5 * n) * (greed ? 2 : 1);
+  const mats = [pickR(Math.random, keyPool(n))], cnt = (big ? 4 : 2 + (Math.random() < .25 ? 1 : 0)) + (greed ? 1 : 0);
+  while (mats.length < cnt) mats.push(pickR(Math.random, chestPool(n)));
+  const gems = big ? 5 * Math.ceil(n / 5) : 0;
+  R.coins += coins; R.gems += gems; mats.forEach(m => addMat(m, 1));
+  const pot = !big && Math.random() < .2; if (pot) R.pots++;
+  const find = big || Math.random() < .22 ? makeFind(n) : null;
+  render(); bump("#rCoin"); bump("#rHaul");
+  const at = big ? t.dropAt : [t.x, t.y - 26];
+  floatAt(at, ico(LOOT.coin.ico, 22) + "+" + coins);
+  [...mats, ...(gems ? ["gem"] : []), ...(pot ? ["potion"] : [])].forEach((it, i) => setTimeout(() => floatAt(at, ico(LOOT[it].ico, 24)), 200 * (i + 1)));
+  return find;
+}
+const eliteFind = () => ({ line: pickR(Math.random, Object.keys(LINES)), t: 1, sharp: 0, mod: pickR(Math.random, ["fang", "ember"]) });
+function makeFind(n) {   // a weapon from any line, about as strong as the depth
+  const t = clamp(Math.floor(n / 5) + (Math.random() < .3 ? 1 : 0) - (Math.random() < .3 ? 1 : 0), 0, 3);
+  return { line: pickR(Math.random, Object.keys(LINES)), t, sharp: 0, mod: Math.random() < .2 ? pickR(Math.random, ["fang", "ember"]) : null };
+}
+function drinkMap() {
+  if (busy || C || R.pots <= 0 || R.hp >= R.max || ruleOn("nopot")) return;
+  R.pots--; const h = heal(Math.round(R.max * .3)); save(); render(); floatAt([R.pos[0], R.pos[1] - 58], "+" + h, "heal");
+}
+function bump(sel) { const e = $(sel); e.classList.remove("bump"); void e.offsetWidth; e.classList.add("bump"); }
+function floatAt([x, y], html, cls = "") {   // a number or a picture rising from a spot in the room
+  if (!V.cam) return;
+  const f = document.createElement("span"); f.className = "fl " + cls; f.innerHTML = html;
+  f.style.left = Math.round((x - Math.round(V.cam[0])) * K) + "px"; f.style.top = Math.round((y - Math.round(V.cam[1])) * K) + "px";
+  $("#field").appendChild(f); setTimeout(() => f.remove(), 1000);
+}
+
+/* ---------- a find: take it (the old weapon goes to parts) or take it apart ---------- */
+let FIND = null, FIND_THEN = null;
+function openFind(w, then) {
+  FIND = w; FIND_THEN = then || null;
+  openOver(`<div class="ohead"><h2>Находка</h2><small>этаж ${R.n}</small></div>${wCard(w, "new")}
+    <div class="vlabel">В руке</div>${wCard(R.wpn)}
+    <div class="two"><button class="cbtn ghost" type="button" id="fSalv">Разобрать</button><button class="cbtn big" type="button" id="fTake"><b>Взять</b></button></div>`, true);
+}
+function salvage(w) { const L = LINES[w.line].L, n = 1 + w.t; addMat(L, n); if (w.sharp) addMat("stone", 1); return `${MAT[L]} ×${n}`; }
+function resolveFind(take) {
+  const w = FIND; if (!w) return;
+  let got;
+  if (take) { got = salvage(R.wpn); R.wpn = w; } else got = salvage(w);
+  const then = FIND_THEN; FIND = FIND_THEN = null;
+  closeOver(); save(); render(); bump("#rHaul"); toast(got);
+  if (then) then();
+}
+
+/* ---------- the workbench ---------- */
+let BENCH_BACK = null;
+function openBench(back) {
+  BENCH_BACK = back || null;
+  const row = r => {
+    const need = r.need(); if (!need) return "";
+    const ok = enough(need);
+    return `<button class="rec${ok ? " ok" : ""}" type="button" data-rec="${r.k}"><span class="gi">${r.ico()}</span><span><b>${r.name()}</b><span class="parts">`
+      + Object.entries(need).map(([k, n]) => `<span class="part${(R.mats[k] || 0) >= n ? "" : " no"}" title="${MAT[k]}">${ico(["it", k], 20)}<b class="num">${Math.min(R.mats[k] || 0, n)}/${n}</b></span>`).join("")
+      + `</span></span></button>`;
+  };
+  openOver(`<div class="ohead"><h2>Верстак</h2><small>этаж ${R.n}</small></div>${wCard(R.wpn)}
+    <div class="recs">${RECIPES.filter(r => r.w).map(row).join("")}</div>
+    <div class="vlabel">Вещи</div>
+    <div class="recs">${RECIPES.filter(r => !r.w).map(row).join("")}</div>
+    ${back ? '<button class="cbtn ghost wide" type="button" id="bBack">Назад</button>' : ""}`, !!back);
+}
+function craft(k) {
+  const r = RECIPES.find(x => x.k === k), need = r && r.need();
+  if (!need) return;
+  if (!enough(need)) { toast("Не хватает"); return; }
+  const made = r.name();
+  for (const [m, n] of Object.entries(need)) { R.mats[m] -= n; if (R.mats[m] <= 0) delete R.mats[m]; }
+  const w = R.wpn;
+  if (k === "sharp") w.sharp++;
+  if (k === "tier") w.t++;
+  if (k === "fang" || k === "ember") w.mod = k;
+  if (k === "jacket") { R.gear.jacket = true; R.max += JACKET; R.hp += JACKET; }
+  if (k === "boots") R.gear.boots = true;
+  if (k === "potion") R.pots++;
+  if (k === "brand") { R.torch += BRAND; R.shade = null; }
+  save(); render(); openBench(BENCH_BACK); toast(made);
+}
+
+/* ---------- a merc in the room: hire for the descent's coins ---------- */
+let MERC_T = null;
+function openMerc(t) {
+  MERC_T = t;
+  const m = MERCS[t.merc], price = mercPrice(R.n), full = R.mercs.length >= 2;
+  openOver(`<div class="ohead"><h2>Наёмник</h2><small>этаж ${R.n}</small></div>
+    <div class="gift static"><span class="gi"><img class="px" src="${m.head}" width="48" height="48" alt=""></span><span><b>${m.name}</b><span>${m.line}</span></span></div>
+    <div class="two"><button class="cbtn ghost" type="button" data-close>Мимо</button>
+    <button class="cbtn big" type="button" id="mHire" ${full || R.coins < price ? "disabled" : ""}><b>${full ? "Отряд полон" : "Нанять"}</b>${full ? "" : `<small class="cost">${ico(LOOT.coin.ico, 16)}<span class="num">${price}</span></small>`}</button></div>`);
+}
+function hire() {
+  const t = MERC_T, b = MERCS[t.merc], price = mercPrice(R.n);
+  if (R.coins < price || R.mercs.length >= 2) return;
+  R.coins -= price;
+  const max = Math.round(b.max * (1 + .07 * (R.n - 1)));
+  R.mercs.push({ id: t.merc, max, hp: max, hit: Math.round(b.hit * (1 + .09 * (R.n - 1))) });
+  V.mpos[R.mercs.length - 1] = [t.x, t.y];   // from where they stood, after the hero
+  R.done.push(t.id); closeOver(); save(); render(); toast(`${b.name} в отряде`);
+}
+
+/* ---------- the fight: the hero, then the mercs, then the foes; poison ticks at the end of the turn ---------- */
+// the fight in the room: the party on the hero's side, the pack across from him, all of it framed by the camera
+const FSLOT = [[30, -22], [8, 20], [50, 40], [58, -4]];
+const foeAt = f => f.guard ? [C.cx + C.sign * 38, C.cy + 26] : [C.cx + C.sign * FSLOT[f.slot % 4][0], C.cy + FSLOT[f.slot % 4][1]];
+const foeLook = key => key[0] === "G" ? GUARDS[+key.slice(1)] : key[0] === "E" ? ELITES[+key.slice(1)] : FOES[key];
+const packFoes = t => R.wounds[t.id] ? R.wounds[t.id].map(x => x.key) : t.foes;
+function packSpot(t, i, n) { const P = PACK[clamp(n, 1, 4) - 1][i] || [0, 0]; return [t.x + P[0], t.y + P[1]]; }
+function makeFoe(key, n) {
+  const g = key[0] === "G", el = key[0] === "E", b = foeLook(key);
+  let hm, dm;
+  if (g) { const cyc = Math.floor((n - 1) / 15); hm = 1 + .6 * cyc; dm = 1 + .3 * cyc; }
+  else { hm = 1 + .15 * (n - 1); dm = 1 + .08 * (n - 1); }
+  if (rulesAt(n).includes("hp")) hm *= 1.5;
+  const plus = rulesAt(n).includes("hit") ? 2 : 0, hp = Math.round(b.hp * hm);
+  return { key, name: b.name, img: b.img, flip: !!b.flip, big: b.big || 1, immune: !!b.immune, loot: b.loot, lootN: b.lootN || 1, guard: g, elite: el,
+    hp, max: hp, i: 0, poison: 0, flame: 0, hide: false, last: null, dead: false, fresh: false, summoned: false, knocked: false,
+    pat: b.pat.map(s => ({ ...s, d: s.d ? Math.round(s.d * dm) + plus : 0 })) };
+}
+function startFight(t) {
+  if (C || !R) return;
+  if (V.walk) { const w = V.walk; V.walk = null; w.res(false); }
+  const rm = room(), w = R.wounds[t.id];
+  const foes = w ? w.map(x => Object.assign(makeFoe(x.key, R.n), { hp: x.hp })) : t.foes.map(key => makeFoe(key, R.n));
+  foes.forEach((f, i) => { f.slot = i; f.pos = packSpot(t, i, foes.length); });
+  // a pack runs at him where he stands; to a guard he walks up himself
+  const s = t.x >= R.pos[0] ? 1 : -1;
+  const ax = t.guard ? t.x - s * 38 : R.pos[0] + s * 38, ay = t.guard ? t.y - 26 : R.pos[1] - 12;
+  const cx = rm.w < 2 * (SIDE + 96) ? rm.w / 2 : clamp(ax, SIDE + 96, rm.w - SIDE - 96);
+  const cy = clamp(ay, WALL + 62, rm.h - BOT - 48);
+  C = { thing: t.id, guard: !!t.guard, foes, sign: s, cx, cy, ready: false, t0: performance.now(),
+    hero: [cx - s * 38, cy + 12], mates: [[cx - s * 68, cy - 12], [cx - s * 64, cy + 34]],
+    vita: ruleOn("vita") ? 1 : has("cup") ? 5 : 3, first: true, venom: 0, reflex: false, web: 0, pois: 0, tgt: 0 };
+  const from = { hero: R.pos.slice(), mates: R.mercs.map((m, i) => (V.mpos[i] || R.pos).slice()), foes: foes.map(f => f.pos.slice()) };
+  const far = Math.max(Math.hypot(C.hero[0] - from.hero[0], C.hero[1] - from.hero[1]), ...foes.map((f, i) => Math.hypot(foeAt(f)[0] - from.foes[i][0], foeAt(f)[1] - from.foes[i][1])));
+  V.tween = { t0: C.t0, dur: clamp(far / .3, 420, 1100), ...from };
+  busy = true; save(); render(); fit();
+  if (V.instant) return settle();
+  const fd = $("#field"); fd.classList.remove("slam"); void fd.offsetWidth; fd.classList.add("slam");
+  if (t.guard) showCard("Страж", foes[0].name);
+}
+function settle() {   // everyone has walked into place: plates, bars and moves
+  V.tween = null;
+  R.pos = C.hero.slice(); V.mpos = R.mercs.map((m, i) => C.mates[i].slice());
+  C.ready = true; V.cam = camTarget(); busy = false; render();
+}
+function endFightView() { C = null; V.tween = null; $("#units").innerHTML = ""; V.trail = [R.pos.slice()]; renderFoot(); fit(); }
+const alive = () => C.foes.filter(f => !f.dead);
+const allDead = () => !alive().length;
+const mates = () => R.mercs.filter(m => m.hp > 0);
+function target() { let f = C.foes[C.tgt]; if (!f || f.dead) { C.tgt = C.foes.findIndex(x => !x.dead); f = C.foes[C.tgt]; } return f; }
+function targetOf(f) { const m = R.mercs.find(x => x.id === f.last && x.hp > 0); return m ? m.id : "hero"; }
+function canUse(k) {
+  if (!C || busy) return false;
+  if (k === "potion") return R.pots > 0 && !ruleOn("nopot");
+  const m = hero().moves.find(x => x.k === k);
+  if (!m || C.vita < m.cost) return false;
+  if (k === "reflex" && (C.web > 0 || ruleOn("noreflex"))) return false;
+  if (k === "barrage" && !alive().some(f => f.flame > 0)) return false;
+  return true;
+}
+function intentText(f) {
+  const it = f.pat[f.i];
+  if (f.knocked) return "сбит";
+  let t = it.n;
+  if (it.d) t += ` · <b>${it.d}</b>`;
+  if (it.poison) t += ` · <span class="g">яд ${it.poison}</span>`;
+  if (it.tag) t += ` <span class="mk">${it.tag}</span>`;
+  if (it.all) t += ` · по всем`;
+  else if (it.d || it.poison) { const to = targetOf(f); if (to !== "hero") t += ` <span class="to">→ ${MERCS[to].name}</span>`; }
+  return t;
+}
+function renderFight() {
+  const U = $("#units");
+  if (!C || !C.ready) { U.innerHTML = ""; return; }
+  U.style.setProperty("--k", K);
+  const cam = V.cam.map(Math.round), at = ([x, y]) => `left:${Math.round((x - cam[0]) * K)}px;top:${Math.round((y - cam[1]) * K)}px`, mir = C.sign < 0;
+  let html = "";
+  const units = [{ key: "hero", skin: hero().skin, hp: R.hp, max: R.max, xy: C.hero }, ...R.mercs.map((m, i) => ({ key: m.id, skin: MERCS[m.id].skin, hp: m.hp, max: m.max, xy: C.mates[i], down: m.hp <= 0, dying: m.dying }))];
+  for (const h of units) {
+    html += `<div class="u hero${h.down ? (h.dying ? " die" : " dead") : ""}" data-u="${h.key}" style="${at(h.xy)}"><div class="hb"><i style="width:${Math.max(0, h.hp) / h.max * 100}%"></i></div><img class="px${mir ? " flip" : ""}" src="${h.skin}" style="width:${48 * K}px" alt=""></div>`;
+  }
+  C.foes.forEach((f, i) => {
+    const [w] = SIZE[f.img], it = f.pat[f.i];
+    const cls = "u foe" + (f.elite ? " elite" : "") + (f.dead ? (f.dying ? " die" : " dead") : "") + (i === C.tgt && !f.dead ? " tgt" : "") + (f.hide ? " hid" : "");
+    const sts = (f.poison ? `<i class="st p">${f.poison}</i>` : "") + (f.flame ? `<i class="st f">${f.flame}</i>` : "");
+    html += `<div class="${cls}" data-u="f${i}" data-tgt="${i}" style="${at(foeAt(f))}">`
+      + `<div class="plate${!f.knocked && (it.tag === "⟲" || it.all) ? " big" : ""}${f.knocked || (!it.d && !it.poison && !it.web) ? " quiet" : ""}">${intentText(f)}</div>`
+      + `<div class="hb"><i style="width:${Math.max(0, f.hp) / f.max * 100}%"></i></div>${sts ? `<div class="sts">${sts}</div>` : ""}`
+      + `<img class="px${f.flip !== mir ? " flip" : ""}" src="img/${f.img}.png" style="width:${Math.round(w * f.big * K)}px" alt="${f.name}"></div>`;
+  });
+  U.innerHTML = html;
+}
+function float(key, html, cls = "") {
+  const el = $(`#units [data-u="${key}"]`), fd = $("#field"); if (!el) return;
+  const a = fd.getBoundingClientRect(), img = el.querySelector("img").getBoundingClientRect();
+  const f = document.createElement("span"); f.className = "fl " + cls; f.innerHTML = html;
+  f.style.left = (img.left + img.width / 2 - a.left) + "px"; f.style.top = (img.top + img.height * .25 - a.top) + "px";
+  fd.appendChild(f); setTimeout(() => f.remove(), 1000);
+}
+function shake(key) { const el = $(`#units [data-u="${key}"]`); if (el) el.classList.add("hit"); }
+function kill(f) { if (f.hp <= 0 && !f.dead) { f.hp = 0; f.dead = true; f.dying = true; setTimeout(() => f.dying = false, 600); } }
+/* the hero's hit: the weapon sets the blow. A dagger's crit cuts deeper, an axe's less; a bow's arrow flies on into the next foe;
+   a staff, Огненный, Тлеющий клинок leave Пламя; Гадючий leaves poison. Spells (o.spell) are not weapon hits: Пламя doesn't feed them */
+async function heroHit(f, o = {}) {
+  const w = R.wpn;
+  const crit = !o.counter && !o.nocrit && (o.crit || (C.first && hero().ambush));
+  let d = Math.round(wHit(w) * (o.mult || 1) * (o.counter ? 2 : crit ? critMult(w) : 1));
+  if (f.hide) d = Math.ceil(d / 2);
+  if (!o.spell) d += f.flame;
+  d = Math.max(1, d);
+  C.first = false;
+  f.hp -= d; f.last = "hero";
+  let pz = 0;
+  if (!o.spell) {
+    if (C.venom > 0) { C.venom--; if (!f.immune) pz += 3 * (crit ? 2 : 1); }
+    if (w.mod === "fang" && !f.immune) pz += 2;
+    f.poison += pz;
+    const fl = (w.mod === "ember" ? 1 : 0) + (w.line === "staff" ? 1 : 0) + (has("ember") ? 1 : 0);
+    if (fl) f.flame = Math.min(5, f.flame + fl);
+  }
+  kill(f);
+  const i = C.foes.indexOf(f);
+  renderFight(); shake("f" + i);
+  float("f" + i, d, crit || o.counter ? "crit" : "");
+  if (pz) setTimeout(() => float("f" + i, "яд " + pz, "g"), 180);
+  if (w.line === "bow" && !o.spell) {
+    const nx = alive().find(x => x !== f);
+    if (nx) { const d2 = Math.max(1, Math.ceil(d / 2)); nx.hp -= d2; kill(nx); const j = C.foes.indexOf(nx); await wait(160); renderFight(); shake("f" + j); float("f" + j, d2); }
+  }
+  await wait(o.quick ? 170 : 420);
+}
+async function spellHit(f, d, html) {
+  f.hp -= d; f.last = "hero"; kill(f);
+  const i = C.foes.indexOf(f);
+  renderFight(); shake("f" + i); float("f" + i, html || d);
+  await wait(200);
+}
+async function mateAct(m) {
+  const b = MERCS[m.id], live = alive(); if (!live.length) return;
+  if (b.ai === "heal") {
+    const allies = [{ key: "hero", hp: R.hp, max: R.max }, ...mates().map(x => ({ key: x.id, hp: x.hp, max: x.max, ref: x }))];
+    const low = allies.reduce((a, c) => c.hp / c.max < a.hp / a.max ? c : a);
+    if (low.hp / low.max < .7) {
+      const h = Math.ceil(low.max * .15);
+      if (low.ref) low.ref.hp = Math.min(low.ref.max, low.ref.hp + h); else heal(h);
+      renderFight(); renderHud(); float(m.id, b.move, "info"); float(low.key, "+" + h, "heal");
+      await wait(380); return;
+    }
+  }
+  let f;
+  if (b.ai === "snipe") f = live.find(x => x.pat[x.i].tag === "⟲") || live.reduce((a, c) => c.hp < a.hp ? c : a);
+  else if (b.ai === "spark") f = live.reduce((a, c) => c.hp > a.hp ? c : a);
+  else if (b.ai === "heal") f = live.reduce((a, c) => c.hp < a.hp ? c : a);
+  else f = target() || live[0];   // assist, lunge: into the hero's target
+  let d = m.hit;
+  if (b.ai === "lunge" && f.hp >= f.max) d *= 2;
+  if (f.hide) d = Math.ceil(d / 2);
+  if (b.ai !== "spark" && b.ai !== "heal") d += f.flame;   // a weapon hit: Пламя feeds it
+  f.hp -= d; f.last = m.id;
+  if (b.ai === "spark") f.flame = Math.min(5, f.flame + 1);
+  kill(f);
+  const i = C.foes.indexOf(f);
+  renderFight(); shake("f" + i);
+  float(m.id, b.move, "info"); float("f" + i, d);
+  await wait(380);
+}
+async function foeAct(f) {
+  const it = f.pat[f.i], i = C.foes.indexOf(f);
+  if (f.knocked) return;
+  if (it.call) {
+    if (alive().length < 4) {
+      const used = alive().map(x => x.slot), nf = makeFoe(it.call, R.n);
+      nf.fresh = true; nf.summoned = true; nf.slot = [0, 1, 2, 3].find(s => !used.includes(s)) ?? 3;
+      C.foes.push(nf); renderFight(); float("f" + i, it.n, "info"); await wait(380);
+    }
+    return;
+  }
+  if (!it.d && !it.poison && !it.web) return;
+  const tg = it.all ? ["hero", ...mates().map(m => m.id)] : [targetOf(f)];
+  for (const t of tg) {
+    if (t === "hero") {
+      if (C.reflex && it.tag === "⟲") { float("hero", "уклон", "info"); await wait(260); await heroHit(f, { counter: true }); continue; }
+      if (it.d) R.hp = Math.max(0, R.hp - it.d);
+      if (it.poison) C.pois += it.poison;
+      if (it.web) C.web = it.web + 1;
+      renderFight(); renderHud(); shake("hero");
+      if (it.d) float("hero", "−" + it.d, "dmg");
+      if (it.poison) float("hero", "яд " + it.poison, "g");
+      if (it.web) float("hero", "спутан", "info");
+      if (it.d && has("thorns") && !f.dead) { f.hp -= 3; kill(f); renderFight(); setTimeout(() => float("f" + i, 3), 150); }
+    } else {
+      const m = R.mercs.find(x => x.id === t);
+      if (it.d) m.hp = Math.max(0, m.hp - it.d);
+      if (m.hp <= 0) { m.dying = true; setTimeout(() => { m.dying = false; if (C) renderFight(); }, 600); }
+      renderFight(); shake(m.id); if (it.d) float(m.id, "−" + it.d, "dmg");
+      if (m.hp <= 0) setTimeout(() => float(m.id, "уходит", "info"), 200);
+    }
+  }
+  await wait(420);
+}
+async function act(k) {
+  if (busy || !canUse(k)) return;
+  busy = true;
+  const mv = k === "potion" ? null : hero().moves.find(m => m.k === k);
+  if (mv) C.vita -= mv.cost;
+  C.reflex = k === "reflex";
+  C.foes.forEach(f => { f.hide = !f.dead && !!f.pat[f.i].hide; });      // stances first, at any speed
+  render();
+  if (mv && mv.cost) { float("hero", mv.name, "info"); await wait(300); }
+  if (k === "venom") C.venom = 3;
+  if (k === "potion") { R.pots--; const h = heal(Math.round(R.max * .3)); renderFight(); renderHud(); float("hero", "+" + h, "heal"); await wait(360); }
+  if (k === "strike" || k === "feint") { const f = target(); if (f) await heroHit(f, { crit: k === "feint" }); }
+  if (k === "knock") { const f = target(); if (f) { const up = f.pat[f.i].tag === "⟲"; await heroHit(f); if (up && !f.dead) { f.knocked = true; renderFight(); float("f" + C.foes.indexOf(f), "сбит", "info"); await wait(300); } } }
+  if (k === "fireball") { const f = target(); if (f) await heroHit(f, { mult: 1.5, nocrit: true, spell: true }); }
+  if (k === "sparks") for (let s = 0; s < 5; s++) { const live = alive(); if (!live.length) break; const f = pickR(Math.random, live); f.flame = Math.min(5, f.flame + 1); await spellHit(f, Math.max(1, Math.round(wHit(R.wpn) * .25))); }
+  if (k === "barrage") for (const f of alive()) { if (!f.flame) continue; const st = f.flame; f.flame = 0; await spellHit(f, st * Math.max(2, Math.round(wHit(R.wpn) * .4))); }
+  if (allDead()) return win();
+  for (const m of mates()) { await mateAct(m); if (allDead()) return win(); }
+  for (const f of [...C.foes]) { if (f.dead || f.fresh) continue; await foeAct(f); if (R.hp <= 0) return lose(); if (allDead()) return win(); }
+  let ticked = false;
+  C.foes.forEach((f, i) => { if (!f.dead && f.poison > 0) { const p = f.poison; f.hp -= p; f.poison--; kill(f); ticked = true; setTimeout(() => float("f" + i, p, "g"), 0); } });
+  if (C.pois > 0) { R.hp = Math.max(0, R.hp - C.pois); const p = C.pois; C.pois--; ticked = true; setTimeout(() => float("hero", "−" + p, "g"), 0); }
+  if (ticked) { render(); await wait(420); }
+  if (R.hp <= 0) return lose();
+  if (allDead()) return win();
+  C.foes.forEach(f => { if (!f.dead) f.i = (f.i + 1) % f.pat.length; f.fresh = false; f.hide = false; f.knocked = false; });
+  C.reflex = false; if (C.web > 0) C.web--;
+  C.vita = Math.min(5, C.vita + 1);
+  busy = false; render();
+}
+async function win() {
+  busy = true; render();
+  await wait(550);
+  const t = F.things[C.thing], guard = C.guard, elite = C.foes.some(f => f.elite), drops = [], at = [C.cx + C.sign * 32, C.cy - 20];
+  let coins = 0;
+  C.foes.forEach(f => {
+    if (f.summoned) return;
+    coins += (f.elite ? 12 : 3) + Math.floor(R.n / 2);
+    if (f.guard || f.elite) for (let j = 0; j < f.lootN; j++) drops.push(f.loot);
+    else if (Math.random() < .7) drops.push(f.loot);
+  });
+  R.coins += coins;
+  R.done.push(t.id); delete R.wounds[t.id];
+  const keep = R.mercs.map((m, i) => [m, C.mates[i]]).filter(([m]) => m.hp > 0), gone = R.mercs.filter(m => m.hp <= 0);
+  R.mercs = keep.map(x => x[0]); V.mpos = keep.map(x => x[1].slice());
+  const healed = has("blood") ? heal(Math.round(R.max * .05)) : 0;
+  drops.forEach(d => addMat(d, 1));
+  endFightView(); render(); save();
+  floatAt(at, ico(LOOT.coin.ico, 22) + "+" + coins);
+  drops.forEach((d, i) => setTimeout(() => floatAt(at, ico(LOOT[d].ico, 24)), 160 * (i + 1)));
+  if (healed) setTimeout(() => floatAt([R.pos[0], R.pos[1] - 58], "+" + healed, "heal"), 160 * (drops.length + 1));
+  bump("#rCoin"); if (drops.length) bump("#rHaul");
+  if (gone.length) toast(gone.map(m => MERCS[m.id].name).join(" и ") + (gone.length > 1 ? " уходят" : " уходит"));
+  if (elite) { await wait(650); busy = false; render(); return openFind(eliteFind()); }   // the elite leaves a weapon
+  if (guard) {   // where the guard fell, its chest
+    META.wins = (META.wins || 0) + 1; saveMeta();
+    await wait(650);
+    t.dropAt = at; R.big = { room: R.at, x: Math.round(at[0]), y: Math.round(at[1] + 22) };
+    const w = openChest(t, true); await wait(900); busy = false; openFind(w, openLedge); return;
+  }
+  busy = false; render();
+}
+async function lose() { busy = true; render(); await wait(700); busy = false; endRun("death"); }
+async function flee() {   // back out the door he came in by; the pack keeps its wounds
+  if (busy || !C || C.web > 0) return;
+  busy = true;
+  const t = F.things[C.thing];
+  const left = C.foes.filter(f => !f.dead && !f.summoned).map(f => ({ key: f.key, hp: f.hp }));
+  if (left.length) R.wounds[t.id] = left; else R.done.push(t.id);
+  const keep = R.mercs.map((m, i) => [m, C.mates[i]]).filter(([m]) => m.hp > 0);
+  R.mercs = keep.map(x => x[0]); V.mpos = keep.map(x => x[1].slice());
+  endFightView(); render();
+  const rm = room(), dist = D => Math.hypot(D.mouth[0] - R.pos[0], D.mouth[1] - R.pos[1]);
+  const back = R.from && rm.doors[R.from] ? R.from : Object.keys(rm.doors).reduce((a, d) => dist(rm.doors[d]) < dist(rm.doors[a]) ? d : a);
+  await through(back, true);
+  if (!R) return;
+  busy = false; save(); render(); ambush();
+}
+
+/* ---------- stairs, gifts, the ledge, the next floor ---------- */
+function showCard(small, big, line) {
+  const c = $("#card");
+  c.innerHTML = `<small>${small}</small><b>${big}</b>${line ? `<span>${line}</span>` : ""}`;
+  c.className = "card"; c.hidden = false; void c.offsetWidth; c.className = "card on" + (line ? " long" : "");
+  clearTimeout(c._t); c._t = setTimeout(() => c.hidden = true, line ? 2300 : 1400);
+}
+const floorCard = line => showCard(F.guard ? "Страж" : "Бездна", `Этаж <span class="num">${R.n}</span>`, line ? "Глубже: " + line : "");
+function enterFloor(line) {
+  F = buildFloor(R.n); assignMercs();
+  R.at = F.start; R.prev = null; R.from = null; R.been = [F.start]; R.done = []; R.wounds = {}; R.ledge = false; R.big = null;
+  R.pos = startSpot();
+  if (R.torch <= 0) R.shade = 1;          // the stairs cut the Shadow off; it comes again after a step
+  C = null; busy = false; $("#units").innerHTML = ""; resetFollow();
+  save(); show("run"); render(); floorCard(line);
+}
+function nextFloor() {
+  const before = rulesAt(R.n).length;
+  R.n++;
+  const now = rulesAt(R.n);
+  enterFloor(now.length > before ? RULES.find(x => x.k === now[now.length - 1]).name : "");
+}
+function giftOffer() {
+  const r = mulberry(SEED * 31 + R.n * 101 + R.gifts.length);
+  const pas = shuffle(r, Object.keys(GIFTS).filter(k => GIFTS[k].once && !R.gifts.includes(k)));
+  const con = shuffle(r, Object.keys(GIFTS).filter(k => !GIFTS[k].once));
+  const p = Math.min(2, pas.length);
+  return shuffle(r, [...pas.slice(0, p), ...con.slice(0, 3 - p)]);
+}
+function openGift() {
+  if (busy) return;
+  openOver(`<div class="ohead"><h2>Дар Бездны</h2><small>этаж ${R.n}</small></div><div class="gifts">`
+    + giftOffer().map(k => `<button class="gift" type="button" data-gift="${k}"><span class="gi">${ico(GIFTS[k].ico, 40)}</span><span><b>${GIFTS[k].name}</b><span>${GIFTS[k].line}</span></span></button>`).join("")
+    + `</div>`, true);
+}
+function restAll(p) { heal(Math.round(R.max * p)); R.mercs.forEach(m => m.hp = Math.min(m.max, m.hp + Math.round(m.max * p))); }
+function pickGift(k) {
+  const G = GIFTS[k];
+  if (G.once) R.gifts.push(k);
+  if (k === "oil") { R.torch += OIL; R.shade = null; }
+  if (k === "rest") restAll(.3);
+  if (k === "find") { R.coins += 20 + 5 * R.n; addMat(pickR(Math.random, chestPool(R.n)), 1); addMat(pickR(Math.random, chestPool(R.n)), 1); }
+  closeOver(); nextFloor();
+}
+let restPick = null;
+function openLedge() {
+  R.safeCoins = R.coins; R.safeGems = R.gems;    // all the haul is safe from here
+  R.safe = R.n; R.ledge = true; restPick = null; save(); render();
+  ledgeSheet();
+}
+function ledgeSheet() {
+  const opt = (k, name, line) => `<button class="gift${restPick === k ? " on" : ""}" type="button" data-rest="${k}"><span class="gi">${ico(GIFTS[k].ico, 40)}</span><span><b>${name}</b><span>${line}</span></span></button>`;
+  const head = `<div class="ohead"><h2>Уступ</h2><small>этаж ${R.n}</small></div>
+    <div class="vlabel">В сохранности</div><div class="loot">${lootGrid(haulList(R.coins, R.gems))}</div>`;
+  if (R.n >= DEMO) return openOver(head + `<button class="cbtn big" type="button" id="lUp"><b>Наверх</b></button>`, true);   // the demo's bottom
+  openOver(`${head}
+    <button class="rowbtn" type="button" id="lBench"><span class="rb"><img class="px" src="${IT.bench}" width="32" height="32" alt="">Верстак</span><span class="chev">›</span></button>
+    <div class="vlabel">Перед спуском</div>
+    <div class="gifts">${opt("oil", "Масло", "Факел ярче.")}${opt("rest", "Привал", "Раны затягиваются.")}</div>
+    <div class="two"><button class="cbtn ghost" type="button" id="lUp">Наверх</button><button class="cbtn big" type="button" id="lDown" ${restPick ? "" : "disabled"}><b>Вниз</b><small>этаж ${R.n + 1}</small></button></div>`, true);
+}
+function ledgeDown() {
+  if (!restPick) return;
+  if (restPick === "oil") { R.torch += LEDGE_OIL; R.shade = null; } else restAll(.5);
+  R.ledge = false; closeOver(); nextFloor();
+}
+function openBag() {
+  const [sc, sg] = safeNow(), mats = Object.entries(R.mats).filter(([, n]) => n > 0);
+  const gear = [R.gear.jacket ? "jacket" : null, R.gear.boots ? "boots" : null].filter(Boolean);
+  openOver(`<div class="ohead"><h2>Сумка</h2><small>${R.safe ? "уступ · этаж " + R.safe : "уступа ещё не было"}</small></div>${wCard(R.wpn)}
+    ${gear.length ? `<div class="loot">${gear.map(g => `<span class="li" title="${g === "jacket" ? "Кожаная куртка" : "Лёгкие ботинки"}">${ico(["it", g], 28)}</span>`).join("")}</div>` : ""}
+    <div class="vlabel">Материалы</div><div class="loot">${mats.length ? mats.map(([k, n]) => `<span class="li" title="${MAT[k]}">${ico(["it", k], 28)}<b class="num">${n}</b></span>`).join("") : '<span class="none">—</span>'}</div>
+    <div class="vlabel">Наверх · в сохранности</div><div class="loot">${lootGrid(haulList(sc, sg))}</div>
+    <div class="vlabel">Под риском</div><div class="loot">${lootGrid(haulList(R.coins - sc, R.gems - sg))}</div>`);
+}
+function openMenu() {
+  if (busy || C) return;
+  openOver(`<div class="ohead"><h2>Пауза</h2><small>этаж ${R.n}</small></div>
+    <button class="rowbtn" type="button" data-menu="out">Выйти<small>спуск сохранится</small></button>
+    <button class="rowbtn warn" type="button" data-menu="quit">Сдаться<small>добыча после уступа пропадёт</small></button>`);
+}
+
+/* ---------- 3. the end ---------- */
+function endRun(how) {
+  closeOver(); C = null; busy = false;
+  const depth = R.n, wpn = R.wpn, all = haulList(R.coins, R.gems);
+  const [sc, sg] = safeNow();
+  const kept = how === "exit" ? all : haulList(sc, sg), lost = how === "exit" ? [] : haulList(R.coins - sc, R.gems - sg);
+  const rec = depth > META.best, beat = !!F && !!F.boss && F.rooms[F.boss].things.some(t => t.guard && R.done.includes(t.id));
+  META.best = Math.max(META.best, depth);
+  META.run = null; saveMeta(); R = null;
+  $("#endKick").textContent = beat ? "Страж повержен" : how === "exit" ? "Наверху" : "Конец спуска";
+  $("#endTitle").textContent = "Этаж " + depth;
+  $("#endRec").hidden = !rec;
+  $("#endFacts").innerHTML = `<div><dt>Рекорд</dt><dd>${META.best}</dd></div><div><dt>Страж</dt><dd>${META.wins || "—"}</dd></div>`;
+  $("#endWpn").innerHTML = wCard(wpn);
+  $("#keptH").textContent = how === "exit" ? "Добыча" : "Унесено";
+  $("#endKept").innerHTML = lootGrid(kept);
+  $("#lostH").hidden = $("#endLost").hidden = !lost.length;
+  $("#endLost").innerHTML = lootGrid(lost, "lost");
+  show("end");
+}
+
+/* ---------- start and resume ---------- */
+function startRun() { R = newRun(META.hero); enterFloor(); }
+function resumeRun() {
+  R = META.run; F = buildFloor(R.n); assignMercs();
+  if (!F.rooms[R.at] || !Array.isArray(R.pos)) {   // a save from an older floor: the floor starts over
+    R.at = F.start; R.prev = null; R.from = null; R.been = [F.start]; R.done = []; R.wounds = {}; R.big = null; R.pos = startSpot();
+  }
+  C = null; busy = false; $("#units").innerHTML = ""; resetFollow();
+  show("run"); render(); floorCard();
+  if (R.ledge) { restPick = null; ledgeSheet(); } else ambush();   // left mid-fight: the doors are still shut
+}
+
+/* ================= the pit: stone rings winding down into the dark, embers rising ================= */
+const PIT = { art: {}, parts: [], t: 0 };
+function pitArt(W, H) {
+  const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
+  const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, "#17121e"); sky.addColorStop(1, "#07060a");
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  for (let y = 1, row = 0; y < H * .32; y += 5, row++) for (let x = (row % 2) * 5 - 5; x < W; x += 10) { g.fillStyle = "rgba(255,255,255,.04)"; g.fillRect(x, y, 9, 4); }
+  const cols = ["#3e3647", "#352e3d", "#2c2634", "#241f2b", "#1c1922", "#15131a", "#0e0c12", "#060508"];
+  const lips = ["#5a4e66", "#4b4156", "#3e3647", "#352e3d", "#2c2634", "#221d29", "#17141c", "#0b0a0e"];
+  const cx = W / 2, cy = H * .46, N = cols.length;
+  for (let i = 0; i < N; i++) {
+    const s = 1 - i / (N + .5), rx = W * .6 * s, ry = H * .52 * s, oy = cy + i * 1.7;
+    for (let y = Math.floor(oy - ry); y <= Math.ceil(oy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+      const dx = (x + .5 - cx) / rx, dy = (y + .5 - oy) / ry, q = dx * dx + dy * dy;
+      if (q > 1) continue;
+      g.fillStyle = q > .8 && dy < 0 ? lips[i] : cols[i]; g.fillRect(x, y, 1, 1);
+    }
+    for (let a = 0; a < Math.PI * 2; a += Math.PI / 8) {      // step seams, turned a little on every ring: a stair winding down
+      const t = a + i * .36, x = Math.round(cx + Math.cos(t) * rx * .9), y = Math.round(oy + Math.sin(t) * ry * .86);
+      g.fillStyle = "rgba(0,0,0,.6)"; g.fillRect(x, y, 1, 2);
+    }
+  }
+  const glow = g.createRadialGradient(cx, -6, 2, cx, -6, W * .75); glow.addColorStop(0, "rgba(226,178,76,.16)"); glow.addColorStop(1, "rgba(226,178,76,0)");
+  g.fillStyle = glow; g.fillRect(0, 0, W, H);
+  return c;
+}
+function pitLoop(now) {
+  requestAnimationFrame(pitLoop);
+  if (now - PIT.t < 70) return; PIT.t = now;
+  const cv = VIEW === "entry" ? $("#pitCv") : VIEW === "end" ? $("#endCv") : null;
+  if (!cv) return;
+  const g = cv.getContext("2d"), W = cv.width, H = cv.height, key = W + "x" + H;
+  if (!PIT.art[key]) PIT.art[key] = pitArt(W, H);
+  g.drawImage(PIT.art[key], 0, 0);
+  const cx = W / 2, vy = H * .46 + 7 * 1.7;
+  if ((now / 1000) % 5 < 4.7) { g.fillStyle = "#cf4656"; g.fillRect(Math.round(cx) - 3, Math.round(vy), 1, 1); g.fillRect(Math.round(cx) + 2, Math.round(vy), 1, 1); }
+  if (PIT.parts.length < 30 && Math.random() < .55) PIT.parts.push({ x: cx + (Math.random() - .5) * 16, y: vy + 1, vx: (Math.random() - .5) * .4, vy: -.35 - Math.random() * .45, life: 40 + Math.random() * 50, c: ["#e2b24c", "#cf4656", "#8f7ad1", "#c9bdf2"][Math.floor(Math.random() * 4)] });
+  PIT.parts = PIT.parts.filter(p => (p.life -= 1) > 0);
+  for (const p of PIT.parts) { p.x += p.vx + Math.sin((p.life + p.y) * .2) * .15; p.y += p.vy; g.globalAlpha = Math.min(1, p.life / 25); g.fillStyle = p.c; g.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); }
+  g.globalAlpha = 1;
+}
+
+/* ================= the room view: as the story's run (03) — its PixelLab stone, the hero walking, things standing about, the dark
+   dithered round the torch; rooms are bigger than the screen and the camera follows the hero ================= */
+const cv = $("#cv"), g = cv.getContext("2d");
+let K = 2, VW = 180, VH = 240;   // art px on screen; whole CSS px per art px
+const V = { cam: null, walk: null, go: 0, trail: [], mpos: [], mmove: [], tween: null, bg: {}, base: { key: "" }, shadeKey: "", last: 0, instant: false };
+const room = () => F.rooms[R.at];
+const live = t => !cleared(t.id);
+const packHere = () => room().things.find(t => t.kind === "foes" && live(t));
+const bossLive = () => !!F.boss && F.rooms[F.boss].things.some(t => t.guard && live(t));
+const startSpot = () => F.rooms[F.start].things.find(t => t.kind === "up").use.slice();
+const IMG = {};
+function pic(src) { let im = IMG[src]; if (!im) { im = IMG[src] = new Image(); im.src = src; } return im; }
+const ready = im => im.complete && im.naturalWidth > 0;
+const WALKS = { ari: "img/ari-walk.png", vasya: "img/cat-walk.png", val: "img/val-walk.png" };   // 6 frames of 48×64 a row: down, left, right, up
+const ART = pic("img/room-floor.png");
+ART.addEventListener("load", () => { V.bg = {}; });
+const OUT = "#111215";
+const FLAMES = [
+  ["...r..", "..oo..", ".ooo..", ".oyoo.", "ooyyoo", "oywwyo", ".oyyo."],
+  ["..r...", "..oo..", "..ooo.", ".ooyo.", "ooyyoo", "oyywyo", ".oyyo."],
+  ["......", "...o..", "..ooo.", ".oyyo.", ".oyyoo", "oywwyo", ".oyyo."],
+  ["....r.", "...o..", "..oo..", ".oyoo.", "ooyyo.", "oywwyo", ".oyyo."]
+];
+const FLAME_PAL = { o: "#e57c32", y: "#f7c35c", w: "#fff2c0", r: "#b8462a" };
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+
+// everything in a room that never moves: stone, walls, doorways, the stairs both ways, torch stands, rubble
+function roomBG(rm) {
+  if (V.bg[rm.id]) return V.bg[rm.id];
+  const W = rm.w, H = rm.h, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d"), rnd = mulberry(rm.seed);
+  const px = (col, a, b, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
+  if (ready(ART)) {   // the story's PixelLab stone (img/room-floor.png, 180×160), laid across a bigger room
+    for (let yy = WALL + 2; yy < H; yy += 130) for (let xx = SIDE; xx < W; xx += 156) x.drawImage(ART, 12, 30, 156, 130, xx, yy, 156, 130);   // its floor without the walls' shadows
+    for (let xx = SIDE; xx < W; xx += 156) x.drawImage(ART, 12, 0, 156, 30, xx, 0, 156, 30);
+  } else {
+    px("#1c1e22", 0, 0, W, H);
+    for (let row = 0, y = WALL; y < H; row++, y += 15) for (let sx = row % 2 ? -11 : 0; sx < W; sx += 22) {
+      px(["#2b2e33", "#2d3035", "#292c31", "#2c2f34"][rnd() * 4 | 0], sx + 1, y + 1, 21, 14); px("#33373d", sx + 1, y + 1, 21, 1); px("#26292d", sx + 1, y + 14, 21, 1);
+    }
+    px("#141518", 0, 0, W, WALL);
+    for (let row = 0; row < 3; row++) { const y = -2 + row * 10; for (let bx = row % 2 ? -10 : 0; bx < W; bx += 20) { px("#454a51", bx + 1, y, 19, 9); px("#545a62", bx + 1, y, 19, 1); px("#393d43", bx + 1, y + 8, 19, 1); } }
+  }
+  for (let i = 12; i < W - 12; i++) if (rnd() < .22) px(rnd() < .5 ? "#3d5a3a" : "#33492f", i, WALL - 3 + (rnd() * 3 | 0), 1 + (rnd() * 2 | 0), 1);   // moss at the wall's foot
+  x.fillStyle = "rgba(0,0,0,.45)"; x.fillRect(0, WALL, W, 1); x.fillStyle = "rgba(0,0,0,.22)"; x.fillRect(0, WALL + 1, W, 2);
+  // rubble and old bones, clear of the doors and the things
+  const keep = [...Object.values(rm.doors).map(D => D.mouth), ...rm.things.map(t => [t.x, t.y]), ...rm.things.map(t => t.use)];
+  for (let k = 0; k < 4 + Math.floor(W * H / 25000); k++) {
+    const a = Math.round(SIDE + 14 + rnd() * (W - 2 * SIDE - 44)), b = Math.round(WALL + 16 + rnd() * (H - WALL - BOT - 34));
+    if (keep.some(p => Math.hypot(p[0] - a, p[1] - b) < 30)) continue;
+    if (rnd() < .65) for (let i = 0; i < 4 + (rnd() * 4 | 0); i++) { const ra = a + (rnd() * 18 | 0), rb = b + (rnd() * 8 | 0), s = 1 + (rnd() * 3 | 0); px(OUT, ra - 1, rb - 1, s + 2, s + 1); px("#5d6168", ra, rb, s, s); px("#8a8f96", ra, rb, s, 1); }
+    else { px("#d9d2c0", a, b, 5, 1); px("#d9d2c0", a - 1, b - 1, 2, 1); px("#d9d2c0", a + 4, b + 1, 2, 1); px("#9f988a", a, b + 1, 4, 1); }
+  }
+  // the side walls and the south wall's top
+  for (const [wx, edge] of [[0, 7], [W - SIDE, W - 8]]) {
+    px("#141518", wx, 0, SIDE, H);
+    for (let y = -6; y < H; y += 13) { px("#3b3f46", wx + 1, y + 1, 7, 12); px("#4a4f56", edge, y + 1, 1, 12); px("#30343a", wx + 1, y + 12, 7, 1); }
+  }
+  x.fillStyle = "rgba(0,0,0,.35)"; x.fillRect(SIDE, WALL, 2, H); x.fillRect(W - SIDE - 2, WALL, 2, H);
+  x.fillStyle = "rgba(0,0,0,.3)"; x.fillRect(SIDE, H - BOT - 3, W - 2 * SIDE, 3);
+  px("#141518", 0, H - BOT, W, BOT);
+  for (let bx = -(rnd() * 12 | 0); bx < W; bx += 14) { px("#3b3f46", bx + 1, H - BOT + 1, 13, 6); px("#4a4f56", bx + 1, H - BOT + 1, 13, 1); }
+  // doorways, drawn as in 03 around x 160 and moved to the door
+  for (const d in rm.doors) {
+    const D = rm.doors[d];
+    if (d === "N") {
+      x.save(); x.translate(D.x - 160, 0);
+      px("#0f1012", 136, 0, 49, 37);
+      px("#5a5f66", 137, 0, 47, 4); px("#6e747c", 137, 0, 47, 1); px("#42464c", 137, 3, 47, 1);
+      for (const dx of [137, 180]) { px("#5a5f66", dx, 0, 4, 36); px("#6e747c", dx, 0, 1, 36); px("#42464c", dx + 3, 4, 1, 32); for (let y = 9; y < 36; y += 7) px("#3c4046", dx, y, 4, 1); }
+      px("#3a3e44", 141, 34, 39, 2); px("#4a4f56", 141, 34, 39, 1);
+      px("#0c0d0f", 141, 4, 39, 30);
+      for (let i = 0; i < 6; i++) px(["#1a1c20", "#1d1f23", "#202226", "#232428", "#26272a", "#2b2a29"][i], 145 + i * 2, 30 - i * 4, 31 - i * 4, 4);
+      x.restore();
+    } else if (d === "S") {
+      px("#0b0c0e", D.x - 21, H - BOT, 42, BOT);
+      x.save(); x.translate(D.x - 160, H - 124);
+      for (const dx of [133, 182]) { px(OUT, dx - 1, 111, 8, 13); px("#5a5f66", dx, 112, 6, 12); px("#6e747c", dx, 112, 6, 1); px("#42464c", dx + 5, 113, 1, 11); }
+      x.restore();
+    } else {
+      const dx = d === "W" ? 0 : W - 12, top = D.y - 55;
+      px("#0b0c0e", dx, top, 12, 40);
+      px("#5a5f66", dx, top - 5, 12, 5); px("#6e747c", dx, top - 5, 12, 1); px("#42464c", dx, top - 1, 12, 1);
+      px("#4a4f56", d === "W" ? 11 : W - 12, top, 1, 40);
+      px("#161719", dx, top + 36, 12, 4);
+    }
+  }
+  for (const t of rm.things) {
+    if (t.kind === "up") {   // the way he came down: steps into the back wall, light from above (03's stairs)
+      x.save(); x.translate(t.x - 160, 0);
+      px("#0f1012", 129, 0, 63, 47);
+      px("#5a5f66", 130, 0, 61, 4); px("#6e747c", 130, 0, 61, 1); px("#42464c", 130, 3, 61, 1);
+      for (const dx of [130, 186]) { px("#5a5f66", dx, 0, 5, 36); px("#6e747c", dx, 0, 1, 36); px("#42464c", dx + 4, 4, 1, 32); }
+      px("#c9b98a", 145, 4, 31, 3); px("#8f8466", 141, 7, 39, 2);
+      for (let k = 0; k < 7; k++) {
+        const y = 30 - k * 4, l = 135 + k * 2, w = 51 - k * 4, lit = k / 6, mix = (a, b) => Math.round(a + (b - a) * lit);
+        px(`rgb(${mix(78, 168)},${mix(80, 156)},${mix(84, 120)})`, l, y, w, 1);
+        px(`rgb(${mix(52, 120)},${mix(54, 110)},${mix(58, 86)})`, l, y + 1, w, 3);
+      }
+      for (const [y, l, w] of [[36, 128, 65], [41, 126, 69]]) { px("#4a4f56", l, y, w, 1); px("#383c42", l, y + 1, w, 4); px(OUT, l, y + 5, w, 1); }
+      x.restore();
+    }
+    if (t.kind === "stairs") {   // the way down: steps sinking into the floor, darker every step
+      const l = t.x - 24, tp = t.y - 16;
+      px(OUT, l - 1, tp - 1, 50, 34);
+      px("#4a4f56", l, tp, 48, 32);
+      px("#050407", l + 3, tp + 2, 42, 27);
+      for (let k = 0; k < 6; k++) {
+        const y = tp + 25 - k * 4, w = 40 - 2 * k, s = 1 - k / 6.5, c = v => Math.round(v * s);
+        px(`rgb(${c(96)},${c(98)},${c(106)})`, l + 4 + k, y, w, 1);
+        px(`rgb(${c(62)},${c(64)},${c(72)})`, l + 4 + k, y + 1, w, 3);
+      }
+      px("#6e747c", l, tp + 29, 48, 1); px("#5a5f66", l, tp + 30, 48, 2);
+      px("#6e747c", l, tp, 2, 30); px("#6e747c", l + 46, tp, 2, 30);
+    }
+    if (t.kind === "torch") {   // a torch stand by the wall; its fire is drawn each frame while it's there
+      const s = t.x - 3, o = WALL - 27;
+      px(OUT, s - 1, 31 + o, 8, 5); px(OUT, s + 1, 35 + o, 4, 12);
+      px("#a07345", s, 32 + o, 6, 1); px("#6e4a2a", s, 33 + o, 6, 2);
+      px("#5e4430", s + 2, 35 + o, 1, 10); px("#3e2c1f", s + 3, 35 + o, 1, 10);
+      px("#2d2018", s + 1, 45 + o, 4, 1);
+    }
+  }
+  return V.bg[rm.id] = c;
+}
+// the dark of a room before the hero's torch: its own wall torches, the light down the stairs, the corners
+function shadeBase(rm) {
+  const lit = rm.things.filter(t => t.kind === "torch" && live(t)), out = R.torch <= 0;
+  const key = rm.id + ":" + lit.map(t => t.id).join() + (out ? ":o" : "");
+  if (V.base.key === key) return V.base.arr;
+  const W = rm.w, H = rm.h, dark = new Float32Array(W * H);
+  const lights = lit.map(t => [t.x, WALL, 70, 1]);
+  rm.things.filter(t => t.kind === "up").forEach(t => lights.push([t.x, 10, 90, 1.1]));
+  if (rm.doors.N) lights.push([rm.doors.N.x, 24, 46, .5]);
+  const base = out ? .62 : .4;
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    let l = 0;
+    for (const [lx, ly, r, k] of lights) { const d = Math.hypot(i - lx, (j - ly) * 1.6) / r; if (d < 1) l += (1 - d) * k; }
+    const ex = (i - W / 2) / (W / 2), ey = (j - H / 2) / (H / 2);
+    dark[j * W + i] = base + (ex ** 4 + ey ** 4) * .3 - l * .5;
+  }
+  V.base = { key, arr: dark };
+  return dark;
+}
+const shadeCv = document.createElement("canvas"), shadeX = shadeCv.getContext("2d");
+let shadeImg = null;
+function shade(rm, cam, hx, hy) {   // ordered dither in world pixels, so it doesn't crawl as the camera moves
+  const base = shadeBase(rm), out = R.torch <= 0;
+  const key = `${V.base.key},${cam},${Math.round(hx)},${Math.round(hy)},${Math.min(R.torch, START_TORCH)},${VW}x${VH}`;
+  if (key === V.shadeKey) return shadeCv;
+  if (!shadeImg || shadeImg.width !== VW || shadeImg.height !== VH) { shadeCv.width = VW; shadeCv.height = VH; shadeImg = shadeX.createImageData(VW, VH); }
+  const W = rm.w, H = rm.h, d = shadeImg.data;
+  const r = out ? 40 : 64 + 40 * Math.min(R.torch, START_TORCH) / START_TORCH, s = out ? .5 : .5, top = out ? .9 : .74;   // no torch: deeper dark, a small ring
+  const lx = hx - cam[0], ly = hy - 30 - cam[1];
+  for (let j = 0; j < VH; j++) for (let i = 0; i < VW; i++) {
+    const wx = i + cam[0], wy = j + cam[1];
+    let dk = wx >= 0 && wy >= 0 && wx < W && wy < H ? base[wy * W + wx] : .74;
+    const q0 = Math.hypot(i - lx, (j - ly) * 1.6) / r;
+    if (q0 < 1) dk -= (1 - q0) * .85 * s;
+    const q = Math.floor(clamp(dk, 0, top) * 8 + BAYER[(wy & 3) * 4 + (wx & 3)] / 16) / 8, o = (j * VW + i) * 4;
+    d[o] = 5; d[o + 1] = 6; d[o + 2] = 11; d[o + 3] = q * 255;
+  }
+  shadeX.putImageData(shadeImg, 0, 0); V.shadeKey = key;
+  return shadeCv;
+}
+const px = (col, x, y, w = 1, h = 1) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+function blob(x, y, rx, a = .4) {   // a pixel shadow under whoever stands there
+  const ry = Math.max(2, Math.round(rx / 3.6)); g.fillStyle = `rgba(0,0,0,${a})`;
+  for (let j = -ry; j <= ry; j++) { const w = Math.round(rx * Math.sqrt(1 - (j / (ry + .5)) ** 2)); g.fillRect(Math.round(x) - w, Math.round(y) + j, w * 2, 1); }
+}
+function drawImg(im, x, foot, w, h, mir) {
+  const X = Math.round(x);
+  g.save(); if (mir) { g.translate(X * 2, 0); g.scale(-1, 1); }
+  g.drawImage(im, X - Math.round(w / 2), Math.round(foot - h), w, h); g.restore();
+}
+function drawStand(skin, x, y, now, shadow = true) {   // standing, breathing: the upper body sinks a pixel now and then
+  const sk = pic(skin); if (!ready(sk)) return;
+  const X = Math.round(x), Y = Math.round(y), br = Math.floor(now / 700 + X * .013) % 2;
+  if (shadow) blob(X, Y, 11);
+  g.drawImage(sk, 0, 0, 48, 40, X - 23, Y - 61 + br, 48, 40);
+  g.drawImage(sk, 0, 40, 48, 24, X - 23, Y - 21, 48, 24);
+}
+function drawWalker(id, skin, [x, y], mv, now) {
+  const X = Math.round(x), Y = Math.round(y);
+  if (!mv || Math.hypot(mv[0], mv[1]) < .5) return drawStand(skin, X, Y, now);
+  blob(X, Y, 11);
+  const sheet = WALKS[id] && pic(WALKS[id]);
+  if (sheet && ready(sheet)) {
+    const row = Math.abs(mv[0]) > Math.abs(mv[1]) ? (mv[0] < 0 ? 1 : 2) : mv[1] < 0 ? 3 : 0;
+    g.drawImage(sheet, Math.floor(now / 115) % 6 * 48, row * 64, 48, 64, X - 23, Y - 61, 48, 64);
+  } else { const sk = pic(skin); if (ready(sk)) drawImg(sk, X + 1, Y + 3 - Math.floor(now / 140) % 2, 48, 64, mv[0] < 0); }
+}
+function drawFoe(key, [x, y], heroRight, now, i) {
+  const b = foeLook(key), im = pic("img/" + b.img + ".png"); if (!ready(im)) return;
+  const [w0, h0] = SIZE[b.img], sc = b.big || 1, w = Math.round(w0 * sc), h = Math.round(h0 * sc);
+  blob(x, y, Math.max(7, Math.round(w * .34)));
+  drawImg(im, x, y - Math.floor(now / 480 + i * 1.7) % 2, w, h, heroRight !== !!b.flip);
+}
+function drawChest(x, y, open) {
+  const im = pic(open ? "img/chest-open.png" : "img/chest-shut.png"); if (!ready(im)) return;
+  blob(x, y, 9); g.drawImage(im, Math.round(x - im.width / 2), Math.round(y - im.height));
+}
+function drawFlame(x0, y0, now, i) {
+  FLAMES[Math.floor(now / 120 + i * 2) % FLAMES.length].forEach((row, j) => [...row].forEach((ch, k) => { if (ch !== ".") px(FLAME_PAL[ch], x0 + k, y0 + j); }));
+}
+function glow(cx, cy, r, a, col = "255,170,80") {
+  const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r);
+  gr.addColorStop(0, `rgba(${col},${a})`); gr.addColorStop(1, `rgba(${col},0)`);
+  g.globalCompositeOperation = "lighter"; g.fillStyle = gr; g.fillRect(cx - r, cy - r, r * 2, r * 2);
+  g.globalCompositeOperation = "source-over";
+}
+function brackets([x0, y0, x1, y1], col, alpha, gap) {
+  g.globalAlpha = alpha; g.fillStyle = col;
+  const L = 5;
+  for (const [cx, cy, sx, sy] of [[x0 - gap, y0 - gap, 1, 1], [x1 + gap, y0 - gap, -1, 1], [x0 - gap, y1 + gap, 1, -1], [x1 + gap, y1 + gap, -1, -1]]) {
+    g.fillRect(sx > 0 ? cx : cx - L + 1, cy, L, 1);
+    g.fillRect(cx, sy > 0 ? cy : cy - L + 1, 1, L);
+  }
+  g.globalAlpha = 1;
+}
+function drawBars(rm, d, p) {   // in a fight every door is barred (03's lock); the bars drop from the lintel as it starts
+  const D = rm.doors[d];
+  const bars = (l, t, w, h) => {
+    g.save(); g.beginPath(); g.rect(l, t, w, h); g.clip(); g.translate(0, -Math.round(h * (1 - p)));
+    px("rgba(5,6,8,.55)", l, t, w, h); for (let bx = l + 1; bx < l + w; bx += 4) { px(OUT, bx - 1, t, 3, h); px("#7d838b", bx, t, 1, h); } px(OUT, l, t + (h >> 1) - 1, w, 3); px("#6e747c", l, t + (h >> 1), w, 1);
+    g.restore();
+  };
+  if (d === "N") bars(D.x - 19, 4, 39, 30);
+  else if (d === "S") bars(D.x - 20, rm.h - BOT - 3, 41, BOT + 3);
+  else bars(d === "W" ? 0 : rm.w - 12, D.y - 55, 12, 40);
+}
+function drawLurker(now, hx, hy, rm) {   // with the torch out, the Shadow circles at the edge of what he can see
+  const im = pic("img/foe-shadow.png"); if (!ready(im)) return;
+  const a = now / 2600, c = Math.cos(a) * 64;
+  let x = clamp(hx + c, SIDE + 14, rm.w - SIDE - 14);
+  if (Math.abs(x - hx) < 40) x = clamp(hx - c, SIDE + 14, rm.w - SIDE - 14);   // a wall in the way: the other side of him
+  const y = clamp(hy - 4 + Math.sin(a * 1.3) * 20, WALL + 40, rm.h - BOT - 4);
+  g.globalAlpha = .34 + .1 * Math.sin(now / 300); drawImg(im, x, y, 30, 40, x > hx); g.globalAlpha = 1;
+}
+function camTarget() {
+  const rm = room(), fx = C ? C.cx - C.sign * 8 : R.pos[0], fy = C ? C.cy - 18 : R.pos[1] - 28;
+  return [rm.w <= VW ? Math.round((rm.w - VW) / 2) : clamp(fx - VW / 2, 0, rm.w - VW), rm.h <= VH ? Math.round((rm.h - VH) / 2) : clamp(fy - VH / 2, 0, rm.h - VH)];
+}
+function draw(now) {
+  const rm = room(), cam = V.cam.map(Math.round);
+  g.fillStyle = "#050407"; g.fillRect(0, 0, VW, VH);
+  g.save(); g.translate(-cam[0], -cam[1]);
+  g.drawImage(roomBG(rm), 0, 0);
+  rm.things.forEach((t, i) => { if (t.kind === "torch" && live(t)) drawFlame(t.x - 3, WALL - 1, now, i); });
+  if (C) { const p = clamp((now - C.t0) / 220, 0, 1); for (const d in rm.doors) drawBars(rm, d, p); }
+  // what stands on the floor, back to front
+  const L = [], gold = [], tw = V.tween, p = tw ? clamp((now - tw.t0) / tw.dur, 0, 1) : 1;
+  const lerp = (a, b) => [a[0] + (b[0] - a[0]) * p, a[1] + (b[1] - a[1]) * p];
+  let hp = R.pos, hmv = V.walk ? [V.walk.to[0] - V.walk.from[0], V.walk.to[1] - V.walk.from[1]] : null;
+  if (C && !C.ready && tw) { hp = lerp(tw.hero, C.hero); hmv = p < 1 ? [C.hero[0] - tw.hero[0], C.hero[1] - tw.hero[1]] : null; }
+  for (const t of rm.things) {
+    if (t.kind === "chest") L.push([t.y, () => drawChest(t.x, t.y, !live(t))]);
+    if (t.kind === "bench") { const im = pic(IT.bench); if (ready(im)) L.push([t.y, () => { blob(t.x, t.y - 1, 14); g.drawImage(im, t.x - 16, t.y - 32, 32, 32); }]); }
+    if (t.kind === "merc" && t.merc && live(t)) L.push([t.y, () => drawStand(MERCS[t.merc].skin, t.x, t.y, now)]);
+    if (t.kind === "foes" && live(t) && !(C && C.thing === t.id)) {
+      const ks = packFoes(t);
+      ks.forEach((k, i) => { const s = packSpot(t, i, ks.length); if (k[0] === "E") gold.push(s); L.push([s[1], () => drawFoe(k, s, hp[0] > s[0], now, i)]); });
+    }
+  }
+  if (R.big && R.big.room === R.at) L.push([R.big.y, () => drawChest(R.big.x, R.big.y, true)]);
+  if (!C || !C.ready) {
+    if (C && tw) C.foes.forEach((f, i) => { const q = lerp(tw.foes[i] || foeAt(f), foeAt(f)); if (f.elite) gold.push(q); L.push([q[1], () => drawFoe(f.key, q, hp[0] > q[0], now, i)]); });
+    L.push([hp[1], () => drawWalker(R.hero, hero().skin, hp, hmv, now)]);
+    R.mercs.forEach((m, i) => {
+      let mp = V.mpos[i], mv = V.mmove[i];
+      if (C && tw) { mp = lerp(tw.mates[i] || C.mates[i], C.mates[i]); mv = p < 1 ? [C.mates[i][0] - mp[0], C.mates[i][1] - mp[1]] : null; }
+      if (mp) L.push([mp[1], () => drawWalker(m.id, MERCS[m.id].skin, mp, mv, now)]);
+    });
+  }
+  L.sort((a, b) => a[0] - b[0]).forEach(e => e[1]());
+  g.restore();
+  g.drawImage(shade(rm, cam, hp[0], hp[1]), 0, 0);
+  g.save(); g.translate(-cam[0], -cam[1]);
+  rm.things.forEach((t, i) => {
+    if (t.kind === "torch" && live(t)) glow(t.x, WALL + 1, 36 + Math.sin(now / 170 + i * 3) * 2, .12);
+    if (t.kind === "up") glow(t.x, 8, 46, .14, "245,220,160");
+  });
+  if (R.torch > 0) glow(hp[0] - 6, hp[1] - 34, 30 + Math.sin(now / 150) * 2, .1);
+  gold.forEach(([gx, gy]) => glow(gx, gy - 22, 34 + Math.sin(now / 200) * 3, .2, "255,180,70"));
+  if (!C && !busy) for (const d in rm.doors) { const red = rm.doors[d].to === F.boss && bossLive(); brackets(rm.doors[d].box, red ? "#ff6a6a" : "#a5e4c6", red ? .6 : .35, 1); }
+  if (R.torch <= 0 && !C) drawLurker(now, hp[0], hp[1], rm);
+  g.restore();
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (VIEW !== "run" || !R || !F || now - V.last < 30) return;
+  const dt = Math.min(80, now - V.last); V.last = now;
+  stepWalk(now); if (!R) return;
+  if (V.tween && now - V.tween.t0 >= V.tween.dur) settle();
+  stepMates(dt);
+  const T = camTarget();
+  if (!V.cam) V.cam = T;
+  else if (!(C && C.ready)) for (const i of [0, 1]) { const d = T[i] - V.cam[i]; V.cam[i] += Math.abs(d) < .6 ? d : d * Math.min(1, dt / 120); }
+  draw(now);
+}
+let ZOOM = META.zoom || 0;   // the player's: −1 the room whole, 0 as is, +1 closer; a fight is always as is
+function fit() {
+  if (VIEW !== "run") return;
+  const fd = $("#field"), w = fd.clientWidth, h = fd.clientHeight; if (!w || !h) return;
+  const k = Math.max(1, Math.max(2, Math.floor(w / 176)) + (C ? 0 : ZOOM)), vw = Math.ceil(w / k), vh = Math.ceil(h / k);
+  if (k === K && vw === VW && vh === VH && cv.width === VW) return;
+  K = k; VW = vw; VH = vh;
+  cv.width = VW; cv.height = VH; cv.style.width = VW * K + "px"; cv.style.height = VH * K + "px";
+  g.imageSmoothingEnabled = false; V.shadeKey = "";
+  if (R && F) V.cam = camTarget();
+  if (R && C && C.ready) renderFight();
+}
+addEventListener("resize", fit);
+new ResizeObserver(() => fit()).observe($("#field"));   // the footer grows in a fight: the room's view follows
+function setZoom(dz) {
+  const z = clamp(ZOOM + dz, -1, 1);
+  if (!R || C || z === ZOOM) return;
+  ZOOM = META.zoom = z; saveMeta(); fit(); render();
+}
+// two fingers pinch the room closer or away; the wheel does it on a desktop
+const PT = new Map(); let pinch0 = 0, pinched = false, wheelT = 0;
+const spread = () => { const [a, b] = [...PT.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+cv.addEventListener("pointerdown", e => { if (!PT.size) pinched = false; PT.set(e.pointerId, [e.clientX, e.clientY]); if (PT.size === 2) pinch0 = spread(); });
+cv.addEventListener("pointermove", e => {
+  if (!PT.has(e.pointerId)) return;
+  PT.set(e.pointerId, [e.clientX, e.clientY]);
+  if (PT.size !== 2 || !pinch0) return;
+  const r = spread() / pinch0;
+  if (r > 1.3 || r < .77) { setZoom(r > 1 ? 1 : -1); pinch0 = spread(); pinched = true; }
+});
+for (const ev of ["pointerup", "pointercancel", "pointerleave"]) cv.addEventListener(ev, e => { PT.delete(e.pointerId); if (PT.size < 2) pinch0 = 0; });
+$("#field").addEventListener("wheel", e => { if (!R || C) return; e.preventDefault(); const now = performance.now(); if (now - wheelT < 260) return; wheelT = now; setZoom(e.deltaY < 0 ? 1 : -1); }, { passive: false });
+$("#zIn").addEventListener("click", () => setZoom(1));
+$("#zOut").addEventListener("click", () => setZoom(-1));
+$("#mini0").addEventListener("click", openMap);
+// where a tap lands: a thing (walk up and use it), a door (go through), else the floor (walk there)
+function hitBox(t) {
+  if (!live(t) && t.kind !== "bench" && t.kind !== "stairs") return null;   // a taken torch, an open chest, a hired merc, a beaten pack
+  switch (t.kind) {
+    case "foes": {
+      const ks = packFoes(t); let b = [1e9, 1e9, -1e9, -1e9];
+      ks.forEach((k, i) => { const [sx, sy] = packSpot(t, i, ks.length), L = foeLook(k), sc = L.big || 1, [w, h] = SIZE[L.img]; b = [Math.min(b[0], sx - w * sc / 2), Math.min(b[1], sy - h * sc), Math.max(b[2], sx + w * sc / 2), Math.max(b[3], sy)]; });
+      return b;
+    }
+    case "chest": return [t.x - 13, t.y - 22, t.x + 13, t.y + 3];
+    case "torch": return [t.x - 7, 18, t.x + 8, WALL + 22];
+    case "bench": return [t.x - 17, t.y - 32, t.x + 17, t.y + 3];
+    case "merc": return t.merc ? [t.x - 13, t.y - 50, t.x + 13, t.y + 3] : null;
+    case "stairs": return [t.x - 25, t.y - 17, t.x + 25, t.y + 17];
+    default: return null;
+  }
+}
+cv.addEventListener("click", e => {
+  if (!R || busy || C || VIEW !== "run" || !V.cam) return;
+  if (pinched) { pinched = false; return; }
+  const b = cv.getBoundingClientRect(), cam = V.cam.map(Math.round), rm = room();
+  const x = (e.clientX - b.left) / K + cam[0], y = (e.clientY - b.top) / K + cam[1];
+  const inBox = (bx, pad) => bx && x >= bx[0] - pad && x <= bx[2] + pad && y >= bx[1] - pad && y <= bx[3] + pad;
+  const t = rm.things.find(t => inBox(hitBox(t), 4));
+  if (t) return goThing(t);
+  const d = Object.keys(rm.doors).find(d => inBox(rm.doors[d].box, 6));
+  if (d) return goDoor(d);
+  goTo([x, y]);
+});
+
+/* ================= input ================= */
+$("#eGo").addEventListener("click", () => META.run ? resumeRun() : startRun());
+$("#eQuit").addEventListener("click", () => openOver(`<div class="ohead"><h2>Сдаться?</h2><small>этаж ${META.run.n}</small></div>
+  <button class="rowbtn warn" type="button" data-menu="giveup">Сдаться<small>добыча после уступа пропадёт</small></button>`));
+$("#eMiles").addEventListener("click", e => { const b = e.target.closest("[data-mile]"); if (!b) return; const m = MILES.find(x => x.d === +b.dataset.mile); toast(`${m.name || "Этаж " + m.d}: ${LOOT[m.loot].name} ×${m.n}`); });
+$("#eHeroes").addEventListener("click", e => { const b = e.target.closest("[data-hero]"); if (!b || META.run) return; META.hero = b.dataset.hero; saveMeta(); renderEntry(); });
+$("#endAgain").addEventListener("click", () => show("entry"));
+$("#units").addEventListener("click", e => { const b = e.target.closest("[data-tgt]"); if (!b || !C || busy) return; const f = C.foes[+b.dataset.tgt]; if (f && !f.dead) { C.tgt = +b.dataset.tgt; renderFight(); } });
+$("#moves").addEventListener("click", e => { const b = e.target.closest("[data-move]"); if (b) act(b.dataset.move); });
+$("#fPot").addEventListener("click", () => act("potion"));
+$("#fFlee").addEventListener("click", flee);
+$("#mPot").addEventListener("click", drinkMap);
+$("#mWpn").addEventListener("click", () => { if (!busy && !C) openBag(); });
+$("#rMenu").addEventListener("click", openMenu);
+$("#rHaul").addEventListener("click", () => { if (!busy) openBag(); });
+$("#rCoin").addEventListener("click", () => { if (!busy) openBag(); });
+$("#rTorch").addEventListener("click", () => toast(R.torch > 0 ? `Факел: ${R.torch}` : `Тень через ${Math.max(1, R.shade || 1)}`));
+$("#rBoons").addEventListener("click", e => {
+  const g = e.target.closest("[data-gift-info]"), r = e.target.closest("[data-rule]"), m = e.target.closest("[data-merc]");
+  if (g) toast(`${GIFTS[g.dataset.giftInfo].name} — ${GIFTS[g.dataset.giftInfo].line}`);
+  if (r) toast(RULES.find(x => x.k === r.dataset.rule).name);
+  if (m) { const x = R.mercs.find(y => y.id === m.dataset.merc); toast(`${MERCS[x.id].name} — ${x.hp} / ${x.max}`); }
+});
+$("#over").addEventListener("click", e => {
+  const t = e.target;
+  if (t.closest("[data-close]")) return closeOver();
+  const g = t.closest("[data-gift]"); if (g) return pickGift(g.dataset.gift);
+  const rs = t.closest("[data-rest]");
+  if (rs) { restPick = rs.dataset.rest; document.querySelectorAll("#over [data-rest]").forEach(b => b.classList.toggle("on", b === rs)); $("#lDown").disabled = false; return; }
+  if (t.closest("#lDown")) return ledgeDown();
+  if (t.closest("#lUp")) { R.ledge = false; return endRun("exit"); }
+  if (t.closest("#lBench")) return openBench(ledgeSheet);
+  if (t.closest("#bBack")) { const b = BENCH_BACK; BENCH_BACK = null; return b ? b() : closeOver(); }
+  const rc = t.closest("[data-rec]"); if (rc) return craft(rc.dataset.rec);
+  if (t.closest("#fTake")) return resolveFind(true);
+  if (t.closest("#fSalv")) return resolveFind(false);
+  if (t.closest("#mHire")) return hire();
+  const m = t.closest("[data-menu]");
+  if (m) {
+    const k = m.dataset.menu;
+    if (k === "out") { save(); closeOver(); show("entry"); }
+    if (k === "quit") endRun("quit");
+    if (k === "giveup") { R = META.run; endRun("quit"); }
+  }
+});
+
+/* ================= straight to a moment (the notes and ?dev=) ================= */
+function jumpTo(k, mark = true, spot) {   // the way from the start to room k walked, its rooms emptied (k too, if mark)
+  const prev = { [F.start]: null }, q = [F.start];
+  while (q.length) { const a = q.shift(); for (const d in F.rooms[a].doors) { const b = F.rooms[a].doors[d].to; if (!(b in prev)) { prev[b] = a; q.push(b); } } }
+  for (let c = k; c; c = prev[c]) {
+    if (!R.been.includes(c)) R.been.push(c);
+    if (mark || c !== k) F.rooms[c].things.forEach(t => { if (["foes", "chest", "torch", "merc"].includes(t.kind) && !R.done.includes(t.id)) R.done.push(t.id); });
+  }
+  R.at = k; R.prev = prev[k];
+  const back = prev[k] && Object.keys(F.rooms[k].doors).find(d => F.rooms[k].doors[d].to === prev[k]);
+  R.from = back || null;
+  R.pos = spot ? spot.slice() : back ? F.rooms[k].doors[back].mouth.slice() : startSpot();
+  resetFollow();
+}
+const thingOf = kind => Object.values(F.things).find(t => t.kind === kind);
+function dev(k) {
+  closeOver(); C = null; busy = false; V.walk = null; V.tween = null; $("#units").innerHTML = "";
+  const run = (o) => { R = newRun(META.hero); Object.assign(R, o); };
+  const merc = (hp, max) => [{ id: META.hero === "vasya" ? "mari" : "vasya", max, hp, hit: 7 }];
+  if (k === "new") return startRun();
+  if (k === "low") { run({ n: 3, torch: 2, hp: 40, coins: 85, gifts: ["ember", "step"], wpn: { ...newRun(META.hero).wpn, sharp: 1 }, mats: { tail: 2, scrap: 1 } }); return enterFloor(); }
+  if (k === "bench") { run({ n: 2, torch: 8, hp: 44, coins: 60, gifts: ["ember"], mats: { stone: 1, scrap: 2, sticks: 2, paper: 1, tail: 3, pelt: 1, fang: 2, chitin: 1 } });
+    enterFloor(); const t = thingOf("bench"); jumpTo(t.room, false, t.use); save(); render(); return openBench(); }
+  if (k === "merc") { run({ n: 2, torch: 8, hp: 48, coins: 30 + mercPrice(2), gifts: ["ember"] }); enterFloor();
+    const t = thingOf("merc"); jumpTo(t.room, false, t.use); save(); render(); return openMerc(t); }
+  if (k === "elite") { run({ n: 2, torch: 6, hp: 50, pots: 1, coins: 70, gifts: ["ember"], wpn: { ...newRun(META.hero).wpn, sharp: 1 } });
+    enterFloor(); const t = Object.values(F.things).find(x => x.elite); jumpTo(t.room, false); save(); render(); return ambush(); }
+  if (k === "guard") { run({ n: 3, torch: 5, hp: 54, pots: 1, coins: 140, gifts: ["ember", "blood"], wpn: { ...newRun(META.hero).wpn, t: 1, sharp: 1 }, mats: { tail: 3, fang: 1 } });
+    enterFloor(); R.mercs = merc(36, 42); assignMercs(); jumpTo(F.boss, false); save(); render(); return ambush(); }
+  if (k === "gift") { run({ n: 1, torch: 9, hp: 52, coins: 30 }); enterFloor(); jumpTo(F.stairs, true, thingOf("stairs").use); save(); render(); return openGift(); }
+  if (k === "find") { run({ n: 2, torch: 8, hp: 50, coins: 60, gifts: ["ember", "greed"], wpn: { ...newRun(META.hero).wpn, sharp: 1 } }); enterFloor(); save(); render(); return openFind({ line: "axe", t: 1, sharp: 0, mod: "fang" }); }
+  if (k === "ledge") { run({ n: 3, torch: 3, hp: 30, pots: 0, coins: 210, gems: 5, gifts: ["ember", "blood", "greed"],
+      wpn: { ...newRun(META.hero).wpn, t: 1, sharp: 1, mod: "fang" }, mats: { stone: 1, scrap: 3, tail: 4, crystal: 2 } });
+    enterFloor(); R.mercs = merc(14, 42); jumpTo(F.boss, true); const at = [R.pos[0] + 60, R.pos[1] - 40]; R.big = { room: F.boss, x: at[0], y: at[1] }; save(); render(); return openLedge(); }
+  if (k === "death") { run({ n: 2, torch: 0, hp: 0, coins: 95, gifts: ["ember"], wpn: { ...newRun(META.hero).wpn, sharp: 1, mod: "fang" } }); return endRun("death"); }
+  if (k === "reset") { META = { v: 3, best: 0, wins: 0, hero: META.hero, run: null }; saveMeta(); R = null; return show("entry"); }
+}
+const NOTES = document.querySelector(".notes");   // the Telegram build drops the notes
+if (NOTES) NOTES.addEventListener("click", e => { const b = e.target.closest("[data-dev]"); if (b) dev(b.dataset.dev); });
+const LINK = { lobby: "index.html" };   // the Telegram build maps it to index.html
+const toLobby = () => { location.href = LINK.lobby + "?tab=campaigns&cm=farm"; };
+document.querySelectorAll("[data-lobby]").forEach(a => a.href = LINK.lobby + "?tab=campaigns&cm=farm");
+// Telegram's back button: a sheet closes, a descent pauses, the entry and the end go back to the lobby
+if (window.GY) window.GY.back(() => {
+  const o = $("#over");
+  if (!o.hidden) { if (o.querySelector("[data-close]")) closeOver(); return; }
+  if (VIEW === "run") { if (!busy && !C) openMenu(); return; }
+  toLobby();
+});
+
+show("entry");
+requestAnimationFrame(pitLoop);
+requestAnimationFrame(frame);
+const DEV = new URLSearchParams(location.search).get("dev");
+if (DEV) dev(DEV);
+</script>
+
+</body>
+</html>

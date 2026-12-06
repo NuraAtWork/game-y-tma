@@ -506,7 +506,7 @@ html.tg .nav{height:auto;padding-bottom:calc(var(--tg-safe-area-inset-bottom, 0p
           <h3 class="csec"><span data-t="cm.lairs"></span><small id="cmLairs"></small></h3>
           <div class="clist" id="lairList"></div>
           <h3 class="csec"><span data-t="cm.abyss"></span></h3>
-          <div class="clist"><button class="crow" type="button" data-mode="abyss"><span class="cic"><img src="img/foe-shadow.png" alt=""></span><span class="ctx"><b data-t="cm.abyssSub"></b><span data-t="cm.abyssLine"></span></span><span class="cpill soon" data-t="cm.soon"></span></button></div>
+          <div class="clist"><button class="crow" type="button" data-mode="abyss"><span class="cic"><img src="img/foe-shadow.png" alt=""></span><span class="ctx"><b data-t="cm.abyssSub"></b><span data-t="cm.abyssLine"></span></span><span class="chev">›</span></button></div>
         </div>
         <div class="cmpane" data-pane="events" role="tabpanel" hidden>
           <button class="ev" type="button" data-mode="event" style="--art:url(img/silas-banner.jpg)">
@@ -592,7 +592,7 @@ const $ = s => document.querySelector(s);
 const app = $("#app"), stageUi = $("#stageUi"), party = $("#party");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 document.documentElement.lang = "en";
-const LINK = { run: "run.html", camp: "camp.html", shop: "shop.html" };   // the Telegram build maps them to run.html / camp.html / shop.html
+const LINK = { run: "run.html", camp: "camp.html", shop: "shop.html", abyss: "abyss.html" };   // the Telegram build maps them to run.html / camp.html / shop.html / abyss.html
 
 /* ================= strings (GDE-00: one dictionary, Russian goes here later) ================= */
 const STR = {
@@ -614,7 +614,7 @@ const STR = {
   "lair.viper": "Old Viper", "lair.nightwing": "Nightwing", "lair.rotheap": "Rot Heap", "lair.brood": "Old Brood", "lair.locked": "After floor {n}",
   "cm.weekly": "Weekly challenge", "wk.sub": "{boss} · 3 rules", "wk.best": "Best: {n} turns",
   "wk.r.hp": "Foes +50% HP", "wk.r.hit": "Foes hit +2", "wk.r.potions": "No potions", "wk.r.vita": "Start with 1 vita", "wk.r.reflex": "No Reflex", "wk.r.shadow": "Shadow from turn 10",
-  "ch.kicker": "Floors {a}–{b}", "ch.title": "Chapters", "ch.range": "{a}–{b}", "cm.floors": "Floors", "cm.towerNext": "The next tower", "cm.abyssLine": "Endless floors", "wk.rules": "Rules", "wk.lockSub": "A story boss, three rules", "wk.gems": "Gems", "wk.shards": "Shards", "wk.floor": "{boss} · floor {n}", "fl.sub": "Floors {a}–{b}", "ch.locked": "After floor {n}", "ch.next": "Next",
+  "ch.kicker": "Floors {a}–{b}", "ch.title": "Chapters", "ch.range": "{a}–{b}", "cm.floors": "Floors", "cm.towerNext": "The next tower", "cm.abyssLine": "Three floors, a guard", "wk.rules": "Rules", "wk.lockSub": "A story boss, three rules", "wk.gems": "Gems", "wk.shards": "Shards", "wk.floor": "{boss} · floor {n}", "fl.sub": "Floors {a}–{b}", "ch.locked": "After floor {n}", "ch.next": "Next",
   "cm.tab.story": "Story", "cm.tab.farm": "Farm", "cm.tab.events": "Events", "tower.next": "Tower II", "cm.mapSub": "Heroes, by the hour", "cm.go": "Go", "cm.sweep": "Sweep",
   "fl.title": "Floor {n}", "fl.replay": "Replay", "fl.sweep": "Sweep", "fl.sweepLock": "Sweep opens at ★★★.",
   "star.nodeath": "No death", "star.turns": "{n} turns or less", "star.noflee": "No flee",
@@ -1414,7 +1414,7 @@ $("#pfAlm").addEventListener("click", () => openAlm());
 $("#cmGo").addEventListener("click", () => climb(NEXT));
 /* Campaigns (mockups/17): the modes (docs/kb/modes.md).
    Ascension bosses (Farm, and on the map): one lair per map place, not story; they drop ascension mats. Awake after floor 15.
-   Weekly challenge (Events): one story boss a week with 3 rules, scored in turns. Abyss: endless floors, a stub for now */
+   Weekly challenge (Events): one story boss a week with 3 rules, scored in turns. Abyss: 18-abyss.html, a demo of three handmade floors with a guard on the third */
 const LAIR_FLOOR = 15;   // both modes come with the interlude (onboarding: «после 15»)
 const LAIRS = [
   { loc: "forest", id: "viper",     img: "img/foe-snake.png" },
@@ -1467,7 +1467,7 @@ function openWeekly() {
 }
 $("[data-mode=weekly]").addEventListener("click", openWeekly);
 $("#wkGo").addEventListener("click", () => { const wk = weekBoss(); if (wk) toast(t("lobby.soon", { what: t("cm.weekly") })); });
-$("[data-mode=abyss]").addEventListener("click", () => toast(t("lobby.soon", { what: t("cm.abyss") })));
+$("[data-mode=abyss]").addEventListener("click", () => { track("lobby_tap", { target: "abyss" }); go(LINK.abyss); });   // the Abyss demo: three floors, the same for everyone
 $("#lairList").addEventListener("click", e => { const b = e.target.closest("[data-lair]"); if (b) { const l = lairOf(b.dataset.lair); if (l) toast(t("lobby.soon", { what: t("lair." + l.id) })); } });
 $("[data-mode=event]").addEventListener("click", () => toast(t("lobby.soon", { what: t("cm.ev.name") })));
 /* Campaigns (mockups/17): a cleared floor opens a sheet: its three stars, Replay, and Sweep once all three are taken (the sweep lives in Story) */
