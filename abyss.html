@@ -50,7 +50,7 @@ img{max-width:100%}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
 body{background:var(--stage);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
-*{font-variant-ligatures:none!important}
+*{font-variant-ligatures:none!important;-webkit-tap-highlight-color:transparent}
 button,a{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 img,canvas,.px{image-rendering:pixelated}
 .sp{display:inline-block;flex:none;background-repeat:no-repeat;image-rendering:pixelated}
@@ -60,7 +60,7 @@ img,canvas,.px{image-rendering:pixelated}
 /* ---------- stage & device (as in 17) ---------- */
 .stage{min-height:100%;display:flex;align-items:center;justify-content:center;gap:56px;padding:24px 16px;background:radial-gradient(60% 55% at 50% 45%, rgba(143,122,209,.08), transparent 70%)}
 .device{position:relative;flex:none;height:clamp(640px, calc(100vh - 48px), 864px);height:clamp(640px, calc(100dvh - 48px), 864px);aspect-ratio:410/864;padding:10px;border-radius:58px;background:var(--bezel);box-shadow:0 0 0 1px var(--bezel-edge), 0 40px 90px -30px var(--bezel)}
-.app{position:relative;width:100%;height:100%;border-radius:48px;overflow:hidden;background:var(--bg);isolation:isolate;user-select:none;-webkit-user-select:none}
+.app{position:relative;width:100%;height:100%;border-radius:48px;overflow:hidden;background:var(--bg);isolation:isolate;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .statusbar{position:absolute;z-index:8;left:0;right:0;top:0;height:50px;display:flex;align-items:center;justify-content:space-between;padding:6px 28px 0 36px;font:600 15px/1 var(--body);color:var(--fg);pointer-events:none}
 .island{position:absolute;top:11px;left:50%;width:118px;height:33px;margin-left:-59px;border-radius:17px;background:var(--bezel)}
 .sys{display:flex;gap:6px;align-items:center}
@@ -73,6 +73,7 @@ img,canvas,.px{image-rendering:pixelated}
 .cbtn:disabled{opacity:.38;cursor:default}
 .cbtn:not(:disabled):active{transform:translateY(1px)}
 .cbtn.big{flex:1;flex-direction:column;gap:4px;height:58px;background:linear-gradient(#f3cf6e,var(--torch) 45%,var(--torch-deep));box-shadow:inset 0 -3px var(--torch-deep)}
+.ocard > .cbtn.big{flex:none}
 .cbtn.big b{font:800 21px/1 var(--body);letter-spacing:.06em;text-transform:uppercase}
 .cbtn.big small{font:600 12px/1 var(--body);opacity:.75}
 .cpill{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;font:700 11px/1 var(--body);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
@@ -90,10 +91,16 @@ img,canvas,.px{image-rendering:pixelated}
 .rules li+li{border-top:1px solid var(--line)}
 .rules li::before{content:"";flex:none;width:6px;height:6px;border-radius:1px;background:var(--torch)}
 .vlabel{margin:2px 2px -4px;font:600 12px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.loot{display:flex;flex-wrap:wrap;gap:6px}
-.li{display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 10px 0 4px;border-radius:8px;background:var(--panel);font:700 14px/1 var(--body);color:var(--cream)}
-.li.lost{opacity:.45}
-.li.lost b{text-decoration:line-through}
+.loot{display:flex;flex-wrap:wrap;gap:4px}
+/* inventory slots, as in a block game's chest: a sunk cell, the item, its count in the corner */
+.slot{position:relative;display:grid;place-items:center;width:52px;height:52px;padding:0;border:0;border-radius:3px;background:#1a1424;box-shadow:inset 2px 2px #07050a,inset -2px -2px #3a2f4c;color:var(--cream);cursor:pointer}
+.slot > b{position:absolute;right:4px;bottom:3px;font:800 13px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--cream);text-shadow:1px 0 var(--ink),-1px 0 var(--ink),0 1px var(--ink),0 -1px var(--ink),1px 1px var(--ink),-1px -1px var(--ink)}
+.slot.empty{background:#120e18;box-shadow:inset 2px 2px #07050a,inset -2px -2px #241d30;cursor:default}
+.slot.on{background:#2a2036;box-shadow:inset 0 0 0 2px var(--torch),inset 3px 3px #07050a}
+.slot.dim > :first-child{opacity:.2;filter:grayscale(1)}
+.slot.lost{opacity:.45}
+.slot.lost > b{text-decoration:line-through}
+span.slot{cursor:default}
 .none{color:var(--muted);font-size:14px}
 
 /* ---------- 1. the entry: a scene of the pit, the record, milestones, party, three rules, Down ---------- */
@@ -146,6 +153,7 @@ img,canvas,.px{image-rendering:pixelated}
 .res{margin-left:auto;display:flex;gap:6px}
 .pill{display:flex;align-items:center;gap:5px;height:36px;padding:0 9px 0 6px;border:0;border-radius:8px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);font:700 16px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--cream);cursor:pointer}
 .pill img{height:26px;width:auto}
+.pill.ico{padding:0 5px}
 .pill.torch img{animation:flick .5s steps(2) infinite}
 .pill.torch.low b{color:var(--flame)}
 .pill.torch.out{box-shadow:inset 0 0 0 1px var(--blood)}
@@ -154,8 +162,9 @@ img,canvas,.px{image-rendering:pixelated}
 @keyframes flick{50%{filter:brightness(1.25)}}
 .bump{animation:bump .35s}
 @keyframes bump{40%{transform:scale(1.12)}}
-.boons{flex:none;display:flex;align-items:center;gap:4px;height:34px;padding:0 10px 4px;overflow-x:auto;scrollbar-width:none}
-.boon{flex:none;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:6px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
+.boons{position:absolute;z-index:3;top:6px;left:6px;right:64px;display:flex;flex-wrap:wrap;gap:4px;pointer-events:none}
+.boons > *{pointer-events:auto}
+.boon{flex:none;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:6px;background:rgba(8,6,12,.8);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
 .boon.merc{position:relative;overflow:hidden;background:#2a2140}
 .boon.merc img{width:24px;height:24px}
 .boon.merc i{position:absolute;left:3px;bottom:2px;height:2px;border-radius:1px;background:#6fbf73}
@@ -163,7 +172,7 @@ img,canvas,.px{image-rendering:pixelated}
 .field{position:relative;flex:1;min-height:0;overflow:hidden;background:#050407}
 /* the room as in the story's run (03): one room at a time from above, whole CSS px per art px; the camera follows the hero, a fight is framed */
 #cv{position:absolute;left:0;top:0;cursor:pointer;touch-action:none}
-.units{position:absolute;inset:0;z-index:2;pointer-events:none}
+.units{position:absolute;inset:0;z-index:2;pointer-events:none;transform-origin:0 0}
 .mini{position:absolute;z-index:3;top:6px;right:6px;padding:4px;border:0;border-radius:6px;background:rgba(8,6,12,.8);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
 .mini canvas{display:block;width:44px;height:44px}
 /* zoom: the room whole, as is, closer; whole CSS px per art px, so the pixels stay sharp */
@@ -190,11 +199,17 @@ img,canvas,.px{image-rendering:pixelated}
 .hb{width:calc(var(--k) * 26px);height:5px;margin-bottom:2px;background:#2a1418;box-shadow:0 0 0 1px #0b0910}
 .hb i{display:block;height:100%;background:var(--blood)}
 .u.hero .hb i{background:#6fbf73}
-.sts{display:flex;gap:2px;margin-bottom:1px}
-.st{padding:2px 3px;border-radius:3px;font:800 9px/1 var(--body);color:#0b0910}
-.st.p{background:var(--venom)}
-.st.f{background:var(--flame)}
-.st.w{background:var(--gem)}
+.sts{display:flex;gap:2px;margin-bottom:2px}
+.st{display:inline-flex;align-items:center;gap:2px;height:18px;padding:0 4px 0 2px;border-radius:4px;background:rgba(10,8,14,.92);font:800 11px/1 var(--body);font-style:normal;font-variant-numeric:tabular-nums}
+.st img{display:block;width:14px;height:16px}
+.st .fx{display:block;width:12px;height:14px;background:var(--fstrip) 0 0/48px 14px no-repeat;image-rendering:pixelated;animation:fx .48s steps(4) infinite}
+@keyframes fx{to{background-position:-48px 0}}
+.st.f{color:var(--flame);box-shadow:inset 0 0 0 1px rgba(230,137,58,.75)}
+.st.p{color:var(--venom);box-shadow:inset 0 0 0 1px rgba(124,195,106,.6)}
+.st.w{color:var(--gem);box-shadow:inset 0 0 0 1px rgba(201,189,242,.6)}
+.st.w img{height:14px}
+.u.burn > img{animation:burn .5s steps(2) infinite}
+@keyframes burn{50%{filter:drop-shadow(0 0 3px rgba(240,140,50,.95)) brightness(1.15)}}
 .u.tgt::after{content:"";position:absolute;left:50%;bottom:-3px;width:74%;height:8px;transform:translateX(-50%);border-radius:50%;box-shadow:0 0 0 2px var(--torch)}
 .u.hid > img{opacity:.4}
 .u.dead{visibility:hidden}
@@ -218,7 +233,6 @@ img,canvas,.px{image-rendering:pixelated}
 .hpl .bar{flex:1;height:10px;border-radius:3px;background:#2a1418;overflow:hidden;box-shadow:inset 0 0 0 1px #3a1d22}
 .hpl .bar i{display:block;height:100%;background:linear-gradient(#e46b78,var(--blood));transition:width .25s}
 .hpl > b{font:700 14px/1 var(--body);font-variant-numeric:tabular-nums}
-.hpl .sts .st{font-size:10px;padding:3px 4px}
 .vita{display:flex;gap:2px}
 .drop{display:inline-block;width:9px;height:12px;background:var(--arcane);clip-path:polygon(50% 0,100% 58%,82% 92%,50% 100%,18% 92%,0 58%)}
 .drop.off{background:#2e2640}
@@ -250,11 +264,35 @@ img,canvas,.px{image-rendering:pixelated}
 .gift .gi{display:grid;place-items:center;width:56px;height:56px;border-radius:8px;background:radial-gradient(circle at 50% 40%,#3a2e5a,#141018 80%)}
 .gift b{display:block;font:600 16px/1.2 var(--body)}
 .gift span{display:block;margin-top:3px;font-size:13px;color:var(--muted)}
-.gift:hover,.gift.on{box-shadow:inset 0 0 0 1px var(--torch)}
-.gift.on .gi{background:radial-gradient(circle at 50% 40%,#6a5420,#1a1408 80%)}
-.gift:active{transform:translateY(1px)}
 .gift.static{cursor:default}
-.gift.static:hover{box-shadow:inset 0 0 0 1px var(--line)}
+.ghead{display:flex;flex-direction:column;align-items:center;gap:7px;margin-top:2px;text-align:center}
+.ghead small{font:700 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--gem)}
+.ghead h2{margin:0;font:800 26px/1 var(--body);color:var(--cream);text-shadow:0 2px var(--ink)}
+.ghead .segbar i{width:16px;height:6px}
+.ghead .segbar i.boss{width:8px;height:8px;margin-left:3px}
+.gcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gcards.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gc{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:12px 6px 10px;border:0;border-radius:10px;background:linear-gradient(#251d33,#17121f);box-shadow:inset 0 0 0 1px var(--line);color:var(--fg);text-align:center;cursor:pointer;transition:transform .14s ease-out,box-shadow .14s;animation:deal .34s ease-out backwards}
+.gc:nth-child(2){animation-delay:.07s}
+.gc:nth-child(3){animation-delay:.14s}
+@keyframes deal{from{opacity:0;transform:translateY(16px) scale(.95)}}
+.gc .gi{display:grid;place-items:center;width:60px;height:60px;border-radius:8px;background:radial-gradient(circle at 50% 40%,#3a2e5a,#141018 80%)}
+.gc b{display:flex;align-items:center;min-height:2.3em;font:700 14px/1.15 var(--body)}
+.gc span{font-size:12px;line-height:1.25;color:var(--muted)}
+.gc i{margin-top:auto;padding:4px 6px;border-radius:4px;background:var(--seg);font:700 10px/1 var(--body);font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.gc.once .gi{box-shadow:inset 0 0 0 1px rgba(143,122,209,.7)}
+.gc.once i{background:rgba(143,122,209,.24);color:var(--gem)}
+.gc.on{transform:translateY(-4px);box-shadow:inset 0 0 0 2px var(--torch),0 10px 18px -10px rgba(226,178,76,.7)}
+.gc.on .gi{background:radial-gradient(circle at 50% 40%,#6a5420,#1a1408 80%)}
+/* the bag: what he wears beside what it is, then the cells */
+.eq{display:grid;grid-template-columns:repeat(3,56px) minmax(0,1fr);gap:6px;align-items:start}
+.eq .slot{width:56px;height:56px}
+.iinfo{display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:56px;padding:7px 10px;border-radius:8px;background:var(--panel)}
+.iinfo b{font:600 14px/1.2 var(--body);color:var(--fg)}
+.iinfo span{font-size:12px;line-height:1.25;color:var(--muted)}
+.inv{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.inv .slot{width:auto;height:auto;aspect-ratio:1}
+.ohead small.have{display:inline-flex;align-items:center;gap:3px;color:var(--cream)}
 /* weapon card, workbench rows */
 .wcard{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
 .wcard.new{box-shadow:inset 0 0 0 1px var(--torch)}
@@ -286,7 +324,7 @@ img,canvas,.px{image-rendering:pixelated}
 .card{position:absolute;z-index:5;left:0;right:0;top:34%;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
 .card small{font:700 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--gem);text-shadow:var(--o2)}
 .card b{font:800 38px/1 var(--body);color:var(--cream);text-shadow:var(--o2),0 4px var(--ink)}
-.card span{margin-top:4px;padding:6px 10px;border-radius:6px;background:rgba(10,8,14,.92);box-shadow:inset 0 0 0 1px rgba(207,70,86,.7);font:600 13px/1 var(--body);color:#f0a3ad}
+.card > span{margin-top:4px;padding:6px 10px;border-radius:6px;background:rgba(10,8,14,.92);box-shadow:inset 0 0 0 1px rgba(207,70,86,.7);font:600 13px/1 var(--body);color:#f0a3ad}
 .card.on{animation:card 1.4s ease-out forwards}
 .card.on.long{animation-duration:2.3s}
 @keyframes card{0%{opacity:0;transform:scale(.94)}12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
@@ -328,7 +366,7 @@ img,canvas,.px{image-rendering:pixelated}
 html.tg .view{top:0;padding-top:var(--tg-top, 0px)}
 html.tg .rf,html.tg .ego{padding-bottom:calc(var(--tg-bottom, 0px) + 12px)}
 html.tg .ocard{padding-bottom:calc(var(--tg-bottom, 0px) + 28px)}
-@media (prefers-reduced-motion:reduce){.field.slam,.pill.torch img,.room.go,.down,.ocard,.toast,.fl,.card.on,.grabfx.on,.grabfx img{animation:none}}
+@media (prefers-reduced-motion:reduce){.field.slam,.pill.torch img,.room.go,.down,.ocard,.toast,.fl,.card.on,.grabfx.on,.grabfx img,.gc,.st .fx,.u.burn > img{animation:none}}
 </style>
 <div class="stage">
   <div class="device">
@@ -356,7 +394,7 @@ html.tg .ocard{padding-bottom:calc(var(--tg-bottom, 0px) + 28px)}
             <li>Один герой, простое оружие</li>
             <li>Один факел на весь спуск</li>
             <li>Три этажа, на третьем — страж</li>
-            <li>Смерть забирает добычу после уступа</li>
+            <li>Смерть забирает добычу</li>
           </ul>
         </div>
         <div class="ego">
@@ -372,14 +410,13 @@ html.tg .ocard{padding-bottom:calc(var(--tg-bottom, 0px) + 28px)}
           <div class="depth"><b id="rDepth"></b><span class="segbar" id="rSeg" aria-hidden="true"></span></div>
           <div class="res">
             <button class="pill torch" id="rTorch" type="button" aria-label="Факел"></button>
-            <button class="pill" id="rCoin" type="button" aria-label="Монеты"></button>
-            <button class="pill" id="rHaul" type="button" aria-label="Сумка"></button>
+            <button class="pill ico" id="rHaul" type="button" aria-label="Сумка"></button>
           </div>
         </header>
-        <div class="boons" id="rBoons"></div>
         <div class="field" id="field">
           <canvas id="cv" width="180" height="240"></canvas>
           <div class="units" id="units"></div>
+          <div class="boons" id="rBoons"></div>
           <button class="mini" id="mini0" type="button" aria-label="Карта"><canvas id="mini" width="44" height="44"></canvas></button>
           <div class="zoom" id="zoom"><button type="button" id="zIn" aria-label="Ближе">+</button><button type="button" id="zOut" aria-label="Дальше">−</button></div>
           <div class="fade" id="fade"></div>
@@ -614,7 +651,6 @@ function newRun(h) {
 }
 function heal(n) { const b = R.hp; R.hp = Math.min(R.max, R.hp + n); return R.hp - b; }
 function addMat(k, n) { if (n) R.mats[k] = (R.mats[k] || 0) + n; }
-const matCount = () => Object.values(R.mats).reduce((s, v) => s + v, 0);
 const enough = need => Object.entries(need).every(([k, n]) => (R.mats[k] || 0) >= n);
 const haulList = (c, g) => [...(c > 0 ? [{ k: "coin", n: c }] : []), ...(g > 0 ? [{ k: "gem", n: g }] : [])];
 const safeNow = () => [Math.min(R.safeCoins, R.coins), Math.min(R.safeGems, R.gems)];   // coins spent after the ledge come out of what was safe
@@ -624,6 +660,8 @@ const safeNow = () => [Math.min(R.safeCoins, R.coins), Math.min(R.safeGems, R.ge
 const GRID = 3, STEP = { E: [1, 0], W: [-1, 0], S: [0, 1], N: [0, -1] }, OPP = { N: "S", S: "N", W: "E", E: "W" };
 const WALL = 28, SIDE = 9, BOT = 8;   // art px: the back wall's face, a side wall, the south wall's top (as the story's rooms, 03)
 const DEMO = 3;                       // the demo's descent: floors 1–3, the guard on the third, then up
+const FLOOR_NAME = [null, "Сырые ходы", "Паучьи норы", "Логово Лоскутника"];
+const floorName = n => FLOOR_NAME[n] || "Бездна";
 // a room: grid spot, size, doors (N/S: x on that wall, W/E: y of the floor at it), things;
 // a thing: [kind, x, y, more]; up, torch and bench stand against the back wall and take only x
 const FLOORS = [null,
@@ -654,12 +692,12 @@ const FLOORS = [null,
 function doorAt(D, d, W, H, p) {
   if (d === "N" || d === "S") {
     D.x = p;
-    if (d === "N") Object.assign(D, { box: [p - 22, 0, p + 22, WALL + 12], mouth: [p, WALL + 26], exit: [p, WALL + 4] });
-    else Object.assign(D, { box: [p - 24, H - BOT - 12, p + 24, H], mouth: [p, H - BOT - 16], exit: [p, H + 34] });
+    if (d === "N") Object.assign(D, { box: [p - 24, 0, p + 25, WALL + 10], mouth: [p, WALL + 26], exit: [p, WALL + 4] });
+    else Object.assign(D, { box: [p - 28, H - BOT - 14, p + 28, H], mouth: [p, H - BOT - 16], exit: [p, H + 34] });
   } else {
     D.y = p;
-    if (d === "W") Object.assign(D, { box: [0, p - 60, SIDE + 14, p + 6], mouth: [SIDE + 26, p], exit: [-14, p] });
-    else Object.assign(D, { box: [W - SIDE - 14, p - 60, W, p + 6], mouth: [W - SIDE - 26, p], exit: [W + 14, p] });
+    if (d === "W") Object.assign(D, { box: [0, p - 48, SIDE + 16, p + 8], mouth: [SIDE + 26, p], exit: [-14, p] });   // the opening: p−47 … p−2, the lintel on top
+    else Object.assign(D, { box: [W - SIDE - 16, p - 48, W, p + 8], mouth: [W - SIDE - 26, p], exit: [W + 14, p] });
   }
 }
 // where he stands to use a thing: beside it, so it stays in sight
@@ -819,7 +857,7 @@ function lootGrid(list, cls = "") {
   const m = {}; list.forEach(h => m[h.k] = (m[h.k] || 0) + h.n);
   const ks = Object.keys(m).filter(k => m[k] > 0);
   if (!ks.length) return `<span class="none">—</span>`;
-  return ks.map(k => `<span class="li ${cls}" title="${LOOT[k].name}">${ico(LOOT[k].ico, 28)}<b class="num">${m[k]}</b></span>`).join("");
+  return ks.map(k => `<span class="slot ${cls}" title="${LOOT[k].name}">${ico(LOOT[k].ico, 32)}<b class="num">${m[k]}</b></span>`).join("");
 }
 
 /* ---------- 1. entry ---------- */
@@ -853,15 +891,14 @@ function renderHud() {
   const t = $("#rTorch");
   if (R.torch > 0) { t.className = "pill torch" + (R.torch <= 8 ? " low" : ""); t.innerHTML = `<img class="px" src="img/lobby-torch.png" alt=""><b>${R.torch}</b>`; }
   else { t.className = "pill torch out"; t.innerHTML = `<img class="px" src="img/foe-shadow.png" alt=""><b>${Math.max(1, R.shade || 1)}</b>`; }
-  $("#rCoin").innerHTML = ico(LOOT.coin.ico, 24) + `<b>${R.coins}</b>`;
-  $("#rHaul").innerHTML = ico(["h1", 3], 26) + `<b>${matCount()}</b>`;
+  $("#rHaul").innerHTML = ico(["h1", 3], 26);
   $("#rBoons").innerHTML = R.mercs.map(m => `<button class="boon merc" type="button" data-merc="${m.id}" aria-label="${MERCS[m.id].name}"><img class="px" src="${MERCS[m.id].head}" alt=""><i style="width:${Math.round(24 * Math.max(0, m.hp) / m.max)}px"></i></button>`).join("")
     + R.gifts.map(k => `<button class="boon" type="button" data-gift-info="${k}" aria-label="${GIFTS[k].name}">${ico(GIFTS[k].ico, 24)}</button>`).join("")
     + rulesAt(R.n).map(k => `<button class="boon rule" type="button" data-rule="${k}">${RULES.find(r => r.k === k).name}</button>`).join("");
   $("#hpHead").src = hero().head;
   $("#hpFill").style.width = (R.hp / R.max * 100) + "%";
   $("#hpNum").textContent = R.hp + " / " + R.max;
-  $("#ariSts").innerHTML = C ? (C.pois ? `<i class="st p">яд ${C.pois}</i>` : "") + (C.web ? `<i class="st w">спутан</i>` : "") : "";
+  $("#ariSts").innerHTML = C ? heroSts() : "";
   $("#vita").hidden = !C;
   if (C) $("#vita").innerHTML = [0, 1, 2, 3, 4].map(i => `<i class="drop${i < C.vita ? "" : " off"}"></i>`).join("");
   $("#rMenu").disabled = !!C;
@@ -897,14 +934,14 @@ function drawMini() {
 // the whole floor, from the minimap: every room it knows to scale, what is in the rooms walked, where he stands
 function openMap() {
   if (!R || busy || C) return;
-  openOver(`<div class="ohead"><h2>Карта</h2><small>этаж ${R.n}</small></div><canvas class="fmap" id="fmap" width="600" height="600" data-close></canvas>`);
+  openOver(`<div class="ohead"><h2>Карта</h2><small>${floorName(R.n)}</small></div><canvas class="fmap" id="fmap" width="600" height="600" data-close></canvas>`);
   drawFloorMap($("#fmap").getContext("2d"));
 }
 function drawFloorMap(x) {   // 600 px for 300 CSS px; a room of the 3×3 grid in a 200 px cell
   const S = known(), all = has("eyes"), CELL = 200, sc = .4;
   const org = k => { const rm = F.rooms[k]; return [Math.round(rm.x * CELL + (CELL - rm.w * sc) / 2), Math.round(rm.y * CELL + (CELL - rm.h * sc) / 2)]; };
   const P = (k, [a, b]) => { const [ox, oy] = org(k); return [Math.round(ox + a * sc), Math.round(oy + b * sc)]; };
-  const gap = (k, d) => { const rm = F.rooms[k], D = rm.doors[d]; return P(k, d === "N" ? [D.x, 0] : d === "S" ? [D.x, rm.h] : [d === "W" ? 0 : rm.w, D.y - 35]); };
+  const gap = (k, d) => { const rm = F.rooms[k], D = rm.doors[d]; return P(k, d === "N" ? [D.x, 0] : d === "S" ? [D.x, rm.h] : [d === "W" ? 0 : rm.w, D.y - 22]); };
   x.clearRect(0, 0, 600, 600);
   x.fillStyle = "#3d3546";
   for (const k of S) for (const d in F.rooms[k].doors) {   // a corridor from doorway to doorway, with one bend
@@ -1065,7 +1102,7 @@ function openChest(t, big) {
   R.coins += coins; R.gems += gems; mats.forEach(m => addMat(m, 1));
   const pot = !big && Math.random() < .2; if (pot) R.pots++;
   const find = big || Math.random() < .22 ? makeFind(n) : null;
-  render(); bump("#rCoin"); bump("#rHaul");
+  render(); bump("#rHaul");
   const at = big ? t.dropAt : [t.x, t.y - 26];
   floatAt(at, ico(LOOT.coin.ico, 22) + "+" + coins);
   [...mats, ...(gems ? ["gem"] : []), ...(pot ? ["potion"] : [])].forEach((it, i) => setTimeout(() => floatAt(at, ico(LOOT[it].ico, 24)), 200 * (i + 1)));
@@ -1088,21 +1125,20 @@ function floatAt([x, y], html, cls = "") {   // a number or a picture rising fro
   $("#field").appendChild(f); setTimeout(() => f.remove(), 1000);
 }
 
-/* ---------- a find: take it (the old weapon goes to parts) or take it apart ---------- */
+/* ---------- a find: take it or leave it; weapons are not taken apart ---------- */
 let FIND = null, FIND_THEN = null;
 function openFind(w, then) {
   FIND = w; FIND_THEN = then || null;
-  openOver(`<div class="ohead"><h2>Находка</h2><small>этаж ${R.n}</small></div>${wCard(w, "new")}
+  openOver(`<div class="ohead"><h2>Находка</h2><small>${floorName(R.n)}</small></div>${wCard(w, "new")}
     <div class="vlabel">В руке</div>${wCard(R.wpn)}
-    <div class="two"><button class="cbtn ghost" type="button" id="fSalv">Разобрать</button><button class="cbtn big" type="button" id="fTake"><b>Взять</b></button></div>`, true);
+    <div class="two"><button class="cbtn ghost" type="button" id="fLeave">Оставить</button><button class="cbtn big" type="button" id="fTake"><b>Взять</b></button></div>`, true);
 }
-function salvage(w) { const L = LINES[w.line].L, n = 1 + w.t; addMat(L, n); if (w.sharp) addMat("stone", 1); return `${MAT[L]} ×${n}`; }
 function resolveFind(take) {
   const w = FIND; if (!w) return;
-  let got;
-  if (take) { got = salvage(R.wpn); R.wpn = w; } else got = salvage(w);
+  if (take) R.wpn = w;
   const then = FIND_THEN; FIND = FIND_THEN = null;
-  closeOver(); save(); render(); bump("#rHaul"); toast(got);
+  closeOver(); save(); render();
+  if (take) bump("#mWpn");
   if (then) then();
 }
 
@@ -1117,7 +1153,7 @@ function openBench(back) {
       + Object.entries(need).map(([k, n]) => `<span class="part${(R.mats[k] || 0) >= n ? "" : " no"}" title="${MAT[k]}">${ico(["it", k], 20)}<b class="num">${Math.min(R.mats[k] || 0, n)}/${n}</b></span>`).join("")
       + `</span></span></button>`;
   };
-  openOver(`<div class="ohead"><h2>Верстак</h2><small>этаж ${R.n}</small></div>${wCard(R.wpn)}
+  openOver(`<div class="ohead"><h2>Верстак</h2><small>${floorName(R.n)}</small></div>${wCard(R.wpn)}
     <div class="recs">${RECIPES.filter(r => r.w).map(row).join("")}</div>
     <div class="vlabel">Вещи</div>
     <div class="recs">${RECIPES.filter(r => !r.w).map(row).join("")}</div>
@@ -1145,7 +1181,7 @@ let MERC_T = null;
 function openMerc(t) {
   MERC_T = t;
   const m = MERCS[t.merc], price = mercPrice(R.n), full = R.mercs.length >= 2;
-  openOver(`<div class="ohead"><h2>Наёмник</h2><small>этаж ${R.n}</small></div>
+  openOver(`<div class="ohead"><h2>Наёмник</h2><small class="have">${ico(LOOT.coin.ico, 18)}<span class="num">${R.coins}</span></small></div>
     <div class="gift static"><span class="gi"><img class="px" src="${m.head}" width="48" height="48" alt=""></span><span><b>${m.name}</b><span>${m.line}</span></span></div>
     <div class="two"><button class="cbtn ghost" type="button" data-close>Мимо</button>
     <button class="cbtn big" type="button" id="mHire" ${full || R.coins < price ? "disabled" : ""}><b>${full ? "Отряд полон" : "Нанять"}</b>${full ? "" : `<small class="cost">${ico(LOOT.coin.ico, 16)}<span class="num">${price}</span></small>`}</button></div>`);
@@ -1203,7 +1239,7 @@ function startFight(t) {
 function settle() {   // everyone has walked into place: plates, bars and moves
   V.tween = null;
   R.pos = C.hero.slice(); V.mpos = R.mercs.map((m, i) => C.mates[i].slice());
-  C.ready = true; V.cam = camTarget(); busy = false; render();
+  C.ready = true; busy = false; render();
 }
 function endFightView() { C = null; V.tween = null; $("#units").innerHTML = ""; V.trail = [R.pos.slice()]; renderFoot(); fit(); }
 const alive = () => C.foes.filter(f => !f.dead);
@@ -1234,17 +1270,18 @@ function intentText(f) {
 function renderFight() {
   const U = $("#units");
   if (!C || !C.ready) { U.innerHTML = ""; return; }
-  U.style.setProperty("--k", K);
-  const cam = V.cam.map(Math.round), at = ([x, y]) => `left:${Math.round((x - cam[0]) * K)}px;top:${Math.round((y - cam[1]) * K)}px`, mir = C.sign < 0;
+  U.style.setProperty("--k", K); V.uKey = ""; placeUnits();
+  const at = ([x, y]) => `left:${Math.round(x * K)}px;top:${Math.round(y * K)}px`, mir = C.sign < 0;
   let html = "";
   const units = [{ key: "hero", skin: hero().skin, hp: R.hp, max: R.max, xy: C.hero }, ...R.mercs.map((m, i) => ({ key: m.id, skin: MERCS[m.id].skin, hp: m.hp, max: m.max, xy: C.mates[i], down: m.hp <= 0, dying: m.dying }))];
   for (const h of units) {
-    html += `<div class="u hero${h.down ? (h.dying ? " die" : " dead") : ""}" data-u="${h.key}" style="${at(h.xy)}"><div class="hb"><i style="width:${Math.max(0, h.hp) / h.max * 100}%"></i></div><img class="px${mir ? " flip" : ""}" src="${h.skin}" style="width:${48 * K}px" alt=""></div>`;
+    const hs = h.key === "hero" ? heroSts() : "";
+    html += `<div class="u hero${h.down ? (h.dying ? " die" : " dead") : ""}" data-u="${h.key}" style="${at(h.xy)}"><div class="hb"><i style="width:${Math.max(0, h.hp) / h.max * 100}%"></i></div>${hs ? `<div class="sts">${hs}</div>` : ""}<img class="px${mir ? " flip" : ""}" src="${h.skin}" style="width:${48 * K}px" alt=""></div>`;
   }
   C.foes.forEach((f, i) => {
     const [w] = SIZE[f.img], it = f.pat[f.i];
-    const cls = "u foe" + (f.elite ? " elite" : "") + (f.dead ? (f.dying ? " die" : " dead") : "") + (i === C.tgt && !f.dead ? " tgt" : "") + (f.hide ? " hid" : "");
-    const sts = (f.poison ? `<i class="st p">${f.poison}</i>` : "") + (f.flame ? `<i class="st f">${f.flame}</i>` : "");
+    const cls = "u foe" + (f.elite ? " elite" : "") + (f.dead ? (f.dying ? " die" : " dead") : "") + (i === C.tgt && !f.dead ? " tgt" : "") + (f.hide ? " hid" : "") + (f.flame && !f.dead ? " burn" : "");
+    const sts = (f.flame ? chip("f", f.flame) : "") + (f.poison ? chip("p", f.poison) : "");
     html += `<div class="${cls}" data-u="f${i}" data-tgt="${i}" style="${at(foeAt(f))}">`
       + `<div class="plate${!f.knocked && (it.tag === "⟲" || it.all) ? " big" : ""}${f.knocked || (!it.d && !it.poison && !it.web) ? " quiet" : ""}">${intentText(f)}</div>`
       + `<div class="hb"><i style="width:${Math.max(0, f.hp) / f.max * 100}%"></i></div>${sts ? `<div class="sts">${sts}</div>` : ""}`
@@ -1411,7 +1448,7 @@ async function win() {
   floatAt(at, ico(LOOT.coin.ico, 22) + "+" + coins);
   drops.forEach((d, i) => setTimeout(() => floatAt(at, ico(LOOT[d].ico, 24)), 160 * (i + 1)));
   if (healed) setTimeout(() => floatAt([R.pos[0], R.pos[1] - 58], "+" + healed, "heal"), 160 * (drops.length + 1));
-  bump("#rCoin"); if (drops.length) bump("#rHaul");
+  bump("#rHaul");
   if (gone.length) toast(gone.map(m => MERCS[m.id].name).join(" и ") + (gone.length > 1 ? " уходят" : " уходит"));
   if (elite) { await wait(650); busy = false; render(); return openFind(eliteFind()); }   // the elite leaves a weapon
   if (guard) {   // where the guard fell, its chest
@@ -1446,7 +1483,7 @@ function showCard(small, big, line) {
   c.className = "card"; c.hidden = false; void c.offsetWidth; c.className = "card on" + (line ? " long" : "");
   clearTimeout(c._t); c._t = setTimeout(() => c.hidden = true, line ? 2300 : 1400);
 }
-const floorCard = line => showCard(F.guard ? "Страж" : "Бездна", `Этаж <span class="num">${R.n}</span>`, line ? "Глубже: " + line : "");
+const floorCard = line => showCard(floorName(R.n), `Этаж <span class="num">${R.n}</span>`, line ? "Глубже: " + line : "");
 function enterFloor(line) {
   F = buildFloor(R.n); assignMercs();
   R.at = F.start; R.prev = null; R.from = null; R.been = [F.start]; R.done = []; R.wounds = {}; R.ledge = false; R.big = null;
@@ -1468,11 +1505,15 @@ function giftOffer() {
   const p = Math.min(2, pas.length);
   return shuffle(r, [...pas.slice(0, p), ...con.slice(0, 3 - p)]);
 }
+let GIFT_PICK = null;
+const giftCard = (k, on) => { const G = GIFTS[k]; return `<button class="gc${G.once ? " once" : ""}${on ? " on" : ""}" type="button" data-gift="${k}"><span class="gi">${ico(G.ico, 40)}</span><b>${G.name}</b><span>${G.line}</span><i>${G.once ? "на спуск" : "сразу"}</i></button>`; };
+const pathBar = () => `<span class="segbar" aria-hidden="true">${Array.from({ length: DEMO }, (_, i) => { const f = i + 1; return `<i class="${f <= R.n ? "done" : f === R.n + 1 ? "cur" : ""}${f === DEMO ? " boss" : ""}"></i>`; }).join("")}</span>`;
 function openGift() {
   if (busy) return;
-  openOver(`<div class="ohead"><h2>Дар Бездны</h2><small>этаж ${R.n}</small></div><div class="gifts">`
-    + giftOffer().map(k => `<button class="gift" type="button" data-gift="${k}"><span class="gi">${ico(GIFTS[k].ico, 40)}</span><span><b>${GIFTS[k].name}</b><span>${GIFTS[k].line}</span></span></button>`).join("")
-    + `</div>`, true);
+  GIFT_PICK = null;
+  openOver(`<div class="ghead"><small>${floorName(R.n)}</small><h2>Дар Бездны</h2>${pathBar()}</div>
+    <div class="gcards">${giftOffer().map(k => giftCard(k)).join("")}</div>
+    <button class="cbtn big" type="button" id="gGo" disabled><b>Вниз</b><small>${floorName(R.n + 1)}</small></button>`, true);
 }
 function restAll(p) { heal(Math.round(R.max * p)); R.mercs.forEach(m => m.hp = Math.min(m.max, m.hp + Math.round(m.max * p))); }
 function pickGift(k) {
@@ -1481,7 +1522,7 @@ function pickGift(k) {
   if (k === "oil") { R.torch += OIL; R.shade = null; }
   if (k === "rest") restAll(.3);
   if (k === "find") { R.coins += 20 + 5 * R.n; addMat(pickR(Math.random, chestPool(R.n)), 1); addMat(pickR(Math.random, chestPool(R.n)), 1); }
-  closeOver(); nextFloor();
+  GIFT_PICK = null; closeOver(); nextFloor();
 }
 let restPick = null;
 function openLedge() {
@@ -1490,35 +1531,55 @@ function openLedge() {
   ledgeSheet();
 }
 function ledgeSheet() {
-  const opt = (k, name, line) => `<button class="gift${restPick === k ? " on" : ""}" type="button" data-rest="${k}"><span class="gi">${ico(GIFTS[k].ico, 40)}</span><span><b>${name}</b><span>${line}</span></span></button>`;
-  const head = `<div class="ohead"><h2>Уступ</h2><small>этаж ${R.n}</small></div>
-    <div class="vlabel">В сохранности</div><div class="loot">${lootGrid(haulList(R.coins, R.gems))}</div>`;
+  const opt = (k, name, line) => `<button class="gc${restPick === k ? " on" : ""}" type="button" data-rest="${k}"><span class="gi">${ico(GIFTS[k].ico, 40)}</span><b>${name}</b><span>${line}</span></button>`;
+  const head = `<div class="ohead"><h2>Уступ</h2><small>${floorName(R.n)}</small></div>
+    <div class="vlabel">Добыча</div><div class="loot">${lootGrid(haulList(R.coins, R.gems))}</div>`;
   if (R.n >= DEMO) return openOver(head + `<button class="cbtn big" type="button" id="lUp"><b>Наверх</b></button>`, true);   // the demo's bottom
   openOver(`${head}
     <button class="rowbtn" type="button" id="lBench"><span class="rb"><img class="px" src="${IT.bench}" width="32" height="32" alt="">Верстак</span><span class="chev">›</span></button>
     <div class="vlabel">Перед спуском</div>
-    <div class="gifts">${opt("oil", "Масло", "Факел ярче.")}${opt("rest", "Привал", "Раны затягиваются.")}</div>
-    <div class="two"><button class="cbtn ghost" type="button" id="lUp">Наверх</button><button class="cbtn big" type="button" id="lDown" ${restPick ? "" : "disabled"}><b>Вниз</b><small>этаж ${R.n + 1}</small></button></div>`, true);
+    <div class="gcards c2">${opt("oil", "Масло", "Факел ярче.")}${opt("rest", "Привал", "Раны затягиваются.")}</div>
+    <div class="two"><button class="cbtn ghost" type="button" id="lUp">Наверх</button><button class="cbtn big" type="button" id="lDown" ${restPick ? "" : "disabled"}><b>Вниз</b><small>${floorName(R.n + 1)}</small></button></div>`, true);
 }
 function ledgeDown() {
   if (!restPick) return;
   if (restPick === "oil") { R.torch += LEDGE_OIL; R.shade = null; } else restAll(.5);
   R.ledge = false; closeOver(); nextFloor();
 }
-function openBag() {
-  const [sc, sg] = safeNow(), mats = Object.entries(R.mats).filter(([, n]) => n > 0);
-  const gear = [R.gear.jacket ? "jacket" : null, R.gear.boots ? "boots" : null].filter(Boolean);
-  openOver(`<div class="ohead"><h2>Сумка</h2><small>${R.safe ? "уступ · этаж " + R.safe : "уступа ещё не было"}</small></div>${wCard(R.wpn)}
-    ${gear.length ? `<div class="loot">${gear.map(g => `<span class="li" title="${g === "jacket" ? "Кожаная куртка" : "Лёгкие ботинки"}">${ico(["it", g], 28)}</span>`).join("")}</div>` : ""}
-    <div class="vlabel">Материалы</div><div class="loot">${mats.length ? mats.map(([k, n]) => `<span class="li" title="${MAT[k]}">${ico(["it", k], 28)}<b class="num">${n}</b></span>`).join("") : '<span class="none">—</span>'}</div>
-    <div class="vlabel">Наверх · в сохранности</div><div class="loot">${lootGrid(haulList(sc, sg))}</div>
-    <div class="vlabel">Под риском</div><div class="loot">${lootGrid(haulList(R.coins - sc, R.gems - sg))}</div>`);
+const GEAR = { jacket: "Кожаная куртка", boots: "Лёгкие ботинки" };
+let BAG_SEL = "wpn";
+function bagItems() {   // coins and crystals first, then potions, then the parts in the almanac's order
+  const a = [];
+  if (R.coins > 0) a.push({ k: "coin", n: R.coins });
+  if (R.gems > 0) a.push({ k: "gem", n: R.gems });
+  if (R.pots > 0) a.push({ k: "potion", n: R.pots });
+  Object.keys(MAT).forEach(k => { if (R.mats[k] > 0) a.push({ k, n: R.mats[k] }); });
+  return a;
+}
+function bagInfo(k) {
+  if (k === "wpn") return `<b>${wName(R.wpn)}</b><span>${LINES[R.wpn.line].line}</span>${pips(R.wpn)}`;
+  if (GEAR[k]) return `<b>${GEAR[k]}</b>${R.gear[k] ? "" : "<span>нет</span>"}`;
+  const it = bagItems().find(x => x.k === k);
+  return `<b>${LOOT[k].name}</b><span class="num">× ${it ? it.n : 0}</span>`;
+}
+function openBag(sel) {
+  if (!R) return;
+  const items = bagItems(), cells = 6 * Math.max(3, Math.ceil(items.length / 6));
+  BAG_SEL = sel || "wpn";
+  const on = k => BAG_SEL === k ? " on" : "";
+  const eq = `<button class="slot${on("wpn")}" type="button" data-slot="wpn" aria-label="${wName(R.wpn)}">${wIcon(R.wpn, 40)}${R.wpn.sharp ? `<b class="num">+${R.wpn.sharp}</b>` : ""}</button>`
+    + Object.keys(GEAR).map(k => `<button class="slot${R.gear[k] ? "" : " dim"}${on(k)}" type="button" data-slot="${k}" aria-label="${GEAR[k]}">${ico(["it", k], 36)}</button>`).join("");
+  const inv = Array.from({ length: cells }, (_, i) => { const it = items[i];
+    return it ? `<button class="slot${on(it.k)}" type="button" data-slot="${it.k}" aria-label="${LOOT[it.k].name}">${ico(LOOT[it.k].ico, 32)}${it.n > 1 ? `<b class="num">${it.n}</b>` : ""}</button>` : `<span class="slot empty"></span>`; }).join("");
+  openOver(`<div class="ohead"><h2>Сумка</h2><small>${floorName(R.n)}</small></div>
+    <div class="eq">${eq}<div class="iinfo" id="bagInfo">${bagInfo(BAG_SEL)}</div></div>
+    <div class="inv">${inv}</div>`);
 }
 function openMenu() {
   if (busy || C) return;
-  openOver(`<div class="ohead"><h2>Пауза</h2><small>этаж ${R.n}</small></div>
+  openOver(`<div class="ohead"><h2>Пауза</h2><small>${floorName(R.n)}</small></div>
     <button class="rowbtn" type="button" data-menu="out">Выйти<small>спуск сохранится</small></button>
-    <button class="rowbtn warn" type="button" data-menu="quit">Сдаться<small>добыча после уступа пропадёт</small></button>`);
+    <button class="rowbtn warn" type="button" data-menu="quit">Сдаться<small>добыча пропадёт</small></button>`);
 }
 
 /* ---------- 3. the end ---------- */
@@ -1620,6 +1681,16 @@ const FLAMES = [
   ["....r.", "...o..", "..oo..", ".oyoo.", "ooyyo.", "oywwyo", ".oyyo."]
 ];
 const FLAME_PAL = { o: "#e57c32", y: "#f7c35c", w: "#fff2c0", r: "#b8462a" };
+// the status chips: Пламя flickers in its own four frames (the wall torch's), poison a green drop, the web lilac
+{ const c = document.createElement("canvas"); c.width = 24; c.height = 7; const x = c.getContext("2d");
+  FLAMES.forEach((f, i) => f.forEach((row, j) => [...row].forEach((ch, k) => { if (ch !== ".") { x.fillStyle = FLAME_PAL[ch]; x.fillRect(i * 6 + k, j, 1, 1); } })));
+  document.documentElement.style.setProperty("--fstrip", `url(${c.toDataURL()})`); }
+const STI = {
+  p: mk(["...a...", "..aaa..", ".aabaa.", ".abaaa.", "aabaaac", "aaaaaac", ".aaacc.", "..ccc.."], { a: "#7cc36a", b: "#d4f5b8", c: "#3f7a36" }),
+  w: mk(["a..a..a", ".a.a.a.", "..aaa..", "aaabaaa", "..aaa..", ".a.a.a.", "a..a..a"], { a: "#c9bdf2", b: "#ffffff" }),
+};
+const chip = (k, n) => `<i class="st ${k}">${k === "f" ? '<i class="fx"></i>' : `<img class="px" src="${STI[k]}" alt="">`}${n}</i>`;
+const heroSts = () => (C.pois ? chip("p", C.pois) : "") + (C.web ? chip("w", C.web) : "");
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
 // everything in a room that never moves: stone, walls, doorways, the stairs both ways, torch stands, rubble
@@ -1676,7 +1747,7 @@ function roomBG(rm) {
       for (const dx of [133, 182]) { px(OUT, dx - 1, 111, 8, 13); px("#5a5f66", dx, 112, 6, 12); px("#6e747c", dx, 112, 6, 1); px("#42464c", dx + 5, 113, 1, 11); }
       x.restore();
     } else {
-      const dx = d === "W" ? 0 : W - 12, top = D.y - 55;
+      const dx = d === "W" ? 0 : W - 12, top = D.y - 42;   // the opening ends where his feet cross
       px("#0b0c0e", dx, top, 12, 40);
       px("#5a5f66", dx, top - 5, 12, 5); px("#6e747c", dx, top - 5, 12, 1); px("#42464c", dx, top - 1, 12, 1);
       px("#4a4f56", d === "W" ? 11 : W - 12, top, 1, 40);
@@ -1825,7 +1896,7 @@ function drawBars(rm, d, p) {   // in a fight every door is barred (03's lock); 
   };
   if (d === "N") bars(D.x - 19, 4, 39, 30);
   else if (d === "S") bars(D.x - 20, rm.h - BOT - 3, 41, BOT + 3);
-  else bars(d === "W" ? 0 : rm.w - 12, D.y - 55, 12, 40);
+  else bars(d === "W" ? 0 : rm.w - 12, D.y - 42, 12, 40);
 }
 function drawLurker(now, hx, hy, rm) {   // with the torch out, the Shadow circles at the edge of what he can see
   const im = pic("img/foe-shadow.png"); if (!ready(im)) return;
@@ -1836,8 +1907,13 @@ function drawLurker(now, hx, hy, rm) {   // with the torch out, the Shadow circl
   g.globalAlpha = .34 + .1 * Math.sin(now / 300); drawImg(im, x, y, 30, 40, x > hx); g.globalAlpha = 1;
 }
 function camTarget() {
-  const rm = room(), fx = C ? C.cx - C.sign * 8 : R.pos[0], fy = C ? C.cy - 18 : R.pos[1] - 28;
-  return [rm.w <= VW ? Math.round((rm.w - VW) / 2) : clamp(fx - VW / 2, 0, rm.w - VW), rm.h <= VH ? Math.round((rm.h - VH) / 2) : clamp(fy - VH / 2, 0, rm.h - VH)];
+  const rm = room(), fx = C ? C.cx - C.sign * 8 : R.pos[0], fy = C ? C.cy - 18 : R.pos[1] - 28, fw = V.fw || VW, fh = V.fh || VH;
+  return [rm.w <= fw ? (rm.w - fw) / 2 : clamp(fx - fw / 2, 0, rm.w - fw), rm.h <= fh ? (rm.h - fh) / 2 : clamp(fy - fh / 2, 0, rm.h - fh)];
+}
+function placeUnits() {   // the fight's layer at the camera
+  if (!V.cam) V.cam = camTarget();
+  const cam = V.cam.map(Math.round), k = `translate(${-cam[0] * K}px,${-cam[1] * K}px)`;
+  if (k !== V.uKey) { $("#units").style.transform = k; V.uKey = k; }
 }
 function draw(now) {
   const rm = room(), cam = V.cam.map(Math.round);
@@ -1882,31 +1958,64 @@ function draw(now) {
   gold.forEach(([gx, gy]) => glow(gx, gy - 22, 34 + Math.sin(now / 200) * 3, .2, "255,180,70"));
   if (!C && !busy) for (const d in rm.doors) { const red = rm.doors[d].to === F.boss && bossLive(); brackets(rm.doors[d].box, red ? "#ff6a6a" : "#a5e4c6", red ? .6 : .35, 1); }
   if (R.torch <= 0 && !C) drawLurker(now, hp[0], hp[1], rm);
+  const M = V.mark;   // where the tap landed: a ring that opens and fades
+  if (M) {
+    const a = (now - M.t) / 380;
+    if (a >= 1) V.mark = null;
+    else {
+      const r = 3 + a * 7; g.globalAlpha = 1 - a * a;
+      for (let i = 0; i < 24; i++) { const an = i / 24 * Math.PI * 2; px(M.col, Math.round(M.x + Math.cos(an) * r), Math.round(M.y + Math.sin(an) * r * .5), 1, 1); }
+      if (a < .35) px(M.col, Math.round(M.x), Math.round(M.y), 1, 1);
+      g.globalAlpha = 1;
+    }
+  }
   g.restore();
+  if (C && C.ready) placeUnits();
 }
 function frame(now) {
   requestAnimationFrame(frame);
-  if (VIEW !== "run" || !R || !F || now - V.last < 30) return;
+  if (VIEW !== "run" || !R || !F || now - V.last < 14) return;
   const dt = Math.min(80, now - V.last); V.last = now;
   stepWalk(now); if (!R) return;
   if (V.tween && now - V.tween.t0 >= V.tween.dur) settle();
   stepMates(dt);
+  if (V.zoom) {   // ease from the old scale to the new one; the canvas resizes on the way, the view's middle stays put
+    const p = clamp((now - V.zoom.t0) / 280, 0, 1);
+    K = V.zoom.k0 + (KT - V.zoom.k0) * (1 - (1 - p) ** 3);
+    if (p >= 1) { K = KT; V.zoom = null; }
+    size();
+  }
   const T = camTarget();
   if (!V.cam) V.cam = T;
-  else if (!(C && C.ready)) for (const i of [0, 1]) { const d = T[i] - V.cam[i]; V.cam[i] += Math.abs(d) < .6 ? d : d * Math.min(1, dt / 120); }
+  else for (const i of [0, 1]) { const d = T[i] - V.cam[i]; V.cam[i] += Math.abs(d) < .6 ? d : d * Math.min(1, dt / 120); }
   draw(now);
 }
 let ZOOM = META.zoom || 0;   // the player's: −1 the room whole, 0 as is, +1 closer; a fight is always as is
+let KT = 2;                         // the whole scale K is heading to; K itself eases there (and follows a pinch)
+const FD = { w: 0, h: 0 };
+const baseK = () => Math.max(2, Math.floor(FD.w / 176));
+const kFor = z => Math.max(1, baseK() + z);
+function size() {   // the canvas for the scale K now; the view's middle stays where it was
+  if (!FD.w || !FD.h) return;
+  const fw = FD.w / K, fh = FD.h / K, vw = Math.ceil(fw), vh = Math.ceil(fh);
+  if (V.cam && V.fw) { V.cam[0] += (V.fw - fw) / 2; V.cam[1] += (V.fh - fh) / 2; }
+  V.fw = fw; V.fh = fh;
+  if (vw !== VW || vh !== VH || cv.width !== vw) { VW = vw; VH = vh; cv.width = VW; cv.height = VH; g.imageSmoothingEnabled = false; V.shadeKey = ""; }
+  cv.style.width = VW * K + "px"; cv.style.height = VH * K + "px";
+  if (K !== V.lastK) { V.lastK = K; if (R && C && C.ready) renderFight(); }
+}
+function zoomTo(k) {
+  KT = k;
+  if (V.instant || !V.cam || !R || Math.abs(K - k) < .001) { K = k; V.zoom = null; }
+  else V.zoom = { k0: K, t0: performance.now() };
+  size();
+}
 function fit() {
   if (VIEW !== "run") return;
-  const fd = $("#field"), w = fd.clientWidth, h = fd.clientHeight; if (!w || !h) return;
-  const k = Math.max(1, Math.max(2, Math.floor(w / 176)) + (C ? 0 : ZOOM)), vw = Math.ceil(w / k), vh = Math.ceil(h / k);
-  if (k === K && vw === VW && vh === VH && cv.width === VW) return;
-  K = k; VW = vw; VH = vh;
-  cv.width = VW; cv.height = VH; cv.style.width = VW * K + "px"; cv.style.height = VH * K + "px";
-  g.imageSmoothingEnabled = false; V.shadeKey = "";
-  if (R && F) V.cam = camTarget();
-  if (R && C && C.ready) renderFight();
+  const fd = $("#field"); FD.w = fd.clientWidth; FD.h = fd.clientHeight; if (!FD.w || !FD.h) return;
+  const k = kFor(C ? 0 : ZOOM);
+  if (!pinch0 && k !== KT) return zoomTo(k);
+  size();
 }
 addEventListener("resize", fit);
 new ResizeObserver(() => fit()).observe($("#field"));   // the footer grows in a fight: the room's view follows
@@ -1915,18 +2024,28 @@ function setZoom(dz) {
   if (!R || C || z === ZOOM) return;
   ZOOM = META.zoom = z; saveMeta(); fit(); render();
 }
-// two fingers pinch the room closer or away; the wheel does it on a desktop
-const PT = new Map(); let pinch0 = 0, pinched = false, wheelT = 0;
+// two fingers pinch the room closer or away, live; let go and it settles on the nearest step. The wheel steps on a desktop
+const PT = new Map(); let pinch0 = 0, pinchK = 2, pinched = false, wheelT = 0;
 const spread = () => { const [a, b] = [...PT.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
-cv.addEventListener("pointerdown", e => { if (!PT.size) pinched = false; PT.set(e.pointerId, [e.clientX, e.clientY]); if (PT.size === 2) pinch0 = spread(); });
+cv.addEventListener("pointerdown", e => {
+  if (!PT.size) pinched = false;
+  PT.set(e.pointerId, [e.clientX, e.clientY]);
+  if (PT.size === 2 && R && !C) { pinch0 = spread() || 1; pinchK = K; pinched = true; V.zoom = null; }
+});
 cv.addEventListener("pointermove", e => {
   if (!PT.has(e.pointerId)) return;
   PT.set(e.pointerId, [e.clientX, e.clientY]);
   if (PT.size !== 2 || !pinch0) return;
-  const r = spread() / pinch0;
-  if (r > 1.3 || r < .77) { setZoom(r > 1 ? 1 : -1); pinch0 = spread(); pinched = true; }
+  K = clamp(pinchK * spread() / pinch0, kFor(-1) - .15, kFor(1) + .15); size();
 });
-for (const ev of ["pointerup", "pointercancel", "pointerleave"]) cv.addEventListener(ev, e => { PT.delete(e.pointerId); if (PT.size < 2) pinch0 = 0; });
+for (const ev of ["pointerup", "pointercancel", "pointerleave"]) cv.addEventListener(ev, e => {
+  PT.delete(e.pointerId);
+  if (PT.size < 2 && pinch0) {
+    pinch0 = 0;
+    ZOOM = META.zoom = clamp(Math.round(K) - baseK(), -1, 1); saveMeta();
+    zoomTo(kFor(ZOOM)); render();
+  }
+});
 $("#field").addEventListener("wheel", e => { if (!R || C) return; e.preventDefault(); const now = performance.now(); if (now - wheelT < 260) return; wheelT = now; setZoom(e.deltaY < 0 ? 1 : -1); }, { passive: false });
 $("#zIn").addEventListener("click", () => setZoom(1));
 $("#zOut").addEventListener("click", () => setZoom(-1));
@@ -1954,17 +2073,19 @@ cv.addEventListener("click", e => {
   const b = cv.getBoundingClientRect(), cam = V.cam.map(Math.round), rm = room();
   const x = (e.clientX - b.left) / K + cam[0], y = (e.clientY - b.top) / K + cam[1];
   const inBox = (bx, pad) => bx && x >= bx[0] - pad && x <= bx[2] + pad && y >= bx[1] - pad && y <= bx[3] + pad;
+  const mark = col => { V.mark = { x, y, col, t: performance.now() }; };
   const t = rm.things.find(t => inBox(hitBox(t), 4));
-  if (t) return goThing(t);
+  if (t) { mark("#f3d36b"); return goThing(t); }
   const d = Object.keys(rm.doors).find(d => inBox(rm.doors[d].box, 6));
-  if (d) return goDoor(d);
+  if (d) { mark("#a5e4c6"); return goDoor(d); }
+  const p = onFloor([x, y]); V.mark = { x: p[0], y: p[1], col: "#fff4dc", t: performance.now() };
   goTo([x, y]);
 });
 
 /* ================= input ================= */
 $("#eGo").addEventListener("click", () => META.run ? resumeRun() : startRun());
 $("#eQuit").addEventListener("click", () => openOver(`<div class="ohead"><h2>Сдаться?</h2><small>этаж ${META.run.n}</small></div>
-  <button class="rowbtn warn" type="button" data-menu="giveup">Сдаться<small>добыча после уступа пропадёт</small></button>`));
+  <button class="rowbtn warn" type="button" data-menu="giveup">Сдаться<small>добыча пропадёт</small></button>`));
 $("#eMiles").addEventListener("click", e => { const b = e.target.closest("[data-mile]"); if (!b) return; const m = MILES.find(x => x.d === +b.dataset.mile); toast(`${m.name || "Этаж " + m.d}: ${LOOT[m.loot].name} ×${m.n}`); });
 $("#eHeroes").addEventListener("click", e => { const b = e.target.closest("[data-hero]"); if (!b || META.run) return; META.hero = b.dataset.hero; saveMeta(); renderEntry(); });
 $("#endAgain").addEventListener("click", () => show("entry"));
@@ -1976,7 +2097,6 @@ $("#mPot").addEventListener("click", drinkMap);
 $("#mWpn").addEventListener("click", () => { if (!busy && !C) openBag(); });
 $("#rMenu").addEventListener("click", openMenu);
 $("#rHaul").addEventListener("click", () => { if (!busy) openBag(); });
-$("#rCoin").addEventListener("click", () => { if (!busy) openBag(); });
 $("#rTorch").addEventListener("click", () => toast(R.torch > 0 ? `Факел: ${R.torch}` : `Тень через ${Math.max(1, R.shade || 1)}`));
 $("#rBoons").addEventListener("click", e => {
   const g = e.target.closest("[data-gift-info]"), r = e.target.closest("[data-rule]"), m = e.target.closest("[data-merc]");
@@ -1987,7 +2107,11 @@ $("#rBoons").addEventListener("click", e => {
 $("#over").addEventListener("click", e => {
   const t = e.target;
   if (t.closest("[data-close]")) return closeOver();
-  const g = t.closest("[data-gift]"); if (g) return pickGift(g.dataset.gift);
+  const g = t.closest("[data-gift]");
+  if (g) { GIFT_PICK = g.dataset.gift; document.querySelectorAll("#over [data-gift]").forEach(b => b.classList.toggle("on", b === g)); $("#gGo").disabled = false; return; }
+  if (t.closest("#gGo")) return GIFT_PICK && pickGift(GIFT_PICK);
+  const sl = t.closest("[data-slot]");
+  if (sl) { BAG_SEL = sl.dataset.slot; document.querySelectorAll("#over [data-slot]").forEach(b => b.classList.toggle("on", b === sl)); $("#bagInfo").innerHTML = bagInfo(BAG_SEL); return; }
   const rs = t.closest("[data-rest]");
   if (rs) { restPick = rs.dataset.rest; document.querySelectorAll("#over [data-rest]").forEach(b => b.classList.toggle("on", b === rs)); $("#lDown").disabled = false; return; }
   if (t.closest("#lDown")) return ledgeDown();
@@ -1996,7 +2120,7 @@ $("#over").addEventListener("click", e => {
   if (t.closest("#bBack")) { const b = BENCH_BACK; BENCH_BACK = null; return b ? b() : closeOver(); }
   const rc = t.closest("[data-rec]"); if (rc) return craft(rc.dataset.rec);
   if (t.closest("#fTake")) return resolveFind(true);
-  if (t.closest("#fSalv")) return resolveFind(false);
+  if (t.closest("#fLeave")) return resolveFind(false);
   if (t.closest("#mHire")) return hire();
   const m = t.closest("[data-menu]");
   if (m) {

@@ -486,7 +486,7 @@ html.tg .nav{height:auto;padding-bottom:calc(var(--tg-safe-area-inset-bottom, 0p
       <!-- CAMPAIGNS: the story (the tower's floors), then the other ways to fight; over the scene, the tab bar stays -->
       <section class="camps hud" id="camps" hidden>
         <h2 data-t="tab.campaigns"></h2>
-        <!-- Campaigns (mockups/17): three tabs over the panes; the last one is remembered (gamey.cm), ?cm=story|farm|events opens one -->
+        <!-- Campaigns (mockups/17): three tabs over the panes; opens on the last of Farm and Events (gamey.cm), Farm at first; Story only by tap, ?cm=story|farm|events opens one -->
         <div class="cseg"><div class="cwell" role="tablist" id="cmSeg">
           <button type="button" role="tab" data-cm="story" data-t="cm.tab.story"></button>
           <button type="button" role="tab" data-cm="farm"><span data-t="cm.tab.farm"></span><i class="sdot" id="cmFarmDot" hidden></i></button>
@@ -1525,12 +1525,13 @@ $("#chRows").addEventListener("click", e => {
   if (b && b.dataset.sweep) return toast(t("lobby.soon", { what: t("fl.sweep") }));
   const r = e.target.closest(".crow.tap"); if (r) openFloor(+r.dataset.f);
 });
-let cmTab = "story";
-try { cmTab = localStorage.getItem("gamey.cm") || "story"; } catch (e) {}
+// Story opens from Climb on the main screen, so Campaigns lands on the last of Farm and Events the player looked at, Farm at first
+let cmTab = "farm";
+try { const m = localStorage.getItem("gamey.cm"); if (m === "farm" || m === "events") cmTab = m; } catch (e) {}
 { const q = new URLSearchParams(location.search).get("cm"); if (q) cmTab = q; }
 function showCm(k) {
-  if (!document.querySelector(`[data-pane="${k}"]`)) k = "story";
-  cmTab = k; try { localStorage.setItem("gamey.cm", k); } catch (e) {}
+  if (!document.querySelector(`[data-pane="${k}"]`)) k = "farm";
+  cmTab = k; if (k !== "story") try { localStorage.setItem("gamey.cm", k); } catch (e) {}
   document.querySelectorAll("#cmSeg [data-cm]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.cm === k)));
   document.querySelectorAll(".cmpane").forEach(p => { p.hidden = p.dataset.pane !== k; });
   $("#camps").scrollTop = 0;
