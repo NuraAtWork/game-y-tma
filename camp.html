@@ -1841,14 +1841,61 @@ const SND = (() => {
     ari_die:  { src: "synth", vol: 0.67, gap: 1000, synth() { tone(330, 1.2, { type: "triangle", to: 110, vol: .1, lp: 900, a: .02 }); tone(247, 1.4, { to: 82, vol: .06 }); hiss(1, { kind: "lowpass", f: 600, to: 150, vol: .07 }); [.1, .55].forEach(at => tone(120, .12, { type: "triangle", to: 60, vol: .15, at })); } },
 
     // beds: synth(out) builds a loop into out
-    bed_lobby: { src: "synth", synth(out) {   // the lobby's, as it was: a low drone on A, airy wind, a music-box phrase every ~20 s
-      const d = drone(out, [[55, "triangle", -4], [82.41, "sine", 3], [110, "sine", 6]], 300, .05); d.lp.Q.value = 1; lfo(.05, .02, d.g.gain);
+    bed_lobby: { src: "synth", synth(out) {   // since 09.12 a tune, not a drone (the user: «музычку бы более живую»): 100 bpm, lightly swung, A minor,
+      // Am F C G | Am F G E. A lute picks every chord over a bass; then a flute plays tune A over a frame drum and a tambourine,
+      // then tune B, then 8 bars rest again with a music box answering; ~58 s a round. The old wind stays under it all
       const w = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), wg = ctx.createGain();
-      w.buffer = white; w.loop = true; bp.type = "bandpass"; bp.frequency.value = 700; bp.Q.value = .6; wg.gain.value = .018;
-      lfo(.06, .014, wg.gain); lfo(.031, 260, bp.frequency);
+      w.buffer = white; w.loop = true; bp.type = "bandpass"; bp.frequency.value = 700; bp.Q.value = .6; wg.gain.value = .008;
+      lfo(.06, .006, wg.gain); lfo(.031, 260, bp.frequency);
       w.connect(bp).connect(wg).connect(out); w.start();
-      const M = [[0, 4, 7, 4], [9, 7, 4, 2], [4, 2, 0, -3], [0, 2, 4, 7, 9]]; let m = 0;
-      every(17000, 24000, () => { const s = M[m++ % M.length]; s.forEach((st, i) => tine(523.25 * Math.pow(2, st / 12), i * .62 + (i === s.length - 1 ? .3 : 0), .035, out)); }, 5000);
+      const mix = ctx.createGain(); mix.gain.value = .5; mix.connect(out);   // the band's level: on a phone about −41 dB with the drum, like the camp's bed (SND.meter().phone)
+      const hall = cave(mix, .3, .25), hz = m => 440 * Math.pow(2, (m - 69) / 12);
+      const E = .3, SW = .035, ORDER = [2, 0, 1];                    // an eighth at 100 bpm, the off-beats a little late; sections: rest, A, B
+      const CH = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62], [57, 60, 64], [53, 57, 60], [55, 59, 62], [52, 56, 59]];   // MIDI
+      const TUNE = [                                                    // [note, eighths] a bar
+        [[[69, 2], [72, 1], [76, 1], [81, 3], [79, 1]], [[77, 2], [76, 1], [72, 1], [69, 4]], [[67, 1], [72, 1], [76, 2], [79, 2], [76, 1], [72, 1]], [[74, 3], [71, 1], [67, 4]],
+         [[69, 1], [71, 1], [72, 2], [76, 2], [81, 2]], [[81, 2], [79, 1], [77, 1], [76, 2], [77, 2]], [[79, 2], [74, 1], [71, 1], [74, 2], [77, 2]], [[76, 3], [74, 1], [71, 2], [68, 2]]],
+        [[[76, 1], [76, 1], [81, 2], [83, 1], [84, 1], [83, 2]], [[81, 3], [77, 1], [72, 4]], [[76, 1], [79, 1], [84, 2], [83, 1], [81, 1], [79, 2]], [[83, 2], [86, 2], [83, 1], [79, 1], [74, 2]],
+         [[84, 3], [83, 1], [81, 2], [76, 2]], [[77, 2], [81, 2], [84, 2], [81, 2]], [[83, 2], [81, 1], [79, 1], [77, 2], [74, 2]], [[76, 2], [80, 2], [83, 2], [76, 2]]]
+      ];
+      const ARP = [0, 1, 2, 3, 2, 1, 2, 1];                             // root, third, fifth, octave and back
+      function pluck(m, at, vol) {                                      // the lute: a bright saw that dulls fast
+        const t = ctx.currentTime + at, o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+        o.type = "sawtooth"; o.frequency.value = hz(m); f.type = "lowpass"; f.Q.value = 2;
+        f.frequency.setValueAtTime(2600, t); f.frequency.exponentialRampToValueAtTime(500, t + .3);
+        env(g, t, .004, vol, .7); o.connect(f).connect(g).connect(mix); o.start(t); o.stop(t + .75);
+      }
+      function blow(m, at, dur, vol) {                                  // the flute: a soft triangle, a breath, a vibrato that comes late
+        const t = ctx.currentTime + at, f = hz(m), o = ctx.createOscillator(), g = ctx.createGain(), v = ctx.createOscillator(), vg = ctx.createGain();
+        o.type = "triangle"; o.frequency.value = f; v.frequency.value = 5.3;
+        vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(f * .007, t + Math.min(.35, dur));
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .04); g.gain.setTargetAtTime(vol * .7, t + .05, .25);
+        g.gain.setTargetAtTime(.0001, t + dur, .06);
+        v.connect(vg).connect(o.frequency); o.connect(g).connect(hall);
+        o.start(t); v.start(t); o.stop(t + dur + .5); v.stop(t + dur + .5);
+        hiss(Math.min(.08, dur), { f: f * 2, q: 3, vol: vol * .25, at, a: .01, bus: hall });
+      }
+      function eighth(s, at) {
+        const bar = s >> 3, i = s & 7, sec = ORDER[(bar >> 3) % 3], ch = CH[bar & 7], t = at + (i & 1 ? SW : 0), full = sec < 2, b = ch[0] - 12;
+        pluck(ch[ARP[i] % 3] + (ARP[i] === 3 ? 12 : 0), t, full ? .016 : .02);
+        if (i === 0) { tone(hz(b), .5, { type: "triangle", vol: .07, at: t, lp: 700, bus: mix }); tone(hz(b + 12), .4, { vol: .022, at: t, bus: mix }); }
+        if (i === 3) tone(hz(b + 7), .25, { type: "triangle", vol: .05, at: t, lp: 700, bus: mix });
+        if (i === 4) tone(hz(b), .4, { type: "triangle", vol: .06, at: t, lp: 700, bus: mix });
+        if (i === 6 && full) tone(hz(b + 12), .2, { type: "triangle", vol: .04, at: t, lp: 900, bus: mix });
+        hiss(.04, { kind: "highpass", f: 6500, vol: full ? (i & 1 ? .012 : .007) : .005, at: t, a: .01, bus: mix });   // shaker
+        if (full) {
+          const fill = (bar & 7) === 7 && i >= 4;
+          if (i === 0 || i === 4 || (i === 7 && bar & 1)) { tone(110, .16, { type: "triangle", to: 50, vol: i === 7 ? .05 : .09, at: t, bus: mix }); hiss(.03, { kind: "lowpass", f: 400, vol: .05, at: t, bus: mix }); }
+          if (i === 2 || i === 6 || fill) { hiss(.1, { f: 7000, q: 2.5, vol: fill && i !== 6 ? .014 : .022, at: t, a: .002, bus: mix }); hiss(.04, { kind: "highpass", f: 9000, vol: .012, at: t, bus: mix }); }
+          if (i === 0) { let o = 0; TUNE[sec][bar & 7].forEach(([m, n]) => { blow(m, at + o * E + (o & 1 ? SW : 0), n * E * .9, .03); o += n; }); }
+        } else if (i === 0) [ch[2] + 12, ch[1] + 12, ch[0] + 24].forEach((m, j) => tine(hz(m), at + [0, 3, 6][j] * E + (j === 1 ? SW : 0), .022, hall));
+      }
+      let s = 0, next = 0;
+      setInterval(() => {                                               // schedules a little ahead; asleep while the sound is off or away
+        if (!live()) return;
+        const now = ctx.currentTime; if (next < now) next = now + .06;
+        while (next < now + .4) { eighth(s, next - now); next += E; s = (s + 1) % 192; }
+      }, 100);
     } },
     bed_basement: { src: "synth", synth(out) {   // a dull hum, air through the corridors, drips in a stone room, far knocks
       const h = drone(out, [[65.41, "triangle", 0], [65.41, "sawtooth", 7, .35], [98, "sine", -5, .5]], 380, .04);   // the saw's overtones reach a phone speaker

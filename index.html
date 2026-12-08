@@ -92,9 +92,19 @@ img{image-rendering:pixelated}
 .scene .shade{position:absolute;inset:0;background:linear-gradient(to bottom, rgba(10,7,16,.78), rgba(10,7,16,0) 24%, rgba(10,7,16,0) 72%, rgba(10,7,16,.55) 84%, rgba(10,7,16,.92))}
 .party{position:absolute;inset:0;z-index:1;pointer-events:none}
 .hs{position:absolute;display:block;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;transition:left .38s cubic-bezier(.3,.7,.3,1), top .38s cubic-bezier(.3,.7,.3,1), width .38s, height .38s, filter .38s}
-.hs img{display:block;width:100%;height:100%;animation:bob 1.7s steps(1) infinite}
+/* a hero: .fig carries the steps and hops (JS), .bob the breathing, .pose a frame of the walk sheet over the still skin */
+.hs .fig,.hs .bob{position:absolute;inset:0;display:block}
+.hs .bob{animation:bob 1.7s steps(1) infinite}
+.hs.walking .bob{animation:none}
+.hs img,.hs .pose,.hs .idle{position:absolute;inset:0;display:block;width:100%;height:100%}
+.hs .pose,.hs .idle{display:none;background-repeat:no-repeat;image-rendering:pixelated}
+.hs .pose{background-size:600% 400%}
+.hs .idle{background-size:900% 200%}
+.hs.anim img,.hs.posed img,.hs.posed .idle{visibility:hidden}
+.hs.anim .idle,.hs.posed .pose{display:block}
+.hs.anim .bob{animation:none}   /* the idle loop breathes on its own */
 .hs:not(.lead){filter:brightness(.72) saturate(.85)}
-.hs:not(.lead) img{animation-duration:2.1s;animation-delay:-.6s}
+.hs:not(.lead) .bob{animation-duration:2.1s;animation-delay:-.6s}
 .hs.lead img{filter:drop-shadow(0 0 0 transparent)}
 @keyframes bob{50%{transform:translateY(calc(var(--s, 3) * -1px))}}
 .hs.empty{display:grid;place-items:center;text-decoration:none}
@@ -490,7 +500,7 @@ html.tg .nav{height:auto;padding-bottom:calc(var(--tg-safe-area-inset-bottom, 0p
   .top{padding-top:max(8px, env(safe-area-inset-top, 0px))}
   .nav{height:auto;min-height:74px;padding-bottom:max(8px, env(safe-area-inset-bottom, 0px))}
 }
-@media (prefers-reduced-motion:reduce){.hs img,.gowrap,.panel,.toast{animation:none}}
+@media (prefers-reduced-motion:reduce){.hs .bob,.gowrap,.panel,.toast{animation:none}}
 </style>
 <div class="stage">
   <div class="fit"><div class="device">
@@ -756,8 +766,20 @@ const LOOK = {   // heroes the lobby has art for: a 24×24 head for the top bar 
   ari:  { face: "img/ari-head.png",  skin: "img/ari-skin.png" },
   heir: { face: "img/heir-head.png", skin: "img/heir-skin.png" }
 };
+/* the party's PixelLab animations, 48×64 frames with the body where the skin has it (feet on row 61):
+   walk — 6 frames a row: down, left, right, up (art/pixellab/ari-walk-1203);
+   idle — row 0 the breathing loop (8 frames), row 1 a fidget now and then (9 frames, frame 0 = the skin), art/pixellab/idle-1209;
+   fid — the fidget's frames in play order, a repeat holds a frame; tip — the torch flame's top: still, the walk's faces, each idle and fidget frame */
+const SHEET = {
+  ari:  { walk: "img/ari-walk.png", idle: "img/ari-idle.png", fid: [0, 1, 2, 3, 4, 4, 4, 5, 5, 6, 7, 8], flare: 3,
+          tip: { still: [12, 27], left: [11, 24], right: [31, 28], up: [33, 25],
+                 idle: [[12, 27], [12, 25], [11, 25], [12, 25], [12, 24], [12, 23], [11, 23], [12, 25]],
+                 fid: [[12, 27], [11, 24], [11, 14], [11, 11], [11, 8], [11, 12], [11, 18], [11, 21], [12, 25]] } },
+  heir: { idle: "img/heir-idle.png", fid: [0, 1, 2, 3, 4, 5, 6, 7, 8, 8, 8, 7, 6, 5, 4, 3, 2, 1, 0] }   // the tail swings out and back
+};
 const bought = (save && save.shop && save.shop.heroes) || {};
-const HEROES = ["ari", ...Object.keys(bought).filter(k => k !== "ari" && LOOK[k] && bought[k] > 0)]
+const GUEST = ["heir"];   // stand on the dais as if owned, for show (the user, 09.12: «будто у меня есть Корвин»); empty it to go back to bought heroes only
+const HEROES = ["ari", ...new Set([...Object.keys(bought).filter(k => k !== "ari" && LOOK[k] && bought[k] > 0), ...GUEST.filter(k => LOOK[k])])]
   .map(id => ({ id, name: t("hero." + id), lv: Math.max(1, ((save && save.heroes && save.heroes[id]) || {}).lv | 0), ...LOOK[id] }));
 let lead = save && HEROES.some(h => h.id === save.active) ? save.active : "ari";
 /* the map's places (art px on img/world-map.png), the floor that opens each, coins and loot per hour (CONTRACT keys) */
@@ -904,14 +926,61 @@ const SND = (() => {
     ari_die:  { src: "synth", vol: 0.67, gap: 1000, synth() { tone(330, 1.2, { type: "triangle", to: 110, vol: .1, lp: 900, a: .02 }); tone(247, 1.4, { to: 82, vol: .06 }); hiss(1, { kind: "lowpass", f: 600, to: 150, vol: .07 }); [.1, .55].forEach(at => tone(120, .12, { type: "triangle", to: 60, vol: .15, at })); } },
 
     // beds: synth(out) builds a loop into out
-    bed_lobby: { src: "synth", synth(out) {   // the lobby's, as it was: a low drone on A, airy wind, a music-box phrase every ~20 s
-      const d = drone(out, [[55, "triangle", -4], [82.41, "sine", 3], [110, "sine", 6]], 300, .05); d.lp.Q.value = 1; lfo(.05, .02, d.g.gain);
+    bed_lobby: { src: "synth", synth(out) {   // since 09.12 a tune, not a drone (the user: «музычку бы более живую»): 100 bpm, lightly swung, A minor,
+      // Am F C G | Am F G E. A lute picks every chord over a bass; then a flute plays tune A over a frame drum and a tambourine,
+      // then tune B, then 8 bars rest again with a music box answering; ~58 s a round. The old wind stays under it all
       const w = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), wg = ctx.createGain();
-      w.buffer = white; w.loop = true; bp.type = "bandpass"; bp.frequency.value = 700; bp.Q.value = .6; wg.gain.value = .018;
-      lfo(.06, .014, wg.gain); lfo(.031, 260, bp.frequency);
+      w.buffer = white; w.loop = true; bp.type = "bandpass"; bp.frequency.value = 700; bp.Q.value = .6; wg.gain.value = .008;
+      lfo(.06, .006, wg.gain); lfo(.031, 260, bp.frequency);
       w.connect(bp).connect(wg).connect(out); w.start();
-      const M = [[0, 4, 7, 4], [9, 7, 4, 2], [4, 2, 0, -3], [0, 2, 4, 7, 9]]; let m = 0;
-      every(17000, 24000, () => { const s = M[m++ % M.length]; s.forEach((st, i) => tine(523.25 * Math.pow(2, st / 12), i * .62 + (i === s.length - 1 ? .3 : 0), .035, out)); }, 5000);
+      const mix = ctx.createGain(); mix.gain.value = .5; mix.connect(out);   // the band's level: on a phone about −41 dB with the drum, like the camp's bed (SND.meter().phone)
+      const hall = cave(mix, .3, .25), hz = m => 440 * Math.pow(2, (m - 69) / 12);
+      const E = .3, SW = .035, ORDER = [2, 0, 1];                    // an eighth at 100 bpm, the off-beats a little late; sections: rest, A, B
+      const CH = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62], [57, 60, 64], [53, 57, 60], [55, 59, 62], [52, 56, 59]];   // MIDI
+      const TUNE = [                                                    // [note, eighths] a bar
+        [[[69, 2], [72, 1], [76, 1], [81, 3], [79, 1]], [[77, 2], [76, 1], [72, 1], [69, 4]], [[67, 1], [72, 1], [76, 2], [79, 2], [76, 1], [72, 1]], [[74, 3], [71, 1], [67, 4]],
+         [[69, 1], [71, 1], [72, 2], [76, 2], [81, 2]], [[81, 2], [79, 1], [77, 1], [76, 2], [77, 2]], [[79, 2], [74, 1], [71, 1], [74, 2], [77, 2]], [[76, 3], [74, 1], [71, 2], [68, 2]]],
+        [[[76, 1], [76, 1], [81, 2], [83, 1], [84, 1], [83, 2]], [[81, 3], [77, 1], [72, 4]], [[76, 1], [79, 1], [84, 2], [83, 1], [81, 1], [79, 2]], [[83, 2], [86, 2], [83, 1], [79, 1], [74, 2]],
+         [[84, 3], [83, 1], [81, 2], [76, 2]], [[77, 2], [81, 2], [84, 2], [81, 2]], [[83, 2], [81, 1], [79, 1], [77, 2], [74, 2]], [[76, 2], [80, 2], [83, 2], [76, 2]]]
+      ];
+      const ARP = [0, 1, 2, 3, 2, 1, 2, 1];                             // root, third, fifth, octave and back
+      function pluck(m, at, vol) {                                      // the lute: a bright saw that dulls fast
+        const t = ctx.currentTime + at, o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+        o.type = "sawtooth"; o.frequency.value = hz(m); f.type = "lowpass"; f.Q.value = 2;
+        f.frequency.setValueAtTime(2600, t); f.frequency.exponentialRampToValueAtTime(500, t + .3);
+        env(g, t, .004, vol, .7); o.connect(f).connect(g).connect(mix); o.start(t); o.stop(t + .75);
+      }
+      function blow(m, at, dur, vol) {                                  // the flute: a soft triangle, a breath, a vibrato that comes late
+        const t = ctx.currentTime + at, f = hz(m), o = ctx.createOscillator(), g = ctx.createGain(), v = ctx.createOscillator(), vg = ctx.createGain();
+        o.type = "triangle"; o.frequency.value = f; v.frequency.value = 5.3;
+        vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(f * .007, t + Math.min(.35, dur));
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .04); g.gain.setTargetAtTime(vol * .7, t + .05, .25);
+        g.gain.setTargetAtTime(.0001, t + dur, .06);
+        v.connect(vg).connect(o.frequency); o.connect(g).connect(hall);
+        o.start(t); v.start(t); o.stop(t + dur + .5); v.stop(t + dur + .5);
+        hiss(Math.min(.08, dur), { f: f * 2, q: 3, vol: vol * .25, at, a: .01, bus: hall });
+      }
+      function eighth(s, at) {
+        const bar = s >> 3, i = s & 7, sec = ORDER[(bar >> 3) % 3], ch = CH[bar & 7], t = at + (i & 1 ? SW : 0), full = sec < 2, b = ch[0] - 12;
+        pluck(ch[ARP[i] % 3] + (ARP[i] === 3 ? 12 : 0), t, full ? .016 : .02);
+        if (i === 0) { tone(hz(b), .5, { type: "triangle", vol: .07, at: t, lp: 700, bus: mix }); tone(hz(b + 12), .4, { vol: .022, at: t, bus: mix }); }
+        if (i === 3) tone(hz(b + 7), .25, { type: "triangle", vol: .05, at: t, lp: 700, bus: mix });
+        if (i === 4) tone(hz(b), .4, { type: "triangle", vol: .06, at: t, lp: 700, bus: mix });
+        if (i === 6 && full) tone(hz(b + 12), .2, { type: "triangle", vol: .04, at: t, lp: 900, bus: mix });
+        hiss(.04, { kind: "highpass", f: 6500, vol: full ? (i & 1 ? .012 : .007) : .005, at: t, a: .01, bus: mix });   // shaker
+        if (full) {
+          const fill = (bar & 7) === 7 && i >= 4;
+          if (i === 0 || i === 4 || (i === 7 && bar & 1)) { tone(110, .16, { type: "triangle", to: 50, vol: i === 7 ? .05 : .09, at: t, bus: mix }); hiss(.03, { kind: "lowpass", f: 400, vol: .05, at: t, bus: mix }); }
+          if (i === 2 || i === 6 || fill) { hiss(.1, { f: 7000, q: 2.5, vol: fill && i !== 6 ? .014 : .022, at: t, a: .002, bus: mix }); hiss(.04, { kind: "highpass", f: 9000, vol: .012, at: t, bus: mix }); }
+          if (i === 0) { let o = 0; TUNE[sec][bar & 7].forEach(([m, n]) => { blow(m, at + o * E + (o & 1 ? SW : 0), n * E * .9, .03); o += n; }); }
+        } else if (i === 0) [ch[2] + 12, ch[1] + 12, ch[0] + 24].forEach((m, j) => tine(hz(m), at + [0, 3, 6][j] * E + (j === 1 ? SW : 0), .022, hall));
+      }
+      let s = 0, next = 0;
+      setInterval(() => {                                               // schedules a little ahead; asleep while the sound is off or away
+        if (!live()) return;
+        const now = ctx.currentTime; if (next < now) next = now + .06;
+        while (next < now + .4) { eighth(s, next - now); next += E; s = (s + 1) % 192; }
+      }, 100);
     } },
     bed_basement: { src: "synth", synth(out) {   // a dull hum, air through the corridors, drips in a stone room, far knocks
       const h = drone(out, [[65.41, "triangle", 0], [65.41, "sawtooth", 7, .35], [98, "sine", -5, .5]], 380, .04);   // the saw's overtones reach a phone speaker
@@ -1850,7 +1919,10 @@ function buildParty() {
   party.innerHTML = ""; for (const k in slotEl) delete slotEl[k];
   PARTY.forEach(h => {
     const b = document.createElement("button");
-    b.type = "button"; b.className = "hs"; b.innerHTML = `<img src="${h.skin}" alt="">`;
+    const sh = SHEET[h.id] || {};
+    b.type = "button"; b.className = "hs";
+    b.innerHTML = `<span class="fig"><span class="bob"><img src="${h.skin}" alt="">${sh.idle ? `<i class="idle" style="background-image:url(${sh.idle})"></i>` : ""}${sh.walk ? `<i class="pose" style="background-image:url(${sh.walk})"></i>` : ""}</span></span>`;
+    if (sh.idle && !reduce) { const im = new Image(); im.onload = () => b.classList.add("anim"); im.src = sh.idle; }   // the still skin stays until the sheet is in
     b.addEventListener("click", () => pick(h.id));
     party.appendChild(b); slotEl[h.id] = b;
   });
@@ -1876,6 +1948,106 @@ function pick(id) {
   try { localStorage.setItem("gamey.save", JSON.stringify(s)); } catch (e) { return; }
   save = s; lead = id; track("hero_pick", { hero: id }); SND.play("confirm");
   renderMe(); placeParty();
+  const a = act(id); setTimeout(() => hop(a, id, a.run), 400);   // the new lead lands in the middle and hops
+}
+
+/* ================= the heroes come alive =================
+   Each hero breathes on its PixelLab idle loop (SHEET.idle row 0) and now and then plays its fidget (row 1): Ari lifts
+   the torch to look into the dark, Corvin salutes with the rapier. Ari, who has a walk sheet, also paces, glances about
+   and turns round to stare the boss down. x / y: steps off the spot and the hop height, in the sprite's own pixels */
+const ROWS = { down: 0, left: 1, right: 2, up: 3 };
+const ACT = {};
+let bossLook = -1e9;   // when a hero last turned round to the boss: its eyes flare
+const act = id => ACT[id] || (ACT[id] = { x: 0, y: 0, face: null, f: 0, k: 3, cx: 0, fy: 0, run: 0, flare: -1e9, idleF: -1, fidF: null });
+const nap = ms => new Promise(r => setTimeout(r, ms));
+function stand(a, id) {
+  const el = slotEl[id]; if (!el) return;
+  const pose = el.querySelector(".pose");
+  el.firstChild.style.transform = a.x || a.y ? `translate(${a.x * a.k}px, ${-a.y * a.k}px)` : "";
+  el.classList.toggle("posed", !!(a.face && pose));
+  if (a.face && pose) pose.style.backgroundPosition = `${a.f * 20}% ${ROWS[a.face] * 100 / 3}%`;
+}
+function animIdle(now) {                                          // the breathing loops, a frame every ~180 ms, each hero on its own beat
+  feet.forEach((ft, i) => {
+    const a = ACT[ft.id], el = slotEl[ft.id];
+    if (!a || !el || !el.classList.contains("anim") || a.fidF != null) return;
+    const f = Math.floor(now / (i ? 205 : 180) + i * 3) % 8;
+    if (f === a.idleF) return;
+    a.idleF = f; el.querySelector(".idle").style.backgroundPosition = `${f * 12.5}% 0%`;
+  });
+}
+const offArt = id => ACT[id] ? ACT[id].x * ACT[id].k / S : 0;   // how far a hero has stepped, in scene pixels
+function tipAt(id) {                                              // the torch flame's top in scene pixels, or null
+  const a = ACT[id], sh = SHEET[id]; if (!a || !sh || !sh.tip || !slotEl[id]) return null;
+  const T = sh.tip, anim = slotEl[id].classList.contains("anim");
+  const [tx, ty] = a.face ? T[a.face] || T.still : a.fidF != null ? T.fid[a.fidF] : anim && a.idleF >= 0 ? T.idle[a.idleF] : T.still;
+  return { x: a.cx + (a.x + tx - 24) * a.k / S, y: a.fy + 1 - (62 - ty + a.y) * a.k / S };
+}
+async function walk(a, id, to, tok) {                             // 2 px a frame, a frame every 120 ms
+  const face = to < a.x ? "left" : "right";
+  slotEl[id].classList.add("walking");
+  for (let f = 0; a.x !== to; f++) {
+    if (a.run !== tok) return false;
+    a.x += Math.sign(to - a.x) * Math.min(2, Math.abs(to - a.x)); a.face = face; a.f = f % 6; stand(a, id);
+    if (f % 3 === 1) SND.play("step", { v: .25 });
+    await nap(120);
+  }
+  slotEl[id].classList.remove("walking"); a.f = 0; stand(a, id);
+  return a.run === tok;
+}
+async function look(a, id, face, ms, tok) { if (a.run !== tok) return false; a.face = face; a.f = 0; stand(a, id); await nap(ms); return a.run === tok; }
+async function hop(a, id, tok) {
+  for (const y of [2, 4, 5, 4, 2, 0]) { if (a.run !== tok) return false; a.y = y; stand(a, id); await nap(55); }
+  const x = a.cx + offArt(id);
+  for (let i = 0; i < 6; i++) parts.push({ x: x + (i - 2.5) * 2, y: a.fy, vx: (i < 3 ? -1 : 1) * (.25 + Math.random() * .25), vy: -.08, life: 0, max: 7 + Math.random() * 5, k: "u" });   // dust
+  return a.run === tok;
+}
+function burst(id, n) {                                           // sparks off the torch
+  const p = tipAt(id); if (!p) return;
+  for (let i = 0; i < n; i++) parts.push({ x: p.x + (Math.random() * 2 - 1), y: p.y, vx: (Math.random() - .5) * .9, vy: -.5 - Math.random() * .6, life: 0, max: 12 + Math.random() * 14, k: "e" });
+}
+const MOVES = {   // [how often, needs, the move]
+  fidget: [3, "idle", async (a, id, tok) => {                     // the PixelLab fidget; a torch flares at its height
+    const sh = SHEET[id], el = slotEl[id], idl = el.querySelector(".idle");
+    if (!el.classList.contains("anim")) return;
+    el.classList.add("fidget");
+    for (const f of sh.fid) {
+      if (a.run !== tok) break;
+      a.fidF = f; idl.style.backgroundPosition = `${f * 12.5}% 100%`;
+      if (f === sh.flare && a.flare < performance.now() - 1000) { a.flare = performance.now(); burst(id, 8); SND.play("torch_up", { v: .3 }); }
+      await nap(150);
+    }
+    a.fidF = null; a.idleF = -1; el.classList.remove("fidget");
+  }],
+  pace: [1, "walk", async (a, id, tok) => await walk(a, id, -12, tok) && await look(a, id, "left", 900, tok) && await walk(a, id, 0, tok)],
+  stroll: [1, "walk", async (a, id, tok) => {                     // a few steps right, a look back at the boss, back
+    if (!await walk(a, id, 12, tok) || !await look(a, id, "up", 250, tok)) return;
+    bossLook = performance.now();
+    await nap(1300); if (a.run !== tok) return;
+    await walk(a, id, 0, tok);
+  }],
+  glance: [1, "walk", async (a, id, tok) => await look(a, id, "left", 800, tok) && await look(a, id, "right", 800, tok) && await look(a, id, "left", 350, tok)],
+  boss: [1, "walk", async (a, id, tok) => {                       // turns round and stares the boss down
+    if (!await look(a, id, "up", 250, tok)) return;
+    bossLook = performance.now(); burst(id, 4);
+    await nap(1500);
+  }]
+};
+async function idle(id) {
+  const a = act(id), tok = a.run, sh = SHEET[id]; let prev = "";
+  const pool = Object.keys(MOVES).filter(k => sh[MOVES[k][1]]);
+  await nap(2200 + Math.random() * 2500);
+  while (a.run === tok && pool.length) {
+    if (view === "tower" && !document.hidden) {
+      const keys = pool.length > 1 ? pool.filter(k => k !== prev) : pool, w = keys.reduce((s, k) => s + MOVES[k][0], 0);
+      let r = Math.random() * w, k = keys[0];
+      for (const key of keys) { r -= MOVES[key][0]; if (r < 0) { k = key; break; } }
+      prev = k; await MOVES[k][2](a, id, tok);
+      if (a.run !== tok) return;
+      a.x = 0; a.y = 0; a.face = null; slotEl[id].classList.remove("walking"); stand(a, id);
+    }
+    await nap((slotEl[id].classList.contains("lead") ? 4500 : 7500) + Math.random() * 5000);
+  }
 }
 
 /* ================= the scene ================= */
@@ -2129,11 +2301,11 @@ function bossByLayers(im) {
   const { eyes, cx } = BOSS_ART;
   return { c, w: BW, h: BH, cx, lift: BH + 12, eyes: eyes.map((e, i) => ({ ...e, s: i ? 1 : -1 })) };
 }
-function eyes(g, list, ox, oy, now) {
-  const pulse = .6 + .2 * Math.sin(now / 420);
+function eyes(g, list, ox, oy, now, hot) {
+  const pulse = hot ? .95 : .6 + .2 * Math.sin(now / 420);
   for (const { x: ex, y: ey, w, s } of list) {
     const x = ox + ex, y = oy + ey;
-    glow(g, x + w / 2, y, 6, 3.5, "rgba(255,90,60,.4)", pulse);
+    glow(g, x + w / 2, y, hot ? 8 : 6, hot ? 4.5 : 3.5, "rgba(255,90,60,.4)", pulse);
     rect(g, x, y - 1, w, 1, "#ff5a3c"); rect(g, x, y, w, 1, "#ffd27a");
     rect(g, s < 0 ? x - 1 : x + w, y - 2, 1, 2, "#ff5a3c");          // outer corners up: a frown
   }
@@ -2180,7 +2352,7 @@ function drawParts(g) {
     const p = parts[i]; p.life++; p.x += p.vx + (p.k === "e" ? Math.sin(p.life / 3) * .15 : 0); p.y += p.vy;
     if (p.life > p.max) { parts.splice(i, 1); continue; }
     const t = p.life / p.max;
-    const col = p.k === "e" ? (t < .3 ? C.fl1 : t < .7 ? C.fl2 : C.fl3) : p.k === "a" ? (t < .5 ? "#8f7ad1" : "#4a3a82") : "rgba(201,189,242,.7)";
+    const col = p.k === "e" ? (t < .3 ? C.fl1 : t < .7 ? C.fl2 : C.fl3) : p.k === "a" ? (t < .5 ? "#8f7ad1" : "#4a3a82") : p.k === "u" ? (t < .5 ? "#5d4c86" : "#3b3057") : "rgba(201,189,242,.7)";   // u: dust off the dais
     if (p.k === "d" && (p.life >> 3) % 3 === 0) continue;               // motes twinkle
     rect(g, Math.round(p.x), Math.round(p.y), 1, 1, col);
   }
@@ -2191,11 +2363,19 @@ function drawFx(now) {
   torches.forEach((t, i) => t.art ? artFlame(g, t, frame + i * 3) : flame(g, t.x, t.y, frame + i));
   const br = reduce ? 0 : Math.floor(now / 1500) % 2;
   g.drawImage(BOSS.c, bossX, bossY - br);
-  if (reduce || now % 5200 > 150) eyes(g, BOSS.eyes, bossX, bossY - br, now);
+  if (!reduce) animIdle(now);
+  const hot = now - bossLook < 2000;                                  // a hero stares at it: the eyes flare and don't blink
+  if (reduce || hot || now % 5200 > 150) eyes(g, BOSS.eyes, bossX, bossY - br, now, hot);
   g.drawImage(daisC, 0, 0);
   const lf = feet[0];                                                  // torchlight marks the lead
-  if (lf) glow(g, lf.x, lf.y, 24, 7, "rgba(246,191,69,.3)", .7 + (reduce ? 0 : Math.sin(now / 160) * .06));
-  feet.forEach(f => glow(g, f.x, f.y, f.r, 3, "rgba(8,6,12,.75)", 1.3));
+  if (lf) glow(g, lf.x + offArt(lf.id), lf.y, 24, 7, "rgba(246,191,69,.3)", .7 + (reduce ? 0 : Math.sin(now / 160) * .06));
+  feet.forEach(f => glow(g, f.x + offArt(f.id), f.y, f.r, 3, "rgba(8,6,12,.75)", 1.3));
+  feet.forEach(f => {                                                  // a carried torch lights the dark around its flame, and flares on a swing
+    const p = tipAt(f.id); if (!p) return;
+    const fl = Math.max(0, 1 - (now - ACT[f.id].flare) / 700);
+    glow(g, p.x, p.y + 2, 9 + fl * 6, 9 + fl * 6, "rgba(246,191,69,.2)", .5 + fl * .4 + (reduce ? 0 : Math.sin(now / 90) * .08));
+    if (!reduce && Math.random() < .3) parts.push({ x: p.x + (Math.random() * 2 - 1), y: p.y, vx: (Math.random() - .5) * .2, vy: -.35 - Math.random() * .3, life: 0, max: 8 + Math.random() * 12, k: "e" });
+  });
   if (!reduce) spawn();
   drawParts(g);
 }
@@ -2208,18 +2388,27 @@ function loop(now) {
 /* ================= layout: pick a whole scale, put the floor right above the launch row ================= */
 function placeParty() {
   const order = [lead, ...PARTY.map(h => h.id).filter(id => id !== lead)];
-  const pos = [{ x: .5, dy: 3, k: S }, { x: .2, dy: -5, k: S - 1 }, { x: .8, dy: -5, k: S - 1 }];
+  /* since 09.12 a size up (the user: «персонажей чуть крупнее»): the lead at S + 1, the sides at S, each only where its head
+     stays under the title and clear of the side columns; otherwise a size down, as before */
+  const ar = app.getBoundingClientRect(), u = Z;
+  const colB = Math.max(0, ...[...document.querySelectorAll(".col > *")].filter(e => e.offsetParent).map(e => (e.getBoundingClientRect().bottom - ar.top) / u));
+  const stageT = (stageUi.getBoundingClientRect().top - ar.top) / u;
+  const fits = (fy, k, under) => (fy + 1) * S - 62 * k >= under;
+  const pos = [{ x: .5, dy: 3, k: [S + 1, S], under: stageT }, { x: .2, dy: -5, k: [S, S - 1], under: colB + 4 }, { x: .8, dy: -5, k: [S, S - 1], under: colB + 4 }];
   feet = [];
   order.forEach((id, i) => {
     const p = pos[i], el = slotEl[id], cx = Math.round(W * p.x), fy = CY + p.dy;
-    const w = 48 * p.k, h = 64 * p.k;
-    el.style.left = (cx * S - 24 * p.k) + "px";
-    el.style.top = ((fy + 1) * S - 62 * p.k) + "px";
+    const k = fits(fy, p.k[0], p.under) ? p.k[0] : p.k[1], w = 48 * k, h = 64 * k;
+    el.style.left = (cx * S - 24 * k) + "px";
+    el.style.top = ((fy + 1) * S - 62 * k) + "px";
     el.style.width = w + "px"; el.style.height = h + "px";
     el.style.zIndex = i ? 1 : 2;
     el.classList.toggle("lead", !i);
+    el.classList.remove("walking");
     el.setAttribute("aria-label", t(i ? "aria.pick" : "aria.lead", { name: heroOf(id).name }));
-    feet.push({ x: cx, y: fy, r: i ? 9 : 12 });
+    feet.push({ id, x: cx, y: fy, r: Math.round(12 * k / S) });
+    const a = act(id); a.run++; Object.assign(a, { x: 0, y: 0, face: null, f: 0, k, cx, fy, fidF: null, idleF: -1 }); el.classList.remove("fidget"); stand(a, id);   // a move under way stops
+    if (SHEET[id] && !reduce) idle(id);
   });
   const e = slotEl._empty;
   if (e) {
