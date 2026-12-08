@@ -12,6 +12,8 @@ img{max-width:100%}
 /* the Telegram build is always the phone layout: no device frame, no design notes */
 .stage{display:block!important;height:100%!important;min-height:0!important;padding:0!important}
 .device{width:100%!important;height:100%!important;aspect-ratio:auto!important;padding:0!important;border-radius:0!important;box-shadow:none!important}
+.fit{width:100%!important;height:100%!important}
+.fit > .device{position:relative!important;transform:none!important}   /* 01 scales a 390×844 frame on a big screen; never in the bot */
 .app{border-radius:0!important}
 .statusbar,.homebar,.notes{display:none!important}
 /* in full screen, stay clear of the phone's status bar and Telegram's own buttons */
@@ -74,7 +76,9 @@ img{image-rendering:pixelated}
 
 /* ---------- stage & device (as in 01) ---------- */
 .stage{min-height:100%;display:flex;align-items:center;justify-content:center;gap:56px;padding:24px 16px;background:radial-gradient(60% 55% at 50% 45%, rgba(143,122,209,.08), transparent 70%)}
-.device{position:relative;flex:none;height:clamp(640px, calc(100vh - 48px), 864px);height:clamp(640px, calc(100dvh - 48px), 864px);aspect-ratio:410/864;padding:10px;border-radius:58px;background:var(--bezel);box-shadow:0 0 0 1px var(--bezel-edge), 0 40px 90px -30px var(--bezel)}
+/* the screen is always 390×844 (iPhone 12–15) and the whole frame shrinks as a picture to fit the window: --k is set by the script */
+.fit{position:relative;flex:none;width:calc(410px * var(--k, 1));height:calc(864px * var(--k, 1))}
+.device{position:absolute;left:0;top:0;width:410px;height:864px;transform:scale(var(--k, 1));transform-origin:0 0;padding:10px;border-radius:58px;background:var(--bezel);box-shadow:0 0 0 1px var(--bezel-edge), 0 40px 90px -30px var(--bezel)}
 .app{position:relative;width:100%;height:100%;border-radius:48px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;isolation:isolate;user-select:none;-webkit-user-select:none}
 .statusbar{flex:none;position:relative;z-index:3;height:50px;display:flex;align-items:center;justify-content:space-between;padding:6px 28px 0 36px;font:600 15px/1 var(--body);color:var(--fg)}
 .island{position:absolute;top:11px;left:50%;width:118px;height:33px;margin-left:-59px;border-radius:17px;background:var(--bezel)}
@@ -140,7 +144,7 @@ img{image-rendering:pixelated}
 .menu{width:44px;height:44px;margin-bottom:6px;display:grid;place-items:center;padding:0;border:0;background:rgba(14,10,21,.82);box-shadow:inset 0 0 0 2px var(--plate-edge);clip-path:var(--notch);cursor:pointer;pointer-events:auto}
 .menu i{display:block;width:22px;height:16px;background:linear-gradient(var(--gem) 0 4px, transparent 4px 6px, var(--gem) 6px 10px, transparent 10px 12px, var(--gem) 12px 16px)}
 
-/* ---------- launch row: Errands · Climb · Farm ---------- */
+/* ---------- launch row: Map · Climb · Guild ---------- */
 .launch{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr) minmax(0,1fr);gap:4px;align-items:end;padding:0 6px 10px}
 .flank,.go{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;border:0;padding:0;background:none;text-decoration:none;cursor:pointer}
 .flank{height:74px;gap:2px}
@@ -212,6 +216,61 @@ img{image-rendering:pixelated}
 .row[aria-pressed="true"] .sw i{transform:translateX(20px);background:var(--torch)}
 .toast{position:absolute;z-index:7;top:42%;left:50%;transform:translateX(-50%);padding:10px 16px;background:var(--ink);box-shadow:inset 0 0 0 2px var(--plate-edge);clip-path:var(--notch);font:500 15px/1 var(--display);color:var(--cream);white-space:nowrap;pointer-events:none;animation:toast .2s ease-out}
 @keyframes toast{from{opacity:0;transform:translate(-50%,-8px)}}
+.toast{display:flex;align-items:center;gap:12px}
+.toast span{display:flex;align-items:center;gap:2px}
+.toast img{width:32px;height:32px;margin:-8px 0}
+
+/* ---------- quests (from mockups/12): the week strip, the day track, the day's tasks ---------- */
+.qpanel h2{align-items:center}
+.qall{height:30px;padding:0 12px;border:0;background:linear-gradient(#f3cf6e,var(--torch) 50%,var(--torch-deep));box-shadow:inset 0 -3px var(--torch-deep);clip-path:var(--notch);font:700 14px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--torch-ink);cursor:pointer}
+.qtrack{flex:none;display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;padding:8px 10px 4px;margin-bottom:6px;background:var(--plate-hi);clip-path:var(--notch)}
+.qtrack .lab{display:flex;flex-direction:column;justify-content:center;gap:5px}
+.qtrack .lab i{font:500 12px/1 var(--display);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.qtrack .lab b{display:flex;align-items:center;gap:3px;font:800 22px/1 var(--body);color:var(--cream)}
+.qtrack .lab b img{width:16px;height:16px}
+.qtrack .lab time{display:flex;align-items:center;gap:4px;font:700 12px/1 var(--body);color:var(--gem)}
+.qtrack .lab time::before{content:"";width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--gem)}
+.qbar{position:relative;margin-right:20px}   /* the last reward hangs half past the end of the bar */
+.qnodes{position:relative;height:46px}
+.qn{position:absolute;bottom:6px;display:grid;place-items:center;width:40px;height:40px;margin-left:-20px;padding:0;border:0;background:var(--plate);box-shadow:inset 0 0 0 2px var(--plate-edge);clip-path:var(--notch);cursor:pointer}
+.qn img{width:32px;height:32px}
+.qn em{position:absolute;right:2px;bottom:1px;font:800 11px/1 var(--body);font-style:normal;color:var(--cream);text-shadow:1px 0 var(--ink),-1px 0 var(--ink),0 1px var(--ink),0 -1px var(--ink)}
+.qn .tk{position:absolute;display:none}
+.qn.lock > img:first-child{opacity:.5;filter:saturate(.35)}
+.qn.got > img:first-child{opacity:.3}
+.qn.got .tk{display:block}
+.qn.got em{display:none}
+.qn.ready{background:#3b2c14;box-shadow:inset 0 0 0 2px var(--torch);animation:qbob 1.2s steps(1) infinite}
+.qn:disabled{cursor:default}
+@keyframes qbob{50%{transform:translateY(-3px)}}
+.qline{height:10px;padding:2px;background:var(--ink)}
+.qline span{display:block;height:100%;width:0;background:linear-gradient(#b3a2ec,var(--arcane) 60%,#6a56a8);transition:width .45s ease-out}
+#q-week .qline{height:8px}
+.qnums{position:relative;height:16px}
+.qnums span{position:absolute;top:3px;transform:translateX(-50%);font:700 11px/1 var(--body);color:var(--muted)}
+.qnums span.on{color:var(--cream)}
+.qlist{list-style:none;margin:0;padding:0;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:4px;scrollbar-width:none}
+.qt{flex:none;display:flex;align-items:center;gap:10px;height:60px;padding:0 8px;background:var(--plate-hi);clip-path:var(--notch)}
+.qt .ic{flex:none;display:grid;place-items:center;width:44px;height:44px;background:var(--plate);box-shadow:inset 0 0 0 2px var(--plate-edge);clip-path:var(--notch)}
+.qt .ic img{width:32px;height:32px}
+.qt .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.qt .tx b{font:500 16px/1 var(--display);color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qt .pg{display:flex;align-items:center;gap:6px}
+.qt .pg i{position:relative;flex:1;height:6px;background:var(--ink)}
+.qt .pg i span{position:absolute;left:0;top:0;bottom:0;background:var(--arcane)}
+.qt .pg small{font:700 12px/1 var(--body);color:var(--muted)}
+.qt .pts{flex:none;display:flex;align-items:center;gap:1px;font:800 13px/1 var(--body);color:var(--gem)}
+.qt .pts img{width:16px;height:16px}
+.qt .act{flex:none;display:grid;place-items:center;width:64px;height:36px;padding:0;border:0;background:none;clip-path:var(--notch);font:700 15px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;color:inherit;cursor:pointer}
+.qt .act img{width:32px;height:32px}
+.qt .act.to{background:var(--plate);box-shadow:inset 0 0 0 2px var(--arcane);color:var(--gem)}
+.qt .act.claim{background:linear-gradient(#f3cf6e,var(--torch) 50%,var(--torch-deep));box-shadow:inset 0 -3px var(--torch-deep);color:var(--torch-ink)}
+.qt.ready{background:#2b2217;box-shadow:inset 0 0 0 2px var(--torch-deep)}
+.qt.ready .pg i span{background:var(--torch)}
+.qt.ready .pg small{color:var(--torch)}
+.qt.done{opacity:.5}
+.qt.done .act{cursor:default}
+.qt .act:active,.qn.ready:active,.qall:active{transform:translateY(2px)}
 
 /* ---------- the shipped lobby: buttons where the mock had links, the almanac sheet, Telegram's bottom inset ---------- */
 button.nt{border:0;padding:0;background:none;font:inherit;color:inherit;cursor:pointer}
@@ -227,7 +286,7 @@ button.nt{border:0;padding:0;background:none;font:inherit;color:inherit;cursor:p
 .entry.unk i{display:grid;place-items:center;width:48px;height:48px;font:700 26px/1 var(--display);font-style:normal;color:var(--plate-edge)}
 .entry.unk span{color:var(--muted)}
 html.tg .nav{height:auto;padding-bottom:calc(var(--tg-safe-area-inset-bottom, 0px) + 8px)}
-/* the launch row: Map · Climb · Errands; the map's dot counts places with loot to take */
+/* the launch row: Map · Climb · Guild; the map's dot counts places with loot to take */
 .flank .dot{top:6px;right:14px}
 /* the map view: the surroundings at the scene's whole scale, scrolled when the screen is short; pins stand on their places */
 .mapv{flex:1;min-height:0;display:flex;flex-direction:column;background:#0f0b16}
@@ -424,7 +483,8 @@ html.tg .nav{height:auto;padding-bottom:calc(var(--tg-safe-area-inset-bottom, 0p
 @media (max-width:599px){
   body{background:var(--bg)}
   .stage{display:block;height:100%;min-height:0;padding:0;background:var(--bg)}
-  .device{width:100%;height:100%;aspect-ratio:auto;padding:0;border-radius:0;background:var(--bg);box-shadow:none}
+  .fit{width:100%;height:100%}
+  .device{position:relative;width:100%;height:100%;transform:none;padding:0;border-radius:0;background:var(--bg);box-shadow:none}
   .app{border-radius:0}
   .statusbar,.homebar{display:none}
   .top{padding-top:max(8px, env(safe-area-inset-top, 0px))}
@@ -433,7 +493,7 @@ html.tg .nav{height:auto;padding-bottom:calc(var(--tg-safe-area-inset-bottom, 0p
 @media (prefers-reduced-motion:reduce){.hs img,.gowrap,.panel,.toast{animation:none}}
 </style>
 <div class="stage">
-  <div class="device">
+  <div class="fit"><div class="device">
     <div class="app" id="app">
       <div class="scene" aria-hidden="true">
         <canvas id="bg"></canvas>
@@ -471,6 +531,7 @@ html.tg .nav{height:auto;padding-bottom:calc(var(--tg-safe-area-inset-bottom, 0p
       <div class="stage-ui" id="stageUi">
         <div class="col l">
           <button class="sb" type="button" id="gift"><img data-spr="gift" alt=""><span data-t="lobby.gift"></span><i class="dot" aria-hidden="true"></i></button>
+          <button class="sb" type="button" id="questBtn" hidden><img data-spr="scroll" alt=""><span data-t="lobby.quests"></span><i class="dot num" id="questDot" aria-hidden="true" hidden></i></button>
         </div>
         <div class="col r">
           <button class="sb" type="button" id="heir"><span class="face"><img src="img/heir-head.png" alt=""></span><span class="timer num" id="heirLeft"></span><span data-t="lobby.heir"></span></button>
@@ -480,7 +541,7 @@ html.tg .nav{height:auto;padding-bottom:calc(var(--tg-safe-area-inset-bottom, 0p
       <div class="launch hud">
         <button class="flank" type="button" id="mapGo"><img data-spr="map" alt=""><span data-t="lobby.map"></span><i class="dot num" id="mapDot" hidden></i></button>
         <div class="gowrap"><button class="go" type="button" id="go"><i class="in"></i><b data-t="lobby.climb"></b><small id="goFloor"></small></button></div>
-        <button class="flank" type="button" data-stub="errands"><img data-spr="scroll" alt=""><span data-t="lobby.errands"></span></button>
+        <button class="flank" type="button" data-stub="guild"><img data-spr="banner" alt=""><span data-t="lobby.guild"></span></button>
       </div>
 
       <!-- CAMPAIGNS: the story (the tower's floors), then the other ways to fight; over the scene, the tab bar stays -->
@@ -554,6 +615,15 @@ html.tg .nav{height:auto;padding-bottom:calc(var(--tg-safe-area-inset-bottom, 0p
           <button class="row" type="button" id="snd" aria-pressed="true"><span data-t="lobby.sound"></span><span class="sw"><i></i></span></button>
         </div>
       </div>
+      <div class="sheet" id="questSheet" hidden>
+        <button class="scrim" type="button" data-close data-ta="aria.close"></button>
+        <div class="panel qpanel">
+          <h2><span data-t="lobby.quests"></span><button class="qall" type="button" id="qAll" data-t="q.all" hidden></button></h2>
+          <section class="qtrack" id="q-week" data-ta="q.week"></section>
+          <section class="qtrack" id="q-day" data-ta="q.day"></section>
+          <ul class="qlist" id="qList"></ul>
+        </div>
+      </div>
       <div class="sheet" id="endSheet" hidden>
         <button class="scrim" type="button" data-close data-ta="aria.close"></button>
         <div class="panel fm"><h2 data-t="end.title"></h2><p class="fmnote" data-t="end.text"></p><button class="cmgo" type="button" id="endOk" data-t="end.ok"></button></div>
@@ -582,7 +652,7 @@ html.tg .nav{height:auto;padding-bottom:calc(var(--tg-safe-area-inset-bottom, 0p
       </div>
       <span class="homebar" aria-hidden="true"></span>
     </div>
-  </div>
+  </div></div>
 
   </div>
 
@@ -598,7 +668,10 @@ const LINK = { run: "run.html", camp: "camp.html", shop: "shop.html", abyss: "ab
 const STR = {
   "tower.name": "Tower I", "biome.basement": "Basement",
   "lobby.gift": "Gift", "lobby.map": "Map", "lobby.heir": "Heir", "lobby.settings": "Settings", "lobby.sound": "Sound",
-  "lobby.errands": "Errands", "lobby.farm": "Farm", "lobby.climb": "Climb", "lobby.floor": "Floor {n}", "lobby.next": "Next",
+  "lobby.guild": "Guild", "lobby.quests": "Quests", "aria.questsN": "Quests, {n} to claim", "lobby.farm": "Farm",
+  "q.week": "Weekly", "q.day": "Daily", "q.all": "Claim all", "q.claim": "Claim", "q.go": "Go", "q.done": "Done",
+  "q.floor": "Clear a floor", "q.fight": "Win {n} fights", "q.stars": "Earn {n} stars", "q.chest": "Open {n} chests", "q.feed": "Feed a weapon", "q.gift": "Open the gift",
+  "q.d": "{n}d", "q.h": "{n}h", "q.m": "{n}m", "aria.qstep": "{at}: {n}", "aria.qgot": "{at}: claimed", "lobby.climb": "Climb", "lobby.floor": "Floor {n}", "lobby.next": "Next",
   "lobby.lv": "Lv {n}", "lobby.leftD": "{d}d {h}h", "lobby.leftH": "{h}h {m}m", "lobby.soon": "{what} · soon", "lobby.boss": "Boss · ?",
   "tab.shop": "Shop", "tab.heroes": "Heroes", "tab.tower": "Tower", "tab.almanac": "Almanac", "tab.camp": "Camp",
   "aria.sections": "Sections", "aria.close": "Close", "aria.campMake": "Camp, {n} to make", "aria.stars": "{n} of 3 stars",
@@ -1068,10 +1141,40 @@ const SPR = {
     "................", ".......o........", "......oo........", "......ouo.......",
     ".....oouo..o....", ".....ouuoooo....", "....oouuuuo.....", "....ouuekuoo....",
     "...oouekkuuo....", "...ouukekkuo....", "....ouuuuuo.....", "..qHyqoooqyHq...",
-    ".qHyyHqqqHyyHq..", ".qqHHyyyyyHHqq..", "...qqqqqqqqq....", "................"])
+    ".qHyyHqqqHyyHq..", ".qqHHyyyyyHHqq..", "...qqqqqqqqq....", "................"]),
+  banner: mk([                                            // Guild: a swallowtail banner on a pole
+    "...q............", "..quq...........", "..qkq...........", "..qHqqqqqqqqqqq.",
+    "..qHqVvvvvvvvLq.", "..qHqVvvvkvvvLq.", "..qHqVvvkukvvLq.", "..qHqVvkuuukvLq.",
+    "..qHqVvvkukvvLq.", "..qHqVvvvkvvvLq.", "..qHqVvvvvvvvLq.", "..qHqVvvvqvvvLq.",
+    "..qHqVvvq.qvvLq.", "..qHqVvq...qvLq.", "..qHqqqq...qqqq.", "..qqq..........."]),
+  tick: mk([
+    "................", "................", "............qq..", "...........qggq.",
+    "..........qggGq.", "..qq.....qggGq..", ".qggq...qggGq...", ".qGggq.qggGq....",
+    "..qGggqggGq.....", "...qGgggGq......", "....qGgGq.......", ".....qGq........",
+    "......q.........", "................", "................", "................"], { ...PAL, g:"#8fd16a", G:"#4f8f3a" }),
+  /* quest rewards, copied with their own palettes from mockups/05-almanac (PixelLab) */
+  potion: mk([
+      "......aaaa......", "......bcad......", ".....efghij.....", ".....ehkljk.....",
+      "....emjjllik....", "...ehjjekllil...", "..khgikkklllie..", ".eimejkkkllllik.",
+      ".ehnomooonnnpie.", ".ehnmfnnnnppqie.", ".ehnonnnnpppqie.", ".ehnnnnnpppqqie.",
+      ".ehpnnnnpppqqil.", "..khppppppqqik..", "...kiqqqqqqik...", "....kiiiiiik...."
+    ], { a:"#803e1d", b:"#a85f25", c:"#e5ac44", d:"#592314", e:"#474559", f:"#dedddd", g:"#fcfcfd", h:"#b8bec9", i:"#8e95aa", j:"#646578", k:"#372f37", l:"#241b27", m:"#f3eee6", n:"#f21e2f", o:"#fe663e", p:"#b3121f", q:"#88111d" }),
+  herb: mk([
+      "................", "......g.g.......", ".....gGg.g.g....", "....g.gGgGgG....",
+      "...gGg.gGGg.g...", "....gGgGgGgG....", ".....gGGgGg.....", "......GgGG......",
+      ".......bb.......", "......bccb......", ".......bb.......", "......Gbb.......",
+      ".....G.bb.G.....", "........b.......", "................", "................"
+    ], { g:"#7aa266", G:"#4a6e3e", b:"#8a6a3a", c:"#c9a24a" }),
+  crystal: mk([
+      "..a.....bb......", ".cdc...efgb.....", "..c...ehhgib....", "......ejhhkil...",
+      ".....ejhkiigb...", ".....ehjkiigb...", ".....ehkfiigb...", ".....ehkfkkgb...",
+      ".....ehkgfigb...", "..mb.ehkgiig....", "..fkbehkgigib...", "..efgbkkiigb....",
+      "..mhgbgkigib....", "..bkgebkgib.....", "...bgi.bgb......", "....bb..b......."
+    ], { a:"#f6c54e", b:"#1b2848", c:"#e5ac44", d:"#fbdd9b", e:"#2c517d", f:"#b1f0f1", g:"#037cc4", h:"#1ed9eb", i:"#0455a2", j:"#fcfcfd", k:"#05ace0", l:"#241b27", m:"#474559" })
 };
 const urls = {};
 const sprURL = k => urls[k] || (urls[k] = SPR[k].toDataURL());
+const sprTag = (k, cls) => `<img data-spr="${k}" src="${sprURL(k)}" alt=""${cls ? ` class="${cls}"` : ""}>`;
 document.querySelectorAll("img[data-spr]").forEach(i => { i.src = sprURL(i.dataset.spr); });
 
 /* ================= almanac sprites: the 05 set as the old lobby had it, with its own palette (i j J a A included) ================= */
@@ -1250,9 +1353,11 @@ function tickTimer() {   // the hero banner turns over every BANNER_DAYS days, a
   $("#heirLeft").textContent = d ? t("lobby.leftD", { d, h: hh }) : t("lobby.leftH", { h: hh, m: m % 60 });
 }
 let toastT = 0;
-function toast(msg) {
+function toast(msg) {                                                 // a line of text, or [[sprite, "+300"], …]
   app.querySelector(".toast")?.remove(); clearTimeout(toastT);
-  const el = document.createElement("div"); el.className = "toast"; el.setAttribute("role", "status"); el.textContent = msg;
+  const el = document.createElement("div"); el.className = "toast"; el.setAttribute("role", "status");
+  if (Array.isArray(msg)) msg.forEach(([k, s]) => { const p = document.createElement("span"); p.innerHTML = sprTag(k); p.append(s); el.append(p); });
+  else el.textContent = msg;
   app.appendChild(el); toastT = setTimeout(() => el.remove(), 1800);
 }
 const go = url => SND.leave(() => { location.href = url; });
@@ -1564,6 +1669,143 @@ const snd = $("#snd");
 const paintSnd = () => snd.setAttribute("aria-pressed", String(SND.isOn()));
 snd.addEventListener("click", () => { SND.setOn(!SND.isOn()); paintSnd(); });
 
+/* ================= quests (from mockups/12, 08.12): a week strip on top, the day track, the day's tasks.
+   A task's points go to both bars. Progress is today's count in gamey.events (03: combat_end, floor_clear, chest_open; 08: feed;
+   09: daily_claim), kept as a high mark in save.quests so it never drops when the log rolls over. 01 writes save.quests;
+   rewards go to wallet, bag (herb, crystal) and shop.stock (potion). Without a save there is nothing to count: no button */
+const QUEST_PTS = 20;                                                 // 6 tasks × 20 = 120, the day's rewards end at 100: one task can be skipped
+const QTRACKS = {
+  week: { max: 600, steps: [{ at: 120, k: "coin", n: 1000 }, { at: 240, k: "potion", n: 3 }, { at: 360, k: "gem", n: 20 }, { at: 480, k: "crystal", n: 3 }, { at: 600, k: "gem", n: 30 }] },
+  day:  { max: 100, steps: [{ at: 20, k: "coin", n: 300 }, { at: 40, k: "potion", n: 1 }, { at: 60, k: "herb", n: 3 }, { at: 80, k: "coin", n: 600 }, { at: 100, k: "gem", n: 10 }] }
+};
+const starsIn = e => String(e.stars || "").split("").filter(c => c === "1").length;
+const QTASKS = [                                                      // spr: what to do, not the reward; go: where Go leads
+  { id: "floor", need: 1, spr: "tower", go: "run",  of: e => e.e === "floor_clear" ? 1 : 0 },
+  { id: "fight", need: 5, spr: "helm",  go: "run",  of: e => e.e === "combat_end" && e.result === "win" ? 1 : 0 },
+  { id: "stars", need: 3, spr: "star",  go: "run",  of: e => e.e === "floor_clear" ? starsIn(e) : 0 },
+  { id: "chest", need: 2, spr: "chest", go: "run",  of: e => e.e === "chest_open" && "source" in e ? 1 : 0 },   // the run's chests; the shop's have no source
+  { id: "feed",  need: 1, spr: "sword", go: "camp", of: e => e.e === "feed" ? 1 : 0 },
+  { id: "gift",  need: 1, spr: "gift",  go: "gift", of: e => e.e === "daily_claim" ? 1 : 0 }
+];
+const dayEnd = () => new Date().setHours(24, 0, 0, 0);
+const weekEnd = () => { const n = new Date(), d = (8 - n.getUTCDay()) % 7 || 7; return Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + d); };   // as weekLeft()
+const leftShort = ms => { const m = Math.max(0, Math.floor(ms / 6e4)), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24; return d ? t("q.d", { n: d }) : h ? t("q.h", { n: h }) : t("q.m", { n: m }); };
+const qShort = n => n >= 1000 ? n / 1000 + "k" : String(n);
+function questState() {                                               // save.quests for today and this week; an old day or week starts over
+  const q = (save && save.quests) || {}, day = q.day === today, wk = q.week === WEEK;
+  const st = { day: today, seen: day ? { ...q.seen } : {}, done: day ? [...(q.done || [])] : [], pts: day ? q.pts | 0 : 0, got: day ? [...(q.got || [])] : [],
+               week: WEEK, wpts: wk ? q.wpts | 0 : 0, wgot: wk ? [...(q.wgot || [])] : [] };
+  const from = new Date().setHours(0, 0, 0, 0), n = {};
+  readJSON("gamey.events", []).forEach(e => { if (e && e.t >= from) QTASKS.forEach(k => { n[k.id] = (n[k.id] || 0) + k.of(e); }); });
+  if (save && save.shop && save.shop.daily === today) n.gift = Math.max(n.gift || 0, 1);   // the gift taken before the log could see it
+  QTASKS.forEach(k => { st.seen[k.id] = Math.max(st.seen[k.id] | 0, n[k.id] | 0); });
+  return st;
+}
+let QS = questState();
+const ptsOf = key => key === "day" ? QS.pts : QS.wpts;
+const gotOf = key => key === "day" ? QS.got : QS.wgot;
+const taskReady = k => !QS.done.includes(k.id) && QS.seen[k.id] >= k.need;
+const stepReady = (key, s) => !gotOf(key).includes(s.at) && ptsOf(key) >= s.at;
+function buildTrack(key) {
+  const tr = QTRACKS[key], el = $("#q-" + key), at = s => `left:${s.at / tr.max * 100}%`;
+  el.innerHTML = `<div class="lab"><i>${t("q." + key)}</i><b class="num">${sprTag("scroll")}<span></span></b><time class="num"></time></div>
+    <div class="qbar">
+      <div class="qnodes">${tr.steps.map((s, i) => `<button class="qn" type="button" data-i="${i}" style="${at(s)}">${sprTag(s.k)}<em class="num">${s.n > 1 ? qShort(s.n) : ""}</em>${sprTag("tick", "tk")}</button>`).join("")}</div>
+      <div class="qline"><span></span></div>
+      <div class="qnums">${tr.steps.map(s => `<span class="num" style="${at(s)}">${s.at}</span>`).join("")}</div>
+    </div>`;
+  el.querySelectorAll(".qn").forEach(b => b.addEventListener("click", () => claimStep(key, +b.dataset.i)));
+}
+function renderTrack(key) {
+  const tr = QTRACKS[key], el = $("#q-" + key), p = ptsOf(key);
+  el.querySelector(".lab b span").textContent = p;
+  el.querySelector(".lab time").textContent = leftShort((key === "day" ? dayEnd() : weekEnd()) - Date.now());
+  el.querySelector(".qline span").style.width = Math.min(100, p / tr.max * 100) + "%";
+  el.querySelectorAll(".qn").forEach((b, i) => {
+    const s = tr.steps[i], got = gotOf(key).includes(s.at), ready = stepReady(key, s);
+    b.className = "qn " + (got ? "got" : ready ? "ready" : "lock");
+    b.disabled = !ready;
+    b.setAttribute("aria-label", t(got ? "aria.qgot" : "aria.qstep", { at: s.at, n: s.n }));
+  });
+  el.querySelectorAll(".qnums span").forEach((n, i) => n.classList.toggle("on", p >= tr.steps[i].at));
+}
+function renderTasks() {
+  const rank = k => QS.done.includes(k.id) ? 2 : taskReady(k) ? 0 : 1;   // ready on top, done at the bottom
+  $("#qList").innerHTML = [...QTASKS].sort((a, b) => rank(a) - rank(b)).map(k => {
+    const done = QS.done.includes(k.id), ready = taskReady(k), have = Math.min(QS.seen[k.id] | 0, k.need);
+    const act = done ? `<span class="act" role="img" aria-label="${t("q.done")}">${sprTag("tick")}</span>`
+      : ready ? `<button class="act claim" type="button" data-qclaim="${k.id}">${t("q.claim")}</button>`
+      : `<button class="act to" type="button" data-qgo="${k.id}">${t("q.go")}</button>`;
+    return `<li class="qt${done ? " done" : ready ? " ready" : ""}"><span class="ic">${sprTag(k.spr)}</span>
+      <span class="tx"><b>${t("q." + k.id, { n: k.need })}</b><span class="pg"><i><span style="width:${have / k.need * 100}%"></span></i><small class="num">${have}/${k.need}</small></span></span>
+      <span class="pts num">${sprTag("scroll")}+${QUEST_PTS}</span>${act}</li>`;
+  }).join("");
+}
+function questsReady() { return QTASKS.filter(taskReady).length + ["day", "week"].reduce((a, key) => a + QTRACKS[key].steps.filter(s => stepReady(key, s)).length, 0); }
+function renderQuestDot() {
+  const n = save ? questsReady() : 0;
+  $("#questBtn").hidden = !save;
+  $("#questDot").textContent = n; $("#questDot").hidden = !n;
+  $("#questBtn").setAttribute("aria-label", n ? t("aria.questsN", { n }) : t("lobby.quests"));
+}
+function renderQuests() {
+  renderTrack("week"); renderTrack("day"); renderTasks(); renderQuestDot();
+  $("#qAll").hidden = questsReady() < 2;
+}
+function saveQuests(give) {                                           // write save.quests (and the rewards) in one go
+  return writeSave(sv => { sv.quests = { ...QS }; if (give) give(sv); });
+}
+function giveReward(sv, s) {
+  if (s.k === "coin" || s.k === "gem") { const f = s.k === "coin" ? "coins" : "gems"; sv.wallet = sv.wallet || {}; sv.wallet[f] = (sv.wallet[f] | 0) + s.n; }
+  else if (s.k === "potion") { sv.shop = sv.shop || {}; sv.shop.stock = sv.shop.stock || {}; sv.shop.stock.potion = (sv.shop.stock.potion | 0) + s.n; }   // supplies wait for the run (CONTRACT)
+  else { sv.bag = sv.bag || []; const e = sv.bag.find(x => x && x.key === s.k); if (e) e.n = (e.n | 0) + s.n; else sv.bag.push({ key: s.k, n: s.n }); }
+}
+function afterReward(list) {                                          // the top bar and the almanac see what came
+  wallet.coins = Math.max(0, ((save && save.wallet) || {}).coins | 0); wallet.gems = Math.max(0, ((save && save.wallet) || {}).gems | 0);
+  list.forEach(s => { if (s.k === "herb" || s.k === "crystal") found.add(s.k); });
+  renderTop();
+}
+function claimTask(id) {
+  const k = QTASKS.find(x => x.id === id); if (!k || !taskReady(k)) return 0;
+  QS.done.push(id); QS.pts += QUEST_PTS; QS.wpts += QUEST_PTS;
+  track("quest_claim", { quest: id, pts: QUEST_PTS });
+  return QUEST_PTS;
+}
+function claimStepIn(key, i) {
+  const s = QTRACKS[key].steps[i]; if (!stepReady(key, s)) return null;
+  gotOf(key).push(s.at);
+  track("quest_reward", { track: key, at: s.at, reward: s.k, n: s.n });
+  return s;
+}
+function claimStep(key, i) {
+  const s = claimStepIn(key, i); if (!s) return;
+  if (!saveQuests(sv => giveReward(sv, s))) { QS = questState(); renderQuests(); return; }
+  afterReward([s]); SND.play("coin", { n: 2 });
+  toast([[s.k, "+" + s.n]]); renderQuests();
+}
+$("#qAll").addEventListener("click", () => {
+  const pts = QTASKS.reduce((a, k) => a + claimTask(k.id), 0), got = [];
+  ["day", "week"].forEach(key => QTRACKS[key].steps.forEach((s, i) => { const r = claimStepIn(key, i); if (r) got.push(r); }));
+  if (!saveQuests(sv => got.forEach(s => giveReward(sv, s)))) { QS = questState(); renderQuests(); return; }
+  afterReward(got); SND.play("coin", { n: 2 });
+  const sum = {}; ["coin", "gem"].concat(got.map(s => s.k)).forEach(k => { sum[k] = 0; }); got.forEach(s => { sum[s.k] += s.n; });   // money first, the points last
+  toast(Object.entries(sum).filter(([, n]) => n).map(([k, n]) => [k, "+" + qShort(n)]).concat(pts ? [["scroll", "+" + pts]] : []).slice(0, 4));
+  renderQuests();
+});
+$("#qList").addEventListener("click", e => {
+  const c = e.target.closest("[data-qclaim]");
+  if (c) { if (claimTask(c.dataset.qclaim) && saveQuests()) { SND.play("confirm"); toast([["scroll", "+" + QUEST_PTS]]); } else QS = questState(); renderQuests(); return; }
+  const g = e.target.closest("[data-qgo]"); if (!g) return;
+  const k = QTASKS.find(x => x.id === g.dataset.qgo); track("quest_go", { quest: k.id });
+  if (k.go === "gift") return toShop("?daily", "quest");
+  if (k.go === "camp") return go(LINK.camp + "?hero=" + lead);
+  closeSheet();
+  if (END) { showView("campaigns"); showCm("story"); } else climb(NEXT);   // after floor 15 the floors are replayed from the story
+});
+$("#questBtn").addEventListener("click", () => { track("lobby_tap", { target: "quests" }); QS = questState(); renderQuests(); openSheet("#questSheet"); });
+["week", "day"].forEach(buildTrack); renderQuestDot();
+setInterval(() => { if (!$("#questSheet").hidden) { renderTrack("week"); renderTrack("day"); } }, 30e3);   // the timers move on
+
 /* ================= almanac (from the old lobby): what the save has found and met; a met creature shows only its outline ================= */
 const ITEMS = { dagger: "weapon", sharp: "weapon", viper: "weapon", stone: "mod", fang: "mod", pelt: "mat", lockbox: "special", tail: "mat", jacket: "armor" };   // CONTRACT keys → type
 const RECIPES = { sharp: ["dagger", "stone"], viper: ["sharp", "fang"], jacket: ["pelt", "tail"] };   // a made recipe means its parts were found too
@@ -1638,7 +1880,7 @@ function pick(id) {
 
 /* ================= the scene ================= */
 const bg = $("#bg"), fx = $("#fx"), bgG = bg.getContext("2d", { willReadFrequently: true }), fxG = fx.getContext("2d");   // warmWall reads bg back
-let S = 3, W = 130, H = 281, CY = 200, AW = 390, bossX = 0, bossY = 0, daisC = null;
+let S = 3, W = 130, H = 281, CY = 200, AW = 390, Z = 1, bossX = 0, bossY = 0, daisC = null;   // Z: how much the frame is shrunk on screen
 let feet = [], torches = [], win = null;
 const C = {
   ink:"#0e0a15", wallA:"#1b1525", wallB:"#1f1829", wallC:"#17121f", wallHi:"#271f35", mortar:"#110d18",
@@ -1836,11 +2078,13 @@ function makeBoss() {
 }
 /* the PixelLab sprite (Лоскутник, 110×100), blacked out: same rim rules as makeBoss, its lit patches left a shade
    lighter, its red eye pixels kept as places for eyes(). The boss is centred on its eyes and stands just behind the dais */
-const BOSS_ART = { src: "img/boss-15.png" };
+const BOSS_ART = { src: "img/boss-15.png",
+  eyes: [{ x: 52, y: 23, w: 2 }, { x: 62, y: 23, w: 3 }], cx: 59 };  // what the pixel read finds in boss-15.png; bossByLayers needs it: rerun on new art
 function bossFromSprite(im) {
   const BW = im.naturalWidth, BH = im.naturalHeight, src = cnv(BW, BH), sg = src.getContext("2d");
   sg.drawImage(im, 0, 0);
-  const d = sg.getImageData(0, 0, BW, BH).data;                      // throws on file:// (tainted); the code boss stays
+  let d;
+  try { d = sg.getImageData(0, 0, BW, BH).data; } catch (e) { return bossByLayers(im); }   // a page opened as a file may not read its pictures
   const on = (x, y) => x >= 0 && y >= 0 && x < BW && y < BH && d[(y * BW + x) * 4 + 3] > 0;
   const c = cnv(BW, BH), g = c.getContext("2d"), hot = [];
   for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) {
@@ -1867,6 +2111,23 @@ function bossFromSprite(im) {
   const cx = Math.round((eyes[0].x + eyes[1].x + eyes[1].w) / 2);
   eyes[0].s = -1; eyes[1].s = 1;
   return { c, w: BW, h: BH, cx, lift: BH + 12, eyes };
+}
+/* the same silhouette without reading a pixel: the sprite's shape is filled and cut with shifted copies of itself,
+   so the rims land where bossFromSprite puts them; only its barely lit patches are left out. Eyes come from BOSS_ART */
+function bossByLayers(im) {
+  const BW = im.naturalWidth, BH = im.naturalHeight;
+  const fill = col => { const c = cnv(BW, BH), g = c.getContext("2d"); g.drawImage(im, 0, 0); g.globalCompositeOperation = "source-in"; rect(g, 0, 0, BW, BH, col); g.globalCompositeOperation = "source-over"; return c; };
+  const edge = (col, dx, dy) => {                                     // the shape's pixels whose neighbour (x - dx, y - dy) is empty
+    const c = fill(col), g = c.getContext("2d");
+    g.globalCompositeOperation = "destination-out"; g.drawImage(im, dx, dy); return c;
+  };
+  const c = fill(C.boss), g = c.getContext("2d");
+  [[0, 2], [-2, 0], [1, 0]].forEach(([dx, dy]) => g.drawImage(edge(C.bossRim2, dx, dy), 0, 0));   // two up, two right, one left
+  [[0, 1], [-1, 0]].forEach(([dx, dy]) => g.drawImage(edge(C.bossRim, dx, dy), 0, 0));             // one up, one right
+  g.globalCompositeOperation = "destination-out";                    // the lower body sinks into the dark, dithered as above
+  for (let y = BH - 30; y < BH; y++) for (let x = 0; x < BW; x++) if (bay(x, y) < (y - (BH - 30)) / 30) g.fillRect(x, y, 1, 1);
+  const { eyes, cx } = BOSS_ART;
+  return { c, w: BW, h: BH, cx, lift: BH + 12, eyes: eyes.map((e, i) => ({ ...e, s: i ? 1 : -1 })) };
 }
 function eyes(g, list, ox, oy, now) {
   const pulse = .6 + .2 * Math.sin(now / 420);
@@ -1972,7 +2233,7 @@ function placeParty() {
 }
 /* each painted torch slides along its wall to the spot nearest where it was painted that no HUD piece covers; none fits, no torch */
 function hangTorches(ar) {
-  const box = el => { const r = el.getBoundingClientRect(); return { l: (r.left - ar.left) / S, t: (r.top - ar.top) / S, r: (r.right - ar.left) / S, b: (r.bottom - ar.top) / S }; };
+  const box = el => { const r = el.getBoundingClientRect(), u = Z * S; return { l: (r.left - ar.left) / u, t: (r.top - ar.top) / u, r: (r.right - ar.left) / u, b: (r.bottom - ar.top) / u }; };
   const hud = [...document.querySelectorAll(".me, .purse > *, .title > *, .col > *")].filter(e => e.offsetParent).map(box);
   const out = [];
   BG_ART.walls.forEach(wl => {
@@ -1992,19 +2253,20 @@ function layout() {
   app.classList.toggle("short", app.clientHeight < 760);
   const ar = app.getBoundingClientRect(), sr = stageUi.getBoundingClientRect();
   AW = app.clientWidth;
+  Z = ar.width / app.offsetWidth || 1;                                // screen rects are shrunk with the frame, layout sizes are not
   S = Math.max(2, Math.round(AW / 130));
   W = Math.ceil(AW / S); H = Math.ceil(app.clientHeight / S);
   for (const c of [bg, fx]) { c.width = W; c.height = H; c.style.width = W * S + "px"; c.style.height = H * S + "px"; }
   app.style.setProperty("--s", S);
-  CY = Math.floor((sr.bottom - ar.top) / S) - 21;
-  bossX = Math.round(W / 2) - BOSS.cx; bossY = Math.max(CY - BOSS.lift, Math.ceil((sr.top - ar.top) / S) + 1);   // horns stay under the title
+  CY = Math.floor((sr.bottom - ar.top) / Z / S) - 21;
+  bossX = Math.round(W / 2) - BOSS.cx; bossY = Math.max(CY - BOSS.lift, Math.ceil((sr.top - ar.top) / Z / S) + 1);   // horns stay under the title
   if (ART_BG) {                                                      // the picture: its floor just behind the dais, no gap under the status bar
-    const top0 = Math.floor(($(".top").getBoundingClientRect().top - ar.top) / S) - 2;
+    const top0 = Math.floor(($(".top").getBoundingClientRect().top - ar.top) / Z / S) - 2;
     artX = Math.round((W - ART_BG.naturalWidth) / 2); artY = Math.min(Math.max(0, top0), CY - 10 - BG_ART.floor);
     const w0 = BG_ART.win; win = { x: artX + w0.x, y: artY + w0.y, w: w0.w, h: w0.h };
     torches = TORCH ? hangTorches(ar) : [];
   } else {
-    win = { x: W - 34, y: Math.max(12, Math.round((sr.top - ar.top) / S) - 52), w: 22, h: 36 };
+    win = { x: W - 34, y: Math.max(12, Math.round((sr.top - ar.top) / Z / S) - 52), w: 22, h: 36 };
     torches = [{ x: 30, y: CY - 112 }, { x: W - 20, y: CY - 132 }];
   }
   BOSS.c = BOSS.c || makeBoss();
@@ -2023,6 +2285,14 @@ document.querySelectorAll("[data-dev]").forEach(b => b.addEventListener("click",
     if (d === "vet") localStorage.setItem("gamey.save", JSON.stringify(VET_SAVE));
     if (d === "all") localStorage.setItem("gamey.save", JSON.stringify(ALL_SAVE));
     if (d === "farm8") { const sv = readJSON("gamey.save", null); if (sv && sv.farm) { for (const k in sv.farm) sv.farm[k].since -= FARM_CAP * 36e5; localStorage.setItem("gamey.save", JSON.stringify(sv)); } }
+    if (d === "qday") {                                               // today's events as if a floor was played: 5 wins, ★★★, 2 chests, a feed
+      const log = readJSON("gamey.events", []), ev = (e, p) => log.push({ e, t: Date.now(), sid: "dev", ...p });
+      for (let i = 0; i < 5; i++) ev("combat_end", { floor: 1, foe: "rat", result: "win", turns: 3, hp_left: 10 });
+      ev("floor_clear", { floor: 1, stars: "111" }); ev("chest_open", { item: "tail", source: "dev" }); ev("chest_open", { item: "tail", source: "dev" });
+      ev("feed", { weapon: "viper", items: 1, lv: 2 });
+      localStorage.setItem("gamey.events", JSON.stringify(log.slice(-500)));
+    }
+    if (d === "qreset") { const sv = readJSON("gamey.save", null); if (sv) { delete sv.quests; localStorage.setItem("gamey.save", JSON.stringify(sv)); } }
   } catch (e) {}
   location.reload();
 }));
@@ -2058,6 +2328,13 @@ loadArt("img/hud-icons-2.png", im => {
 loadArt(BOSS_ART.src, im => { BOSS = bossFromSprite(im); });
 loadArt(BG_ART.src, im => { ART_BG = im; });
 loadArt(BG_ART.torch.src, im => { TORCH = torchFromArt(im); });
+
+/* the frame keeps the phone's 390×844 and shrinks to the window's height (the 24px stage padding top and bottom stays); the bot has no frame */
+function fitFrame() {
+  const k = Math.min(1, (innerHeight - 48) / 864, (innerWidth - 32) / 410);
+  document.documentElement.style.setProperty("--k", Math.max(.3, k).toFixed(4));
+}
+fitFrame(); addEventListener("resize", fitFrame);                   // the screen's own size never changes, so no new layout
 
 document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t(el.dataset.t); });
 document.querySelectorAll("[data-ta]").forEach(el => el.setAttribute("aria-label", t(el.dataset.ta)));

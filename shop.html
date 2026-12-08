@@ -12,6 +12,8 @@ img{max-width:100%}
 /* the Telegram build is always the phone layout: no device frame, no design notes */
 .stage{display:block!important;height:100%!important;min-height:0!important;padding:0!important}
 .device{width:100%!important;height:100%!important;aspect-ratio:auto!important;padding:0!important;border-radius:0!important;box-shadow:none!important}
+.fit{width:100%!important;height:100%!important}
+.fit > .device{position:relative!important;transform:none!important}   /* 01 scales a 390×844 frame on a big screen; never in the bot */
 .app{border-radius:0!important}
 .statusbar,.homebar,.notes{display:none!important}
 /* in full screen, stay clear of the phone's status bar and Telegram's own buttons */
