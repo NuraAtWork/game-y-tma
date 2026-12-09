@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="tg.js"></script>
+<style>
+html,body{margin:0;padding:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#0b0a0c}
+img{max-width:100%}
+[hidden]:not([hidden=until-found i]){display:none!important}
+/* the Telegram build is always the phone layout: no device frame, no design notes */
+.stage{display:block!important;height:100%!important;min-height:0!important;padding:0!important}
+.device{width:100%!important;height:100%!important;aspect-ratio:auto!important;padding:0!important;border-radius:0!important;box-shadow:none!important;zoom:1!important}   /* the hero pages zoom the frame to fit a desktop screen */
+.fit{width:100%!important;height:100%!important}
+.fit > .device{position:relative!important;transform:none!important}   /* 01 scales a 390×844 frame on a big screen; never in the bot */
+.app{border-radius:0!important}
+.statusbar,.homebar,.notes{display:none!important}
+/* in full screen, stay clear of the phone's status bar and Telegram's own buttons */
+:root{--tg-top:calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));--tg-bottom:var(--tg-safe-area-inset-bottom, 0px)}
+.top{padding-top:calc(var(--tg-top) + 10px)!important}
+.bottom{padding-bottom:calc(var(--tg-bottom) + 10px)!important}
+.topbar{padding-top:calc(var(--tg-top) + 8px)!important}
+.tabbar{padding-bottom:calc(var(--tg-bottom) + 8px)!important}
+.sheet{padding-bottom:calc(var(--tg-bottom) + 16px)!important}
+</style>
+</head>
+<body>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game Y · Горан, сундук героя</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Golos+Text:wght@400;500;600;700&display=swap">
+<style>
+/* The hero page from the hero chest when the orc gardener Goran is the rate-up hero (concept, 10.12; design in docs/kb/goran.md).
+   Built on hero page 21: the same layout, made epic like Val's (14) and the gentleman's (23):
+   stages I–V, the ult locked until full awakening. Earth, the garden kind: soil, dust and leaves, not rock.
+   His PixelLab skin on the stage (take C, the spade planted in front of him, leaves at his boots), and ▶ plays his banner scene:
+   the painted 2K frame img/goran-garden.webp with a camera, dust, leaves and a spade stomp drawn in code, like the banner scene on page 21.
+   Open places show «?» and «В готовке». */
+:root{
+  --stage:#0b0a0e;
+  --bg:#131218;
+  --panel:#1f1d25;
+  --panel-hi:#28252f;
+  --seg:#2b2832;
+  --well:#0d0c12;
+  --line:#37323e;
+  --fg:#ece3d2;
+  --muted:#9a94a2;
+  --torch:#e2b24c;
+  --torch-ink:#1a1209;
+  --moss:#7fa48a;
+  --gem:#c9bdf2;
+  --star:#f3d36b;
+  --epic:#a98ff0;
+  --earth:#c99a5e;
+  --leaf:#9bd16a;
+  --dust:#f0d9a0;
+  --dim:#3a3428;
+  --glow:rgba(214,190,130,.07);
+  --shadow:rgba(0,0,0,.55);
+  --bezel:#050406;
+  --bezel-edge:#2a2730;
+  --display:"Pixelify Sans","Courier New",monospace;
+  --body:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --rc:var(--epic);                    /* rarity colour: epic violet */
+  --rg:rgba(169,143,240,.26);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--stage);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
+*{font-variant-ligatures:none!important}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+img{image-rendering:pixelated}
+:focus-visible{outline:2px solid var(--torch);outline-offset:2px}
+.num{font-family:var(--body);font-variant-numeric:tabular-nums}
+
+/* ---------- stage & device (same as the other states) ---------- */
+.stage{min-height:100%;display:flex;align-items:center;justify-content:center;gap:56px;padding-block:24px;padding-inline:16px;background:radial-gradient(60% 55% at 50% 45%, var(--glow), transparent 70%)}
+.device{position:relative;flex:none;width:410px;height:864px;zoom:var(--k,1);padding:10px;border-radius:58px;background:var(--bezel);box-shadow:0 0 0 1px var(--bezel-edge), 0 40px 90px -30px var(--bezel)}
+.app{position:relative;width:100%;height:100%;border-radius:48px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.statusbar{flex:none;position:relative;z-index:11;height:50px;display:flex;align-items:center;justify-content:space-between;padding:6px 28px 0 36px;font:600 15px/1 var(--body);background:#17151d}
+.island{position:absolute;top:11px;left:50%;width:118px;height:33px;margin-left:-59px;border-radius:17px;background:var(--bezel)}
+.sys{display:flex;gap:6px;align-items:center}
+.sys svg{display:block}
+.homebar{position:absolute;bottom:8px;left:50%;z-index:30;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--fg);opacity:.75;pointer-events:none}
+.screen{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+
+/* ---------- top bar floats over the stage, turns solid on scroll ---------- */
+.topbar{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;gap:12px;height:58px;padding:8px 16px;border-bottom:1px solid transparent;transition:background-color .15s,border-color .15s}
+.topbar.solid{background:var(--bg);border-color:var(--line)}
+.back{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:6px;background:rgba(19,18,24,.7);border:1px solid var(--line);cursor:pointer}
+.tb-title{flex:1;min-width:0;font:500 18px/1.1 var(--display)}
+.chip{display:flex;align-items:center;gap:5px;height:30px;padding:0 10px 0 7px;border-radius:15px;background:rgba(19,18,24,.7);border:1px solid var(--line);font:600 14px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--gem)}
+.chip img{width:18px;height:18px}
+
+/* ---------- scroll ---------- */
+.views{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.views::-webkit-scrollbar{display:none}
+.body{display:flex;flex-direction:column;gap:14px;padding:0 16px 24px}
+
+/* ---------- the stage: his sprite full width, warm soil below, epic violet above, leaves drifting down, dust rising ---------- */
+.scene{position:relative;flex:none;height:468px;overflow:hidden;
+  background:
+    radial-gradient(46% 22% at 50% 78%, rgba(201,154,94,.24), transparent 72%),
+    radial-gradient(90% 46% at 50% 0%, var(--rg), transparent 72%),
+    linear-gradient(180deg, #17151b 0%, var(--well) 62%, var(--bg) 100%)}
+.scene::after{content:"";position:absolute;inset:auto 0 0 0;height:120px;background:linear-gradient(180deg, transparent, var(--bg) 82%)}
+.sun{position:absolute;inset:0;background:radial-gradient(60% 34% at 16% 6%, rgba(255,214,140,.16), transparent 70%);animation:sun 6s ease-in-out infinite;pointer-events:none}   /* morning light, breathing */
+@keyframes sun{0%,100%{opacity:.45}50%{opacity:1}}
+.plinth{position:absolute;left:50%;bottom:104px;width:210px;height:18px;margin-left:-105px;border-radius:50%;background:var(--shadow)}
+.sprite{position:absolute;left:50%;bottom:100px;width:240px;height:320px;margin-left:-120px;animation:bob 1.6s steps(2) infinite;
+  filter:drop-shadow(0 0 10px rgba(155,209,106,.16))}   /* the 48×64 skin at ×5, feet on its row 61 */
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.mote{position:absolute;top:-12px;width:6px;height:3px;border-radius:0 3px 0 3px;background:var(--leaf);opacity:0;animation:leaf 5.2s linear infinite}   /* leaves drifting down */
+.mote.s{top:auto;bottom:108px;width:3px;height:3px;border-radius:0;background:var(--dust);animation:dust 2.8s linear infinite}   /* dust rising off the soil */
+@keyframes leaf{0%{opacity:0;transform:translate(0,0) rotate(0)}10%{opacity:.85}100%{opacity:0;transform:translate(46px,330px) rotate(540deg)}}
+@keyframes dust{0%{opacity:0;transform:translateY(0)}20%{opacity:.7}100%{opacity:0;transform:translateY(-70px)}}
+.stop{position:absolute;top:68px;left:16px;right:16px;z-index:2;display:flex;justify-content:space-between;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:4px;font:700 12px/1 var(--body);letter-spacing:.04em;white-space:nowrap}
+.pill.up{background:var(--star);color:var(--torch-ink)}
+.timer{font:500 13px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--fg);opacity:.85}
+.who{position:absolute;left:16px;right:16px;bottom:14px;z-index:2}
+.rar{display:flex;align-items:center;gap:8px;font:600 13px/1 var(--body);color:var(--muted)}
+.rar b{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;background:var(--rc);color:var(--torch-ink);font-weight:700;letter-spacing:.04em}
+.who h1{margin:8px 0 0;font:700 42px/.95 var(--body);letter-spacing:-.01em;text-shadow:0 2px 0 var(--bezel)}   /* Golos: Pixelify's Cyrillic reads badly */
+.who p{margin:6px 0 0;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- tags and shards under the stage ---------- */
+.tags{display:flex;flex-wrap:nowrap;gap:6px;margin-top:-2px}
+.tg{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:15px;background:var(--panel);font:600 13px/1 var(--body)}
+.tg img{width:18px;height:18px;margin-left:-4px}
+.tg img+img{margin-left:-9px}
+.tg.earth{color:var(--earth)}
+.tg.war{color:#e8a86a}
+.ms{display:inline-flex;align-items:center;gap:3px;height:20px;margin-right:-5px;padding:0 6px;border-radius:10px;background:var(--seg);color:var(--torch);font:700 11px/1 var(--body);letter-spacing:.04em}
+.ms i{font-style:normal;font-size:8px}
+.shards{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;font:600 13px/1 var(--body)}
+.shards img{width:16px;height:16px;vertical-align:-3px;margin-right:5px}
+.bar{display:block;height:6px;border-radius:3px;background:var(--seg);overflow:hidden}
+.bar i{display:block;width:calc(var(--p) * 100%);height:100%;background:var(--star)}
+.owned{color:var(--moss)}
+
+/* ---------- passives ---------- */
+.list{display:flex;flex-direction:column;border-radius:8px;background:var(--panel);overflow:hidden}
+.row{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:12px;padding:10px 12px}
+.row+.row{border-top:1px solid var(--line)}
+.row.soon{opacity:.55}
+.ic{width:40px;height:40px;display:grid;place-items:center;border-radius:6px;background:var(--seg);box-shadow:inset 0 0 0 1px var(--dim)}
+.ic img{width:27px;height:27px}
+.ic.q{font:700 20px/1 var(--display);color:var(--muted)}
+.tx b{display:block;font:600 15px/1.2 var(--body)}
+.tx span{display:block;margin-top:2px;font-size:13px;line-height:1.3;color:var(--muted)}
+
+/* ---------- moves: two columns in unlock order, the name on one line ---------- */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{container-type:inline-size;display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:8px;min-width:0;padding:8px 6px 8px 8px;border:0;border-radius:8px;background:var(--panel);cursor:pointer;text-align:left}
+.tile .ic{width:32px;height:32px;border-radius:5px}
+.tile .ic img{width:27px;height:27px}
+.tile .ic.q{font-size:16px}
+.tile .ic.q small{font:600 10px/1 var(--body);margin-left:1px}
+.tile .tx{min-width:0}
+.tile b{display:block;font:600 13px/1.15 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile em{display:block;margin-top:3px;font:500 12px/1 var(--body);font-style:normal;font-variant-numeric:tabular-nums;color:var(--muted)}
+.tile.locked{opacity:.5}
+.tile.wide{grid-column:1/-1}
+.tile:active{transform:translateY(1px)}
+@container (max-width:160px){.tile b{font-size:12px;letter-spacing:-.02em}}
+
+/* ---------- section tabs stick under the top bar ---------- */
+.tabs{position:sticky;top:58px;z-index:4;margin:0 -16px;padding:6px 16px;background:var(--bg)}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:3px;border-radius:8px;background:var(--panel)}
+.seg button{height:32px;padding:0 2px;border:0;border-radius:6px;background:none;color:var(--muted);font:600 13px/1 var(--body);white-space:nowrap;cursor:pointer}
+.seg button[aria-selected=true]{background:var(--seg);color:var(--fg);box-shadow:inset 0 0 0 1px var(--dim)}
+.pane{display:flex;flex-direction:column;gap:10px;min-height:250px}
+.cap{margin:0;font:600 12px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- ▶ on the stage: the painted frame with a camera, as on Silas's page (15) ---------- */
+.play{position:absolute;right:16px;bottom:22px;z-index:3;display:flex;align-items:center;gap:7px;height:36px;padding:0 13px 0 11px;border-radius:18px;background:rgba(19,18,24,.72);border:1px solid var(--line);font:600 13px/1 var(--body);cursor:pointer}
+.play svg{flex:none}
+.play:active{transform:translateY(1px)}
+.cine{position:absolute;inset:0;z-index:40;background:#0b0c12;overflow:hidden}
+.cine canvas{position:absolute;inset:0;width:100%;height:100%}
+.cine .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(8,10,18,.6))}
+.cine .bars i{position:absolute;left:0;right:0;z-index:3;height:0;background:#000;transition:height .7s cubic-bezier(.3,.7,.2,1)}
+.cine .bars i:first-child{top:0}
+.cine .bars i:last-child{bottom:0}
+.cine .bars.on i{height:12.5%}
+.cine .bars.wide i{height:0}   /* the wide shot opens both bars: boots and floor in view */
+.cine .ncard{position:absolute;left:7%;top:5.5%;z-index:4;clip-path:inset(0 100% 0 0);transition:clip-path .9s cubic-bezier(.6,0,.2,1)}
+.cine .ncard.on{clip-path:inset(0 0 0 0)}
+.cine .ncard{max-width:132px}   /* his head sits high in the wide shot: the card stacks in the sky to the left of it */
+.cine .ncard b{display:block;font:700 34px/1.02 var(--body);letter-spacing:-.01em;color:#fff;text-shadow:0 3px 0 #2e2414,0 0 14px rgba(155,209,106,.85)}
+.cine .ncard i{display:block;margin-top:8px;font:600 14px/1.3 var(--body);font-style:normal;color:#f3f7e4;letter-spacing:.24em;text-transform:uppercase;text-shadow:0 1px 4px #000}
+.cine .ncard::after{content:"";display:block;margin-top:10px;width:110px;height:2px;background:linear-gradient(90deg,var(--leaf),transparent)}
+.cine .black{position:absolute;inset:0;z-index:6;background:#000;transition:opacity 1.2s}
+.cine .black.off{opacity:0}
+.cine .cx{position:absolute;top:62px;right:14px;z-index:7;width:38px;height:38px;display:grid;place-items:center;border-radius:6px;background:rgba(19,18,24,.7);border:1px solid var(--line);font:400 22px/1 var(--body);cursor:pointer}
+
+/* ---------- the chest bar at the bottom ---------- */
+.buy{flex:none;display:flex;flex-direction:column;gap:10px;padding:10px 16px 26px;border-top:1px solid var(--line);background:var(--bg)}
+.bline{display:flex;align-items:center;gap:10px;font:500 13px/1 var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
+.bline b{font-weight:600;color:var(--fg)}
+.pips{display:flex;gap:3px}
+.pips i{width:7px;height:7px;border-radius:1px;background:var(--seg)}
+.pips i.on{background:var(--rc)}
+.linkbtn{margin-left:auto;padding:0;border:0;background:none;color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.acts{display:grid;grid-template-columns:1fr 1.25fr;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 14px;border:0;border-radius:6px;background:var(--torch);color:var(--torch-ink);font:500 18px/1 var(--display);cursor:pointer}
+.btn.ghost{background:var(--panel);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
+.btn img{width:18px;height:18px}
+.btn .num{font-weight:700;font-size:16px}
+.btn:active,.back:active{transform:translateY(1px)}
+
+/* ---------- toast, sheets ---------- */
+.toast{position:absolute;top:70px;left:50%;z-index:25;transform:translateX(-50%);padding:9px 14px;border-radius:4px;background:var(--panel-hi);border:1px solid var(--line);font-size:14px;white-space:nowrap}
+.backdrop{position:absolute;inset:0;z-index:20;background:rgba(8,6,9,.6)}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;display:flex;flex-direction:column;gap:12px;padding:14px 16px 30px;background:var(--bg);border-top:1px solid var(--line);border-radius:16px 16px 0 0}
+.sheet h2{margin:0;font:600 18px/1.1 var(--body)}
+.grab{align-self:center;width:36px;height:4px;border-radius:2px;background:var(--line)}
+.mhead{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center}
+.mhead .ic{width:56px;height:56px}
+.mhead .ic img{width:45px;height:45px}
+.mhead .ic.q{font-size:26px}
+.mhead span{display:block;margin-top:4px;font-size:13px;color:var(--muted)}
+.mline{margin:0;font-size:15px}
+.facts{margin:0;padding:0 12px;border-radius:6px;background:var(--panel)}
+.facts div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;font-size:14px}
+.facts div+div{border-top:1px solid var(--line)}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.small{font-size:13px;color:var(--muted)}
+/* element statuses are named after the element and written in its colour (kb/statuses.md, 06.12);
+   a status or term in a line is tappable: a bubble says what it does */
+.st{font:inherit;font-weight:600;color:var(--fg);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted 1px;text-underline-offset:3px}
+.tip{position:absolute;z-index:30;max-width:260px;padding:9px 12px;border-radius:6px;background:var(--panel-hi);border:1px solid var(--line);font-size:13px;line-height:1.35;color:var(--muted);box-shadow:0 12px 28px -10px #000}
+.tip .st{display:block;margin-bottom:3px;cursor:auto;text-decoration:none}
+.st.fire{color:#f2832b}.st.bolt{color:#f3d14b}.st.wind{color:#9fe3c4}.st.water{color:#4fa8e8}.st.earth{color:#c99a5e}.st.ice{color:#bfe9ff}.st.armor{color:#d6d0de}.st.seed{color:#9bd16a}
+
+/* ---------- notes beside the phone ---------- */
+.notes{display:none;flex:0 1 310px;max-width:310px;max-height:calc(100vh - 48px);overflow-y:auto;scrollbar-width:thin;flex-direction:column;gap:22px}
+.brand{font:700 34px/1 var(--display);color:var(--torch)}
+.lede{margin:8px 0 0;font-size:15px;color:var(--muted)}
+.note h3{margin:0 0 8px;font:600 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.note ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:14px}
+.note code{font-size:12px;color:var(--muted)}
+.dev{padding:2px 7px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--torch);font-size:13px;cursor:pointer}
+.dev[aria-pressed="true"]{border-color:var(--torch)}
+.foot{margin:0;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+@media (min-width:1000px){.notes{display:flex}}
+
+@media (max-width:599px){
+  body{background:var(--bg)}
+  .stage{display:block;height:100%;min-height:0;padding:0;background:var(--bg)}
+  .device{width:100%;height:100%;zoom:1;padding:0;border-radius:0;background:var(--bg);box-shadow:none}
+  .app{border-radius:0}
+  .statusbar,.homebar{display:none}
+  .buy{padding-bottom:12px}
+}
+@media (prefers-reduced-motion:reduce){.sprite,.mote,.sun{animation:none}.mote{display:none}}
+</style>
+<style>.play{bottom:80px!important}</style>
+<style>#buy,.stop{display:none!important}</style>
+</head>
+<body>
+<div class="stage">
+  <div class="device">
+    <div class="app" id="app">
+      <div class="statusbar" aria-hidden="true">
+        <span>9:41</span>
+        <span class="island"></span>
+        <span class="sys">
+          <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="7" rx="1" fill="currentColor"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
+          <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="15" height="8" rx="1.5" fill="currentColor"/><rect x="24" y="4" width="1.5" height="4" rx=".75" fill="currentColor" opacity=".5"/></svg>
+        </span>
+      </div>
+
+      <div class="screen">
+        <header class="topbar" id="topbar">
+          <button class="back" type="button" id="back" aria-label="Назад"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M7 1 1 7l6 6M1 7h14" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+          <div class="tb-title" id="title"></div>
+          <span class="chip"><img data-px="gem" alt=""><span class="num">2 340</span></span>
+        </header>
+
+        <div class="views" id="views">
+          <div id="view"></div>
+        </div>
+
+        <footer class="buy" id="buy"></footer>
+      </div>
+      <div class="toast" id="toast" role="status" hidden></div>
+      <div class="backdrop" id="backdrop" hidden></div>
+      <div class="sheet" id="sheet" role="dialog" aria-modal="true" hidden></div>
+      <div class="tip" id="tip" role="tooltip" hidden></div>
+      <div class="cine" id="cine" role="dialog" hidden></div>
+      <span class="homebar" aria-hidden="true"></span>
+    </div>
+  </div>
+
+  </div>
+
+<script>
+/* ================= strings ================= */
+const STR = {
+  ru: {
+    title: "Герой", back: "Назад", rateup: "RATE-UP", left: "ещё {t}", d: "д", h: "ч", m: "м",
+    name: "Горан", full: "Горан Утёс · садовник академии",
+    legend: "ЭПИК", cap: "стадии I–{s}",
+    race: "Орк", cls: "Воин", el: "Земля", elT: "Земля", mainS: "ATK", mainT: "Главный стат расы — физ. атака",
+    shards: "Осколки", owned: "В отряде",
+    passives: "Пассивки", moves: "Ходы", party: "В отряде", grow: "Рост",
+    play: "Смотреть", close: "Закрыть", cineRole: "садовник академии",
+    partyCap: "Ход спутника", awakenN: "Пробуждение", awakenL: "Что даёт — в готовке.", ascN: "Стадии II–V", ascL: "Материалы — в готовке.",
+    at: "{s} · {l}", stageLv: "Стадия {s} · ур. {l}", stage: "Стадия {s}",
+    spell: "Заклинание", strike: "Удар", stance: "Стойка",
+    moreN: "Ещё ходы", moreL: "На 45 и 90 стадий IV и V. Какие — узнаешь, когда откроются.", moreAt: "IV–V", moreSub: "Стадии IV–V",
+    ult: "Ульта", awaken: "Эпику — после полного пробуждения.",
+    soon: "В готовке",
+    pity: "×25 Горан через {n}", odds: "Шансы", mock: "Это макет",
+    oddsT: "Шансы", oHero: "Горан", oOther: "Другой герой", oStack: "Стопка ×{n}", oPity: "10-е открытие без ×25 Горан", oPityV: "×25 Горан", oAlso: "Осколки любого героя падают и в башне.",
+    mv: {   // concrete: which status and how many stacks
+      dig:        ["Копнуть", "Удар лопатой: урон и 1 фишка {earth} себе."],
+      mulch:      ["Мульча", "3 фишки {earth} себе или союзнику."],
+      plant:      ["Посадить", "{seed} на цель. Через 2 её хода прорастает: цель пропускает ход."],
+      trip:       ["Подсечка", "Удар черенком. Кто готовит ⟲, теряет подготовку."],
+      smoke:      ["Перекур", "Садится на тачку: лечится, 2 фишки {earth} себе."],
+      harvest:    ["Урожай", "У всех врагов {seed} прорастает сейчас: пропускают ход и получают урон."],
+      barrow:     ["Тачка с разбега", "Урон по всем врагам, сильнее за каждую его фишку {earth}."],
+      bed:        ["Клумба", "2 фишки {earth} всему отряду."],
+      transplant: ["Пересадить", "Всё плохое с союзника переходит на него. За каждый статус — 1 фишка {earth} себе."],
+      sow:        ["Засеять", "{seed} всем врагам."],
+      root:       ["Под корень", "Удар лопатой. По цели с {seed:Семечком} — вдвое, {seed} сгорает."],
+      spring:     ["Весна", "{seed} всем врагам, 3 фишки {earth} всему отряду."],
+      pal:        ["Подсадить", "{seed} тому, кто последним бил ведущего."]
+    },
+    info: {   // what a tapped status says
+      earth: "Каждый полученный удар слабее на 1 за фишку, но не ниже 1. Весь бой, до 5.",
+      seed: "Через 2 хода врага прорастает: враг пропускает ход. Одно на враге."
+    },
+    fx: {   // the recipe in the move sheet; numbers are a draft (docs/kb/goran.md)
+      dig:        [["Урон", "90 % физ. атаки"], ["Цель", "один враг"], ["{earth}", "+1 себе"]],
+      mulch:      [["Цель", "он или союзник"], ["{earth}", "+3"]],
+      plant:      [["Цель", "один враг"], ["{seed}", "прорастает через 2 хода"], ["Цель пропускает", "1 ход"]],
+      trip:       [["Урон", "60 % физ. атаки"], ["Цель", "один враг"], ["Подготовка ⟲", "срывается"]],
+      smoke:      [["Лечит", "15 % макс. HP"], ["{earth}", "+2 себе"]],
+      harvest:    [["Цель", "враги с {seed:Семечком}"], ["Урон", "80 % физ. атаки"], ["Пропускают", "1 ход"]],
+      barrow:     [["Урон", "100 % физ. атаки"], ["Цель", "все враги"], ["За фишку {earth}", "+10 %"]],
+      bed:        [["Цель", "весь отряд"], ["{earth}", "+2 каждому"]],
+      transplant: [["Цель", "союзник"], ["Плохое", "на него"], ["{earth}", "+1 за статус"]],
+      sow:        [["Цель", "все враги"], ["{seed}", "каждому"]],
+      root:       [["Урон", "150 % физ. атаки"], ["Цель", "один враг"], ["С {seed:Семечком}", "×2"]],
+      spring:     [["Цель", "все враги"], ["{seed}", "каждому"], ["{earth}", "+3 отряду"]],
+      pal:        [["Цель", "кто бил ведущего"], ["{seed}", "если его нет"]]
+    },
+    pv: {
+      deeproot: ["Крепкий корень", "Каждая его фишка {earth} — +1 к его ударам лопатой."],
+      compost:  ["Компост", "Враг пал — всем в отряде 1 фишка {earth}."],
+      more:     ["Ещё пассивки", "В готовке."]
+    }
+  },
+  en: {
+    title: "Hero", back: "Back", rateup: "RATE-UP", left: "{t} left", d: "d", h: "h", m: "m",
+    name: "Goran", full: "Goran Crag · academy gardener",
+    legend: "EPIC", cap: "stages I–{s}",
+    race: "Orc", cls: "Warrior", el: "Earth", elT: "Earth", mainS: "ATK", mainT: "Race main stat: attack",
+    shards: "Shards", owned: "In the party",
+    passives: "Passives", moves: "Moves", party: "In party", grow: "Growth",
+    play: "Watch", close: "Close", cineRole: "academy gardener",
+    partyCap: "Companion move", awakenN: "Awakening", awakenL: "What it gives: in the works.", ascN: "Stages II–V", ascL: "Materials: in the works.",
+    at: "{s} · {l}", stageLv: "Stage {s} · lv {l}", stage: "Stage {s}",
+    spell: "Spell", strike: "Strike", stance: "Stance",
+    moreN: "More moves", moreL: "At 45 and 90 of stages IV and V. You'll see which when they open.", moreAt: "IV–V", moreSub: "Stages IV–V",
+    ult: "Ultimate", awaken: "Epic: after full awakening.",
+    soon: "In the works",
+    pity: "×25 Goran in {n}", odds: "Odds", mock: "Mockup only",
+    oddsT: "Odds", oHero: "Goran", oOther: "Another hero", oStack: "Stack ×{n}", oPity: "10th open without ×25", oPityV: "×25 Goran", oAlso: "Every hero's shards also drop in the tower.",
+    mv: {
+      dig:        ["Dig In", "A spade strike: damage and 1 {earth} stack on himself."],
+      mulch:      ["Mulch", "3 {earth} stacks on himself or an ally."],
+      plant:      ["Plant", "A {seed} on the foe. It sprouts after 2 of its turns: the foe skips a turn."],
+      trip:       ["Trip", "A strike with the handle. A foe winding up ⟲ loses it."],
+      smoke:      ["Smoke Break", "Sits on his wheelbarrow: heals, 2 {earth} stacks on himself."],
+      harvest:    ["Harvest", "Every foe's {seed} sprouts now: they skip a turn and take damage."],
+      barrow:     ["Wheelbarrow Run", "Damage to every foe, harder for each {earth} stack on him."],
+      bed:        ["Flowerbed", "2 {earth} stacks on the whole party."],
+      transplant: ["Transplant", "Everything bad on an ally moves to him. 1 {earth} stack on himself per status."],
+      sow:        ["Sow", "A {seed} on every foe."],
+      root:       ["Uproot", "A spade strike. Double on a foe with a {seed}; the {seed} is spent."],
+      spring:     ["Spring", "A {seed} on every foe, 3 {earth} stacks on the whole party."],
+      pal:        ["Slip a Seed", "A {seed} on whoever last hit the leader."]
+    },
+    info: {
+      earth: "Every hit taken is 1 weaker per stack, never below 1. All fight, up to 5.",
+      seed: "Sprouts after 2 of the foe's turns: the foe skips a turn. One per foe."
+    },
+    fx: {
+      dig:        [["Damage", "90% attack"], ["Target", "one foe"], ["{earth}", "+1 self"]],
+      mulch:      [["Target", "himself or an ally"], ["{earth}", "+3"]],
+      plant:      [["Target", "one foe"], ["{seed}", "sprouts in 2 turns"], ["The foe skips", "1 turn"]],
+      trip:       [["Damage", "60% attack"], ["Target", "one foe"], ["Wind-up ⟲", "broken"]],
+      smoke:      [["Heals", "15% max HP"], ["{earth}", "+2 self"]],
+      harvest:    [["Target", "foes with a {seed}"], ["Damage", "80% attack"], ["They skip", "1 turn"]],
+      barrow:     [["Damage", "100% attack"], ["Target", "every foe"], ["Per {earth} stack", "+10%"]],
+      bed:        [["Target", "the whole party"], ["{earth}", "+2 each"]],
+      transplant: [["Target", "an ally"], ["Everything bad", "onto him"], ["{earth}", "+1 per status"]],
+      sow:        [["Target", "every foe"], ["{seed}", "each"]],
+      root:       [["Damage", "150% attack"], ["Target", "one foe"], ["With a {seed}", "×2"]],
+      spring:     [["Target", "every foe"], ["{seed}", "each"], ["{earth}", "+3 to the party"]],
+      pal:        [["Target", "who hit the leader"], ["{seed}", "if it has none"]]
+    },
+    pv: {
+      deeproot: ["Deep Roots", "Each {earth} stack on him: +1 to his spade strikes."],
+      compost:  ["Compost", "A foe falls: 1 {earth} stack on everyone in the party."],
+      more:     ["More passives", "In the works."]
+    }
+  }
+};
+let lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "ru";
+const S = () => STR[lang];
+const ST = {
+  ru: { fire: "Пламя", bolt: "Молния", wind: "Ветер", water: "Вода", earth: "Земля", ice: "Лёд", armor: "Броня", seed: "Семечко" },
+  en: { fire: "Flame", bolt: "Lightning", wind: "Wind", water: "Water", earth: "Earth", ice: "Ice", armor: "Armour", seed: "Seed" }
+};
+// {earth} or {seed:Семечком}: a tappable term, the word form after the colon; Семечко is his own status, not an element's
+const rich = s => String(s).replace(/\{(fire|bolt|wind|water|earth|ice|armor|seed)(?::([^}]+))?\}/g,
+  (_, k, w) => `<button class="st ${k}" type="button" data-st="${k}">${w || ST[lang][k]}</button>`);
+const t = (k, v = {}) => String(S()[k]).replace(/\{(\w+)\}/g, (_, x) => v[x]);
+
+/* ================= data ================= */
+const NEED = 50;
+const HCHEST = { gems: 120, gems10: 1080, up: 70, stacks: { 5: 70, 10: 25, 25: 5 }, pity: 10 };   // same numbers as the shop
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
+const TOP = 5;   // epic: stages I–V; full awakening lifts the cap
+// his moveset to release, I–III, from docs/kb/goran.md (all 📝); sides: II garden (the party), III spade (damage and seeds); IV–V come later
+const MOVES = [
+  { st: 1, lv: 1,  id: "dig",        kind: "strike" },
+  { st: 1, lv: 5,  id: "mulch",      kind: "spell" },
+  { st: 1, lv: 12, id: "plant",      kind: "spell" },    // his thing: a seed now, a skipped turn later
+  { st: 1, lv: 20, id: "trip",       kind: "strike" },
+  { st: 1, lv: 30, id: "smoke",      kind: "stance" },
+  { st: 1, lv: 45, id: "harvest",    kind: "spell" },    // the cash-out: every seed sprouts at once
+  { st: 1, lv: 90, id: "barrow",     kind: "strike", wide: true },   // the long name gets the full row; it also closes stage I
+  { st: 2, lv: 45, id: "bed",        kind: "spell" },    // II garden
+  { st: 2, lv: 90, id: "transplant", kind: "spell" },
+  { st: 3, lv: 45, id: "sow",        kind: "spell" },    // III spade
+  { st: 3, lv: 90, id: "root",       kind: "strike" },
+  { more: 4 },                                           // IV–V: later
+  { st: 6, lv: 1,  id: "spring",     ult: true }         // VI ult, epic: locked until full awakening
+];
+const PASSIVES = [ { id: "deeproot" }, { id: "compost" }, { id: "more", soon: true } ];   // his own passives, not the class's
+const state = { shards: 50, opened: 3, tab: "moves" };
+const end = Date.now() + ((6 * 24 + 4) * 60 + 17) * 60000;   // this week's rate-up ends in 6 d 4 h
+
+/* ================= pixel art: rows of letters, one colour per letter ================= */
+const PAL = {
+  k: "#1b1620", o: "#e2b24c", e: "#ffd86b", p: "#c9bdf2", P: "#8f7ad1",
+  i: "#d4c8ff", I: "#9a84f0", j: "#f4f0ff",
+  b: "#c99a5e", B: "#8a5f33", d: "#e6c891",                  // soil: light, dark, highlight
+  g: "#9bd16a", G: "#5f9a48", h: "#d4f0a8",                  // leaves
+  s: "#c3c9d0", S: "#7d8590",                                 // spade iron
+  w: "#b07d4c", W: "#7a5233",                                 // wooden handle
+  l: "#efe6cf", L: "#b9ab8a",                                 // steam, swoosh
+  r: "#f1a7c4"                                                // a bloom
+};
+function draw(rows, pal = PAL) {
+  const w = rows[0].length, c = document.createElement("canvas");
+  c.width = w; c.height = rows.length;
+  const g = c.getContext("2d");
+  rows.forEach((row, y) => {
+    if (row.length !== w) console.warn("pixel row", y, "is", row.length, "wide, not", w);
+    [...row].forEach((ch, x) => { if (pal[ch]) { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); } });
+  });
+  return c.toDataURL();
+}
+
+const SKIN = "img/goran-skin.png";   // PixelLab 10.12, take C (art/pixellab/goran-1210/)
+
+const ICON = {
+  gem:        ["..kkkkk..", ".kppPppk.", "kpPpppPpk", "kPpppppPk", ".kPpppPk.", "..kPpPk..", "...kPk...", "....k....", "........."],
+  shard:      ["....k....", "...kjk...", "..kjiik..", "..kiiIk..", ".kiijiIk.", ".kiiiiIk.", "..kiiIk..", "...kIk...", "....k...."],
+  earth:      [".........", "...bbb...", "..bdbbb..", ".bdbbbbB.", ".bbbbbbB.", ".bbbbBBB.", "..BBBBB..", ".........", "........."],
+  dig:        ["W........", ".W.......", "..w......", "...w.....", "....sS...", "...sssS..", "....sSS..", ".b...S.b.", "bdbbbbbbB"],
+  mulch:      [".........", "....g....", "...gGg.h.", "....bbg..", "...bdbbb.", "..bdbbbbB", ".bbbbbBBB", "bbbbBBBBB", "........."],
+  plant:      ["....d....", "....d....", "...ddd...", "....d....", ".........", "..g...g..", "...gGg...", "bbbbGbbbb", "BBBBBBBBB"],
+  trip:       [".........", "...lll...", ".ll...ll.", "l.......l", ".........", "wwwwwwwwW", "WWWWWWWWW", "..b...b..", ".bBb.bBb."],
+  smoke:      ["...l.l...", "..l.l....", "...l.l...", ".........", ".dddddd..", ".bbbbbbbb", ".bbbbbb.b", ".bbbbbbb.", "..BBBBB.."],
+  harvest:    [".........", "h...h...h", ".g..g..g.", "gGggGggGg", ".G..G..G.", "bbbbbbbbb", "bdbbdbbdb", "BBBBBBBBB", "........."],
+  barrow:     [".........", ".....ddd.", "...bbbbbb", "L.wbbbbbB", "..w.BBBB.", "Lw...SS..", ".....SS..", "L........", "........."],
+  bed:        [".r...e...", "rjr.eoe.r", ".r.g.e.rj", ".g.g.g.g.", "gGgGgGgGg", "bbbbbbbbb", "bdbbbbbdb", "BBBBBBBBB", "........."],
+  transplant: ["..ddddd..", ".d.....d.", "d......dd", "......ddd", ".g.....g.", "gGg...gGg", "bbb...bbb", "BbB...BbB", ".B.....B."],
+  sow:        [".........", ".d...d...", "...d...d.", ".d...d...", "...d...d.", ".........", "bbbbbbbbb", "bdbbbdbbb", "BBBBBBBBB"],
+  root:       ["...WW....", "...ww....", "...ww....", "..sssS...", "..ssSS...", "bbbsSbbbb", "bdbbSbbdb", "BBdBBBdBB", "..d...dd."],
+  spring:     ["....r....", "..rrjrr..", ".rjjejjr.", "..rrjrr..", "....g..h.", ".gg.g.gg.", "..gGgGg..", "bbbbGbbbb", "BBBBBBBBB"],
+  pal:        [".........", "......g..", ".....gGg.", "L.....G..", "..L..bb..", "L...bdbB.", "..L.bbBB.", "L....BB..", "........."],
+  seed:       ["....g....", "...gGg...", "....G....", "...bbb...", "..bdbbb..", "..bbbbB..", "...bBB...", ".........", "........."],
+  deeproot:   ["...gGg...", "..gGgGg..", "...gGg...", "....W....", "....W....", "...WWW...", "..W.W.W..", ".W..W..W.", "W...W...W"],
+  compost:    ["..h...g..", ".g.....G.", "g.......g", ".........", "...bdb...", "..bbbbb..", ".bdbbbbB.", "bbbbbBBBB", "BBBBBBBBB"]
+};
+const URL_ = {};
+const px = id => URL_[id] || (URL_[id] = draw(ICON[id]));
+const pic = (id, alt = "") => `<img src="${px(id)}" alt="${alt}">`;
+
+/* ================= render ================= */
+const $ = id => document.getElementById(id);
+function dur(ms) {
+  const m = Math.max(0, Math.floor(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60);
+  return d ? `${d} ${t("d")} ${h} ${t("h")}` : `${h} ${t("h")} ${m % 60} ${t("m")}`;
+}
+
+function scene() {
+  const motes = [[12, 0, 0, ""], [70, 0, 1.8, ""], [40, 0, 3.4, ""], [86, 0, 2.6, ""], [30, 0, .9, " s"], [58, 0, 2.1, " s"], [70, 0, .4, " s"], [44, 0, 1.5, " s"]]
+    .map(([l, , d, c]) => `<i class="mote${c}" style="left:${l}%;animation-delay:${d}s"></i>`).join("");   // leaves fall from the top, dust rises off the floor
+  return `<div class="scene">
+    <i class="sun"></i>${motes}<span class="plinth"></span><img class="sprite" src="${SKIN}" alt="${S().name}" onerror="this.hidden=true">
+    <div class="stop"><span class="pill up">${t("rateup")}</span><span class="timer" id="timer">${t("left", { t: dur(end - Date.now()) })}</span></div>
+    <button class="play" type="button" id="play"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z" fill="currentColor"/></svg>${S().play}</button>
+    <div class="who">
+      <div class="rar"><b>${t("legend")}</b>${t("cap", { s: ROMAN[TOP - 1] })}</div>
+      <h1>${S().name}</h1>
+      <p>${S().full}</p>
+    </div>
+  </div>`;
+}
+function tags() {
+  return `<div class="tags"><span class="tg" title="${S().mainT}">${S().race}<span class="ms"><i>▲</i>${S().mainS}</span></span><span class="tg war">${S().cls}</span><span class="tg earth" title="${S().elT}">${pic("earth")}${S().el}</span></div>`;
+}
+function shards() {
+  const own = state.shards >= NEED;
+  return `<div class="shards"><span>${pic("shard")}${S().shards}</span><span class="bar" style="--p:${Math.min(1, state.shards / NEED)}"><i></i></span>${own ? `<span class="owned">${S().owned}</span>` : `<span class="num">${state.shards} / ${NEED}</span>`}</div>`;
+}
+function passives() {
+  return `<div class="list">${PASSIVES.map(p => {
+    const [n, l] = S().pv[p.id];
+    const ic = p.soon ? `<span class="ic q">?</span>` : `<span class="ic">${pic(p.id)}</span>`;
+    return `<div class="row${p.soon ? " soon" : ""}">${ic}<span class="tx"><b>${n}</b><span>${rich(l)}</span></span></div>`;
+  }).join("")}</div>`;
+}
+function tile(m, i) {
+  const at = m.more ? S().moreAt : m.ult ? `${S().ult} · ${ROMAN[5]}` : t("at", { s: ROMAN[m.st - 1], l: m.lv });
+  const name = m.more ? S().moreN : S().mv[m.id][0];
+  const ic = m.more ? `<span class="ic q">?<small>×${m.more}</small></span>`
+    : `<span class="ic">${pic(m.id)}</span>`;
+  return `<button class="tile${m.more || m.ult ? " locked" : ""}${m.wide ? " wide" : ""}" type="button" data-mv="${i}">${ic}<span class="tx"><b>${name}</b><em>${at}</em></span></button>`;
+}
+function moves() {
+  return `<div class="grid">${MOVES.map(tile).join("")}</div>`;
+}
+function party() {   // what he does as the companion (kb/companions.md): one move, no vita, charges or slots
+  const [n, l] = S().mv.pal;
+  const fx = S().fx.pal.map(([a, b]) => `<div><dt>${rich(a)}</dt><dd>${rich(b)}</dd></div>`).join("");
+  return `<p class="cap">${S().partyCap}</p><div class="list"><div class="row"><span class="ic">${pic("pal")}</span><span class="tx"><b>${n}</b><span>${rich(l)}</span></span></div></div><dl class="facts">${fx}</dl>`;
+}
+function grow() {   // awakening and stage materials: open, stubs for now
+  const row = (n, l) => `<div class="row soon"><span class="ic q">?</span><span class="tx"><b>${n}</b><span>${l}</span></span></div>`;
+  return `<div class="list">${row(S().awakenN, S().awakenL)}${row(S().ascN, S().ascL)}</div>`;
+}
+const TABS = { moves, passives, party, grow };
+function tabs() {
+  return `<div class="tabs"><div class="seg" role="tablist">${Object.keys(TABS).map(k =>
+    `<button type="button" role="tab" data-tab="${k}" aria-selected="${state.tab === k}">${S()[k]}</button>`).join("")}</div></div>`;
+}
+function buy() {
+  const left = HCHEST.pity - state.opened;
+  const pips = Array.from({ length: HCHEST.pity }, (_, i) => `<i${i < state.opened ? ` class="on"` : ""}></i>`).join("");
+  return `<div class="bline"><b>${t("pity", { n: left })}</b><span class="pips" aria-hidden="true">${pips}</span><button class="linkbtn" type="button" id="odds">${S().odds}</button></div>
+    <div class="acts"><button class="btn ghost" type="button" data-buy>×1 ${pic("gem")}<span class="num">${HCHEST.gems}</span></button><button class="btn" type="button" data-buy>×10 ${pic("gem")}<span class="num">${HCHEST.gems10.toLocaleString("ru")}</span></button></div>`;
+}
+function render() {
+  document.documentElement.lang = lang;
+  $("title").textContent = S().title;
+  $("back").setAttribute("aria-label", S().back);
+  $("view").innerHTML = scene() + `<div class="body">${tags()}${shards()}${tabs()}<div class="pane">${TABS[state.tab]()}</div></div>`;
+  $("buy").innerHTML = buy();
+  document.querySelectorAll("[data-px]").forEach(el => el.src = px(el.dataset.px));
+  document.querySelectorAll("[data-sh]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.sh === state.shards));
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+}
+
+/* ================= sheets, toast ================= */
+function openSheet(html) { $("sheet").innerHTML = `<span class="grab"></span>` + html; $("sheet").hidden = $("backdrop").hidden = false; }
+function closeSheet() { $("sheet").hidden = $("backdrop").hidden = true; tipOff(); }
+// the bubble for a tapped term: under the word, above it near the bottom; the device may be zoomed
+let tipFor = null;
+function tipOff() { $("tip").hidden = true; tipFor = null; }
+function showTip(b) {
+  if (tipFor === b) return tipOff();
+  const k = b.dataset.st, el = $("tip"), dev = document.querySelector(".device");
+  el.innerHTML = `<b class="st ${k}">${ST[lang][k]}</b>${S().info[k] ?? S().pv[k][1]}`;
+  el.hidden = false; tipFor = b;
+  const z = parseFloat(getComputedStyle(dev).zoom) || 1;
+  const d = el.offsetParent.getBoundingClientRect(), r = b.getBoundingClientRect(), e = el.getBoundingClientRect();
+  const W = d.width / z, H = d.height / z, w = e.width / z, h = e.height / z;
+  const x = Math.max(12, Math.min(W - w - 12, (r.left + r.width / 2 - d.left) / z - w / 2));
+  let y = (r.bottom - d.top) / z + 6;
+  if (y + h > H - 16) y = (r.top - d.top) / z - h - 6;
+  el.style.left = x + "px"; el.style.top = y + "px";
+}
+function openMove(m) {
+  let ic, name, sub, line;
+  if (m.more) { ic = `<span class="ic q">?</span>`; name = S().moreN; sub = S().moreSub; line = S().moreL; }
+  else {
+    const [n, l] = S().mv[m.id];
+    ic = `<span class="ic">${pic(m.id)}</span>`;
+    name = n; line = m.ult ? l + " " + S().awaken : l;
+    sub = m.ult ? `${S().ult} · ${t("stage", { s: ROMAN[m.st - 1] })}` : `${S()[m.kind]} · ${t("stageLv", { s: ROMAN[m.st - 1], l: m.lv })}`;
+  }
+  const fx = m.id && S().fx[m.id];
+  const facts = fx ? `<dl class="facts">${fx.map(([a, b]) => `<div><dt>${rich(a)}</dt><dd>${rich(b)}</dd></div>`).join("")}</dl>` : "";
+  openSheet(`<div class="mhead">${ic}<div><h2>${name}</h2><span>${sub}</span></div></div><p class="mline">${rich(line)}</p>${facts}`);
+}
+function openOdds() {
+  const other = 100 - HCHEST.up;
+  const rows = [[S().oHero, HCHEST.up + "%"], [S().oOther, other + "%"],
+    ...Object.entries(HCHEST.stacks).map(([n, p]) => [t("oStack", { n }), p + "%"]), [S().oPity, S().oPityV]];
+  openSheet(`<h2>${S().oddsT}</h2><dl class="facts">${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl><div class="small">${S().oAlso}</div>`);
+}
+let toastT;
+function toast(s) { const el = $("toast"); el.textContent = s; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 2000); }
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (b && b.dataset.st) return showTip(b);
+  if (tipFor) tipOff();
+  if (!b) return;
+  if (b.id === "odds") return openOdds();
+  if (b.id === "play") return playCine();
+  if (b.hasAttribute("data-cine-close")) return closeCine();
+  if (b.dataset.tab) { state.tab = b.dataset.tab; return render(); }
+  if (b.dataset.mv) return openMove(MOVES[+b.dataset.mv]);
+  if (b.id === "back" || b.hasAttribute("data-buy")) return toast(S().mock);
+  if (b.dataset.sh) { state.shards = +b.dataset.sh; return render(); }
+  if (b.dataset.lang) { lang = b.dataset.lang; return render(); }
+});
+$("backdrop").addEventListener("click", closeSheet);
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeSheet(); closeCine(); } });
+
+/* ================= ▶: his banner scene, the painted frame with a camera (as on page 21) ================= */
+// the camera draws the 2K frame into a screen-sized canvas: a CSS scale() on a big <img> stalls a phone for seconds
+const CIM = new Image(); CIM.src = "img/goran-garden.webp";   // Nano Banana Pro 2K, 9:16, 10.12 (art/gacha/goran-garden-v2a.prompt.txt)
+// points on the frame, 0–1 of its width and height
+const P = { boots: [.45, .87], blade: [.81, .85], hit: [.84, .9], grip: [.48, .46], face: [.53, .175], seed: [.845, .28] };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
+const onShaft = k => [lerp(P.blade[0], P.grip[0], k), lerp(P.blade[1], P.grip[1], k)];   // 0 = the blade in the soil, 1 = his grip
+const easeIO = k => k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2, easeOut = k => 1 - (1 - k) ** 3, easeIn = k => k * k * k;
+const backOut = k => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2;   // a sprout pops up a touch past full height and settles
+const LEAF = ["#9bd16a", "#6fae52", "#c9e48a"], SOIL = ["#5a3d22", "#8a5f33", "#c99a5e"];
+// sprouts that push out of the bed on the stomp: frame point, height at zoom 1, delay, a bloom colour or none
+const SPROUTS = [[.08, .95, 12, .1, "#f1a7c4"], [.17, .92, 10, .3, ""], [.24, .975, 14, 0, "#ffd86b"], [.43, .955, 11, .2, ""], [.55, .975, 13, .05, "#f1a7c4"],
+  [.66, .95, 10, .35, ""], [.74, .975, 12, .15, "#ffd86b"], [.93, .93, 14, .25, "#f1a7c4"], [.97, .975, 10, .4, ""], [.88, .985, 12, .1, ""]];
+let cineRun = 0;
+function closeCine() { cineRun++; const box = $("cine"); box.hidden = true; box.innerHTML = ""; }
+async function playCine() {
+  tipOff();
+  const run = ++cineRun, box = $("cine");
+  box.innerHTML = `<canvas></canvas><canvas></canvas><i class="vig"></i><div class="bars on"><i></i><i></i></div>
+    <div class="ncard"><b>${S().full.split(" · ")[0]}</b><i>${S().cineRole}</i></div><div class="black"></div>
+    <button class="cx" type="button" data-cine-close aria-label="${S().close}">×</button>`;
+  box.hidden = false;
+  if (!CIM.complete) await new Promise(r => { CIM.onload = CIM.onerror = r; });
+  if (run !== cineRun || !CIM.naturalWidth) return;
+  const [bg, fx] = box.querySelectorAll("canvas"), bars = box.querySelector(".bars"), card = box.querySelector(".ncard");
+  const W = box.clientWidth, H = box.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+  bg.width = fx.width = Math.round(W * dpr); bg.height = fx.height = Math.round(H * dpr);
+  const bx = bg.getContext("2d"), g = fx.getContext("2d"); bx.imageSmoothingQuality = "high";
+  const k0 = Math.max(W / CIM.naturalWidth, H / CIM.naturalHeight), iw = CIM.naturalWidth * k0, ih = CIM.naturalHeight * k0, L = (W - iw) / 2, T = (H - ih) / 2;
+  const C = { u: P.boots[0], v: P.boots[1], z: 2.6, tx: 0, ty: 0, drift: 1, sun: 0, charge: 0, shake: 0, flash: 0, ring: -1, grow: 0 };
+  const at = (u, v) => [C.tx + C.z * (L + u * iw), C.ty + C.z * (T + v * ih)];
+  // dust: warm motes rising in the morning light; leaves: drifting down and turning; d = depth, near ones move more with the camera
+  const dust = Array.from({ length: 34 }, () => ({ x: Math.random() * W, y: Math.random() * H, d: .3 + Math.random() * .9, s: 1.5 + Math.random() * 2.5, ph: Math.random() * 6 }));
+  const leaves = Array.from({ length: 12 }, (_, i) => ({ x: Math.random() * W, y: Math.random() * H, d: .4 + Math.random() * .8, r: 4 + Math.random() * 4, a: Math.random() * 6, va: (Math.random() - .5) * .08, ph: Math.random() * 6, c: LEAF[i % 3] }));
+  const sparks = [], clods = [], flying = [];
+  const leafAt = (x, y, r, a, col) => {
+    g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = col; g.beginPath(); g.ellipse(0, 0, r, r * .45, 0, 0, 7); g.fill();
+    g.strokeStyle = "rgba(47,80,34,.6)"; g.lineWidth = 1; g.beginPath(); g.moveTo(-r * .9, 0); g.lineTo(r * .9, 0); g.stroke(); g.restore();
+  };
+  const wrap = m => { if (m.x < -12) m.x += W + 24; if (m.x > W + 12) m.x -= W + 24; if (m.y < -12) m.y += H + 24; if (m.y > H + 12) m.y -= H + 24; };
+  let last = 0, ptx = null, pty = null;
+  (function frame(now) {
+    if (run !== cineRun) return;
+    const dt = last ? Math.min(3, (now - last) / 16.67) : 1; last = now;
+    const jx = (Math.random() - .5) * C.shake, jy = (Math.random() - .5) * C.shake;   // the stomp shakes the camera, never past the frame's edge
+    C.tx = clamp(W / 2 - C.z * (L + C.u * iw) + jx, W - C.z * (L + iw), -C.z * L);
+    C.ty = clamp(H * .46 - C.z * (T + C.v * ih) + jy, H - C.z * (T + ih), -C.z * T);
+    const mx = ptx === null ? 0 : C.tx - ptx, my = pty === null ? 0 : C.ty - pty; ptx = C.tx; pty = C.ty;
+    bx.setTransform(dpr * C.z, 0, 0, dpr * C.z, dpr * C.tx, dpr * C.ty); bx.drawImage(CIM, L, T, iw, ih);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    if (C.sun > 0) {   // the morning sun warms the upper left
+      const gr = g.createRadialGradient(W * .08, H * .04, 0, W * .08, H * .04, W * .95);
+      gr.addColorStop(0, `rgba(255,214,140,${.3 * C.sun})`); gr.addColorStop(1, "rgba(255,214,140,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    }
+    for (const m of dust) {   // warm dust rising slowly off the beds; parallax against the camera
+      m.x += mx * m.d * .5 + Math.sin(now / 900 + m.ph) * .25 * dt; m.y += my * m.d * .5 - (.25 + m.d * .5) * C.drift * dt; wrap(m);
+      g.globalAlpha = (.3 + m.d * .4) * (.65 + .35 * Math.sin(now / 400 + m.ph));
+      g.fillStyle = "#f0d9a0"; g.fillRect(m.x, m.y, m.s * m.d + 1, m.s * m.d + 1);
+    }
+    g.globalAlpha = .85;
+    for (const l of leaves) {   // leaves drift down and a little right, turning over
+      l.x += mx * l.d * .5 + (.45 + Math.sin(now / 1100 + l.ph) * .6) * C.drift * dt; l.y += my * l.d * .5 + (.45 + l.d * .7) * C.drift * dt;
+      l.a += l.va * C.drift * dt; wrap(l);
+      leafAt(l.x, l.y, l.r * (.6 + l.d * .6), l.a, l.c);
+    }
+    g.globalAlpha = 1;
+    for (const c of clods) {   // soil thrown up by the stomp falls back
+      c.x += c.vx * dt + mx; c.y += c.vy * dt + my; c.vy += .32 * dt; c.life -= dt;
+      g.globalAlpha = clamp(c.life / 20, 0, 1); g.fillStyle = c.c; g.fillRect(c.x - c.s / 2, c.y - c.s / 2, c.s, c.s);
+    }
+    for (let i = clods.length - 1; i >= 0; i--) if (clods[i].life <= 0) clods.splice(i, 1);
+    for (const f of flying) {   // leaves knocked loose, floating down
+      f.x += f.vx * dt + mx; f.y += f.vy * dt + my; f.vx *= .97; f.vy = f.vy * .96 + .06 * dt; f.a += f.va * dt; f.life -= dt;
+      g.globalAlpha = clamp(f.life / 30, 0, 1); leafAt(f.x, f.y, f.r, f.a, f.c);
+    }
+    for (let i = flying.length - 1; i >= 0; i--) if (flying[i].life <= 0) flying.splice(i, 1);
+    g.globalAlpha = 1;
+    if (C.grow > 0) {   // sprouts push out of the bed, a few with a bloom
+      for (const [u, v, h0, d, bloom] of SPROUTS) {
+        const k = clamp((C.grow * 1.5 - d) / 1, 0, 1); if (!k) continue;
+        const [x, y] = at(u, v), h = h0 * C.z * backOut(k);
+        g.strokeStyle = "#5f9a48"; g.lineWidth = Math.max(1.2, .7 * C.z); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + h * .18, y - h * .5, x, y - h); g.stroke();
+        leafAt(x - h * .26, y - h * .62, h * .3, .5, "#9bd16a"); leafAt(x + h * .26, y - h * .78, h * .3, -.5, "#6fae52");
+        if (bloom && k > .8) { g.fillStyle = bloom; g.beginPath(); g.arc(x, y - h, h * .2 * (k - .8) * 5, 0, 7); g.fill(); g.fillStyle = "#fff3b0"; g.fillRect(x - 1, y - h - 1, 2, 2); }
+      }
+    }
+    if (C.ring >= 0) {   // the stomp: a ring of dust rolls out from the blade over the soil
+      const [hx, hy] = at(...P.hit), rx = (16 + 110 * C.ring) * C.z, a = 1 - C.ring;
+      const gr = g.createRadialGradient(hx, hy, 0, hx, hy, rx);
+      gr.addColorStop(0, `rgba(201,154,94,${.5 * a})`); gr.addColorStop(1, "rgba(201,154,94,0)");
+      g.fillStyle = gr; g.beginPath(); g.ellipse(hx, hy, rx, rx * .34, 0, 0, 7); g.fill();
+      g.strokeStyle = `rgba(240,217,160,${.85 * a})`; g.lineWidth = 1 + 5 * a; g.beginPath(); g.ellipse(hx, hy, rx, rx * .32, 0, 0, 7); g.stroke();
+    }
+    g.globalCompositeOperation = "lighter";
+    const [sx, sy] = at(...P.seed);
+    if (C.charge > 0) {   // the seedling in his palm glows green-gold and sheds sparkles upward
+      const rr = (14 + 40 * C.charge + Math.random() * 4 * C.charge) * C.z, gr = g.createRadialGradient(sx, sy, 0, sx, sy, rr);
+      gr.addColorStop(0, `rgba(240,255,210,${.5 + .4 * C.charge})`); gr.addColorStop(.35, `rgba(155,209,106,${.3 + .3 * C.charge})`); gr.addColorStop(1, "rgba(155,209,106,0)");
+      g.fillStyle = gr; g.beginPath(); g.arc(sx, sy, rr, 0, 7); g.fill();
+      if (Math.random() < C.charge) sparks.push({ x: sx + (Math.random() - .5) * 30, y: sy, vx: (Math.random() - .5) * 1.2, vy: -1 - Math.random() * 2, r: 2 + Math.random() * 2.5, life: 26 + Math.random() * 20 });
+    }
+    for (const s of sparks) {
+      s.x += s.vx * dt + mx; s.y += s.vy * dt + my; s.life -= dt;
+      g.globalAlpha = clamp(s.life / 20, 0, 1); g.fillStyle = Math.sin(s.life) > 0 ? "#e6ffb8" : "#ffe9a0"; g.fillRect(s.x - s.r / 2, s.y - s.r / 2, s.r, s.r);
+    }
+    for (let i = sparks.length - 1; i >= 0; i--) if (sparks[i].life <= 0) sparks.splice(i, 1);
+    g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+    if (C.flash > 0) { g.fillStyle = `rgba(255,240,205,${C.flash})`; g.fillRect(0, 0, W, H); }
+    requestAnimationFrame(frame);
+  })(performance.now());
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const tween = (ms, fn, e = easeIO) => new Promise(r => { const t0 = performance.now();
+    (function step(now) { if (run !== cineRun) return r(); const k = clamp((now - t0) / ms, 0, 1); fn(e(k)); k < 1 ? requestAnimationFrame(step) : r(); })(t0); });
+  // his boots in the dug bed, dust rising → along the soil to the spade → up the handle to his grip → his shy face, the sun comes up →
+  // the seedling in his palm lights up → a whip down to the spade: the stomp, the ground shakes, soil flies, sprouts pop → wide shot, the name card
+  await wait(200); box.querySelector(".black").classList.add("off");
+  tween(1900, k => C.z = lerp(2.6, 2.75, k), easeOut); await wait(1400);
+  await tween(1500, k => { C.u = lerp(P.boots[0], P.blade[0], k); C.v = lerp(P.boots[1], P.blade[1], k); C.z = lerp(2.75, 2.5, k); });
+  await tween(1500, k => { const [u, v] = onShaft(k); C.u = u; C.v = v; C.z = lerp(2.5, 2.3, k); });
+  tween(2600, k => C.sun = k);
+  await tween(1300, k => { C.u = lerp(P.grip[0], P.face[0], k); C.v = lerp(P.grip[1], P.face[1], k); C.z = lerp(2.3, 2.45, k); });
+  await wait(900);
+  await tween(900, k => { C.u = lerp(P.face[0], P.seed[0], k); C.v = lerp(P.face[1], P.seed[1], k); C.z = lerp(2.45, 2.6, k); });
+  await tween(900, k => C.charge = .85 * k, k => k * k);
+  tween(800, k => C.charge = lerp(.85, .3, k));   // the seedling keeps a soft glow
+  await tween(520, k => { C.u = lerp(P.seed[0], P.blade[0], k); C.v = lerp(P.seed[1], P.blade[1], k); C.z = lerp(2.6, 2.2, k); }, easeIn);
+  if (run !== cineRun) return;
+  // the stomp: the spade goes in, the bed answers
+  const [hx, hy] = at(...P.hit);
+  for (let i = 0; i < 46; i++) {
+    const a = -Math.PI * (.08 + .84 * Math.random()), sp = 3 + Math.random() * 7;
+    clods.push({ x: hx + (Math.random() - .5) * 50, y: hy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2, s: 2 + Math.random() * 5, life: 45 + Math.random() * 30, c: SOIL[i % 3] });
+  }
+  for (let i = 0; i < 16; i++) {
+    const a = -Math.PI * (.15 + .7 * Math.random()), sp = 2 + Math.random() * 5;
+    flying.push({ x: hx + (Math.random() - .5) * 40, y: hy - 10, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.5, r: 4 + Math.random() * 4, a: Math.random() * 6, va: (Math.random() - .5) * .3, life: 80 + Math.random() * 40, c: LEAF[i % 3] });
+  }
+  C.shake = 16; C.flash = .7; C.ring = 0; C.drift = 2.2;
+  tween(800, k => C.shake = lerp(16, 0, k), easeOut);
+  tween(1100, k => C.ring = k, easeOut).then(() => C.ring = -1);
+  tween(1100, k => C.grow = k, k => k);
+  tween(2600, k => C.drift = lerp(2.2, 1, k));
+  await tween(260, k => C.flash = lerp(.7, 0, k), easeOut);
+  await wait(700);
+  bars.classList.add("wide");
+  const [u0, v0] = [C.u, C.v];   // pull back to the whole garden
+  tween(1800, k => { C.u = lerp(u0, .5, k); C.v = lerp(v0, .5, k); C.z = lerp(2.2, 1, k); }); await wait(1300);
+  if (run === cineRun) card.classList.add("on");
+}
+$("views").addEventListener("scroll", e => { $("topbar").classList.toggle("solid", e.target.scrollTop > 8); if (tipFor) tipOff(); }, { passive: true });
+setInterval(() => { const el = $("timer"); if (el) el.textContent = t("left", { t: dur(end - Date.now()) }); }, 30000);
+const fit = () => document.documentElement.style.setProperty("--k", Math.min(1, (innerHeight - 48) / 864).toFixed(3));
+addEventListener("resize", fit); fit();
+render();
+</script>
+<script>addEventListener("click", e => { if (e.target.closest && e.target.closest("#back")) { e.stopPropagation(); location.href = "heroes.html"; } }, true);</script>
+</body>
+</html>
+
+</body>
+</html>

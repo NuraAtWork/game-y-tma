@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="tg.js"></script>
+<style>
+html,body{margin:0;padding:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#0b0a0c}
+img{max-width:100%}
+[hidden]:not([hidden=until-found i]){display:none!important}
+/* the Telegram build is always the phone layout: no device frame, no design notes */
+.stage{display:block!important;height:100%!important;min-height:0!important;padding:0!important}
+.device{width:100%!important;height:100%!important;aspect-ratio:auto!important;padding:0!important;border-radius:0!important;box-shadow:none!important;zoom:1!important}   /* the hero pages zoom the frame to fit a desktop screen */
+.fit{width:100%!important;height:100%!important}
+.fit > .device{position:relative!important;transform:none!important}   /* 01 scales a 390×844 frame on a big screen; never in the bot */
+.app{border-radius:0!important}
+.statusbar,.homebar,.notes{display:none!important}
+/* in full screen, stay clear of the phone's status bar and Telegram's own buttons */
+:root{--tg-top:calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));--tg-bottom:var(--tg-safe-area-inset-bottom, 0px)}
+.top{padding-top:calc(var(--tg-top) + 10px)!important}
+.bottom{padding-bottom:calc(var(--tg-bottom) + 10px)!important}
+.topbar{padding-top:calc(var(--tg-top) + 8px)!important}
+.tabbar{padding-bottom:calc(var(--tg-bottom) + 8px)!important}
+.sheet{padding-bottom:calc(var(--tg-bottom) + 16px)!important}
+</style>
+</head>
+<body>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game Y · Вал, сундук героя</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Golos+Text:wght@400;500;600;700&display=swap">
+<style>
+/* The hero page a player opens from the hero chest when Val is the rate-up hero (concept, 04.12; design in docs/kb/val.md).
+   v2: Val on a full-width stage, moves as tiles (tap for the line), passives as rows, the pity as pips.
+   10.12: ▶ plays her banner scene, the painted 2K frame img/val-ember.webp with a camera and fire drawn in code, like Ciel's (21).
+   v1, the long list, is archive/14-hero-val-list.html. Palette as states/09-shop-tma.html; Pixelify only for big type. */
+:root{
+  --stage:#0c0a0d;
+  --bg:#141216;
+  --panel:#201c22;
+  --panel-hi:#29232b;
+  --seg:#2c262d;
+  --well:#0e0c10;
+  --line:#3a3238;
+  --fg:#ece3d2;
+  --muted:#9d929a;
+  --torch:#e2b24c;
+  --torch-ink:#1a1209;
+  --moss:#7fa48a;
+  --arcane:#8f7ad1;
+  --arcane-dim:#3a3150;
+  --gem:#c9bdf2;
+  --star:#f3d36b;
+  --epic:#a98ff0;
+  --fire:#f2832b;
+  --fire-dim:#4a2a17;
+  --glow:rgba(226,178,76,.07);
+  --shadow:rgba(0,0,0,.55);
+  --bezel:#050406;
+  --bezel-edge:#2c262e;
+  --display:"Pixelify Sans","Courier New",monospace;
+  --body:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --rc:var(--epic);                    /* rarity colour: epic violet, legendary gold */
+  --rg:rgba(169,143,240,.26);
+  color-scheme:dark;
+}
+.legend{--rc:var(--star);--rg:rgba(243,211,107,.26)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--stage);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
+*{font-variant-ligatures:none!important}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+img{image-rendering:pixelated}
+:focus-visible{outline:2px solid var(--torch);outline-offset:2px}
+.num{font-family:var(--body);font-variant-numeric:tabular-nums}
+
+/* ---------- stage & device (same as the other states) ---------- */
+.stage{min-height:100%;display:flex;align-items:center;justify-content:center;gap:56px;padding-block:24px;padding-inline:16px;background:radial-gradient(60% 55% at 50% 45%, var(--glow), transparent 70%)}
+.device{position:relative;flex:none;width:410px;height:864px;zoom:var(--k,1);padding:10px;border-radius:58px;background:var(--bezel);box-shadow:0 0 0 1px var(--bezel-edge), 0 40px 90px -30px var(--bezel)}
+.app{position:relative;width:100%;height:100%;border-radius:48px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.statusbar{flex:none;position:relative;z-index:11;height:50px;display:flex;align-items:center;justify-content:space-between;padding:6px 28px 0 36px;font:600 15px/1 var(--body);background:#19141d}
+.island{position:absolute;top:11px;left:50%;width:118px;height:33px;margin-left:-59px;border-radius:17px;background:var(--bezel)}
+.sys{display:flex;gap:6px;align-items:center}
+.sys svg{display:block}
+.homebar{position:absolute;bottom:8px;left:50%;z-index:30;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--fg);opacity:.75;pointer-events:none}
+.screen{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+
+/* ---------- top bar floats over the stage, turns solid on scroll ---------- */
+.topbar{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;gap:12px;height:58px;padding:8px 16px;border-bottom:1px solid transparent;transition:background-color .15s,border-color .15s}
+.topbar.solid{background:var(--bg);border-color:var(--line)}
+.back{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:6px;background:rgba(20,18,22,.7);border:1px solid var(--line);cursor:pointer}
+.tb-title{flex:1;min-width:0;font:500 18px/1.1 var(--display)}
+.chip{display:flex;align-items:center;gap:5px;height:30px;padding:0 10px 0 7px;border-radius:15px;background:rgba(20,18,22,.7);border:1px solid var(--line);font:600 14px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--gem)}
+.chip img{width:18px;height:18px}
+
+/* ---------- scroll ---------- */
+.views{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.views::-webkit-scrollbar{display:none}
+.body{display:flex;flex-direction:column;gap:14px;padding:0 16px 24px}
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:8px 0 -4px;font:600 15px/1 var(--body)}
+.sec small{font:500 12px/1 var(--body);color:var(--muted)}
+.sec small i{font-style:normal;color:var(--arcane)}
+
+/* ---------- the stage: Val full width ---------- */
+.scene{position:relative;flex:none;height:468px;overflow:hidden;
+  background:
+    radial-gradient(44% 22% at 50% 76%, rgba(242,131,43,.30), transparent 72%),
+    radial-gradient(90% 46% at 50% 0%, var(--rg), transparent 72%),
+    linear-gradient(180deg, #19141d 0%, var(--well) 62%, var(--bg) 100%)}
+.scene::after{content:"";position:absolute;inset:auto 0 0 0;height:120px;background:linear-gradient(180deg, transparent, var(--bg) 82%)}
+.plinth{position:absolute;left:50%;bottom:104px;width:210px;height:18px;margin-left:-105px;border-radius:50%;background:var(--shadow)}
+.sprite{position:absolute;left:50%;bottom:100px;width:240px;height:320px;margin-left:-120px;animation:bob 1.6s steps(2) infinite}   /* the 48×64 skin at ×5, feet on its row 61 */
+.sprite.code{bottom:98px;width:192px;height:240px;margin-left:-96px}   /* the code-drawn 32×40 stand-in at ×6, if the skin does not load */
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.ember{position:absolute;width:4px;height:4px;background:var(--fire);opacity:0;animation:rise 3.2s linear infinite}
+@keyframes rise{0%{opacity:0;transform:translateY(0)}15%{opacity:.9}100%{opacity:0;transform:translateY(-170px)}}
+.stop{position:absolute;top:68px;left:16px;right:16px;z-index:2;display:flex;justify-content:space-between;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:4px;font:700 12px/1 var(--body);letter-spacing:.04em;white-space:nowrap}
+.pill.up{background:var(--star);color:var(--torch-ink)}
+.timer{font:500 13px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--fg);opacity:.85}
+.who{position:absolute;left:16px;right:16px;bottom:14px;z-index:2}
+.rar{display:flex;align-items:center;gap:8px;font:600 13px/1 var(--body);color:var(--muted)}
+.rar b{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;background:var(--rc);color:var(--torch-ink);font-weight:700;letter-spacing:.04em}
+.who h1{margin:8px 0 0;font:700 42px/.95 var(--body);letter-spacing:-.01em;text-shadow:0 2px 0 var(--bezel)}   /* Golos: Pixelify draws the Cyrillic В like an 8 */
+.who p{margin:6px 0 0;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- tags and shards under the stage ---------- */
+.tags{display:flex;flex-wrap:nowrap;gap:6px;margin-top:-2px}
+.tg{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:15px;background:var(--panel);font:600 13px/1 var(--body)}
+.tg img{width:18px;height:18px;margin-left:-4px}
+.tg.fire{color:var(--fire)}
+.tg.mage{color:var(--arcane)}
+.ms{display:inline-flex;align-items:center;gap:3px;height:20px;margin-right:-5px;padding:0 6px;border-radius:10px;background:var(--seg);color:var(--torch);font:700 11px/1 var(--body);letter-spacing:.04em}
+.ms i{font-style:normal;font-size:8px}
+.shards{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;font:600 13px/1 var(--body)}
+.shards img{width:16px;height:16px;vertical-align:-3px;margin-right:5px}
+.bar{display:block;height:6px;border-radius:3px;background:var(--seg);overflow:hidden}
+.bar i{display:block;width:calc(var(--p) * 100%);height:100%;background:var(--star)}
+.owned{color:var(--moss)}
+
+/* ---------- passives: three rows ---------- */
+.list{display:flex;flex-direction:column;border-radius:8px;background:var(--panel);overflow:hidden}
+.row{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:12px;padding:10px 12px}
+.row+.row{border-top:1px solid var(--line)}
+.ic{width:40px;height:40px;display:grid;place-items:center;border-radius:6px;background:var(--seg);box-shadow:inset 0 0 0 1px var(--fire-dim)}
+.ic img{width:27px;height:27px}
+.ic.q{font:700 20px/1 var(--display);color:var(--muted)}
+.tx b{display:block;font:600 15px/1.2 var(--body)}
+.tx span{display:block;margin-top:2px;font-size:13px;line-height:1.3;color:var(--muted)}
+
+/* ---------- moves: two columns in unlock order, the name on one line ---------- */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{container-type:inline-size;display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:8px;min-width:0;padding:8px 6px 8px 8px;border:0;border-radius:8px;background:var(--panel);cursor:pointer;text-align:left}
+.tile .ic{width:32px;height:32px;border-radius:5px}
+.tile .ic img{width:27px;height:27px}
+.tile .ic.q{font-size:16px}
+.tile .ic.q small{font:600 10px/1 var(--body);margin-left:1px}
+.tile .tx{min-width:0}
+.tile b{display:block;font:600 13px/1.15 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile em{display:block;margin-top:3px;font:500 12px/1 var(--body);font-style:normal;font-variant-numeric:tabular-nums;color:var(--muted)}
+.tile.locked{opacity:.5}
+.tile:active{transform:translateY(1px)}
+@container (max-width:160px){.tile b{font-size:12px;letter-spacing:-.02em}}   /* narrow phones: «Взрывной барраж» still on one line */
+
+/* ---------- section tabs: the page no longer scrolls forever (06.12, as on Silas's page); they stick under the top bar ---------- */
+.tabs{position:sticky;top:58px;z-index:4;margin:0 -16px;padding:6px 16px;background:var(--bg)}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:3px;border-radius:8px;background:var(--panel)}
+.seg button{height:32px;padding:0 2px;border:0;border-radius:6px;background:none;color:var(--muted);font:600 13px/1 var(--body);white-space:nowrap;cursor:pointer}
+.seg button[aria-selected=true]{background:var(--seg);color:var(--fg);box-shadow:inset 0 0 0 1px var(--fire-dim)}
+.pane{display:flex;flex-direction:column;gap:10px;min-height:250px}
+.cap{margin:0;font:600 12px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.row.soon{opacity:.55}
+
+/* ---------- ▶ on the stage: the painted frame with a camera, as on Ciel's page (21) ---------- */
+.play{position:absolute;right:16px;bottom:46px;z-index:3;display:flex;align-items:center;gap:7px;height:36px;padding:0 13px 0 11px;border-radius:18px;background:rgba(20,18,22,.72);border:1px solid var(--line);font:600 13px/1 var(--body);cursor:pointer}
+.play svg{flex:none}   /* level with her short name «Вал», so the long full name below stays clear */
+.play:active{transform:translateY(1px)}
+.cine{position:absolute;inset:0;z-index:40;background:#0d0a10;overflow:hidden}
+.cine canvas{position:absolute;inset:0;width:100%;height:100%}
+.cine .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(12,6,16,.62))}
+.cine .bars i{position:absolute;left:0;right:0;z-index:3;height:0;background:#000;transition:height .7s cubic-bezier(.3,.7,.2,1)}
+.cine .bars i:first-child{top:0}
+.cine .bars i:last-child{bottom:0}
+.cine .bars.on i{height:12.5%}
+.cine .bars.wide i{height:0}   /* the fire breaks the letterbox: the whole scorch circle in view */
+.cine .ncard{position:absolute;left:7%;top:4.5%;z-index:4;clip-path:inset(0 100% 0 0);transition:clip-path .9s cubic-bezier(.6,0,.2,1)}
+.cine .ncard.on{clip-path:inset(0 0 0 0)}
+.cine .ncard b{display:block;font:700 28px/1 var(--body);letter-spacing:-.01em;color:#fff;text-shadow:0 3px 0 #3a1408,0 0 14px rgba(242,131,43,.9)}
+.cine .ncard i{display:block;margin-top:8px;font:600 14px/1 var(--body);font-style:normal;color:#ffe6cf;letter-spacing:.24em;text-transform:uppercase;text-shadow:0 1px 4px #000}
+.cine .ncard::after{content:"";display:block;margin-top:10px;width:140px;height:2px;background:linear-gradient(90deg,var(--rc),transparent)}
+.cine .black{position:absolute;inset:0;z-index:6;background:#000;transition:opacity 1.2s}
+.cine .black.off{opacity:0}
+.cine .cx{position:absolute;top:62px;right:14px;z-index:7;width:38px;height:38px;display:grid;place-items:center;border-radius:6px;background:rgba(20,18,22,.7);border:1px solid var(--line);font:400 22px/1 var(--body);cursor:pointer}
+
+/* ---------- the chest bar at the bottom ---------- */
+.buy{flex:none;display:flex;flex-direction:column;gap:10px;padding:10px 16px 26px;border-top:1px solid var(--line);background:var(--bg)}
+.bline{display:flex;align-items:center;gap:10px;font:500 13px/1 var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
+.bline b{font-weight:600;color:var(--fg)}
+.pips{display:flex;gap:3px}
+.pips i{width:7px;height:7px;border-radius:1px;background:var(--seg)}
+.pips i.on{background:var(--rc)}
+.linkbtn{margin-left:auto;padding:0;border:0;background:none;color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.acts{display:grid;grid-template-columns:1fr 1.25fr;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 14px;border:0;border-radius:6px;background:var(--torch);color:var(--torch-ink);font:500 18px/1 var(--display);cursor:pointer}
+.btn.ghost{background:var(--panel);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
+.btn img{width:18px;height:18px}
+.btn .num{font-weight:700;font-size:16px}
+.btn:active,.back:active{transform:translateY(1px)}
+
+/* ---------- toast, sheets ---------- */
+.toast{position:absolute;top:70px;left:50%;z-index:25;transform:translateX(-50%);padding:9px 14px;border-radius:4px;background:var(--panel-hi);border:1px solid var(--line);font-size:14px;white-space:nowrap}
+.backdrop{position:absolute;inset:0;z-index:20;background:rgba(8,6,9,.6)}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;display:flex;flex-direction:column;gap:12px;padding:14px 16px 30px;background:var(--bg);border-top:1px solid var(--line);border-radius:16px 16px 0 0}
+.sheet h2{margin:0;font:600 18px/1.1 var(--body)}
+.grab{align-self:center;width:36px;height:4px;border-radius:2px;background:var(--line)}
+.mhead{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center}
+.mhead .ic{width:56px;height:56px}
+.mhead .ic img{width:45px;height:45px}
+.mhead .ic.q{font-size:26px}
+.mhead span{display:block;margin-top:4px;font-size:13px;color:var(--muted)}
+.mline{margin:0;font-size:15px}
+.cost{display:flex;gap:8px}
+.cost span{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;background:var(--panel);font:500 13px/1 var(--body);color:var(--muted)}
+.cost b{font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums}
+.cost .vita b{color:#a08ce0}
+.facts{margin:0;padding:0 12px;border-radius:6px;background:var(--panel)}
+.facts div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;font-size:14px}
+.facts div+div{border-top:1px solid var(--line)}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.small{font-size:13px;color:var(--muted)}
+/* element statuses are named after the element and written in its colour (kb/statuses.md, 06.12);
+   a status in a line is tappable: a bubble says what it does (06.12, instead of a glossary under the recipe) */
+.st{font:inherit;font-weight:600;color:var(--fg);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted 1px;text-underline-offset:3px}
+.tip{position:absolute;z-index:30;max-width:260px;padding:9px 12px;border-radius:6px;background:var(--panel-hi);border:1px solid var(--line);font-size:13px;line-height:1.35;color:var(--muted);box-shadow:0 12px 28px -10px #000}
+.tip .st{display:block;margin-bottom:3px;cursor:auto;text-decoration:none}
+.st.fire{color:#f2832b}.st.bolt{color:#f3d14b}.st.wind{color:#9fe3c4}.st.water{color:#4fa8e8}.st.earth{color:#c99a5e}.st.ice{color:#bfe9ff}
+
+/* ---------- notes beside the phone ---------- */
+.notes{display:none;flex:0 1 310px;max-width:310px;max-height:calc(100vh - 48px);overflow-y:auto;scrollbar-width:thin;flex-direction:column;gap:22px}
+.brand{font:700 34px/1 var(--display);color:var(--torch)}
+.lede{margin:8px 0 0;font-size:15px;color:var(--muted)}
+.note h3{margin:0 0 8px;font:600 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.note ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:14px}
+.note code{font-size:12px;color:var(--muted)}
+.dev{padding:2px 7px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--torch);font-size:13px;cursor:pointer}
+.dev[aria-pressed="true"]{border-color:var(--torch)}
+.foot{margin:0;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+@media (min-width:1000px){.notes{display:flex}}
+
+@media (max-width:599px){
+  body{background:var(--bg)}
+  .stage{display:block;height:100%;min-height:0;padding:0;background:var(--bg)}
+  .device{width:100%;height:100%;zoom:1;padding:0;border-radius:0;background:var(--bg);box-shadow:none}
+  .app{border-radius:0}
+  .statusbar,.homebar{display:none}
+  .buy{padding-bottom:12px}
+}
+@media (prefers-reduced-motion:reduce){.sprite,.ember{animation:none}.ember{display:none}}
+</style>
+<style>.play{bottom:80px!important}</style>
+<style>#buy,.stop{display:none!important}</style>
+</head>
+<body>
+<div class="stage">
+  <div class="device">
+    <div class="app" id="app">
+      <div class="statusbar" aria-hidden="true">
+        <span>9:41</span>
+        <span class="island"></span>
+        <span class="sys">
+          <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="7" rx="1" fill="currentColor"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
+          <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="15" height="8" rx="1.5" fill="currentColor"/><rect x="24" y="4" width="1.5" height="4" rx=".75" fill="currentColor" opacity=".5"/></svg>
+        </span>
+      </div>
+
+      <div class="screen">
+        <header class="topbar" id="topbar">
+          <button class="back" type="button" id="back" aria-label="Назад"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M7 1 1 7l6 6M1 7h14" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+          <div class="tb-title" id="title"></div>
+          <span class="chip"><img data-px="gem" alt=""><span class="num">2 340</span></span>
+        </header>
+
+        <div class="views" id="views">
+          <div id="view"></div>
+        </div>
+
+        <footer class="buy" id="buy"></footer>
+      </div>
+      <div class="toast" id="toast" role="status" hidden></div>
+      <div class="backdrop" id="backdrop" hidden></div>
+      <div class="sheet" id="sheet" role="dialog" aria-modal="true" hidden></div>
+      <div class="tip" id="tip" role="tooltip" hidden></div>
+      <div class="cine" id="cine" role="dialog" hidden></div>
+      <span class="homebar" aria-hidden="true"></span>
+    </div>
+  </div>
+
+  </div>
+
+<script>
+/* ================= strings ================= */
+const STR = {
+  ru: {
+    title: "Герой", back: "Назад", rateup: "RATE-UP", left: "ещё {t}", d: "д", h: "ч", m: "м",
+    name: "Вал", full: "Вальпурга Морриган · ученица академии",
+    epic: "ЭПИК", legend: "ЛЕГЕНДАРКА", cap: "стадии I–{s}",
+    race: "Тифлинг", cls: "Маг", el: "Огонь", mainS: "MDEF", mainT: "Главный стат расы — маг. защита",
+    shards: "Осколки", owned: "В отряде",
+    passives: "Пассивки", moves: "Ходы", party: "В отряде", grow: "Рост",
+    partyCap: "Ход спутника", awakenN: "Пробуждение", awakenL: "Что даёт — в готовке.", ascN: "Стадии II–{s}", ascL: "Материалы — в готовке.",
+    at: "{s} · {l}", stageLv: "Стадия {s} · ур. {l}", stage: "Стадия {s}",
+    spell: "Заклинание", strike: "Удар", stance: "Стойка", 
+    mageN: "Ещё ходы", mageNL: "На 45 и 90 каждой стадии. Какие — узнаешь, когда откроются.", mageAt: "II–V", moreAt: "Стадии II–V",
+    ult: "Ульта", ultL: "Сильная и зрелищная.", awaken: "Эпику — после полного пробуждения.",
+    play: "Смотреть", close: "Закрыть", cineRole: "ученица академии",
+    soon: "В готовке", vita: "Вита", pp: "Заряды", noPP: "без зарядов",
+    pity: "×25 Вал через {n}", odds: "Шансы", mock: "Это макет",
+    oddsT: "Шансы", oHero: "Вал", oOther: "Другой герой", oStack: "Стопка ×{n}", oPity: "10-е открытие без ×25 Вал", oPityV: "×25 Вал", oAlso: "Осколки любого героя падают и в башне.",
+    mv: {   // concrete: which status and how many stacks, the status in its colour (06.12); Пламя is the fire status
+      flurry: ["Шквал искр", "5 искр в случайных врагов, каждая — 1 фишка {fire}."],
+      fireball: ["Фаербол", "Огненный урон по одному врагу."],
+      horns: ["Удар рогами", "Бьёт дважды, если враг готовит ⟲."],
+      heat: ["Жар в кровь", "Снимает всё {fire} с врага и лечит её за каждую фишку."],
+      sparks: ["Искры", "Бьют всех. Каждому — 1 фишка {fire}."],
+      mark: ["Огненная метка", "На следующем ходу {fire} на цели — вдвое."],
+      armour: ["Доспех пекла", "Броня. Кто её бьёт — 1 фишка {fire}."],
+      flame: ["Поджог", "3 фишки {fire} на всех врагов."],
+      dread: ["Ужас", "Враги с {fire:Пламенем} бьют на 5 % слабее за фишку."],
+      barrage: ["Взрывной барраж", "Всё {fire} на врагах взрывается разом и сгорает."],
+      deal: ["Сделка", "Платит HP: следующее заклинание — ×2."],
+      ichor: ["Ихор", "Лечит её 3 хода. Кто бьёт — 1 фишка {fire}."],
+      undying: ["Неугасимая", "Раз за бой смертельный удар оставляет ей 1 HP. Всем врагам — 2 фишки {fire}."],
+      tail: ["Удар хвостом", "Бьёт всех. Кто готовит ⟲, теряет подготовку."],
+      debt: ["Долг", "Удар по ней придёт на следующий ход, вполовину."],
+      whisper: ["Шёпот пекла", "Враг с {fire:Пламенем} бьёт по своим."],
+      seal: ["Адская печать", "Враг пропускает ход."],
+      spark: ["Искра", "Во врага с наибольшим HP: 1 фишка {fire}."]
+    },
+    info: { fire: "Каждая фишка — +1 к каждому удару оружием по цели." },   // what a tapped status says
+    fx: {   // the recipe in the move sheet; numbers are a draft (docs/kb/val.md)
+      flurry:   [["Урон", "5 × 25 % маг. атаки"], ["Цель", "случайные враги"], ["{fire}", "+1 за искру"]],
+      fireball: [["Урон", "150 % маг. атаки"], ["Цель", "один враг"]],
+      horns:    [["Урон", "60 % физ. атаки"], ["Цель", "один враг"], ["Ударов", "2, если готовит ⟲"]],
+      heat:     [["Лечение", "20 % маг. атаки за фишку"], ["Цель", "один враг"], ["{fire}", "снимает всё"]],
+      sparks:   [["Урон", "100 % маг. атаки"], ["Цель", "все враги"], ["{fire}", "+1 каждому"]],
+      mark:     [["Урон", "нет"], ["Цель", "один враг"], ["{fire}", "×2 на следующий ход"]],
+      armour:   [["Броня", "40 % маг. защиты"], ["Кто бьёт", "+1 {fire}"]],
+      flame:    [["Цель", "все враги"], ["{fire}", "+3 каждому"]],
+      dread:    [["Цель", "все с {fire:Пламенем}"], ["Удар врага", "−5 % за фишку"]],
+      barrage:  [["Урон", "30 % маг. атаки за фишку"], ["Цель", "все враги"], ["{fire}", "сгорает всё"]],
+      ichor:    [["Лечение", "40 % маг. атаки"], ["Сколько", "3 хода"], ["Кто бьёт", "+1 {fire}"]],
+      undying:  [["Смертельный удар", "оставляет 1 HP"], ["{fire}", "+2 всем врагам"], ["Сколько", "раз за бой"]],
+      tail:     [["Урон", "40 % физ. атаки"], ["Цель", "все враги"], ["Кто готовит ⟲", "теряет подготовку"]],
+      debt:     [["Урон по ней", "на следующий ход"], ["Сколько", "половина"]],
+      whisper:  [["Цель", "враг с {fire:Пламенем}"], ["Его удар", "по другому врагу"]],
+      spark:    [["Урон", "25 % маг. атаки"], ["Цель", "враг с наибольшим HP"], ["{fire}", "+1"]],
+      seal:     [["Цель", "один враг"], ["Эффект", "пропускает ход"]],
+      deal:     [["Цена", "20 % текущего HP"], ["Взамен", "следующее заклинание ×2"]]
+    },
+    pv: {
+      blood: ["Адская кровь", "{fire} врагов на ней не держится."],
+      sight: ["Взгляд во тьме", "Факел в забеге гаснет медленнее."],
+      reserve: ["Запас", "Каждый бой — с полной витой."]
+    }
+  },
+  en: {
+    title: "Hero", back: "Back", rateup: "RATE-UP", left: "{t} left", d: "d", h: "h", m: "m",
+    name: "Val", full: "Valpurga Morrigan · academy student",
+    epic: "EPIC", legend: "LEGENDARY", cap: "stages I–{s}",
+    race: "Tiefling", cls: "Mage", el: "Fire", mainS: "MDEF", mainT: "Race main stat: magic defence",
+    shards: "Shards", owned: "In the party",
+    passives: "Passives", moves: "Moves", party: "In party", grow: "Growth",
+    partyCap: "Companion move", awakenN: "Awakening", awakenL: "What it gives: in the works.", ascN: "Stages II–{s}", ascL: "Materials: in the works.",
+    at: "{s} · {l}", stageLv: "Stage {s} · lv {l}", stage: "Stage {s}",
+    spell: "Spell", strike: "Strike", stance: "Stance", 
+    mageN: "More moves", mageNL: "At 45 and 90 of every stage. You'll see which when they open.", mageAt: "II–V", moreAt: "Stages II–V",
+    ult: "Ultimate", ultL: "Big and loud.", awaken: "Epic: after full awakening.",
+    play: "Watch", close: "Close", cineRole: "academy student",
+    soon: "In the works", vita: "Vita", pp: "Charges", noPP: "no charges",
+    pity: "×25 Val in {n}", odds: "Odds", mock: "Mockup only",
+    oddsT: "Odds", oHero: "Val", oOther: "Another hero", oStack: "Stack ×{n}", oPity: "10th open without ×25", oPityV: "×25 Val", oAlso: "Every hero's shards also drop in the tower.",
+    mv: {
+      flurry: ["Spark Flurry", "5 sparks at random foes, each 1 {fire} stack."],
+      fireball: ["Fireball", "Fire damage to one foe."],
+      horns: ["Horn Strike", "Hits twice if the foe is winding up ⟲."],
+      heat: ["Heat to Blood", "Takes all {fire} off a foe and heals her per stack."],
+      sparks: ["Sparks", "Hit every foe, 1 {fire} stack each."],
+      mark: ["Fire Mark", "Next turn, the {fire} on the target counts double."],
+      armour: ["Hell Armour", "Armour. Whoever hits her gets 1 {fire} stack."],
+      flame: ["Ignite", "3 {fire} stacks on every foe."],
+      dread: ["Dread", "Foes with {fire} hit 5% softer per stack."],
+      barrage: ["Explosive Barrage", "All {fire} on foes bursts at once and is spent."],
+      deal: ["Deal", "Pays HP: the next spell hits ×2."],
+      ichor: ["Ichor", "Heals her for 3 turns. Whoever hits her gets 1 {fire} stack."],
+      undying: ["Unquenched", "Once a fight, a killing blow leaves her at 1 HP. Every foe gets 2 {fire} stacks."],
+      tail: ["Tail Sweep", "Hits every foe. Whoever winds up ⟲ loses it."],
+      debt: ["Debt", "A hit on her lands next turn, at half."],
+      whisper: ["Hell's Whisper", "A foe with {fire} hits its own."],
+      seal: ["Hell Seal", "A foe skips its turn."],
+      spark: ["Spark", "At the foe with the most HP: 1 {fire} stack."]
+    },
+    info: { fire: "Each stack adds +1 to every weapon hit on the target." },
+    fx: {
+      flurry:   [["Damage", "5 × 25% magic attack"], ["Target", "random foes"], ["{fire}", "+1 per spark"]],
+      fireball: [["Damage", "150% magic attack"], ["Target", "one foe"]],
+      horns:    [["Damage", "60% phys. attack"], ["Target", "one foe"], ["Hits", "2 if winding up ⟲"]],
+      heat:     [["Heal", "20% magic attack per stack"], ["Target", "one foe"], ["{fire}", "takes all"]],
+      sparks:   [["Damage", "100% magic attack"], ["Target", "every foe"], ["{fire}", "+1 each"]],
+      mark:     [["Damage", "none"], ["Target", "one foe"], ["{fire}", "×2 next turn"]],
+      armour:   [["Armour", "40% magic defence"], ["Who hits her", "+1 {fire}"]],
+      flame:    [["Target", "every foe"], ["{fire}", "+3 each"]],
+      dread:    [["Target", "every foe with {fire}"], ["Foe's hit", "−5% per stack"]],
+      barrage:  [["Damage", "30% magic attack per stack"], ["Target", "every foe"], ["{fire}", "all of it is spent"]],
+      ichor:    [["Heal", "40% magic attack"], ["For", "3 turns"], ["Whoever hits her", "+1 {fire}"]],
+      undying:  [["Killing blow", "leaves 1 HP"], ["{fire}", "+2 to every foe"], ["How often", "once a fight"]],
+      tail:     [["Damage", "40% phys. attack"], ["Target", "every foe"], ["Winding up ⟲", "loses it"]],
+      debt:     [["Damage to her", "next turn"], ["How much", "half"]],
+      whisper:  [["Target", "a foe with {fire}"], ["Its hit", "lands on another foe"]],
+      spark:    [["Damage", "25% magic attack"], ["Target", "the foe with the most HP"], ["{fire}", "+1"]],
+      seal:     [["Target", "one foe"], ["Effect", "skips its turn"]],
+      deal:     [["Price", "20% of current HP"], ["In return", "next spell ×2"]]
+    },
+    pv: {
+      blood: ["Hell Blood", "Foes' {fire} doesn't stick to her."],
+      sight: ["Dark Sight", "The torch burns slower on a run."],
+      reserve: ["Reserve", "Every fight starts with full vita."]
+    }
+  }
+};
+let lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "ru";
+const S = () => STR[lang];
+const ST = {
+  ru: { fire: "Пламя", bolt: "Молния", wind: "Ветер", water: "Вода", earth: "Земля", ice: "Лёд" },
+  en: { fire: "Flame", bolt: "Lightning", wind: "Wind", water: "Water", earth: "Earth", ice: "Ice" }
+};
+// {fire} or {fire:Пламенем}: a tappable status, the word form after the colon
+const rich = s => String(s).replace(/\{(fire|bolt|wind|water|earth|ice)(?::([^}]+))?\}/g,
+  (_, k, w) => `<button class="st ${k}" type="button" data-st="${k}">${w || ST[lang][k]}</button>`);
+const t = (k, v = {}) => String(S()[k]).replace(/\{(\w+)\}/g, (_, x) => v[x]);
+
+/* ================= data ================= */
+const NEED = 50;
+const HCHEST = { gems: 120, gems10: 1080, up: 70, stacks: { 5: 70, 10: 25, 25: 5 }, pity: 10 };   // same numbers as the shop
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
+// her moveset, decided 05.12: 7 moves on stage I, two on each of II–V; the numbers are a draft
+const MOVES = [
+  { st: 1, lv: 1,  id: "flurry",   kind: "spell",  v: 2, pp: 15 },
+  { st: 1, lv: 5,  id: "fireball", kind: "spell",  v: 2, pp: 15 },   // both hero slots filled
+  { st: 1, lv: 12, id: "horns",    kind: "strike", v: 1 },            // the first choice: three moves for two slots
+  { st: 1, lv: 20, id: "mark",     kind: "spell",  v: 1, pp: 10 },
+  { st: 1, lv: 30, id: "heat",     kind: "spell",  v: 2, pp: 10 },
+  { st: 1, lv: 45, id: "barrage",  kind: "spell",  v: 4, pp: 10 },    // the fire chain is complete
+  { st: 1, lv: 90, id: "armour",   kind: "stance", v: 2 },
+  { st: 2, lv: 45, id: "ichor",    kind: "spell",  v: 2, pp: 8 },     // II blood
+  { st: 2, lv: 90, id: "undying",  kind: "stance", v: 2 },
+  { st: 3, lv: 45, id: "tail",     kind: "strike", v: 2 },            // III hell knight
+  { st: 3, lv: 90, id: "debt",     kind: "spell",  v: 2, pp: 5 },
+  { st: 4, lv: 45, id: "dread",    kind: "spell",  v: 2, pp: 10 },    // IV dread
+  { st: 4, lv: 90, id: "whisper",  kind: "spell",  v: 2, pp: 6 },
+  { st: 5, lv: 45, id: "seal",     kind: "spell",  v: 3, pp: 3 },     // V hell
+  { st: 5, lv: 90, id: "deal",     kind: "spell",  v: 1, pp: 5 },
+  { st: 6, lv: 1,  ult: true }
+];
+const PASSIVES = [ { id: "blood" }, { id: "sight" }, { id: "reserve", icon: "vita" } ];   // whose they are (race, class) is for a future wiki
+const state = { rar: "epic", shards: 50, opened: 3, tab: "moves" };
+const end = Date.now() + ((6 * 24 + 4) * 60 + 17) * 60000;   // this week's rate-up ends in 6 d 4 h
+
+/* ================= pixel art: rows of letters, one colour per letter ================= */
+const PAL = {
+  k: "#1b1218", s: "#a593c6", S: "#77679b", h: "#2b1a33", H: "#54325e", r: "#e8dcc8", R: "#a8997f", e: "#ffd86b",
+  a: "#3b3444", A: "#625a70", c: "#8e2434", C: "#c0414f", g: "#e2b24c", w: "#251c24", b: "#d6d4de", B: "#8d8a9a",
+  f: "#f2832b", F: "#ffc552", y: "#fff1c4", p: "#c9bdf2", P: "#8f7ad1", x: "#cf4656", X: "#ff8a95", n: "#9d929a",
+  o: "#e2b24c", q: "#7a5a2c", m: "#7fa48a", M: "#b5d6be", v: "#a08ce0", V: "#c9bdf2"
+};
+function draw(rows, pal = PAL) {
+  const w = rows[0].length, c = document.createElement("canvas");
+  c.width = w; c.height = rows.length;
+  const g = c.getContext("2d");
+  rows.forEach((row, y) => {
+    if (row.length !== w) console.warn("pixel row", y, "is", row.length, "wide, not", w);
+    [...row].forEach((ch, x) => { if (pal[ch]) { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); } });
+  });
+  return c.toDataURL();
+}
+
+const SKIN = "img/val-skin.png";   // PixelLab, 04.12 (docs/Game_Y_pixellab_queue.md)
+// the stand-in if the skin does not load, 32×40: the left half is drawn and mirrored; the sword, the flame and the tail go on top
+const VAL_HALF = [
+  "................",
+  ".....kk.........",
+  ".....krk........",
+  "......krk.......",
+  "......kRrk.kkkkk",
+  ".......kRrkhhhhh",
+  "........kRkhHhhh",
+  ".........khhHhhh",
+  ".........khhhsss",
+  ".........khhssss",
+  ".........khssess",
+  ".........khsssss",
+  ".........khssssC",
+  ".........khkssss",
+  ".........khhkkSS",
+  "........khhAAkgg",
+  ".......kAAhAakcc",
+  "......kAAahaakcC",
+  ".....kaAkkaaAgcC",
+  ".....kaAkkaaAgcc",
+  ".....kaAkkaAAgcC",
+  ".....kaAkkgggggg",
+  ".....kssk.kacccC",
+  "......kk..kacccC",
+  "..........kaAccC",
+  "..........kaAcCc",
+  "..........kaaccC",
+  "..........kaacCc",
+  "...........kaAkC",
+  "...........kaAkc",
+  "...........kaAkk",
+  "...........kaAk.",
+  "...........kaAk.",
+  "...........kaAk.",
+  "...........kwwk.",
+  "...........kwwk.",
+  "..........kwwwk.",
+  "..........kkkkk.",
+  "................",
+  "................"
+];
+const VAL_TOP = [
+  // the sword in her right hand, point down, a few embers on the blade
+  [23, 3, "kggggggk"], ...[24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35].map(r => [r, 5, "kbBk"]), [36, 6, "kk"],
+  [26, 7, "f"], [30, 6, "f"], [33, 7, "F"],
+  // the flame beside her left hand
+  [15, 29, "F"], [16, 28, "fFf"], [17, 27, "fFyFf"], [18, 27, "FyyyF"], [19, 27, "fFyFf"], [20, 28, "fFf"], [21, 29, "f"],
+  // the tail, thin, with a tuft
+  [25, 22, "kSk"], [26, 23, "kSk"], [27, 24, "kSk"], [28, 25, "kSk"], [29, 26, "kSk"], [30, 27, "kSk"],
+  [31, 27, "khhhk"], [32, 28, "khk"], [33, 29, "k"]
+];
+function valRows() {
+  const rows = VAL_HALF.map(l => [...(l + [...l].reverse().join(""))]);
+  for (const [r, c0, s] of VAL_TOP) [...s].forEach((ch, i) => { if (ch !== ".") rows[r][c0 + i] = ch; });
+  return rows.map(r => r.join(""));
+}
+
+const ICON = {
+  gem:      ["..kkkkk..", ".kppPppk.", "kpPpppPpk", "kPpppppPk", ".kPpppPk.", "..kPpPk..", "...kPk...", "....k....", "........."],
+  shard:    ["....k....", "...kFk...", "..kFyFk..", "..kFFFk..", ".kFFyFFk.", ".kFFFFFk.", "..kFFFk..", "...kFk...", "....k...."],
+  up:       ["....o....", "...ooo...", "..ooooo..", ".ooooooo.", "...ooo...", "...ooo...", "...ooo...", "...ooo...", "........."],
+  flurry:   [".F.....F.", "FyF...FyF", ".F..F..F.", "...FyF...", "....F....", ".F.....F.", "FyF...FyF", ".F.....F.", "........."],
+  fireball: [".........", "....fff..", "...fFFFf.", "..fFyyFf.", "ffFyyyFf.", "..fFyyFf.", "...fFFFf.", "....fff..", "........."],
+  horns:    ["r.......r", "rr.....rr", ".rr...rr.", ".Rr...rR.", "..Rr.rR..", "..RR.RR..", ".........", "...F.F...", "....F...."],
+  heat:     ["....x....", "...xxx...", "..xxxxx..", ".xXxxxxx.", ".xXxxxxx.", ".xxxxxxx.", "..xxxxx..", "...xxx...", "........."],
+  sparks:   [".........", ".........", ".F..F..F.", "FyFFyFFyF", ".F..F..F.", ".........", "..F...F..", ".FyF.FyF.", "..F...F.."],
+  mark:     ["....o....", "...o.o...", "..o.F.o..", ".o.FyF.o.", "o.FyyyF.o", ".o.FyF.o.", "..o.F.o..", "...o.o...", "....o...."],
+  armour:   [".AAAAAAA.", "AaaaFaaaA", "AaaFyFaaA", "AaFyyyFaA", "AaaFyFaaA", ".AaaaaaA.", "..AaaaA..", "...AaA...", "....A...."],
+  flame:    ["....F....", "...FF....", "...FfF...", "..FfFfF..", "..fFyFf..", ".fFyyyFf.", ".fFyyyFf.", "..fFyFf..", "...fff..."],
+  dread:    [".........", "..nnnnn..", ".n.....n.", "n..eee..n", "n.eekee.n", "n..eee..n", ".n.....n.", "..nnnnn..", "........."],
+  barrage:  ["F...F...F", ".F..F..F.", "..FFFFF..", "..FyyyF..", "FFFyyyFFF", "..FyyyF..", "..FFFFF..", ".F..F..F.", "F...F...F"],
+  sight:    ["....F....", "...FyF...", "...FFF...", "....o....", "....q....", "....q....", "....q....", "....q....", "........."],
+  ichor:    ["....o....", "...oFo...", "...oFo...", "..oFyFo..", ".oFyyFFo.", ".oFyFFFo.", ".oFFFFFo.", "..oFFFo..", "...ooo..."],
+  undying:  [".xx...xx.", "xXxx.xxXx", "xxxxxxxxx", "xxxxFxxxx", ".xxFyFxx.", "..xxFxx..", "...xxx...", "....x....", "........."],
+  tail:     ["......hH.", ".....hHHh", "......Sh.", ".....S...", "....S....", "...S.....", ".SS......", "S........", "F.F.F.F.F"],
+  debt:     ["ooooooooo", ".kFFFFFk.", "..kFFFk..", "...kFk...", "....k....", "...k.k...", "..k.F.k..", ".kFFFFFk.", "ooooooooo"],
+  whisper:  ["..PPPP...", ".P....P..", "P..PP..P.", "P.P..P.P.", "P.P.PP.P.", "P..P...P.", ".P....P..", "..PPPP...", "........."],
+  seal:     ["..CCCCC..", ".C..x..C.", "C..x.x..C", "CxxxxxxxC", "C.x...x.C", "C..x.x..C", ".C.x.x.C.", "..CCCCC..", "........."],
+  deal:     ["RRRRRRR..", "RrrrrrR..", "RrnnnrR..", "RrrrrrR..", "RrnnrrR..", "RrrrrrR.x", "RrnnnrRxX", "RrrrrrRxx", "RRRRRRR.."],
+  vita:     [".........", "...vvv...", "..vVVVv..", ".vVVvvVv.", ".vVvvvvv.", ".vvvvvvv.", "..vvvvv..", "...vvv...", "........."]
+};
+ICON.blood = ICON.flame;   // the same flame in blood colours
+const BLOODPAL = { ...PAL, F: PAL.x, f: PAL.c, y: PAL.X };
+const URL_ = {};
+const px = id => URL_[id] || (URL_[id] = id === "val" ? draw(valRows()) : id === "blood" ? draw(ICON.blood, BLOODPAL) : draw(ICON[id]));
+const pic = (id, alt = "") => `<img src="${px(id)}" alt="${alt}">`;
+
+/* ================= render ================= */
+const $ = id => document.getElementById(id);
+function dur(ms) {
+  const m = Math.max(0, Math.floor(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60);
+  return d ? `${d} ${t("d")} ${h} ${t("h")}` : `${h} ${t("h")} ${m % 60} ${t("m")}`;
+}
+const legend = () => state.rar === "legend";
+const topStage = () => legend() ? 7 : 5;
+
+function scene() {
+  const embers = [[36, 0], [62, 1.1], [52, 2.2], [70, .6], [30, 1.7]]
+    .map(([l, d]) => `<i class="ember" style="left:${l}%;bottom:140px;animation-delay:${d}s"></i>`).join("");
+  return `<div class="scene">
+    ${embers}<span class="plinth"></span><img class="sprite" src="${SKIN}" alt="${S().name}" onerror="this.onerror=null;this.src=px('val');this.classList.add('code')">
+    <div class="stop"><span class="pill up">${t("rateup")}</span><span class="timer" id="timer">${t("left", { t: dur(end - Date.now()) })}</span></div>
+    <button class="play" type="button" id="play"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z" fill="currentColor"/></svg>${S().play}</button>
+    <div class="who">
+      <div class="rar"><b>${t(state.rar)}</b>${t("cap", { s: ROMAN[topStage() - 1] })}</div>
+      <h1>${S().name}</h1>
+      <p>${S().full}</p>
+    </div>
+  </div>`;
+}
+function tags() {
+  return `<div class="tags"><span class="tg" title="${S().mainT}">${S().race}<span class="ms"><i>▲</i>${S().mainS}</span></span><span class="tg mage">${S().cls}</span><span class="tg fire">${pic("flame")}${S().el}</span></div>`;
+}
+function shards() {
+  const own = state.shards >= NEED;
+  return `<div class="shards"><span>${pic("shard")}${S().shards}</span><span class="bar" style="--p:${Math.min(1, state.shards / NEED)}"><i></i></span>${own ? `<span class="owned">${S().owned}</span>` : `<span class="num">${state.shards} / ${NEED}</span>`}</div>`;
+}
+function passives() {
+  return `<div class="list">${PASSIVES.map(p => {
+    const [n, l] = S().pv[p.id];
+    return `<div class="row"><span class="ic">${pic(p.icon || p.id)}</span><span class="tx"><b>${n}</b><span>${rich(l)}</span></span></div>`;
+  }).join("")}</div>`;
+}
+const locked = m => m.soon || m.mageN || (m.ult && !legend());
+function tile(m, i) {
+  const at = m.mageN ? S().mageAt : m.ult ? ROMAN[5] : t("at", { s: ROMAN[m.st - 1], l: m.lv });
+  const name = m.mageN ? S().mageN : m.ult ? S().ult : S().mv[m.id][0];
+  const ic = m.mageN ? `<span class="ic q">?<small>×${m.mageN}</small></span>`
+    : m.ult || m.soon ? `<span class="ic q">?</span>`
+    : `<span class="ic">${pic(m.id)}</span>`;
+  return `<button class="tile${locked(m) ? " locked" : ""}" type="button" data-mv="${i}">${ic}<span class="tx"><b>${name}</b><em>${at}</em></span></button>`;
+}
+function moves() {
+  return `<div class="grid">${MOVES.map(tile).join("")}</div>`;
+}
+function party() {   // what she does as the companion (kb/companions.md): one move, no vita, charges or slots
+  const [n, l] = S().mv.spark;
+  const fx = S().fx.spark.map(([a, b]) => `<div><dt>${rich(a)}</dt><dd>${rich(b)}</dd></div>`).join("");
+  return `<p class="cap">${S().partyCap}</p><div class="list"><div class="row"><span class="ic">${pic("sparks")}</span><span class="tx"><b>${n}</b><span>${rich(l)}</span></span></div></div><dl class="facts">${fx}</dl>`;
+}
+function grow() {   // awakening and stage materials: open, stubs for now (06.12)
+  const row = (n, l) => `<div class="row soon"><span class="ic q">?</span><span class="tx"><b>${n}</b><span>${l}</span></span></div>`;
+  return `<div class="list">${row(S().awakenN, S().awakenL)}${row(t("ascN", { s: ROMAN[topStage() - 1] }), S().ascL)}</div>`;
+}
+const TABS = { moves, passives, party, grow };
+function tabs() {
+  return `<div class="tabs"><div class="seg" role="tablist">${Object.keys(TABS).map(k =>
+    `<button type="button" role="tab" data-tab="${k}" aria-selected="${state.tab === k}">${S()[k]}</button>`).join("")}</div></div>`;
+}
+function buy() {
+  const left = HCHEST.pity - state.opened;
+  const pips = Array.from({ length: HCHEST.pity }, (_, i) => `<i${i < state.opened ? ` class="on"` : ""}></i>`).join("");
+  return `<div class="bline"><b>${t("pity", { n: left })}</b><span class="pips" aria-hidden="true">${pips}</span><button class="linkbtn" type="button" id="odds">${S().odds}</button></div>
+    <div class="acts"><button class="btn ghost" type="button" data-buy>×1 ${pic("gem")}<span class="num">${HCHEST.gems}</span></button><button class="btn" type="button" data-buy>×10 ${pic("gem")}<span class="num">${HCHEST.gems10.toLocaleString("ru")}</span></button></div>`;
+}
+function render() {
+  document.documentElement.lang = lang;
+  $("app").classList.toggle("legend", legend());
+  $("title").textContent = S().title;
+  $("back").setAttribute("aria-label", S().back);
+  $("view").innerHTML = scene() + `<div class="body">${tags()}${shards()}${tabs()}<div class="pane">${TABS[state.tab]()}</div></div>`;
+  $("buy").innerHTML = buy();
+  document.querySelectorAll("[data-px]").forEach(el => el.src = px(el.dataset.px));
+  document.querySelectorAll("[data-rar]").forEach(b => b.setAttribute("aria-pressed", b.dataset.rar === state.rar));
+  document.querySelectorAll("[data-sh]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.sh === state.shards));
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+}
+
+/* ================= sheets, toast ================= */
+function openSheet(html) { $("sheet").innerHTML = `<span class="grab"></span>` + html; $("sheet").hidden = $("backdrop").hidden = false; }
+function closeSheet() { $("sheet").hidden = $("backdrop").hidden = true; tipOff(); }
+// the bubble for a tapped status: under the word, above it near the bottom; the device may be zoomed
+let tipFor = null;
+function tipOff() { $("tip").hidden = true; tipFor = null; }
+function showTip(b) {
+  if (tipFor === b) return tipOff();
+  const k = b.dataset.st, el = $("tip"), dev = document.querySelector(".device");
+  el.innerHTML = `<b class="st ${k}">${ST[lang][k]}</b>${S().info[k]}`;
+  el.hidden = false; tipFor = b;
+  const z = parseFloat(getComputedStyle(dev).zoom) || 1;
+  const d = el.offsetParent.getBoundingClientRect(), r = b.getBoundingClientRect(), e = el.getBoundingClientRect();
+  const W = d.width / z, H = d.height / z, w = e.width / z, h = e.height / z;
+  const x = Math.max(12, Math.min(W - w - 12, (r.left + r.width / 2 - d.left) / z - w / 2));
+  let y = (r.bottom - d.top) / z + 6;
+  if (y + h > H - 16) y = (r.top - d.top) / z - h - 6;
+  el.style.left = x + "px"; el.style.top = y + "px";
+}
+function openMove(m) {
+  let ic, name, sub, line;
+  if (m.mageN) { ic = `<span class="ic q">?</span>`; name = S().mageN; sub = S().moreAt; line = S().mageNL; }
+  else if (m.ult) { ic = `<span class="ic q">?</span>`; name = S().ult; sub = t("stage", { s: ROMAN[5] }); line = S().ultL + (legend() ? "" : " " + S().awaken); }
+  else {
+    const [n, l] = S().mv[m.id];
+    ic = m.soon ? `<span class="ic q">?</span>` : `<span class="ic">${pic(m.id)}</span>`;
+    name = n; line = l;
+    sub = `${m.soon ? S().soon : S()[m.kind]} · ${t("stageLv", { s: ROMAN[m.st - 1], l: m.lv })}`;
+  }
+  const fx = !m.soon && S().fx[m.id];
+  const cost = m.v ? `<div class="cost"><span class="vita">${S().vita} <b>${m.v}</b></span><span>${m.pp ? `${S().pp} <b>${m.pp}</b>` : S().noPP}</span></div>` : "";
+  const facts = fx ? `<dl class="facts">${fx.map(([a, b]) => `<div><dt>${rich(a)}</dt><dd>${rich(b)}</dd></div>`).join("")}</dl>` : "";
+  openSheet(`<div class="mhead">${ic}<div><h2>${name}</h2><span>${sub}</span></div></div><p class="mline">${rich(line)}</p>${facts}${cost}`);
+}
+function openOdds() {
+  const other = 100 - HCHEST.up;
+  const rows = [[S().oHero, HCHEST.up + "%"], [S().oOther, other + "%"],
+    ...Object.entries(HCHEST.stacks).map(([n, p]) => [t("oStack", { n }), p + "%"]), [S().oPity, S().oPityV]];
+  openSheet(`<h2>${S().oddsT}</h2><dl class="facts">${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl><div class="small">${S().oAlso}</div>`);
+}
+let toastT;
+function toast(s) { const el = $("toast"); el.textContent = s; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 2000); }
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (b && b.dataset.st) return showTip(b);
+  if (tipFor) tipOff();
+  if (!b) return;
+  if (b.id === "odds") return openOdds();
+  if (b.id === "play") return playCine();
+  if (b.hasAttribute("data-cine-close")) return closeCine();
+  if (b.dataset.tab) { state.tab = b.dataset.tab; return render(); }
+  if (b.dataset.mv) return openMove(MOVES[+b.dataset.mv]);
+  if (b.id === "back" || b.hasAttribute("data-buy")) return toast(S().mock);
+  if (b.dataset.rar) { state.rar = b.dataset.rar; return render(); }
+  if (b.dataset.sh) { state.shards = +b.dataset.sh; return render(); }
+  if (b.dataset.lang) { lang = b.dataset.lang; return render(); }
+});
+$("backdrop").addEventListener("click", closeSheet);
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeSheet(); closeCine(); } });
+/* ================= ▶: her banner scene, the painted frame with a camera (as on 21-hero-elf.html) ================= */
+// the camera draws the 2K frame into a screen-sized canvas: a CSS scale() on a big <img> stalls a phone for seconds
+const CIM = new Image(); CIM.src = "img/val-ember.webp";   // Nano Banana Pro 2K, 9:16, 10.12 (art/gacha/val-ember-v2b.prompt.txt)
+// points on the frame, 0–1 of its width and height
+const P = { boots: [.45, .86], tuft: [.81, .45], face: [.508, .265], fire: [.78, .262], palm: [.775, .32], hilt: [.3, .54], tip: [.046, .709], ring: [.508, .843], wide: [.5, .5] };
+const RING = [.5, .098];   // the scorch circle round her boots: half its width and half its height, of the frame
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
+const easeIO = k => k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2, easeOut = k => 1 - (1 - k) ** 3;
+const curve = (a, c, b, k) => [0, 1].map(i => (1 - k) ** 2 * a[i] + 2 * (1 - k) * k * c[i] + k * k * b[i]);
+const onBlade = k => [lerp(P.hilt[0], P.tip[0], k), lerp(P.hilt[1], P.tip[1], k)];   // 0 = hilt, 1 = tip
+const SHOT = [P.palm, [.58, .3], P.hilt];   // the fireball's arc from her palm across her chest to the hilt
+let cineRun = 0;
+function closeCine() { cineRun++; const box = $("cine"); box.hidden = true; box.innerHTML = ""; }
+async function playCine() {
+  tipOff();
+  const run = ++cineRun, box = $("cine");
+  box.innerHTML = `<canvas></canvas><canvas></canvas><i class="vig"></i><div class="bars on"><i></i><i></i></div>
+    <div class="ncard"><b>${S().full.split(" · ")[0]}</b><i>${S().cineRole}</i></div><div class="black"></div>
+    <button class="cx" type="button" data-cine-close aria-label="${S().close}">×</button>`;
+  box.hidden = false;
+  if (!CIM.complete) await new Promise(r => { CIM.onload = CIM.onerror = r; });
+  if (run !== cineRun || !CIM.naturalWidth) return;
+  const [bg, fx] = box.querySelectorAll("canvas"), bars = box.querySelector(".bars"), card = box.querySelector(".ncard");
+  const W = box.clientWidth, H = box.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+  bg.width = fx.width = Math.round(W * dpr); bg.height = fx.height = Math.round(H * dpr);
+  const bx = bg.getContext("2d"), g = fx.getContext("2d"); bx.imageSmoothingQuality = "high";
+  const k0 = Math.max(W / CIM.naturalWidth, H / CIM.naturalHeight), iw = CIM.naturalWidth * k0, ih = CIM.naturalHeight * k0, L = (W - iw) / 2, T = (H - ih) / 2;
+  // heat: the cracks glow and the embers rise; charge: the fire in her palm; shot: the fireball's way to the hilt, 0–1;
+  // blade: fire down the blade, 0–1; ring: fire round the scorch circle, 0–1
+  const C = { u: P.boots[0], v: P.boots[1], z: 2.6, tx: 0, ty: 0, heat: .35, charge: 0, shot: -1, blade: 0, ring: 0, blaze: 1, flash: 0 };
+  const at = (u, v) => [C.tx + C.z * (L + u * iw), C.ty + C.z * (T + v * ih)];
+  // embers live on the frame and rise off the stones; the camera carries them
+  const ember = low => ({ u: Math.random(), v: low ? .78 + Math.random() * .2 : .15 + Math.random() * .85, vu: (Math.random() - .5) * .0007,
+    vv: -.0009 - Math.random() * .0016, s: 1.4 + Math.random() * 2.2, ph: Math.random() * 6 });
+  const embers = Array.from({ length: 48 }, () => ember(false)), sparks = [], flames = [];
+  // flames: soft blobs on the frame that rise, swell and cool from white-gold to red; three pre-made sprites keep it cheap on a phone
+  const blob = (r, gg, b) => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, `rgba(${r},${gg},${b},1)`); gr.addColorStop(.4, `rgba(${r},${gg},${b},.5)`); gr.addColorStop(1, `rgba(${r},${gg},${b},0)`); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return c; };
+  const FIRE = [blob(255, 240, 190), blob(255, 158, 56), blob(214, 64, 28)];
+  const burn = (u, v, s, life, up = 1) => { if (flames.length < 420) flames.push({ u, v, s, life, max: life, vu: (Math.random() - .5) * .0004, vv: (-.0011 - Math.random() * .0012) * up, ph: Math.random() * 6 }); };
+  let last = 0;
+  (function frame(now) {
+    if (run !== cineRun) return;
+    const dt = last ? Math.min(3, (now - last) / 16.67) : 1; last = now;
+    C.tx = clamp(W / 2 - C.z * (L + C.u * iw), W - C.z * (L + iw), -C.z * L);
+    C.ty = clamp(H * .46 - C.z * (T + C.v * ih), H - C.z * (T + ih), -C.z * T);
+    bx.setTransform(dpr * C.z, 0, 0, dpr * C.z, dpr * C.tx, dpr * C.ty); bx.drawImage(CIM, L, T, iw, ih);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    g.globalCompositeOperation = "lighter";
+    const glow = (x, y, r, stops) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); stops.forEach(([o, c]) => gr.addColorStop(o, c)); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+    {   // the scorch circle breathes: a warm glow over the cracks
+      const [x, y] = at(...P.ring), rx = RING[0] * iw * C.z, a = (.1 + .14 * C.heat) * (.85 + .15 * Math.sin(now / 260));
+      g.save(); g.translate(x, y); g.scale(1, RING[1] * ih / (RING[0] * iw));
+      const gr = g.createRadialGradient(0, 0, rx * .4, 0, 0, rx * 1.05); gr.addColorStop(0, "rgba(242,131,43,0)"); gr.addColorStop(.85, `rgba(242,131,43,${a})`); gr.addColorStop(1, "rgba(242,131,43,0)");
+      g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx * 1.05, 0, 7); g.fill(); g.restore();
+    }
+    {   // the fire in her palm: always alive, bigger as she charges it
+      const [x, y] = at(...P.fire), r = (34 + 40 * C.charge) * C.z * (.94 + .06 * Math.sin(now / 70));
+      glow(x, y, r * 2.4, [[0, `rgba(255,170,60,${.16 + .2 * C.charge})`], [1, "rgba(242,131,43,0)"]]);
+      if (C.charge > 0) {
+        glow(x, y, r, [[0, `rgba(255,250,220,${.5 * C.charge})`], [.4, `rgba(255,190,80,${.4 * C.charge})`], [1, "rgba(242,131,43,0)"]]);
+        for (let i = 0; i < 2 * C.charge * dt; i++) burn(P.fire[0] + (Math.random() - .5) * .04, P.fire[1] + .015, 6 + Math.random() * 6, 12 + Math.random() * 10);
+        if (Math.random() < C.charge * .7) sparks.push({ x: x + (Math.random() - .5) * r, y, vx: (Math.random() - .5) * 2, vy: -1.5 - Math.random() * 2.5, r: 2 + Math.random() * 2.5, life: 18 + Math.random() * 18 });
+      }
+    }
+    {   // the tuft of her tail is shaped like a flame: it flickers a little
+      const [x, y] = at(...P.tuft); glow(x, y, 22 * C.z, [[0, `rgba(255,150,90,${.12 + .08 * Math.sin(now / 110)})`], [1, "rgba(242,131,43,0)"]]);
+    }
+    if (C.shot >= 0 && C.shot <= 1) {   // the fireball crosses her chest to the hilt, a trail behind it
+      const [u, v] = curve(...SHOT, C.shot), [x, y] = at(u, v);
+      burn(u, v, 9 + Math.random() * 6, 12 + Math.random() * 10); burn(u, v, 6 + Math.random() * 5, 10 + Math.random() * 8);
+      glow(x, y, 30 * C.z, [[0, "rgba(255,250,225,.95)"], [.35, "rgba(255,180,70,.6)"], [1, "rgba(242,131,43,0)"]]);
+      if (Math.random() < .9) sparks.push({ x, y, vx: (Math.random() - .5) * 3, vy: -Math.random() * 2, r: 2 + Math.random() * 3, life: 14 + Math.random() * 14 });
+    }
+    if (C.blade > 0) {   // the blade catches from the hilt down to where the fire has got
+      for (let i = 0; i < 5 * dt; i++) { const [u, v] = onBlade(Math.random() * C.blade); burn(u, v, 7 + Math.random() * 7, 16 + Math.random() * 16); }
+      const [hx, hy] = at(...P.hilt), [ex, ey] = at(...onBlade(C.blade));
+      g.strokeStyle = "rgba(255,170,60,.3)"; g.lineWidth = 7 * C.z; g.lineCap = "round"; g.beginPath(); g.moveTo(hx, hy); g.lineTo(ex, ey); g.stroke();
+      if (C.blade < 1) glow(ex, ey, 26 * C.z, [[0, "rgba(255,240,200,.8)"], [1, "rgba(242,131,43,0)"]]);
+    }
+    if (C.ring > 0) {   // fire runs round the front of the scorch circle from her feet, both ways to the sides
+      const reach = C.ring * (Math.PI / 2 + .35);
+      for (let i = 0; i < 7 * C.blaze * dt; i++) {
+        const q = Math.PI / 2 + (Math.random() * 2 - 1) * reach;
+        burn(P.ring[0] + RING[0] * Math.cos(q), P.ring[1] + RING[1] * Math.sin(q), 11 + Math.random() * 11, 26 + Math.random() * 22, 1.6);
+      }
+    }
+    for (const f of flames) {
+      f.life -= dt; f.u += (f.vu + Math.sin(now / 160 + f.ph) * .0003) * dt; f.v += f.vv * dt;
+      const k = f.life / f.max; if (k <= 0) continue;
+      const [x, y] = at(f.u, f.v), r = f.s * C.z * (.5 + Math.sin(k * Math.PI) * .7);   // tall and narrow, like a tongue
+      g.globalAlpha = Math.min(1, k * 1.6) * .75; g.drawImage(FIRE[k > .78 ? 0 : k > .4 ? 1 : 2], x - r * .7, y - r * 1.5, 1.4 * r, 2.6 * r);
+    }
+    g.globalAlpha = 1;
+    for (let i = flames.length - 1; i >= 0; i--) if (flames[i].life <= 0) flames.splice(i, 1);
+    for (let i = 0; i < embers.length; i++) {   // embers drift up off the stones, the hotter the faster
+      const e = embers[i];
+      e.u += e.vu * dt; e.v += e.vv * (.6 + C.heat) * dt;
+      if (e.v < .05) { embers[i] = ember(true); continue; }
+      const [x, y] = at(e.u + Math.sin(now / 600 + e.ph) * .004, e.v), s = e.s * (.6 + .4 * C.z), a = .55 + .45 * Math.sin(now / 140 + e.ph);
+      g.fillStyle = `rgba(255,${150 + (e.ph * 15 | 0)},60,${a})`; g.fillRect(x - s / 2, y - s / 2, s, s);
+    }
+    g.fillStyle = "#ffd690";
+    for (const s of sparks) { s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt; g.globalAlpha = clamp(s.life / 18, 0, 1); g.fillRect(s.x - s.r / 2, s.y - s.r / 2, s.r, s.r); }
+    for (let i = sparks.length - 1; i >= 0; i--) if (sparks[i].life <= 0) sparks.splice(i, 1);
+    g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+    if (C.flash > 0) { g.fillStyle = `rgba(255,214,160,${C.flash})`; g.fillRect(0, 0, W, H); }
+    requestAnimationFrame(frame);
+  })(performance.now());
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const tween = (ms, fn, e = easeIO) => new Promise(r => { const t0 = performance.now();
+    (function step(now) { if (run !== cineRun) return r(); const k = clamp((now - t0) / ms, 0, 1); fn(e(k)); k < 1 ? requestAnimationFrame(step) : r(); })(t0); });
+  const pan = (ms, a, b, z0, z1) => tween(ms, k => { C.u = lerp(a[0], b[0], k); C.v = lerp(a[1], b[1], k); C.z = lerp(z0, z1, k); });
+  // embers off the scorched stones at her boots → along her tail, its tuft flickers → her face → the fire in her palm grows →
+  // she throws it across her chest into the hilt, the blade catches hilt to tip → fire runs round the scorch circle, a flash → the wide shot, the name card
+  await wait(200); box.querySelector(".black").classList.add("off");
+  tween(1900, k => C.z = lerp(2.6, 2.75, k), easeOut); await wait(1500);
+  await pan(1300, P.boots, P.tuft, 2.75, 2.4);
+  await pan(1300, P.tuft, P.face, 2.4, 2.3);
+  await wait(900);
+  await pan(800, P.face, P.fire, 2.3, 2.5);
+  await tween(900, k => C.charge = k, k => k * k);
+  if (run !== cineRun) return;
+  await tween(800, k => { C.shot = k; C.charge = 1 - k; [C.u, C.v] = curve(...SHOT, k); C.z = lerp(2.5, 2.2, k); }, k => k * k);
+  C.shot = -1;
+  await tween(800, k => { C.blade = k; const [u, v] = onBlade(.55 * k); C.u = u; C.v = v; });
+  await wait(250);
+  C.heat = 1;
+  await tween(1200, k => { C.ring = k; C.u = lerp(onBlade(.55)[0], .48, k); C.v = lerp(onBlade(.55)[1], .76, k); C.z = lerp(2.2, 1.5, k); });
+  if (run !== cineRun) return;
+  C.flash = .55; bars.classList.add("wide");
+  tween(320, k => C.flash = lerp(.55, 0, k), easeOut);
+  await wait(400);
+  const [u0, v0] = [C.u, C.v];
+  tween(1700, k => { C.u = lerp(u0, P.wide[0], k); C.v = lerp(v0, P.wide[1], k); C.z = lerp(1.5, 1, k); C.heat = lerp(1, .6, k); C.blaze = lerp(1, .4, k); }); await wait(1300);
+  if (run === cineRun) card.classList.add("on");
+}
+$("views").addEventListener("scroll", e => { $("topbar").classList.toggle("solid", e.target.scrollTop > 8); if (tipFor) tipOff(); }, { passive: true });
+setInterval(() => { const el = $("timer"); if (el) el.textContent = t("left", { t: dur(end - Date.now()) }); }, 30000);
+const fit = () => document.documentElement.style.setProperty("--k", Math.min(1, (innerHeight - 48) / 864).toFixed(3));
+addEventListener("resize", fit); fit();
+render();
+</script>
+<script>addEventListener("click", e => { if (e.target.closest && e.target.closest("#back")) { e.stopPropagation(); location.href = "heroes.html"; } }, true);</script>
+</body>
+</html>
+
+</body>
+</html>

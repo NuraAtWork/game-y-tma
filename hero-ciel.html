@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="tg.js"></script>
+<style>
+html,body{margin:0;padding:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#0b0a0c}
+img{max-width:100%}
+[hidden]:not([hidden=until-found i]){display:none!important}
+/* the Telegram build is always the phone layout: no device frame, no design notes */
+.stage{display:block!important;height:100%!important;min-height:0!important;padding:0!important}
+.device{width:100%!important;height:100%!important;aspect-ratio:auto!important;padding:0!important;border-radius:0!important;box-shadow:none!important;zoom:1!important}   /* the hero pages zoom the frame to fit a desktop screen */
+.fit{width:100%!important;height:100%!important}
+.fit > .device{position:relative!important;transform:none!important}   /* 01 scales a 390×844 frame on a big screen; never in the bot */
+.app{border-radius:0!important}
+.statusbar,.homebar,.notes{display:none!important}
+/* in full screen, stay clear of the phone's status bar and Telegram's own buttons */
+:root{--tg-top:calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));--tg-bottom:var(--tg-safe-area-inset-bottom, 0px)}
+.top{padding-top:calc(var(--tg-top) + 10px)!important}
+.bottom{padding-bottom:calc(var(--tg-bottom) + 10px)!important}
+.topbar{padding-top:calc(var(--tg-top) + 8px)!important}
+.tabbar{padding-bottom:calc(var(--tg-bottom) + 8px)!important}
+.sheet{padding-bottom:calc(var(--tg-bottom) + 16px)!important}
+</style>
+</head>
+<body>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game Y · Сиэль, сундук героя</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Golos+Text:wght@400;500;600;700&display=swap">
+<style>
+/* The hero page from the hero chest when the high elf is the rate-up hero (concept, 06.12; design in docs/kb/high-elf.md).
+   Built on mockups/18-hero-ksol.html: the same layout, legendary, the Storm (air + lightning).
+   10.12: her PixelLab skin on the stage (take E, a swordswoman with a ponytail), and ▶ plays her banner scene:
+   the painted 2K frame img/ciel-storm.webp with a camera, wind and a lightning strike drawn in code, like Silas's (15).
+   Open places show «?» and «В готовке». */
+:root{
+  --stage:#0b0a0e;
+  --bg:#131218;
+  --panel:#1f1d25;
+  --panel-hi:#28252f;
+  --seg:#2b2832;
+  --well:#0d0c12;
+  --line:#37323e;
+  --fg:#ece3d2;
+  --muted:#9a94a2;
+  --torch:#e2b24c;
+  --torch-ink:#1a1209;
+  --moss:#7fa48a;
+  --gem:#c9bdf2;
+  --star:#f3d36b;
+  --bolt:#f3d14b;
+  --wind:#9fe3c4;
+  --storm:#dfe7a6;
+  --dim:#30344a;
+  --glow:rgba(200,214,255,.07);
+  --shadow:rgba(0,0,0,.55);
+  --bezel:#050406;
+  --bezel-edge:#2a2730;
+  --display:"Pixelify Sans","Courier New",monospace;
+  --body:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --rc:var(--star);                    /* rarity colour: legendary gold */
+  --rg:rgba(243,211,107,.24);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--stage);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
+*{font-variant-ligatures:none!important}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+img{image-rendering:pixelated}
+:focus-visible{outline:2px solid var(--torch);outline-offset:2px}
+.num{font-family:var(--body);font-variant-numeric:tabular-nums}
+
+/* ---------- stage & device (same as the other states) ---------- */
+.stage{min-height:100%;display:flex;align-items:center;justify-content:center;gap:56px;padding-block:24px;padding-inline:16px;background:radial-gradient(60% 55% at 50% 45%, var(--glow), transparent 70%)}
+.device{position:relative;flex:none;width:410px;height:864px;zoom:var(--k,1);padding:10px;border-radius:58px;background:var(--bezel);box-shadow:0 0 0 1px var(--bezel-edge), 0 40px 90px -30px var(--bezel)}
+.app{position:relative;width:100%;height:100%;border-radius:48px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.statusbar{flex:none;position:relative;z-index:11;height:50px;display:flex;align-items:center;justify-content:space-between;padding:6px 28px 0 36px;font:600 15px/1 var(--body);background:#17151d}
+.island{position:absolute;top:11px;left:50%;width:118px;height:33px;margin-left:-59px;border-radius:17px;background:var(--bezel)}
+.sys{display:flex;gap:6px;align-items:center}
+.sys svg{display:block}
+.homebar{position:absolute;bottom:8px;left:50%;z-index:30;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--fg);opacity:.75;pointer-events:none}
+.screen{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+
+/* ---------- top bar floats over the stage, turns solid on scroll ---------- */
+.topbar{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;gap:12px;height:58px;padding:8px 16px;border-bottom:1px solid transparent;transition:background-color .15s,border-color .15s}
+.topbar.solid{background:var(--bg);border-color:var(--line)}
+.back{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:6px;background:rgba(19,18,24,.7);border:1px solid var(--line);cursor:pointer}
+.tb-title{flex:1;min-width:0;font:500 18px/1.1 var(--display)}
+.chip{display:flex;align-items:center;gap:5px;height:30px;padding:0 10px 0 7px;border-radius:15px;background:rgba(19,18,24,.7);border:1px solid var(--line);font:600 14px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--gem)}
+.chip img{width:18px;height:18px}
+
+/* ---------- scroll ---------- */
+.views{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.views::-webkit-scrollbar{display:none}
+.body{display:flex;flex-direction:column;gap:14px;padding:0 16px 24px}
+
+/* ---------- the stage: her sprite full width, wind below, legendary gold above, a lightning flash now and then ---------- */
+.scene{position:relative;flex:none;height:468px;overflow:hidden;
+  background:
+    radial-gradient(46% 22% at 50% 78%, rgba(159,227,196,.22), transparent 72%),
+    radial-gradient(90% 46% at 50% 0%, var(--rg), transparent 72%),
+    linear-gradient(180deg, #15161e 0%, var(--well) 62%, var(--bg) 100%)}
+.scene::after{content:"";position:absolute;inset:auto 0 0 0;height:120px;background:linear-gradient(180deg, transparent, var(--bg) 82%)}
+.flash{position:absolute;inset:0;background:radial-gradient(70% 40% at 70% 12%, rgba(255,246,200,.42), transparent 70%);opacity:0;animation:flash 7s linear infinite;pointer-events:none}
+@keyframes flash{0%,90%,100%{opacity:0}91%{opacity:1}93%{opacity:0}95%{opacity:.6}97%{opacity:0}}
+.plinth{position:absolute;left:50%;bottom:104px;width:210px;height:18px;margin-left:-105px;border-radius:50%;background:var(--shadow)}
+.sprite{position:absolute;left:50%;bottom:100px;width:240px;height:320px;margin-left:-120px;animation:bob 1.6s steps(2) infinite;
+  filter:drop-shadow(0 0 10px rgba(243,209,75,.16))}   /* the 48×64 skin at ×5, feet on its row 61 */
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.mote{position:absolute;width:12px;height:2px;background:var(--wind);opacity:0;animation:gust 3.6s linear infinite}   /* gusts across the stage */
+.mote.s{width:3px;height:3px;background:var(--bolt);animation:spark 2.4s steps(1) infinite}   /* sparks blinking */
+@keyframes gust{0%{opacity:0;transform:translateX(-40px)}20%{opacity:.6}100%{opacity:0;transform:translateX(140px)}}
+@keyframes spark{0%,100%{opacity:0}10%{opacity:1}20%{opacity:0}55%{opacity:.8}60%{opacity:0}}
+.stop{position:absolute;top:68px;left:16px;right:16px;z-index:2;display:flex;justify-content:space-between;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:4px;font:700 12px/1 var(--body);letter-spacing:.04em;white-space:nowrap}
+.pill.up{background:var(--star);color:var(--torch-ink)}
+.timer{font:500 13px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--fg);opacity:.85}
+.who{position:absolute;left:16px;right:16px;bottom:14px;z-index:2}
+.rar{display:flex;align-items:center;gap:8px;font:600 13px/1 var(--body);color:var(--muted)}
+.rar b{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;background:var(--rc);color:var(--torch-ink);font-weight:700;letter-spacing:.04em}
+.who h1{margin:8px 0 0;font:700 42px/.95 var(--body);letter-spacing:-.01em;text-shadow:0 2px 0 var(--bezel)}   /* Golos: Pixelify's Cyrillic reads badly */
+.who p{margin:6px 0 0;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- tags and shards under the stage ---------- */
+.tags{display:flex;flex-wrap:nowrap;gap:6px;margin-top:-2px}
+.tg{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:15px;background:var(--panel);font:600 13px/1 var(--body)}
+.tg img{width:18px;height:18px;margin-left:-4px}
+.tg img+img{margin-left:-9px}
+.tg.storm{color:var(--storm)}
+.tg.mage{color:var(--gem)}
+.ms{display:inline-flex;align-items:center;gap:3px;height:20px;margin-right:-5px;padding:0 6px;border-radius:10px;background:var(--seg);color:var(--torch);font:700 11px/1 var(--body);letter-spacing:.04em}
+.ms i{font-style:normal;font-size:8px}
+.shards{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;font:600 13px/1 var(--body)}
+.shards img{width:16px;height:16px;vertical-align:-3px;margin-right:5px}
+.bar{display:block;height:6px;border-radius:3px;background:var(--seg);overflow:hidden}
+.bar i{display:block;width:calc(var(--p) * 100%);height:100%;background:var(--star)}
+.owned{color:var(--moss)}
+
+/* ---------- passives ---------- */
+.list{display:flex;flex-direction:column;border-radius:8px;background:var(--panel);overflow:hidden}
+.row{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:12px;padding:10px 12px}
+.row+.row{border-top:1px solid var(--line)}
+.row.soon{opacity:.55}
+.ic{width:40px;height:40px;display:grid;place-items:center;border-radius:6px;background:var(--seg);box-shadow:inset 0 0 0 1px var(--dim)}
+.ic img{width:27px;height:27px}
+.ic.q{font:700 20px/1 var(--display);color:var(--muted)}
+.tx b{display:block;font:600 15px/1.2 var(--body)}
+.tx span{display:block;margin-top:2px;font-size:13px;line-height:1.3;color:var(--muted)}
+
+/* ---------- moves: two columns in unlock order, the name on one line ---------- */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{container-type:inline-size;display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:8px;min-width:0;padding:8px 6px 8px 8px;border:0;border-radius:8px;background:var(--panel);cursor:pointer;text-align:left}
+.tile .ic{width:32px;height:32px;border-radius:5px}
+.tile .ic img{width:27px;height:27px}
+.tile .ic.q{font-size:16px}
+.tile .ic.q small{font:600 10px/1 var(--body);margin-left:1px}
+.tile .tx{min-width:0}
+.tile b{display:block;font:600 13px/1.15 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile em{display:block;margin-top:3px;font:500 12px/1 var(--body);font-style:normal;font-variant-numeric:tabular-nums;color:var(--muted)}
+.tile.locked{opacity:.5}
+.tile.wide{grid-column:1/-1}
+.tile:active{transform:translateY(1px)}
+@container (max-width:160px){.tile b{font-size:12px;letter-spacing:-.02em}}
+
+/* ---------- section tabs stick under the top bar ---------- */
+.tabs{position:sticky;top:58px;z-index:4;margin:0 -16px;padding:6px 16px;background:var(--bg)}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:3px;border-radius:8px;background:var(--panel)}
+.seg button{height:32px;padding:0 2px;border:0;border-radius:6px;background:none;color:var(--muted);font:600 13px/1 var(--body);white-space:nowrap;cursor:pointer}
+.seg button[aria-selected=true]{background:var(--seg);color:var(--fg);box-shadow:inset 0 0 0 1px var(--dim)}
+.pane{display:flex;flex-direction:column;gap:10px;min-height:250px}
+.cap{margin:0;font:600 12px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- ▶ on the stage: the painted frame with a camera, as on Silas's page (15) ---------- */
+.play{position:absolute;right:16px;bottom:22px;z-index:3;display:flex;align-items:center;gap:7px;height:36px;padding:0 13px 0 11px;border-radius:18px;background:rgba(19,18,24,.72);border:1px solid var(--line);font:600 13px/1 var(--body);cursor:pointer}
+.play svg{flex:none}
+.play:active{transform:translateY(1px)}
+.cine{position:absolute;inset:0;z-index:40;background:#0b0c12;overflow:hidden}
+.cine canvas{position:absolute;inset:0;width:100%;height:100%}
+.cine .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(8,10,18,.6))}
+.cine .bars i{position:absolute;left:0;right:0;z-index:3;height:0;background:#000;transition:height .7s cubic-bezier(.3,.7,.2,1)}
+.cine .bars i:first-child{top:0}
+.cine .bars i:last-child{bottom:0}
+.cine .bars.on i{height:12.5%}
+.cine .bars.wide i{height:0}   /* the wide shot opens both bars: boots and floor in view */
+.cine .ncard{position:absolute;left:7%;top:5.5%;z-index:4;clip-path:inset(0 100% 0 0);transition:clip-path .9s cubic-bezier(.6,0,.2,1)}
+.cine .ncard.on{clip-path:inset(0 0 0 0)}
+.cine .ncard b{display:block;font:700 34px/1 var(--body);letter-spacing:-.01em;color:#fff;text-shadow:0 3px 0 #17332c,0 0 14px rgba(159,227,196,.85)}
+.cine .ncard i{display:block;margin-top:8px;font:600 14px/1 var(--body);font-style:normal;color:#e4fbf1;letter-spacing:.24em;text-transform:uppercase;text-shadow:0 1px 4px #000}
+.cine .ncard::after{content:"";display:block;margin-top:10px;width:140px;height:2px;background:linear-gradient(90deg,var(--bolt),transparent)}
+.cine .black{position:absolute;inset:0;z-index:6;background:#000;transition:opacity 1.2s}
+.cine .black.off{opacity:0}
+.cine .cx{position:absolute;top:62px;right:14px;z-index:7;width:38px;height:38px;display:grid;place-items:center;border-radius:6px;background:rgba(19,18,24,.7);border:1px solid var(--line);font:400 22px/1 var(--body);cursor:pointer}
+
+/* ---------- the chest bar at the bottom ---------- */
+.buy{flex:none;display:flex;flex-direction:column;gap:10px;padding:10px 16px 26px;border-top:1px solid var(--line);background:var(--bg)}
+.bline{display:flex;align-items:center;gap:10px;font:500 13px/1 var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
+.bline b{font-weight:600;color:var(--fg)}
+.pips{display:flex;gap:3px}
+.pips i{width:7px;height:7px;border-radius:1px;background:var(--seg)}
+.pips i.on{background:var(--rc)}
+.linkbtn{margin-left:auto;padding:0;border:0;background:none;color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.acts{display:grid;grid-template-columns:1fr 1.25fr;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 14px;border:0;border-radius:6px;background:var(--torch);color:var(--torch-ink);font:500 18px/1 var(--display);cursor:pointer}
+.btn.ghost{background:var(--panel);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
+.btn img{width:18px;height:18px}
+.btn .num{font-weight:700;font-size:16px}
+.btn:active,.back:active{transform:translateY(1px)}
+
+/* ---------- toast, sheets ---------- */
+.toast{position:absolute;top:70px;left:50%;z-index:25;transform:translateX(-50%);padding:9px 14px;border-radius:4px;background:var(--panel-hi);border:1px solid var(--line);font-size:14px;white-space:nowrap}
+.backdrop{position:absolute;inset:0;z-index:20;background:rgba(8,6,9,.6)}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;display:flex;flex-direction:column;gap:12px;padding:14px 16px 30px;background:var(--bg);border-top:1px solid var(--line);border-radius:16px 16px 0 0}
+.sheet h2{margin:0;font:600 18px/1.1 var(--body)}
+.grab{align-self:center;width:36px;height:4px;border-radius:2px;background:var(--line)}
+.mhead{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center}
+.mhead .ic{width:56px;height:56px}
+.mhead .ic img{width:45px;height:45px}
+.mhead .ic.q{font-size:26px}
+.mhead span{display:block;margin-top:4px;font-size:13px;color:var(--muted)}
+.mline{margin:0;font-size:15px}
+.facts{margin:0;padding:0 12px;border-radius:6px;background:var(--panel)}
+.facts div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;font-size:14px}
+.facts div+div{border-top:1px solid var(--line)}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.small{font-size:13px;color:var(--muted)}
+/* element statuses are named after the element and written in its colour (kb/statuses.md, 06.12);
+   a status or term in a line is tappable: a bubble says what it does */
+.st{font:inherit;font-weight:600;color:var(--fg);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted 1px;text-underline-offset:3px}
+.tip{position:absolute;z-index:30;max-width:260px;padding:9px 12px;border-radius:6px;background:var(--panel-hi);border:1px solid var(--line);font-size:13px;line-height:1.35;color:var(--muted);box-shadow:0 12px 28px -10px #000}
+.tip .st{display:block;margin-bottom:3px;cursor:auto;text-decoration:none}
+.st.fire{color:#f2832b}.st.bolt{color:#f3d14b}.st.wind{color:#9fe3c4}.st.water{color:#4fa8e8}.st.earth{color:#c99a5e}.st.ice{color:#bfe9ff}.st.armor{color:#d6d0de}
+
+/* ---------- notes beside the phone ---------- */
+.notes{display:none;flex:0 1 310px;max-width:310px;max-height:calc(100vh - 48px);overflow-y:auto;scrollbar-width:thin;flex-direction:column;gap:22px}
+.brand{font:700 34px/1 var(--display);color:var(--torch)}
+.lede{margin:8px 0 0;font-size:15px;color:var(--muted)}
+.note h3{margin:0 0 8px;font:600 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.note ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:14px}
+.note code{font-size:12px;color:var(--muted)}
+.dev{padding:2px 7px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--torch);font-size:13px;cursor:pointer}
+.dev[aria-pressed="true"]{border-color:var(--torch)}
+.foot{margin:0;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+@media (min-width:1000px){.notes{display:flex}}
+
+@media (max-width:599px){
+  body{background:var(--bg)}
+  .stage{display:block;height:100%;min-height:0;padding:0;background:var(--bg)}
+  .device{width:100%;height:100%;zoom:1;padding:0;border-radius:0;background:var(--bg);box-shadow:none}
+  .app{border-radius:0}
+  .statusbar,.homebar{display:none}
+  .buy{padding-bottom:12px}
+}
+@media (prefers-reduced-motion:reduce){.sprite,.mote,.flash{animation:none}.mote,.flash{display:none}}
+</style>
+<style>.play{bottom:80px!important}</style>
+<style>#buy,.stop{display:none!important}</style>
+</head>
+<body>
+<div class="stage">
+  <div class="device">
+    <div class="app" id="app">
+      <div class="statusbar" aria-hidden="true">
+        <span>9:41</span>
+        <span class="island"></span>
+        <span class="sys">
+          <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="7" rx="1" fill="currentColor"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
+          <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="15" height="8" rx="1.5" fill="currentColor"/><rect x="24" y="4" width="1.5" height="4" rx=".75" fill="currentColor" opacity=".5"/></svg>
+        </span>
+      </div>
+
+      <div class="screen">
+        <header class="topbar" id="topbar">
+          <button class="back" type="button" id="back" aria-label="Назад"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M7 1 1 7l6 6M1 7h14" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+          <div class="tb-title" id="title"></div>
+          <span class="chip"><img data-px="gem" alt=""><span class="num">2 340</span></span>
+        </header>
+
+        <div class="views" id="views">
+          <div id="view"></div>
+        </div>
+
+        <footer class="buy" id="buy"></footer>
+      </div>
+      <div class="toast" id="toast" role="status" hidden></div>
+      <div class="backdrop" id="backdrop" hidden></div>
+      <div class="sheet" id="sheet" role="dialog" aria-modal="true" hidden></div>
+      <div class="tip" id="tip" role="tooltip" hidden></div>
+      <div class="cine" id="cine" role="dialog" hidden></div>
+      <span class="homebar" aria-hidden="true"></span>
+    </div>
+  </div>
+
+  </div>
+
+<script>
+/* ================= strings ================= */
+const STR = {
+  ru: {
+    title: "Герой", back: "Назад", rateup: "RATE-UP", left: "ещё {t}", d: "д", h: "ч", m: "м",
+    name: "Сиэль", full: "Сиэль Альвентар · староста академии",
+    legend: "ЛЕГЕНДАРКА", cap: "стадии I–{s}",
+    race: "Эльфийка", cls: "Маг", el: "Гроза", elT: "Воздух + Молния", mainS: "MATK", mainT: "Главный стат расы — маг. атака",
+    shards: "Осколки", owned: "В отряде",
+    passives: "Пассивки", moves: "Ходы", party: "В отряде", grow: "Рост",
+    play: "Смотреть", close: "Закрыть", cineRole: "староста академии",
+    partyCap: "Ход спутника", awakenN: "Пробуждение", awakenL: "Что даёт — в готовке.", ascN: "Стадии II–VII", ascL: "Материалы — в готовке.",
+    at: "{s} · {l}", stageLv: "Стадия {s} · ур. {l}", stage: "Стадия {s}",
+    spell: "Заклинание", strike: "Удар", stance: "Стойка",
+    moreN: "Ещё ходы", moreL: "На 45 и 90 стадий IV и V. Какие — узнаешь, когда откроются.", moreAt: "IV–V", moreSub: "Стадии IV–V",
+    ult: "Ульта",
+    soon: "В готовке",
+    pity: "×25 Сиэль через {n}", odds: "Шансы", mock: "Это макет",
+    oddsT: "Шансы", oHero: "Сиэль", oOther: "Другой герой", oStack: "Стопка ×{n}", oPity: "10-е открытие без ×25 Сиэль", oPityV: "×25 Сиэль", oAlso: "Осколки любого героя падают и в башне.",
+    mv: {   // concrete: which status and how many stacks
+      zarnitsa: ["Зарница", "Удар мечом: урон и 2 фишки {bolt} на цель."],
+      train:    ["Холодный шлейф", "3 фишки {wind} себе."],
+      cloud:    ["Грозовое облако", "2 фишки {bolt} всем врагам."],
+      slap:     ["Пощёчина", "Удар ладонью. {bolt} на цели бьёт вдвое."],
+      above:    ["Свысока", "Следующий удар по ней — мимо."],
+      storm:    ["Гроза", "Кто с 3+ фишками {bolt}, пропускает ход. Фишки сгорают."],
+      clearsky: ["Молния с ясного неба", "Урон и 3 фишки {bolt} на цель."],
+      waltz:    ["Вальс", "Удар мечом в танце. 2 фишки {wind} себе. Следующий ход — она первая."],
+      shoulder: ["Холодное плечо", "Цель 2 хода не выбирает её."],
+      voltage:  ["Напряжение", "Всем врагам с {bolt:Молнией} — ещё по 2 фишки."],
+      chain:    ["Цепная молния", "Удар мечом. {bolt} срабатывает дважды: на цели и там, куда прыгнула."],
+      thousand: ["Тысяча молний", "5 молний по случайным врагам: урон и 2 фишки {bolt} каждая."],
+      gust:     ["Шлейф ветра", "1 фишка {wind} ведущему, до 3."]
+    },
+    info: {   // what a tapped status says
+      bolt: "Удар по цели: урон — её фишки, потом фишки −1 прыгают на другого врага. Раз за ход.",
+      wind: "Враг мажет по ней: 5 % за фишку, до 5. Весь бой."
+    },
+    fx: {   // the recipe in the move sheet; numbers are a draft (docs/kb/high-elf.md)
+      zarnitsa: [["Урон", "80 % маг. атаки"], ["Цель", "один враг"], ["{bolt}", "+2"]],
+      train:    [["Цель", "она сама"], ["{wind}", "+3"]],
+      cloud:    [["Цель", "все враги"], ["{bolt}", "+2 каждому"]],
+      slap:     [["Урон", "50 % физ. атаки"], ["Цель", "один враг"], ["{bolt} на цели", "×2"]],
+      above:    [["Следующий удар по ней", "мимо"]],
+      storm:    [["Цель", "все враги"], ["Пропускают ход", "от 3 фишек {bolt}"], ["{bolt}", "сгорает у оглушённых"]],
+      clearsky: [["Урон", "150 % маг. атаки"], ["Цель", "один враг"], ["{bolt}", "+3"]],
+      waltz:    [["Урон", "60 % маг. атаки"], ["Цель", "один враг"], ["{wind}", "+2 себе"], ["Следующий ход", "первой"]],
+      shoulder: [["Цель", "один враг"], ["Не выбирает её", "2 хода"]],
+      voltage:  [["Цель", "враги с {bolt:Молнией}"], ["{bolt}", "+2 каждому"]],
+      chain:    [["Урон", "120 % маг. атаки"], ["Цель", "один враг"], ["{bolt}", "дважды"]],
+      thousand: [["Урон", "5 × 60 % маг. атаки"], ["Цель", "случайные враги"], ["{bolt}", "+2 за молнию"]],
+      gust:     [["Цель", "ведущий"], ["{wind}", "+1, до 3"]]
+    },
+    pv: {
+      untouch:    ["Неприкасаемая", "Кто промахнулся по ней, получает 2 фишки {bolt}."],
+      stormblood: ["Грозовая кровь", "Пока она в бою, {bolt} на врагах бьёт на +1 за каждую её фишку {wind}."],
+      more:       ["Ещё пассивки", "В готовке."]
+    }
+  },
+  en: {
+    title: "Hero", back: "Back", rateup: "RATE-UP", left: "{t} left", d: "d", h: "h", m: "m",
+    name: "Ciel", full: "Ciel Alventar · head girl of the academy",
+    legend: "LEGENDARY", cap: "stages I–{s}",
+    race: "Elf", cls: "Mage", el: "Storm", elT: "Air + Lightning", mainS: "MATK", mainT: "Race main stat: magic attack",
+    shards: "Shards", owned: "In the party",
+    passives: "Passives", moves: "Moves", party: "In party", grow: "Growth",
+    play: "Watch", close: "Close", cineRole: "head girl",
+    partyCap: "Companion move", awakenN: "Awakening", awakenL: "What it gives: in the works.", ascN: "Stages II–VII", ascL: "Materials: in the works.",
+    at: "{s} · {l}", stageLv: "Stage {s} · lv {l}", stage: "Stage {s}",
+    spell: "Spell", strike: "Strike", stance: "Stance",
+    moreN: "More moves", moreL: "At 45 and 90 of stages IV and V. You'll see which when they open.", moreAt: "IV–V", moreSub: "Stages IV–V",
+    ult: "Ultimate",
+    soon: "In the works",
+    pity: "×25 Ciel in {n}", odds: "Odds", mock: "Mockup only",
+    oddsT: "Odds", oHero: "Ciel", oOther: "Another hero", oStack: "Stack ×{n}", oPity: "10th open without ×25", oPityV: "×25 Ciel", oAlso: "Every hero's shards also drop in the tower.",
+    mv: {
+      zarnitsa: ["Heat Lightning", "A sword strike: damage and 2 {bolt} stacks on the foe."],
+      train:    ["Cold Train", "3 {wind} stacks on herself."],
+      cloud:    ["Thundercloud", "2 {bolt} stacks on every foe."],
+      slap:     ["Slap", "A palm strike. {bolt} on the foe hits double."],
+      above:    ["Looking Down", "The next hit on her misses."],
+      storm:    ["Storm", "Foes with 3+ {bolt} stacks skip a turn. The stacks are spent."],
+      clearsky: ["Bolt from the Blue", "Damage and 3 {bolt} stacks on the foe."],
+      waltz:    ["Waltz", "A sword strike in a dance. 2 {wind} stacks on herself. She goes first next turn."],
+      shoulder: ["Cold Shoulder", "The foe can't pick her for 2 turns."],
+      voltage:  ["High Voltage", "2 more {bolt} stacks on every foe that has some."],
+      chain:    ["Chain Lightning", "A sword strike. {bolt} fires twice: on the foe and where it jumps."],
+      thousand: ["A Thousand Bolts", "5 bolts at random foes: damage and 2 {bolt} stacks each."],
+      gust:     ["Wind Train", "1 {wind} stack on the leader, up to 3."]
+    },
+    info: {
+      bolt: "A hit on the foe: damage = its stacks, then stacks −1 jump to another foe. Once per turn.",
+      wind: "Foes miss her: 5% per stack, up to 5. All fight."
+    },
+    fx: {
+      zarnitsa: [["Damage", "80% magic attack"], ["Target", "one foe"], ["{bolt}", "+2"]],
+      train:    [["Target", "herself"], ["{wind}", "+3"]],
+      cloud:    [["Target", "every foe"], ["{bolt}", "+2 each"]],
+      slap:     [["Damage", "50% attack"], ["Target", "one foe"], ["{bolt} on the foe", "×2"]],
+      above:    [["Next hit on her", "misses"]],
+      storm:    [["Target", "every foe"], ["Skip a turn", "from 3 {bolt} stacks"], ["{bolt}", "spent on the stunned"]],
+      clearsky: [["Damage", "150% magic attack"], ["Target", "one foe"], ["{bolt}", "+3"]],
+      waltz:    [["Damage", "60% magic attack"], ["Target", "one foe"], ["{wind}", "+2 self"], ["Next turn", "first"]],
+      shoulder: [["Target", "one foe"], ["Can't pick her", "2 turns"]],
+      voltage:  [["Target", "foes with {bolt}"], ["{bolt}", "+2 each"]],
+      chain:    [["Damage", "120% magic attack"], ["Target", "one foe"], ["{bolt}", "twice"]],
+      thousand: [["Damage", "5 × 60% magic attack"], ["Target", "random foes"], ["{bolt}", "+2 per bolt"]],
+      gust:     [["Target", "the leader"], ["{wind}", "+1, up to 3"]]
+    },
+    pv: {
+      untouch:    ["Untouchable", "Whoever misses her gets 2 {bolt} stacks."],
+      stormblood: ["Storm Blood", "While she fights, {bolt} on foes hits +1 harder per {wind} stack on her."],
+      more:       ["More passives", "In the works."]
+    }
+  }
+};
+let lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "ru";
+const S = () => STR[lang];
+const ST = {
+  ru: { fire: "Пламя", bolt: "Молния", wind: "Ветер", water: "Вода", earth: "Земля", ice: "Лёд", armor: "Броня" },
+  en: { fire: "Flame", bolt: "Lightning", wind: "Wind", water: "Water", earth: "Earth", ice: "Ice", armor: "Armour" }
+};
+// {bolt} or {wind:Ветра}: a tappable term, the word form after the colon
+const rich = s => String(s).replace(/\{(fire|bolt|wind|water|earth|ice|armor)(?::([^}]+))?\}/g,
+  (_, k, w) => `<button class="st ${k}" type="button" data-st="${k}">${w || ST[lang][k]}</button>`);
+const t = (k, v = {}) => String(S()[k]).replace(/\{(\w+)\}/g, (_, x) => v[x]);
+
+/* ================= data ================= */
+const NEED = 50;
+const HCHEST = { gems: 120, gems10: 1080, up: 70, stacks: { 5: 70, 10: 25, 25: 5 }, pity: 10 };   // same numbers as the shop
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
+const TOP = 7;   // legendary: stages I–VII
+// her moveset to release, I–III, from docs/kb/high-elf.md (all 📝); sides: II air, III lightning; IV–V come later
+const MOVES = [
+  { st: 1, lv: 1,  id: "zarnitsa", kind: "strike" },
+  { st: 1, lv: 5,  id: "train",    kind: "spell" },
+  { st: 1, lv: 12, id: "cloud",    kind: "spell" },
+  { st: 1, lv: 20, id: "slap",     kind: "strike" },
+  { st: 1, lv: 30, id: "above",    kind: "stance" },
+  { st: 1, lv: 45, id: "storm",    kind: "spell" },    // the cash-out: 3+ Lightning skips a turn
+  { st: 1, lv: 90, id: "clearsky", kind: "spell", wide: true },   // the long name gets the full row; it also closes stage I
+  { st: 2, lv: 45, id: "waltz",    kind: "strike" },    // II air
+  { st: 2, lv: 90, id: "shoulder", kind: "spell" },
+  { st: 3, lv: 45, id: "voltage",  kind: "spell" },    // III lightning
+  { st: 3, lv: 90, id: "chain",    kind: "strike" },
+  { more: 4 },                                         // IV–V: later
+  { st: 6, lv: 1,  id: "thousand", ult: true }         // VI ult, a draft
+];
+const PASSIVES = [ { id: "untouch" }, { id: "stormblood" }, { id: "more", soon: true } ];   // her own passives, not the class's
+const state = { shards: 50, opened: 3, tab: "moves" };
+const end = Date.now() + ((6 * 24 + 4) * 60 + 17) * 60000;   // this week's rate-up ends in 6 d 4 h
+
+/* ================= pixel art: rows of letters, one colour per letter ================= */
+const PAL = {
+  k: "#1b1620", o: "#e2b24c", e: "#ffd86b", p: "#c9bdf2", P: "#8f7ad1",
+  i: "#d4c8ff", I: "#9a84f0", j: "#f4f0ff", U: "#a9dcf2",
+  l: "#efe6cf", L: "#b9ab8a",
+  y: "#f3d14b", Y: "#fff3b0", w: "#9fe3c4", W: "#e3fff4", a: "#8d96b8", A: "#4f5878"
+};
+function draw(rows, pal = PAL) {
+  const w = rows[0].length, c = document.createElement("canvas");
+  c.width = w; c.height = rows.length;
+  const g = c.getContext("2d");
+  rows.forEach((row, y) => {
+    if (row.length !== w) console.warn("pixel row", y, "is", row.length, "wide, not", w);
+    [...row].forEach((ch, x) => { if (pal[ch]) { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); } });
+  });
+  return c.toDataURL();
+}
+
+const SKIN = "img/ciel-skin.png";   // PixelLab 10.12, take E (docs/Game_Y_pixellab_queue.md)
+
+const ICON = {
+  gem:        ["..kkkkk..", ".kppPppk.", "kpPpppPpk", "kPpppppPk", ".kPpppPk.", "..kPpPk..", "...kPk...", "....k....", "........."],
+  shard:      ["....k....", "...kjk...", "..kjiik..", "..kiiIk..", ".kiijiIk.", ".kiiiiIk.", "..kiiIk..", "...kIk...", "....k...."],
+  bolt:       ["....yy...", "...yy....", "..yy.....", ".yyyyyy..", "....yy...", "...yy....", "..yy.....", ".yy......", "........."],
+  wind:       [".........", ".wwwww...", "......w..", "wwwwwww..", ".........", "..wwwwww.", "........w", ".wwwwwww.", "........."],
+  zarnitsa:   ["...Y.....", "..Yyy....", "..yy.....", ".yyyyy...", "...yy....", "..yy..Y..", ".yy..YyY.", "y.....Y..", "........."],
+  train:      ["....W....", "...wWw...", "..ww.ww..", ".ww...ww.", "ww.....ww", ".w.....w.", "..w...w..", "...www...", "........."],
+  cloud:      ["..aaa....", ".aAAAa.aa", "aAAAAAaAa", "aAAAAAAAa", ".aaaaaaa.", "..y...y..", ".y...y...", "y...y....", "........."],
+  slap:       ["...l.l...", "..l.l.l..", "..l.l.l.l", "..lllllll", ".llllllll", ".lllllll.", "..lllll..", "...lll...", "....y...."],
+  above:      ["....Y....", ".Y..y..Y.", ".y.yyy.y.", ".yyyyyyy.", ".ooooooo.", ".........", ".........", ".........", "........."],
+  storm:      ["..aaaaa..", ".aAAAAAa.", "aAAAAAAAa", ".aaaaaaa.", "...Yy....", "..yy.....", ".yyyy....", "...yy....", "..y......"],
+  clearsky:   ["UUU....y.", "UUU...yy.", "UUU..yy..", ".....yyyy", "......yy.", ".....yy..", "....yy...", "...y.....", "........."],
+  waltz:      ["...WWW...", "..w...w..", ".w..W..w.", ".w.w.w.w.", ".w..w..w.", "..w...w..", "...www...", "..w...w..", ".w.....w."],
+  shoulder:   ["....i....", ".i..i..i.", "..i.i.i..", "...iji...", "iiijjjiii", "...iji...", "..i.i.i..", ".i..i..i.", "....i...."],
+  voltage:    ["yy.......", ".yy..yy..", "..yyyy.yy", "...yy..yy", "..yy.yy..", ".yy..yy..", "yy..yy...", "...yy....", "..yy....."],
+  chain:      ["y........", ".y....y..", "..y..y.y.", "...yy...y", "........y", ".......y.", "..y...y..", ".y.y.y...", "y...y...."],
+  thousand:   ["aaaaaaaaa", "AAAAAAAAA", "y.y.y.y.y", ".y.y.y.y.", "y.y.y.y.y", ".y.y.y.y.", "y...y...y", ".........", "........."],
+  gust:       [".........", "wwwww....", ".....w...", "wwwwww...", "......W..", "wwwwwww..", "........w", ".........", "........."],
+  untouch:    ["..wwwww..", ".w.....w.", "w...y...w", "w..yy...w", "w.yyyy..w", "w...yy..w", ".w..y..w.", "..wwwww..", "........."],
+  stormblood: [".yy...yy.", "yYyy.yyyy", "yyyyyyyyy", "yyyyyyyyy", ".yyyyyyy.", "..yyyyy..", "...yyy...", "....y....", "........."]
+};
+const URL_ = {};
+const px = id => URL_[id] || (URL_[id] = draw(ICON[id]));
+const pic = (id, alt = "") => `<img src="${px(id)}" alt="${alt}">`;
+
+/* ================= render ================= */
+const $ = id => document.getElementById(id);
+function dur(ms) {
+  const m = Math.max(0, Math.floor(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60);
+  return d ? `${d} ${t("d")} ${h} ${t("h")}` : `${h} ${t("h")} ${m % 60} ${t("m")}`;
+}
+
+function scene() {
+  const motes = [[10, 120, 0, ""], [30, 210, 1.2, ""], [5, 300, 2.3, ""], [62, 90, .6, " s"], [24, 160, 1.7, " s"], [78, 240, 2.9, " s"]]
+    .map(([l, tp, d, c]) => `<i class="mote${c}" style="left:${l}%;top:${tp}px;animation-delay:${d}s"></i>`).join("");
+  return `<div class="scene">
+    <i class="flash"></i>${motes}<span class="plinth"></span><img class="sprite" src="${SKIN}" alt="${S().name}" onerror="this.hidden=true">
+    <div class="stop"><span class="pill up">${t("rateup")}</span><span class="timer" id="timer">${t("left", { t: dur(end - Date.now()) })}</span></div>
+    <button class="play" type="button" id="play"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z" fill="currentColor"/></svg>${S().play}</button>
+    <div class="who">
+      <div class="rar"><b>${t("legend")}</b>${t("cap", { s: ROMAN[TOP - 1] })}</div>
+      <h1>${S().name}</h1>
+      <p>${S().full}</p>
+    </div>
+  </div>`;
+}
+function tags() {
+  return `<div class="tags"><span class="tg" title="${S().mainT}">${S().race}<span class="ms"><i>▲</i>${S().mainS}</span></span><span class="tg mage">${S().cls}</span><span class="tg storm" title="${S().elT}">${pic("wind")}${pic("bolt")}${S().el}</span></div>`;
+}
+function shards() {
+  const own = state.shards >= NEED;
+  return `<div class="shards"><span>${pic("shard")}${S().shards}</span><span class="bar" style="--p:${Math.min(1, state.shards / NEED)}"><i></i></span>${own ? `<span class="owned">${S().owned}</span>` : `<span class="num">${state.shards} / ${NEED}</span>`}</div>`;
+}
+function passives() {
+  return `<div class="list">${PASSIVES.map(p => {
+    const [n, l] = S().pv[p.id];
+    const ic = p.soon ? `<span class="ic q">?</span>` : `<span class="ic">${pic(p.id)}</span>`;
+    return `<div class="row${p.soon ? " soon" : ""}">${ic}<span class="tx"><b>${n}</b><span>${rich(l)}</span></span></div>`;
+  }).join("")}</div>`;
+}
+function tile(m, i) {
+  const at = m.more ? S().moreAt : m.ult ? `${S().ult} · ${ROMAN[5]}` : t("at", { s: ROMAN[m.st - 1], l: m.lv });
+  const name = m.more ? S().moreN : S().mv[m.id][0];
+  const ic = m.more ? `<span class="ic q">?<small>×${m.more}</small></span>`
+    : `<span class="ic">${pic(m.id)}</span>`;
+  return `<button class="tile${m.more ? " locked" : ""}${m.wide ? " wide" : ""}" type="button" data-mv="${i}">${ic}<span class="tx"><b>${name}</b><em>${at}</em></span></button>`;
+}
+function moves() {
+  return `<div class="grid">${MOVES.map(tile).join("")}</div>`;
+}
+function party() {   // what he does as the companion (kb/companions.md): one move, no vita, charges or slots
+  const [n, l] = S().mv.gust;
+  const fx = S().fx.gust.map(([a, b]) => `<div><dt>${rich(a)}</dt><dd>${rich(b)}</dd></div>`).join("");
+  return `<p class="cap">${S().partyCap}</p><div class="list"><div class="row"><span class="ic">${pic("gust")}</span><span class="tx"><b>${n}</b><span>${rich(l)}</span></span></div></div><dl class="facts">${fx}</dl>`;
+}
+function grow() {   // awakening and stage materials: open, stubs for now
+  const row = (n, l) => `<div class="row soon"><span class="ic q">?</span><span class="tx"><b>${n}</b><span>${l}</span></span></div>`;
+  return `<div class="list">${row(S().awakenN, S().awakenL)}${row(S().ascN, S().ascL)}</div>`;
+}
+const TABS = { moves, passives, party, grow };
+function tabs() {
+  return `<div class="tabs"><div class="seg" role="tablist">${Object.keys(TABS).map(k =>
+    `<button type="button" role="tab" data-tab="${k}" aria-selected="${state.tab === k}">${S()[k]}</button>`).join("")}</div></div>`;
+}
+function buy() {
+  const left = HCHEST.pity - state.opened;
+  const pips = Array.from({ length: HCHEST.pity }, (_, i) => `<i${i < state.opened ? ` class="on"` : ""}></i>`).join("");
+  return `<div class="bline"><b>${t("pity", { n: left })}</b><span class="pips" aria-hidden="true">${pips}</span><button class="linkbtn" type="button" id="odds">${S().odds}</button></div>
+    <div class="acts"><button class="btn ghost" type="button" data-buy>×1 ${pic("gem")}<span class="num">${HCHEST.gems}</span></button><button class="btn" type="button" data-buy>×10 ${pic("gem")}<span class="num">${HCHEST.gems10.toLocaleString("ru")}</span></button></div>`;
+}
+function render() {
+  document.documentElement.lang = lang;
+  $("title").textContent = S().title;
+  $("back").setAttribute("aria-label", S().back);
+  $("view").innerHTML = scene() + `<div class="body">${tags()}${shards()}${tabs()}<div class="pane">${TABS[state.tab]()}</div></div>`;
+  $("buy").innerHTML = buy();
+  document.querySelectorAll("[data-px]").forEach(el => el.src = px(el.dataset.px));
+  document.querySelectorAll("[data-sh]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.sh === state.shards));
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+}
+
+/* ================= sheets, toast ================= */
+function openSheet(html) { $("sheet").innerHTML = `<span class="grab"></span>` + html; $("sheet").hidden = $("backdrop").hidden = false; }
+function closeSheet() { $("sheet").hidden = $("backdrop").hidden = true; tipOff(); }
+// the bubble for a tapped term: under the word, above it near the bottom; the device may be zoomed
+let tipFor = null;
+function tipOff() { $("tip").hidden = true; tipFor = null; }
+function showTip(b) {
+  if (tipFor === b) return tipOff();
+  const k = b.dataset.st, el = $("tip"), dev = document.querySelector(".device");
+  el.innerHTML = `<b class="st ${k}">${ST[lang][k]}</b>${S().info[k] ?? S().pv[k][1]}`;
+  el.hidden = false; tipFor = b;
+  const z = parseFloat(getComputedStyle(dev).zoom) || 1;
+  const d = el.offsetParent.getBoundingClientRect(), r = b.getBoundingClientRect(), e = el.getBoundingClientRect();
+  const W = d.width / z, H = d.height / z, w = e.width / z, h = e.height / z;
+  const x = Math.max(12, Math.min(W - w - 12, (r.left + r.width / 2 - d.left) / z - w / 2));
+  let y = (r.bottom - d.top) / z + 6;
+  if (y + h > H - 16) y = (r.top - d.top) / z - h - 6;
+  el.style.left = x + "px"; el.style.top = y + "px";
+}
+function openMove(m) {
+  let ic, name, sub, line;
+  if (m.more) { ic = `<span class="ic q">?</span>`; name = S().moreN; sub = S().moreSub; line = S().moreL; }
+  else {
+    const [n, l] = S().mv[m.id];
+    ic = `<span class="ic">${pic(m.id)}</span>`;
+    name = n; line = l;
+    sub = m.ult ? `${S().ult} · ${t("stage", { s: ROMAN[m.st - 1] })}` : `${S()[m.kind]} · ${t("stageLv", { s: ROMAN[m.st - 1], l: m.lv })}`;
+  }
+  const fx = m.id && S().fx[m.id];
+  const facts = fx ? `<dl class="facts">${fx.map(([a, b]) => `<div><dt>${rich(a)}</dt><dd>${rich(b)}</dd></div>`).join("")}</dl>` : "";
+  openSheet(`<div class="mhead">${ic}<div><h2>${name}</h2><span>${sub}</span></div></div><p class="mline">${rich(line)}</p>${facts}`);
+}
+function openOdds() {
+  const other = 100 - HCHEST.up;
+  const rows = [[S().oHero, HCHEST.up + "%"], [S().oOther, other + "%"],
+    ...Object.entries(HCHEST.stacks).map(([n, p]) => [t("oStack", { n }), p + "%"]), [S().oPity, S().oPityV]];
+  openSheet(`<h2>${S().oddsT}</h2><dl class="facts">${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl><div class="small">${S().oAlso}</div>`);
+}
+let toastT;
+function toast(s) { const el = $("toast"); el.textContent = s; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 2000); }
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (b && b.dataset.st) return showTip(b);
+  if (tipFor) tipOff();
+  if (!b) return;
+  if (b.id === "odds") return openOdds();
+  if (b.id === "play") return playCine();
+  if (b.hasAttribute("data-cine-close")) return closeCine();
+  if (b.dataset.tab) { state.tab = b.dataset.tab; return render(); }
+  if (b.dataset.mv) return openMove(MOVES[+b.dataset.mv]);
+  if (b.id === "back" || b.hasAttribute("data-buy")) return toast(S().mock);
+  if (b.dataset.sh) { state.shards = +b.dataset.sh; return render(); }
+  if (b.dataset.lang) { lang = b.dataset.lang; return render(); }
+});
+$("backdrop").addEventListener("click", closeSheet);
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeSheet(); closeCine(); } });
+
+/* ================= ▶: her banner scene, the painted frame with a camera (as on 15-hero-silas.html) ================= */
+// the camera draws the 2K frame into a screen-sized canvas: a CSS scale() on a big <img> stalls a phone for seconds
+const CIM = new Image(); CIM.src = "img/ciel-storm.webp";   // Nano Banana Pro 2K, 9:16, 10.12 (art/gacha/ciel-storm-v2a.prompt.txt)
+// points on the frame, 0–1 of its width and height
+const P = { boots: [.62, .84], face: [.635, .22], hand: [.86, .24], spark: [.885, .203], hilt: [.41, .565], tip: [.045, .8], hit: [.25, .668] };
+const onBlade = k => [lerp(P.hilt[0], P.tip[0], k), lerp(P.hilt[1], P.tip[1], k)];   // 0 = hilt, 1 = tip
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
+const easeIO = k => k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2, easeOut = k => 1 - (1 - k) ** 3;
+// a jagged bolt in frame coordinates, with two short branches
+function zigzag(u0, v0, u1, v1, n, amp) {
+  const pts = [[u0, v0]];
+  for (let i = 1; i < n; i++) { const k = i / n; pts.push([lerp(u0, u1, k) + (Math.random() - .5) * amp, lerp(v0, v1, k) + (Math.random() - .5) * amp * .3]); }
+  pts.push([u1, v1]); return pts;
+}
+function makeBolt() {
+  const [hu, hv] = P.hit, main = zigzag(.16, -.03, hu, hv, 16, .12);   // out of the clouds, left of her hair, down into the blade
+  const branch = i => { const [u, v] = main[i], d = Math.random() < .5 ? -1 : 1; return zigzag(u, v, u + d * (.06 + Math.random() * .05), v + .05 + Math.random() * .04, 4, .03); };
+  return [main, branch(4), branch(8)];
+}
+let cineRun = 0;
+function closeCine() { cineRun++; const box = $("cine"); box.hidden = true; box.innerHTML = ""; }
+async function playCine() {
+  tipOff();
+  const run = ++cineRun, box = $("cine");
+  box.innerHTML = `<canvas></canvas><canvas></canvas><i class="vig"></i><div class="bars on"><i></i><i></i></div>
+    <div class="ncard"><b>${S().full.split(" · ")[0]}</b><i>${S().cineRole}</i></div><div class="black"></div>
+    <button class="cx" type="button" data-cine-close aria-label="${S().close}">×</button>`;
+  box.hidden = false;
+  if (!CIM.complete) await new Promise(r => { CIM.onload = CIM.onerror = r; });
+  if (run !== cineRun || !CIM.naturalWidth) return;
+  const [bg, fx] = box.querySelectorAll("canvas"), bars = box.querySelector(".bars"), card = box.querySelector(".ncard");
+  const W = box.clientWidth, H = box.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+  bg.width = fx.width = Math.round(W * dpr); bg.height = fx.height = Math.round(H * dpr);
+  const bx = bg.getContext("2d"), g = fx.getContext("2d"); bx.imageSmoothingQuality = "high";
+  const k0 = Math.max(W / CIM.naturalWidth, H / CIM.naturalHeight), iw = CIM.naturalWidth * k0, ih = CIM.naturalHeight * k0, L = (W - iw) / 2, T = (H - ih) / 2;
+  const C = { u: P.boots[0], v: P.boots[1], z: 2.6, tx: 0, ty: 0, gust: 1.6, charge: 0, glint: -1, crack: 0, flash: 0, boltA: 0, bolt: null };
+  const at = (u, v) => [C.tx + C.z * (L + u * iw), C.ty + C.z * (T + v * ih)];
+  // wind: streaks and motes blow right to left, the way her ponytail streams; d = depth, near ones move more with the camera
+  const gusts = Array.from({ length: 9 }, () => ({ x: Math.random() * W * 1.6, y: Math.random() * H, len: 50 + Math.random() * 90, sp: 5 + Math.random() * 5, w: 1 + Math.random() * 1.6, ph: Math.random() * 6 }));
+  const motes = Array.from({ length: 30 }, (_, i) => ({ x: Math.random() * W, y: Math.random() * H, d: .3 + Math.random() * .9, s: 2 + Math.random() * 3, ph: Math.random() * 6, gold: i % 5 === 0 }));
+  const sparks = [], crack = [];
+  let last = 0, ptx = null, pty = null;
+  (function frame(now) {
+    if (run !== cineRun) return;
+    const dt = last ? Math.min(3, (now - last) / 16.67) : 1; last = now;
+    C.tx = clamp(W / 2 - C.z * (L + C.u * iw), W - C.z * (L + iw), -C.z * L);
+    C.ty = clamp(H * .46 - C.z * (T + C.v * ih), H - C.z * (T + ih), -C.z * T);
+    const mx = ptx === null ? 0 : C.tx - ptx, my = pty === null ? 0 : C.ty - pty; ptx = C.tx; pty = C.ty;
+    bx.setTransform(dpr * C.z, 0, 0, dpr * C.z, dpr * C.tx, dpr * C.ty); bx.drawImage(CIM, L, T, iw, ih);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    g.lineCap = "round";
+    for (const s of gusts) {   // mint wind streaks
+      s.x -= s.sp * C.gust * dt; s.ph += .05 * dt;
+      if (s.x + s.len < 0) { s.x = W + Math.random() * W * .6; s.y = Math.random() * H; }
+      const gr = g.createLinearGradient(s.x, 0, s.x + s.len, 0);
+      gr.addColorStop(0, "rgba(227,255,244,.75)"); gr.addColorStop(1, "rgba(159,227,196,0)");
+      g.strokeStyle = gr; g.lineWidth = s.w; g.beginPath(); g.moveTo(s.x, s.y);
+      g.quadraticCurveTo(s.x + s.len / 2, s.y + Math.sin(s.ph) * 8, s.x + s.len, s.y + Math.sin(s.ph + 1) * 4); g.stroke();
+    }
+    for (const m of motes) {   // motes drift with the wind; parallax against the camera
+      m.x += (mx * m.d * .5) - (.5 + m.d * 1.4) * C.gust * dt; m.y += my * m.d * .5 + Math.sin(now / 700 + m.ph) * .3 * dt;
+      if (m.x < -10) m.x += W + 20; if (m.x > W + 10) m.x -= W + 20; if (m.y < -10) m.y += H + 20; if (m.y > H + 10) m.y -= H + 20;
+      g.globalAlpha = m.gold ? (Math.sin(now / 160 + m.ph) > .3 ? .9 : .15) : .45 + m.d * .4;
+      g.fillStyle = m.gold ? "#f3d14b" : "#9fe3c4"; g.fillRect(m.x, m.y, m.s * m.d + 1, m.s * m.d + 1);
+    }
+    g.globalAlpha = 1; g.globalCompositeOperation = "lighter";
+    const [sx, sy] = at(...P.spark);
+    if (C.charge > 0) {   // the spark over her palm grows and throws off sparks
+      const rr = (16 + 46 * C.charge + Math.random() * 6 * C.charge) * C.z, gr = g.createRadialGradient(sx, sy, 0, sx, sy, rr);
+      gr.addColorStop(0, `rgba(255,255,240,${.55 + .4 * C.charge})`); gr.addColorStop(.35, `rgba(243,209,75,${.35 + .3 * C.charge})`); gr.addColorStop(1, "rgba(243,209,75,0)");
+      g.fillStyle = gr; g.beginPath(); g.arc(sx, sy, rr, 0, 7); g.fill();
+      if (Math.random() < C.charge) sparks.push({ x: sx, y: sy, vx: (Math.random() - .5) * 5, vy: (Math.random() - .5) * 5, r: 2 + Math.random() * 3, life: 16 + Math.random() * 16 });
+    }
+    if (C.glint >= 0 && C.glint <= 1) {   // lightning runs down the blade, hilt to tip, shedding sparks
+      const [gx, gy] = at(...onBlade(C.glint)), rr = 22 * C.z, gr = g.createRadialGradient(gx, gy, 0, gx, gy, rr);
+      gr.addColorStop(0, "rgba(255,255,240,.95)"); gr.addColorStop(.3, "rgba(243,209,75,.5)"); gr.addColorStop(1, "rgba(243,209,75,0)");
+      g.fillStyle = gr; g.beginPath(); g.arc(gx, gy, rr, 0, 7); g.fill();
+      if (Math.random() < .8) sparks.push({ x: gx + (Math.random() - .5) * 24, y: gy + (Math.random() - .5) * 16, vx: (Math.random() - .5) * 2, vy: -Math.random() * 1.5, r: 2 + Math.random() * 3, life: 20 + Math.random() * 20 });
+    }
+    g.fillStyle = "#fff3b0";
+    for (const s of sparks) { s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt; g.globalAlpha = clamp(s.life / 20, 0, 1); g.fillRect(s.x - s.r / 2, s.y - s.r / 2, s.r, s.r); }
+    for (let i = sparks.length - 1; i >= 0; i--) if (sparks[i].life <= 0) sparks.splice(i, 1);
+    g.globalAlpha = 1;
+    if (Math.random() < C.crack) {   // the blade crackles: a little at first, steadily after the strike
+      const [u, v] = onBlade(Math.random() * .95);
+      crack.push({ pts: zigzag(u, v, u + (Math.random() - .5) * .06, v + (Math.random() - .5) * .04, 4, .025), life: 5 });
+    }
+    const line = (pts, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); pts.forEach(([u, v], i) => { const [x, y] = at(u, v); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); };
+    g.lineJoin = "round";
+    for (const c of crack) { c.life -= dt; g.globalAlpha = clamp(c.life / 5, 0, 1); line(c.pts, 2.5, "rgba(243,209,75,.6)"); line(c.pts, 1, "#fffbe0"); }
+    for (let i = crack.length - 1; i >= 0; i--) if (crack[i].life <= 0) crack.splice(i, 1);
+    if (C.bolt && C.boltA > 0) {   // the strike: sky to her blade, and a burst where it lands
+      g.globalAlpha = C.boltA;
+      const [hx, hy] = at(...P.hit), rr = 150 * C.z * (.6 + .4 * C.boltA), gr = g.createRadialGradient(hx, hy, 0, hx, hy, rr);
+      gr.addColorStop(0, "rgba(255,255,235,.9)"); gr.addColorStop(.25, "rgba(243,209,75,.45)"); gr.addColorStop(1, "rgba(243,209,75,0)");
+      g.fillStyle = gr; g.beginPath(); g.arc(hx, hy, rr, 0, 7); g.fill();
+      C.bolt.forEach((pts, i) => { const w = i ? .55 : 1; line(pts, 26 * w, "rgba(243,209,75,.22)"); line(pts, 10 * w, "rgba(255,236,150,.6)"); line(pts, 3.6 * w, "#ffffff"); });
+    }
+    g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+    if (C.flash > 0) { g.fillStyle = `rgba(255,253,240,${C.flash})`; g.fillRect(0, 0, W, H); }
+    requestAnimationFrame(frame);
+  })(performance.now());
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const tween = (ms, fn, e = easeIO) => new Promise(r => { const t0 = performance.now();
+    (function step(now) { if (run !== cineRun) return r(); const k = clamp((now - t0) / ms, 0, 1); fn(e(k)); k < 1 ? requestAnimationFrame(step) : r(); })(t0); });
+  // boots in the wind → her cold face → the spark in her palm → down to the blade, lightning runs hilt to tip →
+  // the strike into the blade: flash, bolt → pull back to the wide shot, the name card
+  await wait(200); box.querySelector(".black").classList.add("off");
+  tween(1900, k => C.z = lerp(2.6, 2.75, k), easeOut); await wait(1500);
+  tween(2400, k => C.gust = lerp(1.6, .8, k));
+  await tween(2400, k => { C.u = lerp(P.boots[0], P.face[0], k); C.v = lerp(P.boots[1], P.face[1], k); C.z = lerp(2.75, 2.3, k); });
+  await wait(900);
+  await tween(800, k => { C.u = lerp(P.face[0], P.hand[0], k); C.v = lerp(P.face[1], P.hand[1], k); C.z = lerp(2.3, 2.5, k); });
+  await tween(800, k => C.charge = .7 * k, k => k * k);
+  tween(900, k => C.charge = lerp(.7, .25, k));   // the palm keeps a soft glow
+  await tween(900, k => { C.u = lerp(P.hand[0], P.hilt[0], k); C.v = lerp(P.hand[1], P.hilt[1], k); C.z = lerp(2.5, 2.3, k); C.crack = .15 * k; });
+  await tween(900, k => { const [u, v] = onBlade(.55 * k); C.u = u; C.v = v; C.glint = k; C.crack = lerp(.15, .5, k); });
+  C.glint = -1;
+  if (run !== cineRun) return;
+  C.bolt = makeBolt(); C.boltA = 1; C.flash = .92; C.crack = .6; C.gust = 1.8;
+  await tween(240, k => C.flash = lerp(.92, 0, k), easeOut);
+  C.bolt = makeBolt(); C.flash = .5;
+  tween(300, k => C.flash = lerp(.5, 0, k), easeOut);
+  tween(1400, k => { C.boltA = 1 - k; C.gust = lerp(1.8, 1, k); C.crack = lerp(.6, .3, k); }, k => k * k);
+  bars.classList.add("wide");
+  const [u0, v0] = [C.u, C.v];   // pull back; the wide shot sits a touch right of centre so the spark stays in frame
+  tween(1700, k => { C.u = lerp(u0, .52, k); C.v = lerp(v0, .5, k); C.z = lerp(2.3, 1, k); }); await wait(1300);
+  if (run === cineRun) card.classList.add("on");
+}
+$("views").addEventListener("scroll", e => { $("topbar").classList.toggle("solid", e.target.scrollTop > 8); if (tipFor) tipOff(); }, { passive: true });
+setInterval(() => { const el = $("timer"); if (el) el.textContent = t("left", { t: dur(end - Date.now()) }); }, 30000);
+const fit = () => document.documentElement.style.setProperty("--k", Math.min(1, (innerHeight - 48) / 864).toFixed(3));
+addEventListener("resize", fit); fit();
+render();
+</script>
+<script>addEventListener("click", e => { if (e.target.closest && e.target.closest("#back")) { e.stopPropagation(); location.href = "heroes.html"; } }, true);</script>
+</body>
+</html>
+
+</body>
+</html>

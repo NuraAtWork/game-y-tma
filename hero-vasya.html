@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="tg.js"></script>
+<style>
+html,body{margin:0;padding:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#0b0a0c}
+img{max-width:100%}
+[hidden]:not([hidden=until-found i]){display:none!important}
+/* the Telegram build is always the phone layout: no device frame, no design notes */
+.stage{display:block!important;height:100%!important;min-height:0!important;padding:0!important}
+.device{width:100%!important;height:100%!important;aspect-ratio:auto!important;padding:0!important;border-radius:0!important;box-shadow:none!important;zoom:1!important}   /* the hero pages zoom the frame to fit a desktop screen */
+.fit{width:100%!important;height:100%!important}
+.fit > .device{position:relative!important;transform:none!important}   /* 01 scales a 390×844 frame on a big screen; never in the bot */
+.app{border-radius:0!important}
+.statusbar,.homebar,.notes{display:none!important}
+/* in full screen, stay clear of the phone's status bar and Telegram's own buttons */
+:root{--tg-top:calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));--tg-bottom:var(--tg-safe-area-inset-bottom, 0px)}
+.top{padding-top:calc(var(--tg-top) + 10px)!important}
+.bottom{padding-bottom:calc(var(--tg-bottom) + 10px)!important}
+.topbar{padding-top:calc(var(--tg-top) + 8px)!important}
+.tabbar{padding-bottom:calc(var(--tg-bottom) + 8px)!important}
+.sheet{padding-bottom:calc(var(--tg-bottom) + 16px)!important}
+</style>
+</head>
+<body>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game Y · Вася, страница героя</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Golos+Text:wght@400;500;600;700&display=swap">
+<style>
+/* Vasya's hero page, as if she is already in the party (concept, 10.12; design in docs/kb/vasya.md).
+   Built on mockup 21 (the legendary layout), made epic like Val's (14) and Lysander's (23): stages I–V, the ult locked until full awakening.
+   She is a story hero: no shards bar, no hero chest; her level and «В отряде» instead, Gear · Lead at the bottom.
+   Air: Ветер on herself, Добыча on the foe, she breaks ⟲. Her PixelLab skin on the stage, leaves and wind across it,
+   and ▶ plays her banner scene: the painted 2K frame img/vasya-wind.webp with a camera, wind, leaves and the shot drawn in code. */
+:root{
+  --stage:#0b0a0e;
+  --bg:#131218;
+  --panel:#1f1d25;
+  --panel-hi:#28252f;
+  --seg:#2b2832;
+  --well:#0d0c12;
+  --line:#37323e;
+  --fg:#ece3d2;
+  --muted:#9a94a2;
+  --torch:#e2b24c;
+  --torch-ink:#1a1209;
+  --moss:#7fa48a;
+  --gem:#c9bdf2;
+  --star:#f3d36b;
+  --epic:#a98ff0;
+  --wind:#9fe3c4;
+  --leaf:#f08a2c;
+  --prey:#ff7d8c;
+  --hunt:#c7d98a;
+  --dim:#2c3a3a;
+  --glow:rgba(159,227,196,.07);
+  --shadow:rgba(0,0,0,.55);
+  --bezel:#050406;
+  --bezel-edge:#2a2730;
+  --display:"Pixelify Sans","Courier New",monospace;
+  --body:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --rc:var(--epic);                    /* rarity colour: epic violet */
+  --rg:rgba(169,143,240,.26);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--stage);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
+*{font-variant-ligatures:none!important}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+img{image-rendering:pixelated}
+:focus-visible{outline:2px solid var(--torch);outline-offset:2px}
+.num{font-family:var(--body);font-variant-numeric:tabular-nums}
+
+/* ---------- stage & device (same as the other states) ---------- */
+.stage{min-height:100%;display:flex;align-items:center;justify-content:center;gap:56px;padding-block:24px;padding-inline:16px;background:radial-gradient(60% 55% at 50% 45%, var(--glow), transparent 70%)}
+.device{position:relative;flex:none;width:410px;height:864px;zoom:var(--k,1);padding:10px;border-radius:58px;background:var(--bezel);box-shadow:0 0 0 1px var(--bezel-edge), 0 40px 90px -30px var(--bezel)}
+.app{position:relative;width:100%;height:100%;border-radius:48px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.statusbar{flex:none;position:relative;z-index:11;height:50px;display:flex;align-items:center;justify-content:space-between;padding:6px 28px 0 36px;font:600 15px/1 var(--body);background:#17151d}
+.island{position:absolute;top:11px;left:50%;width:118px;height:33px;margin-left:-59px;border-radius:17px;background:var(--bezel)}
+.sys{display:flex;gap:6px;align-items:center}
+.sys svg{display:block}
+.homebar{position:absolute;bottom:8px;left:50%;z-index:30;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--fg);opacity:.75;pointer-events:none}
+.screen{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+
+/* ---------- top bar floats over the stage, turns solid on scroll ---------- */
+.topbar{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;gap:12px;height:58px;padding:8px 16px;border-bottom:1px solid transparent;transition:background-color .15s,border-color .15s}
+.topbar.solid{background:var(--bg);border-color:var(--line)}
+.back{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:6px;background:rgba(19,18,24,.7);border:1px solid var(--line);cursor:pointer}
+.tb-title{flex:1;min-width:0;font:500 18px/1.1 var(--display)}
+.chip{display:flex;align-items:center;gap:5px;height:30px;padding:0 10px 0 7px;border-radius:15px;background:rgba(19,18,24,.7);border:1px solid var(--line);font:600 14px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--gem)}
+.chip img{width:18px;height:18px}
+
+/* ---------- scroll ---------- */
+.views{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.views::-webkit-scrollbar{display:none}
+.body{display:flex;flex-direction:column;gap:14px;padding:0 16px 24px}
+
+/* ---------- the stage: her sprite full width, wind and leaves across it, epic violet above ---------- */
+.scene{position:relative;flex:none;height:468px;overflow:hidden;
+  background:
+    radial-gradient(46% 22% at 50% 78%, rgba(159,227,196,.2), transparent 72%),
+    radial-gradient(90% 46% at 50% 0%, var(--rg), transparent 72%),
+    linear-gradient(180deg, #15161e 0%, var(--well) 62%, var(--bg) 100%)}
+.scene::after{content:"";position:absolute;inset:auto 0 0 0;height:120px;background:linear-gradient(180deg, transparent, var(--bg) 82%)}
+.plinth{position:absolute;left:50%;bottom:104px;width:210px;height:18px;margin-left:-105px;border-radius:50%;background:var(--shadow)}
+.sprite{position:absolute;left:50%;bottom:100px;width:240px;height:320px;margin-left:-120px;animation:bob 1.6s steps(2) infinite;
+  filter:drop-shadow(0 0 10px rgba(240,138,44,.16))}   /* the 48×64 skin at ×5, feet on its row 61 */
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.mote{position:absolute;width:12px;height:2px;background:var(--wind);opacity:0;animation:gust 3.6s linear infinite}   /* gusts, left to right */
+.mote.l{width:5px;height:3px;background:var(--leaf);animation:leaf 5.2s steps(26) infinite}   /* leaves tumbling on the wind */
+.mote.y{background:#f5b83d}
+.mote.g{background:#9cc75a}
+@keyframes gust{0%{opacity:0;transform:translateX(-40px)}20%{opacity:.6}100%{opacity:0;transform:translateX(140px)}}
+@keyframes leaf{0%{opacity:0;transform:translate(-30px,-12px) rotate(0)}12%{opacity:.9}80%{opacity:.8}100%{opacity:0;transform:translate(170px,80px) rotate(540deg)}}
+.stop{position:absolute;top:68px;left:16px;right:16px;z-index:2;display:flex;justify-content:space-between;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:4px;font:700 12px/1 var(--body);letter-spacing:.04em;white-space:nowrap}
+.pill.story{background:var(--wind);color:var(--torch-ink)}
+.since{font:500 13px/1 var(--body);color:var(--fg);opacity:.85}
+.who{position:absolute;left:16px;right:16px;bottom:14px;z-index:2}
+.rar{display:flex;align-items:center;gap:8px;font:600 13px/1 var(--body);color:var(--muted)}
+.rar b{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;background:var(--rc);color:var(--torch-ink);font-weight:700;letter-spacing:.04em}
+.who h1{margin:8px 0 0;font:700 42px/.95 var(--body);letter-spacing:-.01em;text-shadow:0 2px 0 var(--bezel)}   /* Golos: Pixelify's Cyrillic reads badly */
+.who p{margin:6px 0 0;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- tags and her level under the stage ---------- */
+.tags{display:flex;flex-wrap:nowrap;gap:6px;margin-top:-2px}
+.tg{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:15px;background:var(--panel);font:600 13px/1 var(--body)}
+.tg img{width:18px;height:18px;margin-left:-4px}
+.tg.air{color:var(--wind)}
+.tg.hunt{color:var(--hunt)}
+.ms{display:inline-flex;align-items:center;gap:3px;height:20px;margin-right:-5px;padding:0 6px;border-radius:10px;background:var(--seg);color:var(--torch);font:700 11px/1 var(--body);letter-spacing:.04em}
+.ms i{font-style:normal;font-size:8px}
+.lvl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;font:600 13px/1 var(--body)}
+.bar{display:block;height:6px;border-radius:3px;background:var(--seg);overflow:hidden}
+.bar i{display:block;width:calc(var(--p) * 100%);height:100%;background:var(--wind)}
+.owned{color:var(--moss)}
+.owned.lead{color:var(--torch)}
+
+/* ---------- passives ---------- */
+.list{display:flex;flex-direction:column;border-radius:8px;background:var(--panel);overflow:hidden}
+.row{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:12px;padding:10px 12px}
+.row+.row{border-top:1px solid var(--line)}
+.row.soon{opacity:.55}
+.ic{width:40px;height:40px;display:grid;place-items:center;border-radius:6px;background:var(--seg);box-shadow:inset 0 0 0 1px var(--dim)}
+.ic img{width:27px;height:27px}
+.ic.q{font:700 20px/1 var(--display);color:var(--muted)}
+.tx b{display:block;font:600 15px/1.2 var(--body)}
+.tx span{display:block;margin-top:2px;font-size:13px;line-height:1.3;color:var(--muted)}
+
+/* ---------- moves: two columns in unlock order, the name on one line ---------- */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{container-type:inline-size;display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:8px;min-width:0;padding:8px 6px 8px 8px;border:0;border-radius:8px;background:var(--panel);cursor:pointer;text-align:left}
+.tile .ic{width:32px;height:32px;border-radius:5px}
+.tile .ic img{width:27px;height:27px}
+.tile .ic.q{font-size:16px}
+.tile .ic.q small{font:600 10px/1 var(--body);margin-left:1px}
+.tile .tx{min-width:0}
+.tile b{display:block;font:600 13px/1.15 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile em{display:block;margin-top:3px;font:500 12px/1 var(--body);font-style:normal;font-variant-numeric:tabular-nums;color:var(--muted)}
+.tile.locked{opacity:.5}
+.tile.wide{grid-column:1/-1}
+.tile:active{transform:translateY(1px)}
+@container (max-width:160px){.tile b{font-size:12px;letter-spacing:-.02em}}
+
+/* ---------- section tabs stick under the top bar ---------- */
+.tabs{position:sticky;top:58px;z-index:4;margin:0 -16px;padding:6px 16px;background:var(--bg)}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:3px;border-radius:8px;background:var(--panel)}
+.seg button{height:32px;padding:0 2px;border:0;border-radius:6px;background:none;color:var(--muted);font:600 13px/1 var(--body);white-space:nowrap;cursor:pointer}
+.seg button[aria-selected=true]{background:var(--seg);color:var(--fg);box-shadow:inset 0 0 0 1px var(--dim)}
+.pane{display:flex;flex-direction:column;gap:10px;min-height:250px}
+.cap{margin:0;font:600 12px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- ▶ on the stage: the painted frame with a camera, as on mockup 21 ---------- */
+.play{position:absolute;right:16px;bottom:22px;z-index:3;display:flex;align-items:center;gap:7px;height:36px;padding:0 13px 0 11px;border-radius:18px;background:rgba(19,18,24,.72);border:1px solid var(--line);font:600 13px/1 var(--body);cursor:pointer}
+.play svg{flex:none}
+.play:active{transform:translateY(1px)}
+.cine{position:absolute;inset:0;z-index:40;background:#0b0c12;overflow:hidden}
+.cine canvas{position:absolute;inset:0;width:100%;height:100%}
+.cine .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(8,10,18,.6))}
+.cine .bars i{position:absolute;left:0;right:0;z-index:3;height:0;background:#000;transition:height .7s cubic-bezier(.3,.7,.2,1)}
+.cine .bars i:first-child{top:0}
+.cine .bars i:last-child{bottom:0}
+.cine .bars.on i{height:12.5%}
+.cine .bars.wide i{height:0}   /* the wide shot opens both bars: boots and roof in view */
+.cine .ncard{position:absolute;left:7%;top:5.5%;z-index:4;clip-path:inset(0 100% 0 0);transition:clip-path .9s cubic-bezier(.6,0,.2,1)}
+.cine .ncard.on{clip-path:inset(0 0 0 0)}
+.cine .ncard b{display:block;font:700 40px/1 var(--body);letter-spacing:-.01em;color:#fff;text-shadow:0 3px 0 #6b2a0c,0 0 14px rgba(240,138,44,.85)}
+.cine .ncard i{display:block;margin-top:8px;font:600 14px/1 var(--body);font-style:normal;color:#fff4e6;letter-spacing:.24em;text-transform:uppercase;text-shadow:0 1px 4px #3a1a08}
+.cine .ncard::after{content:"";display:block;margin-top:10px;width:140px;height:2px;background:linear-gradient(90deg,var(--wind),transparent)}
+.cine .black{position:absolute;inset:0;z-index:6;background:#000;transition:opacity 1.2s}
+.cine .black.off{opacity:0}
+.cine .cx{position:absolute;top:62px;right:14px;z-index:7;width:38px;height:38px;display:grid;place-items:center;border-radius:6px;background:rgba(19,18,24,.7);border:1px solid var(--line);font:400 22px/1 var(--body);cursor:pointer}
+
+/* ---------- the bar at the bottom: she is yours, no chest ---------- */
+.buy{flex:none;display:flex;flex-direction:column;gap:10px;padding:10px 16px 26px;border-top:1px solid var(--line);background:var(--bg)}
+.acts{display:grid;grid-template-columns:1fr 1.25fr;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 14px;border:0;border-radius:6px;background:var(--torch);color:var(--torch-ink);font:500 18px/1 var(--display);cursor:pointer}
+.btn.ghost{background:var(--panel);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.on{background:var(--panel);color:var(--torch);box-shadow:inset 0 0 0 1px var(--torch)}
+.acts .btn{font:600 17px/1 var(--body)}   /* word labels in Golos: Pixelify's Cyrillic reads badly */
+.btn:active,.back:active{transform:translateY(1px)}
+
+/* ---------- toast, sheets ---------- */
+.toast{position:absolute;top:70px;left:50%;z-index:25;transform:translateX(-50%);padding:9px 14px;border-radius:4px;background:var(--panel-hi);border:1px solid var(--line);font-size:14px;white-space:nowrap}
+.backdrop{position:absolute;inset:0;z-index:20;background:rgba(8,6,9,.6)}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;display:flex;flex-direction:column;gap:12px;padding:14px 16px 30px;background:var(--bg);border-top:1px solid var(--line);border-radius:16px 16px 0 0}
+.sheet h2{margin:0;font:600 18px/1.1 var(--body)}
+.grab{align-self:center;width:36px;height:4px;border-radius:2px;background:var(--line)}
+.mhead{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center}
+.mhead .ic{width:56px;height:56px}
+.mhead .ic img{width:45px;height:45px}
+.mhead .ic.q{font-size:26px}
+.mhead span{display:block;margin-top:4px;font-size:13px;color:var(--muted)}
+.mline{margin:0;font-size:15px}
+.facts{margin:0;padding:0 12px;border-radius:6px;background:var(--panel)}
+.facts div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;font-size:14px}
+.facts div+div{border-top:1px solid var(--line)}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.small{font-size:13px;color:var(--muted)}
+/* element statuses are named after the element and written in its colour (kb/statuses.md, 06.12);
+   a status or term in a line is tappable: a bubble says what it does. Добыча is her mark, ⟲ the foe's wind-up */
+.st{font:inherit;font-weight:600;color:var(--fg);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted 1px;text-underline-offset:3px}
+.tip{position:absolute;z-index:30;max-width:260px;padding:9px 12px;border-radius:6px;background:var(--panel-hi);border:1px solid var(--line);font-size:13px;line-height:1.35;color:var(--muted);box-shadow:0 12px 28px -10px #000}
+.tip .st{display:block;margin-bottom:3px;cursor:auto;text-decoration:none}
+.st.fire{color:#f2832b}.st.bolt{color:#f3d14b}.st.wind{color:#9fe3c4}.st.water{color:#4fa8e8}.st.earth{color:#c99a5e}.st.ice{color:#bfe9ff}.st.armor{color:#d6d0de}
+.st.prey{color:var(--prey)}.st.prep{color:var(--fg)}
+
+/* ---------- notes beside the phone ---------- */
+.notes{display:none;flex:0 1 310px;max-width:310px;max-height:calc(100vh - 48px);overflow-y:auto;scrollbar-width:thin;flex-direction:column;gap:22px}
+.brand{font:700 34px/1 var(--display);color:var(--torch)}
+.lede{margin:8px 0 0;font-size:15px;color:var(--muted)}
+.note h3{margin:0 0 8px;font:600 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.note ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:14px}
+.note code{font-size:12px;color:var(--muted)}
+.dev{padding:2px 7px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--torch);font-size:13px;cursor:pointer}
+.dev[aria-pressed="true"]{border-color:var(--torch)}
+.foot{margin:0;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+@media (min-width:1000px){.notes{display:flex}}
+
+@media (max-width:599px){
+  body{background:var(--bg)}
+  .stage{display:block;height:100%;min-height:0;padding:0;background:var(--bg)}
+  .device{width:100%;height:100%;zoom:1;padding:0;border-radius:0;background:var(--bg);box-shadow:none}
+  .app{border-radius:0}
+  .statusbar,.homebar{display:none}
+  .buy{padding-bottom:12px}
+}
+@media (prefers-reduced-motion:reduce){.sprite,.mote{animation:none}.mote{display:none}}
+</style>
+<style>.play{bottom:80px!important}</style>
+</head>
+<body>
+<div class="stage">
+  <div class="device">
+    <div class="app" id="app">
+      <div class="statusbar" aria-hidden="true">
+        <span>9:41</span>
+        <span class="island"></span>
+        <span class="sys">
+          <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="7" rx="1" fill="currentColor"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
+          <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="15" height="8" rx="1.5" fill="currentColor"/><rect x="24" y="4" width="1.5" height="4" rx=".75" fill="currentColor" opacity=".5"/></svg>
+        </span>
+      </div>
+
+      <div class="screen">
+        <header class="topbar" id="topbar">
+          <button class="back" type="button" id="back" aria-label="Назад"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M7 1 1 7l6 6M1 7h14" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+          <div class="tb-title" id="title"></div>
+          <span class="chip"><img data-px="gem" alt=""><span class="num">2 340</span></span>
+        </header>
+
+        <div class="views" id="views">
+          <div id="view"></div>
+        </div>
+
+        <footer class="buy" id="buy"></footer>
+      </div>
+      <div class="toast" id="toast" role="status" hidden></div>
+      <div class="backdrop" id="backdrop" hidden></div>
+      <div class="sheet" id="sheet" role="dialog" aria-modal="true" hidden></div>
+      <div class="tip" id="tip" role="tooltip" hidden></div>
+      <div class="cine" id="cine" role="dialog" hidden></div>
+      <span class="homebar" aria-hidden="true"></span>
+    </div>
+  </div>
+
+  </div>
+
+<script>
+/* ================= strings ================= */
+const STR = {
+  ru: {
+    title: "Герой", back: "Назад", story: "СЮЖЕТ", since: "с этажа 15",
+    name: "Вася", full: "Василиса · ученица академии",
+    legend: "ЭПИК", cap: "стадии I–{s}",
+    race: "Кошколюдка", cls: "Охотница", el: "Воздух", elT: "Своя стихия — воздух", mainS: "SPD", mainT: "Главный стат расы — скорость",
+    lv: "ур. {l}", owned: "В отряде", leading: "Ведёт",
+    passives: "Пассивки", moves: "Ходы", party: "В отряде", grow: "Рост",
+    play: "Смотреть", close: "Закрыть", cineName: "Вася", cineRole: "ученица академии",
+    partyCap: "Ход спутника", awakenN: "Пробуждение", awakenL: "Что даёт — в готовке.", ascN: "Стадии II–V", ascL: "Материалы — в готовке.",
+    at: "{s} · {l}", stageLv: "Стадия {s} · ур. {l}", stage: "Стадия {s}",
+    spell: "Заклинание", shot: "Выстрел", stance: "Стойка",
+    moreN: "Ещё ходы", moreL: "На 45 и 90 стадий IV и V. Какие — узнаешь, когда откроются.", moreAt: "IV–V", moreSub: "Стадии IV–V",
+    ult: "Ульта", awaken: "Эпику — после полного пробуждения.",
+    soon: "В готовке",
+    build: "Шмот", lead: "Вести", leadOn: "Ведёт", mock: "Это макет",
+    mv: {   // concrete: which status and how many stacks
+      knock:    ["Сбить", "Выстрел. Ходит первой. Цель готовит {prep:⟲} — подготовка сорвана."],
+      track:    ["Выследить", "Выстрел. Цель — {prey} на 3 хода."],
+      tailwind: ["Попутный ветер", "2 фишки {wind} себе. Следующий ход — она первая."],
+      offtable: ["Со стола", "Выстрел. Сбивает с цели стойку: Прячется, Уклон."],
+      blind:    ["Засидка", "Ждёт до своего хода. Кто начнёт готовить {prep:⟲}, получит выстрел и срыв."],
+      volley:   ["Залп", "3 выстрела в цель."],
+      bullseye: ["В яблочко", "Выстрел. Цель готовит {prep:⟲} — срыв и урон вдвое."],
+      draught:  ["Сквозняк", "Весь отряд в следующем ходу — первым."],
+      tailup:   ["Хвост трубой", "{wind:Ветер} на ней — сразу до 5."],
+      pin:      ["Пригвоздить", "Выстрел. Цель в следующем ходу — последней."],
+      catmouse: ["Кошки-мышки", "Выстрел. Если цель — {prey}, она пропускает ход. {prey} сгорает."],
+      starfall: ["Звездопад", "Стрелы с неба по всем врагам: все {prep:⟲} сорваны, всем {prey} на 2 хода."],
+      shoot:    ["Стреляет", "Выстрел в того, кто готовит {prep:⟲}, иначе в самого слабого. Цель — {prey} на 1 ход."]
+    },
+    info: {   // what a tapped status says
+      wind: "Враг мажет по ней: 5 % за фишку, до 5. Весь бой.",
+      prey: "Все удары по цели — на 25 % сильнее.",
+      prep: "Враг копит большой удар. Сорвана — удара нет."
+    },
+    fx: {   // the recipe in the move sheet; numbers are a draft (docs/kb/vasya.md)
+      knock:    [["Урон", "60 % физ. атаки"], ["Цель", "один враг"], ["Ход", "первой"], ["{prep:Подготовка ⟲}", "сорвана"]],
+      track:    [["Урон", "40 % физ. атаки"], ["Цель", "один враг"], ["{prey}", "3 хода"]],
+      tailwind: [["Цель", "она сама"], ["{wind}", "+2"], ["Следующий ход", "первой"]],
+      offtable: [["Урон", "50 % физ. атаки"], ["Цель", "один враг"], ["Стойка цели", "сбита"]],
+      blind:    [["До её хода", "ждёт"], ["Кто начнёт {prep:⟲}", "выстрел и срыв"], ["Урон", "50 % физ. атаки"]],
+      volley:   [["Урон", "3 × 35 % физ. атаки"], ["Цель", "один враг"]],
+      bullseye: [["Урон", "140 % физ. атаки"], ["Цель", "один враг"], ["По {prep:⟲}", "срыв, урон ×2"]],
+      draught:  [["Цель", "весь отряд"], ["Следующий ход", "первыми"]],
+      tailup:   [["Цель", "она сама"], ["{wind}", "до 5"]],
+      pin:      [["Урон", "50 % физ. атаки"], ["Цель", "один враг"], ["Следующий ход цели", "последней"]],
+      catmouse: [["Урон", "80 % физ. атаки"], ["Цель", "один враг"], ["{prey} на цели", "пропускает ход"], ["{prey}", "сгорает"]],
+      starfall: [["Урон", "70 % физ. атаки"], ["Цель", "все враги"], ["{prep:⟲}", "сорваны"], ["{prey}", "всем, 2 хода"]],
+      shoot:    [["Цель", "кто готовит {prep:⟲}"], ["Иначе", "самый слабый"], ["Урон", "30 % физ. атаки"], ["{prey}", "1 ход"]]
+    },
+    pv: {
+      ambush: ["Засада", "Первый удар в бою — крит."],
+      ears:   ["Чуткие уши", "{prep:⟲} врага видно за ход до подготовки."],
+      more:   ["Ещё пассивки", "В готовке."]
+    }
+  },
+  en: {
+    title: "Hero", back: "Back", story: "STORY", since: "since floor 15",
+    name: "Vasya", full: "Vasilisa · academy student",
+    legend: "EPIC", cap: "stages I–{s}",
+    race: "Cat-folk", cls: "Huntress", el: "Air", elT: "Her element: air", mainS: "SPD", mainT: "Race main stat: speed",
+    lv: "lv {l}", owned: "In the party", leading: "Leading",
+    passives: "Passives", moves: "Moves", party: "In party", grow: "Growth",
+    play: "Watch", close: "Close", cineName: "Vasya", cineRole: "academy student",
+    partyCap: "Companion move", awakenN: "Awakening", awakenL: "What it gives: in the works.", ascN: "Stages II–V", ascL: "Materials: in the works.",
+    at: "{s} · {l}", stageLv: "Stage {s} · lv {l}", stage: "Stage {s}",
+    spell: "Spell", shot: "Shot", stance: "Stance",
+    moreN: "More moves", moreL: "At 45 and 90 of stages IV and V. You'll see which when they open.", moreAt: "IV–V", moreSub: "Stages IV–V",
+    ult: "Ultimate", awaken: "Epic: after full awakening.",
+    soon: "In the works",
+    build: "Gear", lead: "Lead", leadOn: "Leading", mock: "Mockup only",
+    mv: {
+      knock:    ["Knock Off", "A shot. She goes first. A foe winding up {prep:⟲} loses it."],
+      track:    ["Track", "A shot. The foe is {prey} for 3 turns."],
+      tailwind: ["Tailwind", "2 {wind} stacks on herself. She goes first next turn."],
+      offtable: ["Off the Table", "A shot. Knocks the foe out of its stance: Hides, Dodge."],
+      blind:    ["Lying in Wait", "She waits until her turn. Whoever starts a {prep:⟲} gets shot and loses it."],
+      volley:   ["Volley", "3 shots at the foe."],
+      bullseye: ["Bullseye", "A shot. A foe winding up {prep:⟲} loses it and takes double."],
+      draught:  ["Draught", "The whole party goes first next turn."],
+      tailup:   ["Tail Up", "{wind} on her goes straight to 5."],
+      pin:      ["Pin Down", "A shot. The foe goes last next turn."],
+      catmouse: ["Cat and Mouse", "A shot. If the foe is {prey}, it skips a turn. {prey} is spent."],
+      starfall: ["Starfall", "Arrows rain on every foe: every {prep:⟲} broken, {prey} on all for 2 turns."],
+      shoot:    ["Shoots", "A shot at whoever winds up {prep:⟲}, else the weakest. The foe is {prey} for 1 turn."]
+    },
+    info: {
+      wind: "Foes miss her: 5% per stack, up to 5. All fight.",
+      prey: "Every hit on it is 25% harder.",
+      prep: "The foe is winding up a big hit. Broken: no hit."
+    },
+    fx: {
+      knock:    [["Damage", "60% attack"], ["Target", "one foe"], ["Turn", "first"], ["{prep:Wind-up ⟲}", "broken"]],
+      track:    [["Damage", "40% attack"], ["Target", "one foe"], ["{prey}", "3 turns"]],
+      tailwind: [["Target", "herself"], ["{wind}", "+2"], ["Next turn", "first"]],
+      offtable: [["Damage", "50% attack"], ["Target", "one foe"], ["Foe's stance", "knocked off"]],
+      blind:    [["Until her turn", "waits"], ["Starts a {prep:⟲}", "shot, broken"], ["Damage", "50% attack"]],
+      volley:   [["Damage", "3 × 35% attack"], ["Target", "one foe"]],
+      bullseye: [["Damage", "140% attack"], ["Target", "one foe"], ["On a {prep:⟲}", "broken, ×2 damage"]],
+      draught:  [["Target", "the whole party"], ["Next turn", "first"]],
+      tailup:   [["Target", "herself"], ["{wind}", "up to 5"]],
+      pin:      [["Damage", "50% attack"], ["Target", "one foe"], ["Foe's next turn", "last"]],
+      catmouse: [["Damage", "80% attack"], ["Target", "one foe"], ["{prey} on the foe", "skips a turn"], ["{prey}", "spent"]],
+      starfall: [["Damage", "70% attack"], ["Target", "every foe"], ["{prep:⟲}", "broken"], ["{prey}", "all, 2 turns"]],
+      shoot:    [["Target", "who winds up {prep:⟲}"], ["Else", "the weakest"], ["Damage", "30% attack"], ["{prey}", "1 turn"]]
+    },
+    pv: {
+      ambush: ["Ambush", "Her first hit in a fight crits."],
+      ears:   ["Keen Ears", "She sees a foe's {prep:⟲} a turn before it winds up."],
+      more:   ["More passives", "In the works."]
+    }
+  }
+};
+let lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "ru";
+const S = () => STR[lang];
+const ST = {
+  ru: { fire: "Пламя", bolt: "Молния", wind: "Ветер", water: "Вода", earth: "Земля", ice: "Лёд", armor: "Броня", prey: "Добыча", prep: "Подготовка ⟲" },
+  en: { fire: "Flame", bolt: "Lightning", wind: "Wind", water: "Water", earth: "Earth", ice: "Ice", armor: "Armour", prey: "Prey", prep: "Wind-up ⟲" }
+};
+// {wind} or {prep:⟲}: a tappable term, the word form after the colon
+const rich = s => String(s).replace(/\{(fire|bolt|wind|water|earth|ice|armor|prey|prep)(?::([^}]+))?\}/g,
+  (_, k, w) => `<button class="st ${k}" type="button" data-st="${k}">${w || ST[lang][k]}</button>`);
+const t = (k, v = {}) => String(S()[k]).replace(/\{(\w+)\}/g, (_, x) => v[x]);
+
+/* ================= data ================= */
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
+const TOP = 5;   // epic: stages I–V; full awakening lifts the cap
+const LV = 15, XP = .35;   // she joins at lv 15 after floor 15 (docs/Game_Y_onboarding_1-15.md §11); the bar is a mock
+// her moveset to release, I–III, from docs/kb/vasya.md (all 📝); sides: II wind, tempo; III the hunt, one foe; IV–V come later
+const MOVES = [
+  { st: 1, lv: 1,  id: "knock",    kind: "shot" },     // her own move from the basement: first, breaks ⟲
+  { st: 1, lv: 5,  id: "track",    kind: "shot" },     // Добыча: the mark the party hits harder
+  { st: 1, lv: 12, id: "tailwind", kind: "spell" },
+  { st: 1, lv: 20, id: "offtable", kind: "shot" },     // the quirk: knocks things off
+  { st: 1, lv: 30, id: "blind",    kind: "stance" },
+  { st: 1, lv: 45, id: "volley",   kind: "shot" },
+  { st: 1, lv: 90, id: "bullseye", kind: "shot", wide: true },   // closes stage I on a full row
+  { st: 2, lv: 45, id: "draught",  kind: "spell" },    // II wind, tempo
+  { st: 2, lv: 90, id: "tailup",   kind: "spell" },
+  { st: 3, lv: 45, id: "pin",      kind: "shot" },     // III the hunt
+  { st: 3, lv: 90, id: "catmouse", kind: "shot" },
+  { more: 4 },                                         // IV–V: later
+  { st: 6, lv: 1,  id: "starfall", ult: true }         // VI ult, epic: locked until full awakening
+];
+const PASSIVES = [ { id: "ambush" }, { id: "ears" }, { id: "more", soon: true } ];   // her own passives, not the class's
+const state = { tab: "moves", lead: false };
+
+/* ================= pixel art: rows of letters, one colour per letter ================= */
+const PAL = {
+  k: "#1b1620", o: "#e2b24c", e: "#ffd86b", p: "#c9bdf2", P: "#8f7ad1",
+  i: "#d4c8ff", I: "#9a84f0", j: "#f4f0ff",
+  w: "#9fe3c4", W: "#e3fff4",
+  b: "#b0743a", B: "#6b3d1c", c: "#f3e6c8", s: "#cfd6e0", S: "#8d96b8",
+  f: "#ee7a2e", F: "#b84f16", n: "#f4a7b0", r: "#ff7d8c",
+  g: "#9cc75a", G: "#5e8a3a", a: "#8d96b8", A: "#4f5878", l: "#efe6cf"
+};
+function draw(rows, pal = PAL) {
+  const w = rows[0].length, c = document.createElement("canvas");
+  c.width = w; c.height = rows.length;
+  const g = c.getContext("2d");
+  rows.forEach((row, y) => {
+    if (row.length !== w) console.warn("pixel row", y, "is", row.length, "wide, not", w);
+    [...row].forEach((ch, x) => { if (pal[ch]) { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); } });
+  });
+  return c.toDataURL();
+}
+
+const SKIN = "img/cat-skin.png";   // PixelLab 03.12 (docs/Game_Y_pixellab_queue.md, № 18)
+
+const ICON = {
+  gem:      ["..kkkkk..", ".kppPppk.", "kpPpppPpk", "kPpppppPk", ".kPpppPk.", "..kPpPk..", "...kPk...", "....k....", "........."],
+  wind:     [".........", ".wwwww...", "......w..", "wwwwwww..", ".........", "..wwwwww.", "........w", ".wwwwwww.", "........."],
+  knock:    ["..lll...r", ".l...l.r.", "l.....r..", "l....r...", "l...r.l..", ".l.r.lll.", "..r.lll..", ".r...l...", "r........"],
+  track:    ["..rr.rr..", "..rr.rr..", "rr.....rr", "rr.....rr", "...rrr...", "..rrrrr..", ".rrrrrrr.", ".rrrrrrr.", "..rr.rr.."],
+  tailwind: [".........", "ww.......", "..www....", "wwwwwwW..", "......WW.", "wwwwwwW..", "..www....", "ww.......", "........."],
+  offtable: ["......ll.", ".....l..l", "......ll.", ".w..w..l.", "..w..w...", "bbbbb....", "B...B....", "B...B....", "B...B...."],
+  blind:    [".........", "...FFF...", ".FFeeeFF.", "FeeekeeeF", ".FFeeeFF.", "...FFF...", "g.g.g.g.g", "gGgGgGgGg", "GGGGGGGGG"],
+  volley:   [".......s.", "ccbbbbbbs", ".......s.", ".....s...", "ccbbbbs..", ".....s...", ".......s.", "ccbbbbbbs", ".......s."],
+  bullseye: ["..rrrrr..", ".rlllllr.", "rlrrrrrlr", "rlrlllrlr", "rlrlslrlr", "rlrlllrlr", "rlrrrrrlr", ".rlllllr.", "..rrrrr.."],
+  draught:  ["BBBBBBB..", "B.....B..", "B..w..Bww", "B.w.w.B..", "B..ww.Bww", "B.....B..", "B..o..B..", "B.....B..", "BBBBBBB.."],
+  tailup:   ["..fccf...", ".cf..fc..", ".f....cf.", "......fc.", ".....cf..", ".....fc..", "....cf...", "...fc....", "..cf....."],
+  pin:      ["...c.c...", "....c....", "....b....", "....b....", "....b....", "....b....", "...sss...", "....s....", "ggggsgggg"],
+  catmouse: [".........", ".....aa..", "...aaAAa.", "..aAAAkAa", ".aAAAAAAn", ".aaaaaaa.", "a........", ".a.......", "..aa....."],
+  starfall: ["ww.......", "..ww.....", "...WW.ww.", "...WW...w", "w......WW", ".ww....WW", "...ww....", "....WW...", "....WW..."],
+  shoot:    ["..bb.....", ".b..c....", ".b...c...", "b....c...", "bsssssssS", "b....c...", ".b...c...", ".b..c....", "..bb....."],
+  ambush:   [".........", "..ggggg..", ".gGgggGg.", "ggfgggfgg", "gGkgGgkGg", "ggggggggg", ".gGgGgGg.", "..G.G.G..", "........."],
+  ears:     ["f.......f", "ff.....ff", "fnf...fnf", "fnnf.fnnf", "fnnfffnnf", "fffffffff", ".........", "..w...w..", ".w.....w."]
+};
+const URL_ = {};
+const px = id => URL_[id] || (URL_[id] = draw(ICON[id]));
+const pic = (id, alt = "") => `<img src="${px(id)}" alt="${alt}">`;
+
+/* ================= render ================= */
+const $ = id => document.getElementById(id);
+
+function scene() {
+  const motes = [[8, 120, 0, ""], [30, 210, 1.2, ""], [4, 300, 2.3, ""], [58, 84, .4, " l"], [16, 170, 1.6, " l y"], [74, 240, 2.8, " l"], [40, 60, 3.6, " l g"], [86, 140, 4.4, " l y"]]
+    .map(([l, tp, d, c]) => `<i class="mote${c}" style="left:${l}%;top:${tp}px;animation-delay:${d}s"></i>`).join("");
+  return `<div class="scene">
+    ${motes}<span class="plinth"></span><img class="sprite" src="${SKIN}" alt="${S().name}" onerror="this.hidden=true">
+    <div class="stop"><span class="pill story">${S().story}</span><span class="since">${S().since}</span></div>
+    <button class="play" type="button" id="play"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z" fill="currentColor"/></svg>${S().play}</button>
+    <div class="who">
+      <div class="rar"><b>${t("legend")}</b>${t("cap", { s: ROMAN[TOP - 1] })}</div>
+      <h1>${S().name}</h1>
+      <p>${S().full}</p>
+    </div>
+  </div>`;
+}
+function tags() {
+  return `<div class="tags"><span class="tg" title="${S().mainT}">${S().race}<span class="ms"><i>▲</i>${S().mainS}</span></span><span class="tg hunt">${S().cls}</span><span class="tg air" title="${S().elT}">${pic("wind")}${S().el}</span></div>`;
+}
+function level() {   // a story hero: no shards bar; she is yours, so her level instead
+  const lead = state.lead;
+  return `<div class="lvl"><span class="num">${t("lv", { l: LV })}</span><span class="bar" style="--p:${XP}"><i></i></span><span class="owned${lead ? " lead" : ""}">${lead ? S().leading : S().owned}</span></div>`;
+}
+function passives() {
+  return `<div class="list">${PASSIVES.map(p => {
+    const [n, l] = S().pv[p.id];
+    const ic = p.soon ? `<span class="ic q">?</span>` : `<span class="ic">${pic(p.id)}</span>`;
+    return `<div class="row${p.soon ? " soon" : ""}">${ic}<span class="tx"><b>${n}</b><span>${rich(l)}</span></span></div>`;
+  }).join("")}</div>`;
+}
+function tile(m, i) {
+  const at = m.more ? S().moreAt : m.ult ? `${S().ult} · ${ROMAN[5]}` : t("at", { s: ROMAN[m.st - 1], l: m.lv });
+  const name = m.more ? S().moreN : S().mv[m.id][0];
+  const ic = m.more ? `<span class="ic q">?<small>×${m.more}</small></span>`
+    : `<span class="ic">${pic(m.id)}</span>`;
+  return `<button class="tile${m.more || m.ult ? " locked" : ""}${m.wide ? " wide" : ""}" type="button" data-mv="${i}">${ic}<span class="tx"><b>${name}</b><em>${at}</em></span></button>`;
+}
+function moves() {
+  return `<div class="grid">${MOVES.map(tile).join("")}</div>`;
+}
+function party() {   // what she does as the companion (kb/companions.md): one move, no vita, charges or slots
+  const [n, l] = S().mv.shoot;
+  const fx = S().fx.shoot.map(([a, b]) => `<div><dt>${rich(a)}</dt><dd>${rich(b)}</dd></div>`).join("");
+  return `<p class="cap">${S().partyCap}</p><div class="list"><div class="row"><span class="ic">${pic("shoot")}</span><span class="tx"><b>${n}</b><span>${rich(l)}</span></span></div></div><dl class="facts">${fx}</dl>`;
+}
+function grow() {   // awakening and stage materials: open, stubs for now
+  const row = (n, l) => `<div class="row soon"><span class="ic q">?</span><span class="tx"><b>${n}</b><span>${l}</span></span></div>`;
+  return `<div class="list">${row(S().awakenN, S().awakenL)}${row(S().ascN, S().ascL)}</div>`;
+}
+const TABS = { moves, passives, party, grow };
+function tabs() {
+  return `<div class="tabs"><div class="seg" role="tablist">${Object.keys(TABS).map(k =>
+    `<button type="button" role="tab" data-tab="${k}" aria-selected="${state.tab === k}">${S()[k]}</button>`).join("")}</div></div>`;
+}
+function foot() {   // no chest for a story hero: her gear, and make her the lead (as a tap on the dais does)
+  return `<div class="acts"><button class="btn ghost" type="button" data-build>${S().build}</button><button class="btn${state.lead ? " on" : ""}" type="button" data-lead aria-pressed="${state.lead}">${state.lead ? S().leadOn : S().lead}</button></div>`;
+}
+function render() {
+  document.documentElement.lang = lang;
+  $("title").textContent = S().title;
+  $("back").setAttribute("aria-label", S().back);
+  $("view").innerHTML = scene() + `<div class="body">${tags()}${level()}${tabs()}<div class="pane">${TABS[state.tab]()}</div></div>`;
+  $("buy").innerHTML = foot();
+  document.querySelectorAll("[data-px]").forEach(el => el.src = px(el.dataset.px));
+  document.querySelectorAll("[data-lead-dev]").forEach(b => b.setAttribute("aria-pressed", !!+b.dataset.leadDev === state.lead));
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+}
+
+/* ================= sheets, toast ================= */
+function openSheet(html) { $("sheet").innerHTML = `<span class="grab"></span>` + html; $("sheet").hidden = $("backdrop").hidden = false; }
+function closeSheet() { $("sheet").hidden = $("backdrop").hidden = true; tipOff(); }
+// the bubble for a tapped term: under the word, above it near the bottom; the device may be zoomed
+let tipFor = null;
+function tipOff() { $("tip").hidden = true; tipFor = null; }
+function showTip(b) {
+  if (tipFor === b) return tipOff();
+  const k = b.dataset.st, el = $("tip"), dev = document.querySelector(".device");
+  el.innerHTML = `<b class="st ${k}">${ST[lang][k]}</b>${S().info[k] ?? S().pv[k][1]}`;
+  el.hidden = false; tipFor = b;
+  const z = parseFloat(getComputedStyle(dev).zoom) || 1;
+  const d = el.offsetParent.getBoundingClientRect(), r = b.getBoundingClientRect(), e = el.getBoundingClientRect();
+  const W = d.width / z, H = d.height / z, w = e.width / z, h = e.height / z;
+  const x = Math.max(12, Math.min(W - w - 12, (r.left + r.width / 2 - d.left) / z - w / 2));
+  let y = (r.bottom - d.top) / z + 6;
+  if (y + h > H - 16) y = (r.top - d.top) / z - h - 6;
+  el.style.left = x + "px"; el.style.top = y + "px";
+}
+function openMove(m) {
+  let ic, name, sub, line;
+  if (m.more) { ic = `<span class="ic q">?</span>`; name = S().moreN; sub = S().moreSub; line = S().moreL; }
+  else {
+    const [n, l] = S().mv[m.id];
+    ic = `<span class="ic">${pic(m.id)}</span>`;
+    name = n; line = m.ult ? l + " " + S().awaken : l;
+    sub = m.ult ? `${S().ult} · ${t("stage", { s: ROMAN[m.st - 1] })}` : `${S()[m.kind]} · ${t("stageLv", { s: ROMAN[m.st - 1], l: m.lv })}`;
+  }
+  const fx = m.id && S().fx[m.id];
+  const facts = fx ? `<dl class="facts">${fx.map(([a, b]) => `<div><dt>${rich(a)}</dt><dd>${rich(b)}</dd></div>`).join("")}</dl>` : "";
+  openSheet(`<div class="mhead">${ic}<div><h2>${name}</h2><span>${sub}</span></div></div><p class="mline">${rich(line)}</p>${facts}`);
+}
+let toastT;
+function toast(s) { const el = $("toast"); el.textContent = s; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 2000); }
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (b && b.dataset.st) return showTip(b);
+  if (tipFor) tipOff();
+  if (!b) return;
+  if (b.id === "play") return playCine();
+  if (b.hasAttribute("data-cine-close")) return closeCine();
+  if (b.dataset.tab) { state.tab = b.dataset.tab; return render(); }
+  if (b.dataset.mv) return openMove(MOVES[+b.dataset.mv]);
+  if (b.hasAttribute("data-lead")) { if (state.lead) return toast(S().mock); state.lead = true; return render(); }
+  if (b.id === "back" || b.hasAttribute("data-build")) return toast(S().mock);
+  if (b.dataset.leadDev) { state.lead = !!+b.dataset.leadDev; return render(); }
+  if (b.dataset.lang) { lang = b.dataset.lang; return render(); }
+});
+$("backdrop").addEventListener("click", closeSheet);
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeSheet(); closeCine(); } });
+
+/* ================= ▶: her banner scene, the painted frame with a camera (as on mockup 21) ================= */
+// the camera draws the 2K frame into a screen-sized canvas: a CSS scale() on a big <img> stalls a phone for seconds
+const CIM = new Image(); CIM.src = "img/vasya-wind.webp";   // Nano Banana Pro 2K, 9:16, 10.12 (art/gacha/vasya-wind-v2a.prompt.txt)
+// points on the frame, 0–1 of its width and height
+const P = { boots: [.555, .866], tail: [.72, .43], face: [.5, .285], eye: [.452, .277], nock: [.413, .354], tip: [.915, .256] };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
+const onArrow = k => [lerp(P.nock[0], P.tip[0], k), lerp(P.nock[1], P.tip[1], k)];   // 0 = nock, 1 = arrowhead
+const easeIO = k => k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2, easeOut = k => 1 - (1 - k) ** 3;
+const LEAF = ["#f08a2c", "#f5b83d", "#e5622a", "#9cc75a", "#f3d36b"];
+let cineRun = 0;
+function closeCine() { cineRun++; const box = $("cine"); box.hidden = true; box.innerHTML = ""; }
+async function playCine() {
+  tipOff();
+  const run = ++cineRun, box = $("cine");
+  box.innerHTML = `<canvas></canvas><canvas></canvas><i class="vig"></i><div class="bars on"><i></i><i></i></div>
+    <div class="ncard"><b>${S().cineName}</b><i>${S().cineRole}</i></div><div class="black"></div>
+    <button class="cx" type="button" data-cine-close aria-label="${S().close}">×</button>`;
+  box.hidden = false;
+  if (!CIM.complete) await new Promise(r => { CIM.onload = CIM.onerror = r; });
+  if (run !== cineRun || !CIM.naturalWidth) return;
+  const [bg, fx] = box.querySelectorAll("canvas"), bars = box.querySelector(".bars"), card = box.querySelector(".ncard");
+  const W = box.clientWidth, H = box.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+  bg.width = fx.width = Math.round(W * dpr); bg.height = fx.height = Math.round(H * dpr);
+  const bx = bg.getContext("2d"), g = fx.getContext("2d"); bx.imageSmoothingQuality = "high";
+  const k0 = Math.max(W / CIM.naturalWidth, H / CIM.naturalHeight), iw = CIM.naturalWidth * k0, ih = CIM.naturalHeight * k0, L = (W - iw) / 2, T = (H - ih) / 2;
+  // time = how fast the world moves (the beat nearly stops it), wind = how hard it blows, charge = wind gathering on the arrowhead
+  const C = { u: P.boots[0], v: P.boots[1], z: 1.85, tx: 0, ty: 0, time: 1, wind: 1, charge: 0, wink: 0, dark: 0, shot: 0, shotA: 0, ring: -1, flash: 0, shake: 0 };
+  const at = (u, v) => [C.tx + C.z * (L + u * iw), C.ty + C.z * (T + v * ih)];
+  // the shot flies along the arrow, nock → head, and on past the frame edge; in frame pixels so it stays put when the camera pulls back
+  let du = (P.tip[0] - P.nock[0]) * iw, dv = (P.tip[1] - P.nock[1]) * ih; const dl = Math.hypot(du, dv); du /= dl; dv /= dl;
+  const along = d => [P.tip[0] + du * d / iw, P.tip[1] + dv * d / ih];
+  // wind: mint arcs blow left to right, the way the leaves fly in the painting
+  const gusts = Array.from({ length: 8 }, () => ({ x: Math.random() * W * 1.6 - W * .6, y: Math.random() * H, len: 60 + Math.random() * 90, sp: 4 + Math.random() * 4, w: 1 + Math.random() * 1.6, ph: Math.random() * 6 }));
+  // autumn leaves tumble across; d = depth, near ones are bigger and move more with the camera
+  const leaf = (x, y, vx = 0, vy = 0) => ({ x, y, vx, vy, d: .4 + Math.random() * .9, s: 4 + Math.random() * 4, rot: Math.random() * 6, vr: (Math.random() - .5) * .16, ph: Math.random() * 6, fl: Math.random() * 6, c: LEAF[Math.random() * LEAF.length | 0] });
+  const leaves = Array.from({ length: 16 }, () => leaf(Math.random() * W, Math.random() * H));
+  const motes = Array.from({ length: 20 }, () => ({ x: Math.random() * W, y: Math.random() * H, d: .3 + Math.random() * .9, s: 1.5 + Math.random() * 2, ph: Math.random() * 6 }));
+  const swirl = [];   // wind spiralling into the arrowhead
+  let last = 0, ptx = null, pty = null;
+  (function frame(now) {
+    if (run !== cineRun) return;
+    const dt = last ? Math.min(3, (now - last) / 16.67) : 1; last = now;
+    const wt = dt * C.time;
+    C.tx = clamp(W / 2 - C.z * (L + C.u * iw), W - C.z * (L + iw), -C.z * L);
+    C.ty = clamp(H * .46 - C.z * (T + C.v * ih), H - C.z * (T + ih), -C.z * T);
+    const mx = ptx === null ? 0 : C.tx - ptx, my = pty === null ? 0 : C.ty - pty; ptx = C.tx; pty = C.ty;
+    bx.setTransform(dpr * C.z, 0, 0, dpr * C.z, dpr * C.tx, dpr * C.ty); bx.drawImage(CIM, L, T, iw, ih);
+    // the release kicks the camera: both canvases shake inside a slight overscan, so no edge shows
+    const sh = C.shake > 0 ? `translate(${((Math.random() - .5) * 12 * C.shake).toFixed(1)}px,${((Math.random() - .5) * 12 * C.shake).toFixed(1)}px) scale(1.04)` : "";
+    bg.style.transform = fx.style.transform = sh;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    g.lineCap = "round"; g.lineJoin = "round";
+    for (const s of gusts) {   // mint wind arcs
+      s.x += s.sp * C.wind * wt; s.ph += .05 * wt;
+      if (s.x > W) { s.x = -s.len - Math.random() * W * .6; s.y = Math.random() * H; }
+      const gr = g.createLinearGradient(s.x, 0, s.x + s.len, 0);
+      gr.addColorStop(0, "rgba(159,227,196,0)"); gr.addColorStop(1, "rgba(227,255,244,.7)");
+      g.strokeStyle = gr; g.lineWidth = s.w; g.beginPath(); g.moveTo(s.x, s.y);
+      g.quadraticCurveTo(s.x + s.len / 2, s.y - 10 + Math.sin(s.ph) * 8, s.x + s.len, s.y + Math.sin(s.ph + 1) * 5); g.stroke();
+    }
+    for (const m of motes) {   // pale specks of pollen on the wind; parallax against the camera
+      m.x += mx * m.d * .5 + (.4 + m.d) * C.wind * wt; m.y += my * m.d * .5 + Math.sin(now / 700 + m.ph) * .3 * wt;
+      if (m.x < -10) m.x += W + 20; if (m.x > W + 10) m.x -= W + 20; if (m.y < -10) m.y += H + 20; if (m.y > H + 10) m.y -= H + 20;
+      g.globalAlpha = .35 + m.d * .4; g.fillStyle = "#e3fff4"; g.fillRect(m.x, m.y, m.s * m.d + 1, m.s * m.d + 1);
+    }
+    g.globalAlpha = 1;
+    for (let i = leaves.length - 1; i >= 0; i--) {   // leaves: drift with the wind, burst outward on the shot, flip as they tumble
+      const f = leaves[i];
+      f.vx *= .97 ** wt; f.vy *= .97 ** wt;
+      f.x += mx * f.d * .6 + (f.vx + (1 + f.d * 1.6) * C.wind) * wt;
+      f.y += my * f.d * .6 + (f.vy + .35 + Math.sin(f.fl * .6 + f.ph) * .7) * wt;
+      f.rot += f.vr * (1 + Math.hypot(f.vx, f.vy) * .3) * wt; f.fl += .065 * wt;
+      if (f.x > W + 30 || f.y > H + 30 || f.x < -60 || f.y < -60) {
+        if (leaves.length > 16) { leaves.splice(i, 1); continue; }
+        f.x = -20 - Math.random() * 40; f.y = Math.random() * H * .8; f.vx = f.vy = 0;
+      }
+      const s = f.s * (.6 + f.d * .7);
+      g.save(); g.translate(f.x, f.y); g.rotate(f.rot); g.scale(1, .25 + .75 * Math.abs(Math.sin(f.fl)));
+      g.fillStyle = f.c; g.beginPath(); g.moveTo(-s, 0); g.quadraticCurveTo(0, -s * .75, s, 0); g.quadraticCurveTo(0, s * .75, -s, 0); g.fill();
+      g.strokeStyle = "rgba(90,40,10,.45)"; g.lineWidth = 1; g.beginPath(); g.moveTo(-s, 0); g.lineTo(s * .8, 0); g.stroke();
+      g.restore();
+    }
+    if (C.dark > 0) {   // the beat: the frame dims around the arrowhead
+      const [hx, hy] = at(...P.tip), gr = g.createRadialGradient(hx, hy, 30 * C.z, hx, hy, Math.max(W, H));
+      gr.addColorStop(0, "rgba(6,10,18,0)"); gr.addColorStop(.35, `rgba(6,10,18,${C.dark})`); gr.addColorStop(1, `rgba(6,10,18,${C.dark * 1.3})`);
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    }
+    g.globalCompositeOperation = "lighter";
+    const [hx, hy] = at(...P.tip);
+    if (C.charge > 0) {   // wind gathers on the arrowhead: a glow, and mint threads spiral in
+      const rr = (12 + 34 * C.charge + Math.random() * 4 * C.charge) * C.z, gr = g.createRadialGradient(hx, hy, 0, hx, hy, rr);
+      gr.addColorStop(0, `rgba(240,255,250,${.5 + .4 * C.charge})`); gr.addColorStop(.4, `rgba(159,227,196,${.3 + .3 * C.charge})`); gr.addColorStop(1, "rgba(159,227,196,0)");
+      g.fillStyle = gr; g.beginPath(); g.arc(hx, hy, rr, 0, 7); g.fill();
+      if (Math.random() < C.charge * 1.4) swirl.push({ a: Math.random() * 7, r: (34 + Math.random() * 34) * C.z, w: 1 + Math.random() * 1.5 });
+    }
+    for (let i = swirl.length - 1; i >= 0; i--) {
+      const s = swirl[i], a0 = s.a, r0 = s.r;
+      s.a += .16 * wt; s.r -= (1.2 + s.r * .045) * wt;
+      if (s.r < 3) { swirl.splice(i, 1); continue; }
+      g.strokeStyle = `rgba(200,250,232,${clamp(s.r / 40, .25, .85)})`; g.lineWidth = s.w;
+      g.beginPath(); g.moveTo(hx + Math.cos(a0) * r0, hy + Math.sin(a0) * r0 * .6); g.lineTo(hx + Math.cos(s.a) * s.r, hy + Math.sin(s.a) * s.r * .6); g.stroke();
+    }
+    if (C.wink > 0) {   // she winks: a little four-point glint by the shut eye
+      const [ex, ey] = at(P.eye[0] - .016, P.eye[1] - .016), r = 20 * C.z * C.wink, gr = g.createRadialGradient(ex, ey, 0, ex, ey, r * .8);
+      gr.addColorStop(0, `rgba(255,250,225,${.7 * C.wink})`); gr.addColorStop(1, "rgba(255,250,225,0)");
+      g.fillStyle = gr; g.beginPath(); g.arc(ex, ey, r * .8, 0, 7); g.fill();
+      g.fillStyle = `rgba(255,255,240,${.95 * C.wink})`;
+      g.beginPath(); g.moveTo(ex, ey - r); g.lineTo(ex + r * .18, ey); g.lineTo(ex, ey + r); g.lineTo(ex - r * .18, ey); g.fill();
+      g.beginPath(); g.moveTo(ex - r * .7, ey); g.lineTo(ex, ey + r * .14); g.lineTo(ex + r * .7, ey); g.lineTo(ex, ey - r * .14); g.fill();
+    }
+    if (C.shotA > 0) {   // the shot: a white-mint streak from the arrowhead out of the frame, a wind thread wound round it
+      const far = iw * .8 * C.shot, tail = far * (1 - C.shotA) * .9;
+      const [ax, ay] = at(...along(tail)), [bx2, by2] = at(...along(far));
+      g.globalAlpha = C.shotA;
+      const gr = g.createLinearGradient(ax, ay, bx2, by2);
+      gr.addColorStop(0, "rgba(159,227,196,0)"); gr.addColorStop(.7, "rgba(200,250,232,.7)"); gr.addColorStop(1, "#ffffff");
+      const seg = (w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx2, by2); g.stroke(); };
+      seg(30 * C.z * .5, "rgba(159,227,196,.2)"); seg(11 * C.z * .5, gr); seg(3 * C.z * .5, "rgba(255,255,255,.95)");
+      const nx = -(by2 - ay), ny = bx2 - ax, nl = Math.hypot(nx, ny) || 1;
+      g.strokeStyle = "rgba(227,255,244,.75)"; g.lineWidth = 1.6; g.beginPath();
+      for (let j = 0; j <= 40; j++) {
+        const k = j / 40, x = lerp(ax, bx2, k), y = lerp(ay, by2, k), o = Math.sin(k * 26 - now / 40) * 9 * C.z * .5 * k;
+        j ? g.lineTo(x + nx / nl * o, y + ny / nl * o) : g.moveTo(x, y);
+      }
+      g.stroke(); g.globalAlpha = 1;
+    }
+    if (C.ring >= 0 && C.ring < 1) {   // the bowstring's crack: a ring of wind round the arrowhead, across the line of flight
+      const ang = Math.atan2(dv, du);
+      for (const [d, k] of [[0, C.ring], [.18, clamp(C.ring * 1.25 - .25, 0, 1)]]) {
+        if (k <= 0) continue;
+        const [rx, ry] = at(...along(d * iw * .3)), r = (8 + 70 * k) * C.z * .5;
+        g.strokeStyle = `rgba(227,255,244,${.9 * (1 - k)})`; g.lineWidth = 5 * (1 - k) + 1;
+        g.beginPath(); g.ellipse(rx, ry, r * .35, r, ang, 0, 7); g.stroke();
+      }
+    }
+    g.globalCompositeOperation = "source-over";
+    if (C.flash > 0) { g.fillStyle = `rgba(250,255,252,${C.flash})`; g.fillRect(0, 0, W, H); }
+    requestAnimationFrame(frame);
+  })(performance.now());
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const tween = (ms, fn, e = easeIO) => new Promise(r => { const t0 = performance.now();
+    (function step(now) { if (run !== cineRun) return r(); const k = clamp((now - t0) / ms, 0, 1); fn(e(k)); k < 1 ? requestAnimationFrame(step) : r(); })(t0); });
+  // boots on the roof ridge → up her tail, raised like a pipe → her face, a wink → down to the drawing hand, along the arrow
+  // while the wind spirals into the head → the beat: the world holds its breath → the shot, leaves burst → wide shot, the name card
+  await wait(200); box.querySelector(".black").classList.add("off");
+  tween(1600, k => C.z = lerp(1.85, 2, k), easeOut); await wait(1300);
+  await tween(1500, k => { C.u = lerp(P.boots[0], P.tail[0], k); C.v = lerp(P.boots[1], P.tail[1], k); C.z = lerp(2, 2.45, k); });
+  await wait(350);
+  await tween(1100, k => { C.u = lerp(P.tail[0], P.face[0], k); C.v = lerp(P.tail[1], P.face[1], k); C.z = lerp(2.45, 2.8, k); });
+  await tween(900, k => C.wink = Math.min(1, Math.sin(k * Math.PI) * 1.5), k => k);
+  await wait(250);
+  await tween(650, k => { C.u = lerp(P.face[0], P.nock[0], k); C.v = lerp(P.face[1], P.nock[1], k); C.z = lerp(2.8, 2.6, k); });
+  await tween(1400, k => { const [u, v] = onArrow(k); C.u = u; C.v = v; C.z = lerp(2.6, 2.3, k); C.charge = .9 * k; C.wind = lerp(1, .5, k); });
+  if (run !== cineRun) return;
+  // the beat: leaves hang in the air, the frame dims, the camera leans in
+  await tween(550, k => { C.time = lerp(1, .05, k); C.dark = .62 * k; C.z = lerp(2.3, 2.45, k); }, easeOut);
+  await wait(650);
+  if (run !== cineRun) return;
+  // release
+  for (let i = 0; i < 18; i++) {   // leaves burst off the arrowhead, mostly forward and up
+    const a = Math.atan2(dv, du) + (Math.random() - .5) * 2.6, sp = 4 + Math.random() * 7;
+    const f = leaf(hxNow() + (Math.random() - .5) * 20, hyNow() + (Math.random() - .5) * 20, Math.cos(a) * sp - 3, Math.sin(a) * sp); f.s += 3; leaves.push(f);
+  }
+  C.charge = 0; C.shot = 0; C.shotA = 1; C.ring = 0; C.flash = .55; C.shake = 1; C.time = 2.2; C.wind = 2.6;
+  tween(260, k => C.shot = k, easeOut);
+  tween(280, k => C.flash = lerp(.55, 0, k), easeOut);
+  tween(700, k => C.ring = k * .999, k => k);
+  tween(500, k => C.dark = lerp(.62, 0, k));
+  tween(600, k => C.shake = 1 - k);
+  tween(1800, k => { C.time = lerp(2.2, 1, k); C.wind = lerp(2.6, 1.2, k); });
+  await wait(350);
+  tween(1700, k => C.shotA = 1 - k, k => k * k);
+  bars.classList.add("wide");
+  const [u0, v0, z0] = [C.u, C.v, C.z];   // pull back; the wide shot sits a touch right of centre so the arrowhead stays in frame
+  tween(1700, k => { C.u = lerp(u0, .53, k); C.v = lerp(v0, .5, k); C.z = lerp(z0, 1, k); }); await wait(1300);
+  if (run === cineRun) card.classList.add("on");
+  function hxNow() { return at(...P.tip)[0]; }
+  function hyNow() { return at(...P.tip)[1]; }
+}
+$("views").addEventListener("scroll", e => { $("topbar").classList.toggle("solid", e.target.scrollTop > 8); if (tipFor) tipOff(); }, { passive: true });
+const fit = () => document.documentElement.style.setProperty("--k", Math.min(1, (innerHeight - 48) / 864).toFixed(3));
+addEventListener("resize", fit); fit();
+render();
+</script>
+<script>addEventListener("click", e => { if (e.target.closest && e.target.closest("#back")) { e.stopPropagation(); location.href = "heroes.html"; } }, true);</script>
+</body>
+</html>
+
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="tg.js"></script>
+<style>
+html,body{margin:0;padding:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#0b0a0c}
+img{max-width:100%}
+[hidden]:not([hidden=until-found i]){display:none!important}
+/* the Telegram build is always the phone layout: no device frame, no design notes */
+.stage{display:block!important;height:100%!important;min-height:0!important;padding:0!important}
+.device{width:100%!important;height:100%!important;aspect-ratio:auto!important;padding:0!important;border-radius:0!important;box-shadow:none!important;zoom:1!important}   /* the hero pages zoom the frame to fit a desktop screen */
+.fit{width:100%!important;height:100%!important}
+.fit > .device{position:relative!important;transform:none!important}   /* 01 scales a 390×844 frame on a big screen; never in the bot */
+.app{border-radius:0!important}
+.statusbar,.homebar,.notes{display:none!important}
+/* in full screen, stay clear of the phone's status bar and Telegram's own buttons */
+:root{--tg-top:calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));--tg-bottom:var(--tg-safe-area-inset-bottom, 0px)}
+.top{padding-top:calc(var(--tg-top) + 10px)!important}
+.bottom{padding-bottom:calc(var(--tg-bottom) + 10px)!important}
+.topbar{padding-top:calc(var(--tg-top) + 8px)!important}
+.tabbar{padding-bottom:calc(var(--tg-bottom) + 8px)!important}
+.sheet{padding-bottom:calc(var(--tg-bottom) + 16px)!important}
+</style>
+</head>
+<body>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game Y · Герои</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Golos+Text:wght@400;500;600;700&display=swap">
+<style>
+/* Heroes: all 12 launch heroes as if owned (10.12), each card opens the hero's page from the hero chest (mockups/14…30).
+   The lobby's Heroes tab leads here in the Telegram build; the camp's builds stay in camp.html. */
+:root{
+  --stage:#0b0a0e;
+  --bg:#131218;
+  --fg:#efeaf6;
+  --mut:#9a93a8;
+  --line:#2a2733;
+  --torch:#e2b24c;
+  --gem:#c9bdf2;
+  --star:#f3d36b;
+  --epic:#a98ff0;
+  --glow:rgba(169,143,240,.06);
+  --bezel:#050406;
+  --bezel-edge:#2a2730;
+  --display:"Pixelify Sans","Courier New",monospace;
+  --body:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--stage);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
+button,a{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+img{image-rendering:pixelated}
+:focus-visible{outline:2px solid var(--torch);outline-offset:2px}
+
+/* ---------- stage & device (same as the other states) ---------- */
+.stage{min-height:100%;display:flex;align-items:center;justify-content:center;gap:56px;padding-block:24px;padding-inline:16px;background:radial-gradient(60% 55% at 50% 45%, var(--glow), transparent 70%)}
+.device{position:relative;flex:none;width:410px;height:864px;zoom:var(--k,1);padding:10px;border-radius:58px;background:var(--bezel);box-shadow:0 0 0 1px var(--bezel-edge), 0 40px 90px -30px var(--bezel)}
+.app{position:relative;width:100%;height:100%;border-radius:48px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.statusbar{flex:none;position:relative;z-index:11;height:50px;display:flex;align-items:center;justify-content:space-between;padding:6px 28px 0 36px;font:600 15px/1 var(--body);background:#17151d}
+.island{position:absolute;top:11px;left:50%;width:118px;height:33px;margin-left:-59px;border-radius:17px;background:var(--bezel)}
+.homebar{position:absolute;bottom:8px;left:50%;z-index:30;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--fg);opacity:.75;pointer-events:none}
+.screen{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+
+.topbar{flex:none;display:flex;align-items:center;gap:12px;height:58px;padding:8px 16px;border-bottom:1px solid var(--line)}
+.back{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:6px;background:#1a1820;border:1px solid var(--line);cursor:pointer}
+.tb-title{flex:1;min-width:0;font:500 18px/1.1 var(--display)}
+.count{font:600 14px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--mut)}
+
+.views{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:14px 14px 40px}
+.views::-webkit-scrollbar{display:none}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.card{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:10px 4px 10px;border-radius:10px;text-decoration:none;
+  background:linear-gradient(180deg, var(--rg) 0%, #19171f 62%);border:1px solid var(--line);border-top:3px solid var(--rc)}
+.card.leg{--rc:var(--star);--rg:rgba(243,211,107,.16)}
+.card.epic{--rc:var(--epic);--rg:rgba(169,143,240,.16)}
+.card:active{transform:translateY(1px)}
+.fig{position:relative;width:72px;height:96px;margin-bottom:2px}
+.fig img{position:absolute;inset:0;width:72px;height:96px}
+.fig .q{position:absolute;inset:18px 12px 6px;display:grid;place-items:center;border-radius:6px;background:#22202a;font:700 28px/1 var(--display);color:var(--mut)}
+.card b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 16px/1.15 var(--display)}
+.card i{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 11.5px/1.3 var(--body);font-style:normal;color:var(--mut)}
+.el-fire{color:#f2832b}.el-bolt{color:#f3d14b}.el-wind{color:#9fe3c4}.el-water{color:#4fa8e8}.el-earth{color:#c99a5e}.el-mire{color:#8fc7a8}.el-storm{color:#dfe7a6}.el-cult{color:#f0a37a}
+
+/* ---------- notes beside the device ---------- */
+.notes{flex:none;width:320px;align-self:center;display:flex;flex-direction:column;gap:20px;color:var(--mut);font-size:14px}
+.brand{font:700 26px/1 var(--display);color:var(--torch)}
+.lede{margin:8px 0 0;color:#c9c2d6}
+.note h3{margin:0 0 6px;font:700 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:#d8d2e3}
+.note ul{margin:0;padding-left:18px}
+.note li{margin:4px 0}
+code{font-size:12.5px;color:#d8d2e3}
+
+@media (max-width:760px){
+  .stage{display:block;padding:0}
+  .device{width:100%;height:100vh;height:100dvh;zoom:1;padding:0;border-radius:0;background:var(--bg);box-shadow:none}
+  .app{border-radius:0}
+  .statusbar,.homebar,.notes{display:none}
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="device">
+    <div class="app" id="app">
+      <div class="statusbar" aria-hidden="true"><span>9:41</span><span class="island"></span><span>●●</span></div>
+      <div class="screen">
+        <header class="topbar">
+          <button class="back" type="button" id="back" aria-label="Назад"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M7 1 1 7l6 6M1 7h14" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+          <div class="tb-title" id="title"></div>
+          <span class="count" id="count"></span>
+        </header>
+        <div class="views"><div class="grid" id="grid"></div></div>
+      </div>
+      <span class="homebar"></span>
+    </div>
+  </div>
+
+  </div>
+
+<script>
+const $ = id => document.getElementById(id);
+const lang = "ru";
+const STR = {
+  ru: { title: "Герои", back: "Назад", none: "без стихии" },
+  en: { title: "Heroes", back: "Back", none: "no element" }
+};
+const S = () => STR[lang];
+// the roster order; page = the hero's page from the hero chest (the Telegram build renames these links)
+const HEROES = [
+  { id: "ari",     r: "epic", skin: "img/ari-skin.png",     page: "hero-ari.html",       n: ["Ари", "Ari"],           c: ["Разбойник", "Rogue"],    e: ["", ""] },
+  { id: "vasya",   r: "epic", skin: "img/cat-skin.png",     page: "hero-vasya.html",     n: ["Вася", "Vasya"],        c: ["Охотница", "Huntress"],  e: ["wind", "Воздух", "Air"] },
+  { id: "corvin",  r: "leg",  skin: "img/heir-skin.png",    page: "hero-corvin.html",    n: ["Корвин", "Corvin"],     c: ["Воин", "Warrior"],       e: ["fire", "Огонь", "Fire"] },
+  { id: "val",     r: "epic", skin: "img/val-skin.png",     page: "hero-val.html",       n: ["Вал", "Val"],           c: ["Маг", "Mage"],           e: ["fire", "Огонь", "Fire"] },
+  { id: "ksol",    r: "leg",  skin: "img/ksol-skin.png",    page: "hero-ksol.html",      n: ["Ксол", "Xol"],          c: ["Маг", "Mage"],           e: ["mire", "Топь", "Mire"] },
+  { id: "mari",    r: "epic", skin: "img/mari-skin.png",    page: "hero-mari.html",      n: ["Мари", "Mari"],         c: ["Клерик", "Cleric"],      e: ["water", "Вода", "Water"] },
+  { id: "goran",   r: "epic", skin: "img/goran-skin.png",   page: "hero-goran.html",     n: ["Горан", "Goran"],       c: ["Воин", "Warrior"],       e: ["earth", "Земля", "Earth"] },
+  { id: "silas",   r: "leg",  skin: "img/silas-skin.png",   page: "hero-silas.html",     n: ["Сайлас", "Silas"],      c: ["Разбойник", "Rogue"],    e: ["water", "Вода", "Water"] },
+  { id: "dog",     r: "epic", skin: "img/dog-skin.png",     page: "hero-dog.html",       n: ["Гром", "Grom"],         c: ["Воин", "Warrior"],       e: ["bolt", "Молния", "Lightning"] },
+  { id: "ciel",    r: "leg",  skin: "img/ciel-skin.png",    page: "hero-ciel.html",       n: ["Сиэль", "Ciel"],        c: ["Маг", "Mage"],           e: ["storm", "Гроза", "Storm"] },
+  { id: "cultist", r: "epic", skin: "img/cultist-skin.png", page: "hero-cultist.html",   n: ["Веспер", "Vesper"],     c: ["Разбойник", "Rogue"],    e: ["cult", "Воздух + огонь", "Air + fire"] },
+  { id: "gent",    r: "epic", skin: "img/gent-skin.png",    page: "hero-gent.html", n: ["Лисандр", "Lysander"],  c: ["Воин", "Warrior"],       e: ["water", "Вода", "Water"] }
+];
+const L = () => (lang === "ru" ? 0 : 1);
+function card(h) {
+  const cls = h.c[L()] || "—";
+  const el = h.e[0] ? `<i class="el-${h.e[0]}">${h.e[1 + L()]}</i>` : `<i>${S().none}</i>`;
+  return `<a class="card ${h.r}" href="${h.page}"><span class="fig"><span class="q" hidden>?</span><img src="${h.skin}" alt="" onerror="this.previousElementSibling.hidden=false;this.remove()"></span>`
+    + `<b>${h.n[L()]}</b><i>${cls}</i>${el}</a>`;
+}
+function render() {
+  document.documentElement.lang = lang;
+  $("title").textContent = S().title;
+  $("back").setAttribute("aria-label", S().back);
+  $("count").textContent = `${HEROES.length} / ${HEROES.length}`;
+  $("grid").innerHTML = HEROES.map(card).join("");
+}
+$("back").addEventListener("click", () => { location.href = "index.html"; });
+const fit = () => document.documentElement.style.setProperty("--k", Math.min(1, (innerHeight - 48) / 864).toFixed(3));
+addEventListener("resize", fit); fit();
+render();
+</script>
+</body>
+</html>
+
+</body>
+</html>

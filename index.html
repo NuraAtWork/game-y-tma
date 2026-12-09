@@ -11,7 +11,7 @@ img{max-width:100%}
 [hidden]:not([hidden=until-found i]){display:none!important}
 /* the Telegram build is always the phone layout: no device frame, no design notes */
 .stage{display:block!important;height:100%!important;min-height:0!important;padding:0!important}
-.device{width:100%!important;height:100%!important;aspect-ratio:auto!important;padding:0!important;border-radius:0!important;box-shadow:none!important}
+.device{width:100%!important;height:100%!important;aspect-ratio:auto!important;padding:0!important;border-radius:0!important;box-shadow:none!important;zoom:1!important}   /* the hero pages zoom the frame to fit a desktop screen */
 .fit{width:100%!important;height:100%!important}
 .fit > .device{position:relative!important;transform:none!important}   /* 01 scales a 390×844 frame on a big screen; never in the bot */
 .app{border-radius:0!important}
@@ -672,7 +672,7 @@ const $ = s => document.querySelector(s);
 const app = $("#app"), stageUi = $("#stageUi"), party = $("#party");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 document.documentElement.lang = "en";
-const LINK = { run: "run.html", camp: "camp.html", shop: "shop.html", abyss: "abyss.html" };   // the Telegram build maps them to run.html / camp.html / shop.html / abyss.html
+const LINK = { run: "run.html", camp: "camp.html", shop: "shop.html", abyss: "abyss.html", heroes: "heroes.html" };   // the Telegram build maps them to run.html / camp.html / shop.html / abyss.html
 
 /* ================= strings (GDE-00: one dictionary, Russian goes here later) ================= */
 const STR = {
@@ -1732,7 +1732,7 @@ $("#gems").addEventListener("click", () => toShop("?gems", "gems"));
 document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => {
   const k = b.dataset.go;
   track("lobby_tap", { target: "tab:" + k });
-  go(k === "heroes" ? LINK.camp + "?tab=heroes" : LINK[k]);   // Heroes and Camp are the camp's two tabs
+  go(LINK[k]);   // since 10.12 Heroes opens 31-heroes.html: all 12 launch heroes as if owned; Camp keeps the builds
 }));
 const snd = $("#snd");
 const paintSnd = () => snd.setAttribute("aria-pressed", String(SND.isOn()));

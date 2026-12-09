@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="tg.js"></script>
+<style>
+html,body{margin:0;padding:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#0b0a0c}
+img{max-width:100%}
+[hidden]:not([hidden=until-found i]){display:none!important}
+/* the Telegram build is always the phone layout: no device frame, no design notes */
+.stage{display:block!important;height:100%!important;min-height:0!important;padding:0!important}
+.device{width:100%!important;height:100%!important;aspect-ratio:auto!important;padding:0!important;border-radius:0!important;box-shadow:none!important;zoom:1!important}   /* the hero pages zoom the frame to fit a desktop screen */
+.fit{width:100%!important;height:100%!important}
+.fit > .device{position:relative!important;transform:none!important}   /* 01 scales a 390×844 frame on a big screen; never in the bot */
+.app{border-radius:0!important}
+.statusbar,.homebar,.notes{display:none!important}
+/* in full screen, stay clear of the phone's status bar and Telegram's own buttons */
+:root{--tg-top:calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));--tg-bottom:var(--tg-safe-area-inset-bottom, 0px)}
+.top{padding-top:calc(var(--tg-top) + 10px)!important}
+.bottom{padding-bottom:calc(var(--tg-bottom) + 10px)!important}
+.topbar{padding-top:calc(var(--tg-top) + 8px)!important}
+.tabbar{padding-bottom:calc(var(--tg-bottom) + 8px)!important}
+.sheet{padding-bottom:calc(var(--tg-bottom) + 16px)!important}
+</style>
+</head>
+<body>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game Y · Лисандр, сундук героя</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Golos+Text:wght@400;500;600;700&display=swap">
+<style>
+/* The hero page from the hero chest when the elf gentleman is the rate-up hero (concept, 10.12; design in docs/kb/gentleman.md).
+   Built on mockups/18-hero-ksol.html, made epic like Val's (14): stages I–V, the ult locked until full awakening.
+   Water: Вода on himself, Лёд on foes. 10.12: his PixelLab skin on the stage (take C, sword point-down), rain across it,
+   and ▶ plays his banner scene: the painted 2K frame img/gent-rain.webp with a camera, rain and ice drawn in code, like Ciel's (21). */
+:root{
+  --stage:#0b0a0e;
+  --bg:#131218;
+  --panel:#1f1d25;
+  --panel-hi:#28252f;
+  --seg:#2b2832;
+  --well:#0d0c12;
+  --line:#37323e;
+  --fg:#ece3d2;
+  --muted:#9a94a2;
+  --torch:#e2b24c;
+  --torch-ink:#1a1209;
+  --moss:#7fa48a;
+  --gem:#c9bdf2;
+  --star:#f3d36b;
+  --epic:#a98ff0;
+  --water:#4fa8e8;
+  --ice:#bfe9ff;
+  --dim:#2a3346;
+  --glow:rgba(120,170,230,.07);
+  --shadow:rgba(0,0,0,.55);
+  --bezel:#050406;
+  --bezel-edge:#2a2730;
+  --display:"Pixelify Sans","Courier New",monospace;
+  --body:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --rc:var(--epic);                    /* rarity colour: epic violet */
+  --rg:rgba(169,143,240,.26);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--stage);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
+*{font-variant-ligatures:none!important}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+img{image-rendering:pixelated}
+:focus-visible{outline:2px solid var(--torch);outline-offset:2px}
+.num{font-family:var(--body);font-variant-numeric:tabular-nums}
+
+/* ---------- stage & device (same as the other states) ---------- */
+.stage{min-height:100%;display:flex;align-items:center;justify-content:center;gap:56px;padding-block:24px;padding-inline:16px;background:radial-gradient(60% 55% at 50% 45%, var(--glow), transparent 70%)}
+.device{position:relative;flex:none;width:410px;height:864px;zoom:var(--k,1);padding:10px;border-radius:58px;background:var(--bezel);box-shadow:0 0 0 1px var(--bezel-edge), 0 40px 90px -30px var(--bezel)}
+.app{position:relative;width:100%;height:100%;border-radius:48px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.statusbar{flex:none;position:relative;z-index:11;height:50px;display:flex;align-items:center;justify-content:space-between;padding:6px 28px 0 36px;font:600 15px/1 var(--body);background:#17151d}
+.island{position:absolute;top:11px;left:50%;width:118px;height:33px;margin-left:-59px;border-radius:17px;background:var(--bezel)}
+.sys{display:flex;gap:6px;align-items:center}
+.sys svg{display:block}
+.homebar{position:absolute;bottom:8px;left:50%;z-index:30;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--fg);opacity:.75;pointer-events:none}
+.screen{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+
+/* ---------- top bar floats over the stage, turns solid on scroll ---------- */
+.topbar{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;gap:12px;height:58px;padding:8px 16px;border-bottom:1px solid transparent;transition:background-color .15s,border-color .15s}
+.topbar.solid{background:var(--bg);border-color:var(--line)}
+.back{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:6px;background:rgba(19,18,24,.7);border:1px solid var(--line);cursor:pointer}
+.tb-title{flex:1;min-width:0;font:500 18px/1.1 var(--display)}
+.chip{display:flex;align-items:center;gap:5px;height:30px;padding:0 10px 0 7px;border-radius:15px;background:rgba(19,18,24,.7);border:1px solid var(--line);font:600 14px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--gem)}
+.chip img{width:18px;height:18px}
+
+/* ---------- scroll ---------- */
+.views{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.views::-webkit-scrollbar{display:none}
+.body{display:flex;flex-direction:column;gap:14px;padding:0 16px 24px}
+
+/* ---------- the stage: his sprite, rain across the stage, epic violet above ---------- */
+.scene{position:relative;flex:none;height:468px;overflow:hidden;
+  background:
+    radial-gradient(46% 22% at 50% 78%, rgba(79,168,232,.22), transparent 72%),
+    radial-gradient(90% 46% at 50% 0%, var(--rg), transparent 72%),
+    linear-gradient(180deg, #13161d 0%, var(--well) 62%, var(--bg) 100%)}
+.scene::after{content:"";position:absolute;inset:auto 0 0 0;height:120px;background:linear-gradient(180deg, transparent, var(--bg) 82%)}
+.plinth{position:absolute;left:50%;bottom:104px;width:210px;height:18px;margin-left:-105px;border-radius:50%;background:var(--shadow)}
+.sprite{position:absolute;left:50%;bottom:100px;width:240px;height:320px;margin-left:-120px;animation:bob 1.6s steps(2) infinite;
+  filter:drop-shadow(0 0 10px rgba(79,168,232,.18))}   /* the 48×64 skin at ×5, feet on its row 61 */
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.mote{position:absolute;top:-24px;width:2px;height:16px;background:linear-gradient(180deg, transparent, var(--water));opacity:0;animation:rain 1.2s linear infinite}   /* rain falling across the stage */
+.mote.s{top:auto;bottom:108px;width:10px;height:3px;border-radius:50%;background:none;border:1px solid var(--ice);animation:splash 1.2s steps(1) infinite}   /* splashes on the floor */
+@keyframes rain{0%{opacity:0;transform:translate(0,0)}8%{opacity:.75}100%{opacity:.2;transform:translate(-36px,400px)}}
+@keyframes splash{0%,100%{opacity:0}50%{opacity:.8}65%{opacity:0}}
+.stop{position:absolute;top:68px;left:16px;right:16px;z-index:2;display:flex;justify-content:space-between;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:4px;font:700 12px/1 var(--body);letter-spacing:.04em;white-space:nowrap}
+.pill.up{background:var(--star);color:var(--torch-ink)}
+.timer{font:500 13px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--fg);opacity:.85}
+.who{position:absolute;left:16px;right:16px;bottom:14px;z-index:2}
+.rar{display:flex;align-items:center;gap:8px;font:600 13px/1 var(--body);color:var(--muted)}
+.rar b{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;background:var(--rc);color:var(--torch-ink);font-weight:700;letter-spacing:.04em}
+.who h1{margin:8px 0 0;font:700 42px/.95 var(--body);letter-spacing:-.01em;text-shadow:0 2px 0 var(--bezel)}   /* Golos: Pixelify's Cyrillic reads badly */
+.who p{margin:6px 0 0;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- tags and shards under the stage ---------- */
+.tags{display:flex;flex-wrap:nowrap;gap:6px;margin-top:-2px}
+.tg{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:15px;background:var(--panel);font:600 13px/1 var(--body)}
+.tg img{width:18px;height:18px;margin-left:-4px}
+.tg img+img{margin-left:-9px}
+.tg.water{color:var(--water)}.tg.war{color:#e8a86a}
+.tg.mage{color:var(--gem)}
+.ms{display:inline-flex;align-items:center;gap:3px;height:20px;margin-right:-5px;padding:0 6px;border-radius:10px;background:var(--seg);color:var(--torch);font:700 11px/1 var(--body);letter-spacing:.04em}
+.ms i{font-style:normal;font-size:8px}
+.shards{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;font:600 13px/1 var(--body)}
+.shards img{width:16px;height:16px;vertical-align:-3px;margin-right:5px}
+.bar{display:block;height:6px;border-radius:3px;background:var(--seg);overflow:hidden}
+.bar i{display:block;width:calc(var(--p) * 100%);height:100%;background:var(--star)}
+.owned{color:var(--moss)}
+
+/* ---------- passives ---------- */
+.list{display:flex;flex-direction:column;border-radius:8px;background:var(--panel);overflow:hidden}
+.row{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:12px;padding:10px 12px}
+.row+.row{border-top:1px solid var(--line)}
+.row.soon{opacity:.55}
+.ic{width:40px;height:40px;display:grid;place-items:center;border-radius:6px;background:var(--seg);box-shadow:inset 0 0 0 1px var(--dim)}
+.ic img{width:27px;height:27px}
+.ic.q{font:700 20px/1 var(--display);color:var(--muted)}
+.tx b{display:block;font:600 15px/1.2 var(--body)}
+.tx span{display:block;margin-top:2px;font-size:13px;line-height:1.3;color:var(--muted)}
+
+/* ---------- moves: two columns in unlock order, the name on one line ---------- */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{container-type:inline-size;display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:8px;min-width:0;padding:8px 6px 8px 8px;border:0;border-radius:8px;background:var(--panel);cursor:pointer;text-align:left}
+.tile .ic{width:32px;height:32px;border-radius:5px}
+.tile .ic img{width:27px;height:27px}
+.tile .ic.q{font-size:16px}
+.tile .ic.q small{font:600 10px/1 var(--body);margin-left:1px}
+.tile .tx{min-width:0}
+.tile b{display:block;font:600 13px/1.15 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile em{display:block;margin-top:3px;font:500 12px/1 var(--body);font-style:normal;font-variant-numeric:tabular-nums;color:var(--muted)}
+.tile.locked{opacity:.5}
+.tile.wide{grid-column:1/-1}
+.tile:active{transform:translateY(1px)}
+@container (max-width:160px){.tile b{font-size:12px;letter-spacing:-.02em}}
+
+/* ---------- section tabs stick under the top bar ---------- */
+.tabs{position:sticky;top:58px;z-index:4;margin:0 -16px;padding:6px 16px;background:var(--bg)}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:3px;border-radius:8px;background:var(--panel)}
+.seg button{height:32px;padding:0 2px;border:0;border-radius:6px;background:none;color:var(--muted);font:600 13px/1 var(--body);white-space:nowrap;cursor:pointer}
+.seg button[aria-selected=true]{background:var(--seg);color:var(--fg);box-shadow:inset 0 0 0 1px var(--dim)}
+.pane{display:flex;flex-direction:column;gap:10px;min-height:250px}
+.cap{margin:0;font:600 12px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- ▶ on the stage: the painted frame with a camera, as on Ciel's page (21) ---------- */
+.play{position:absolute;right:16px;bottom:22px;z-index:3;display:flex;align-items:center;gap:7px;height:36px;padding:0 13px 0 11px;border-radius:18px;background:rgba(19,18,24,.72);border:1px solid var(--line);font:600 13px/1 var(--body);cursor:pointer}
+.play svg{flex:none}
+.play:active{transform:translateY(1px)}
+.cine{position:absolute;inset:0;z-index:40;background:#0a0c12;overflow:hidden}
+.cine canvas{position:absolute;inset:0;width:100%;height:100%}
+.cine .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(6,10,20,.62))}
+.cine .bars i{position:absolute;left:0;right:0;z-index:3;height:0;background:#000;transition:height .7s cubic-bezier(.3,.7,.2,1)}
+.cine .bars i:first-child{top:0}
+.cine .bars i:last-child{bottom:0}
+.cine .bars.on i{height:12.5%}
+.cine .bars.wide i{height:0}   /* the wide shot opens both bars: boots and floor in view */
+.cine .ncard{position:absolute;left:7%;top:4.5%;z-index:4;clip-path:inset(0 100% 0 0);transition:clip-path .9s cubic-bezier(.6,0,.2,1)}
+.cine .ncard.on{clip-path:inset(0 0 0 0)}
+.cine .ncard b{display:block;font:700 34px/1 var(--body);letter-spacing:-.01em;color:#fff;text-shadow:0 3px 0 #12273b,0 0 14px rgba(79,168,232,.9)}
+.cine .ncard i{display:block;margin-top:8px;font:600 14px/1 var(--body);font-style:normal;color:#e2f4ff;letter-spacing:.24em;text-transform:uppercase;text-shadow:0 1px 4px #000}
+.cine .ncard::after{content:"";display:block;margin-top:10px;width:140px;height:2px;background:linear-gradient(90deg,var(--epic),transparent)}
+.cine .black{position:absolute;inset:0;z-index:6;background:#000;transition:opacity 1.2s}
+.cine .black.off{opacity:0}
+.cine .cx{position:absolute;top:62px;right:14px;z-index:7;width:38px;height:38px;display:grid;place-items:center;border-radius:6px;background:rgba(19,18,24,.7);border:1px solid var(--line);font:400 22px/1 var(--body);cursor:pointer}
+
+/* ---------- the chest bar at the bottom ---------- */
+.buy{flex:none;display:flex;flex-direction:column;gap:10px;padding:10px 16px 26px;border-top:1px solid var(--line);background:var(--bg)}
+.bline{display:flex;align-items:center;gap:10px;font:500 13px/1 var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
+.bline b{font-weight:600;color:var(--fg)}
+.pips{display:flex;gap:3px}
+.pips i{width:7px;height:7px;border-radius:1px;background:var(--seg)}
+.pips i.on{background:var(--rc)}
+.linkbtn{margin-left:auto;padding:0;border:0;background:none;color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.acts{display:grid;grid-template-columns:1fr 1.25fr;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 14px;border:0;border-radius:6px;background:var(--torch);color:var(--torch-ink);font:500 18px/1 var(--display);cursor:pointer}
+.btn.ghost{background:var(--panel);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
+.btn img{width:18px;height:18px}
+.btn .num{font-weight:700;font-size:16px}
+.btn:active,.back:active{transform:translateY(1px)}
+
+/* ---------- toast, sheets ---------- */
+.toast{position:absolute;top:70px;left:50%;z-index:25;transform:translateX(-50%);padding:9px 14px;border-radius:4px;background:var(--panel-hi);border:1px solid var(--line);font-size:14px;white-space:nowrap}
+.backdrop{position:absolute;inset:0;z-index:20;background:rgba(8,6,9,.6)}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;display:flex;flex-direction:column;gap:12px;padding:14px 16px 30px;background:var(--bg);border-top:1px solid var(--line);border-radius:16px 16px 0 0}
+.sheet h2{margin:0;font:600 18px/1.1 var(--body)}
+.grab{align-self:center;width:36px;height:4px;border-radius:2px;background:var(--line)}
+.mhead{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center}
+.mhead .ic{width:56px;height:56px}
+.mhead .ic img{width:45px;height:45px}
+.mhead .ic.q{font-size:26px}
+.mhead span{display:block;margin-top:4px;font-size:13px;color:var(--muted)}
+.mline{margin:0;font-size:15px}
+.facts{margin:0;padding:0 12px;border-radius:6px;background:var(--panel)}
+.facts div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;font-size:14px}
+.facts div+div{border-top:1px solid var(--line)}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.small{font-size:13px;color:var(--muted)}
+/* element statuses are named after the element and written in its colour (kb/statuses.md, 06.12);
+   a status or term in a line is tappable: a bubble says what it does */
+.st{font:inherit;font-weight:600;color:var(--fg);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted 1px;text-underline-offset:3px}
+.tip{position:absolute;z-index:30;max-width:260px;padding:9px 12px;border-radius:6px;background:var(--panel-hi);border:1px solid var(--line);font-size:13px;line-height:1.35;color:var(--muted);box-shadow:0 12px 28px -10px #000}
+.tip .st{display:block;margin-bottom:3px;cursor:auto;text-decoration:none}
+.st.fire{color:#f2832b}.st.bolt{color:#f3d14b}.st.wind{color:#9fe3c4}.st.water{color:#4fa8e8}.st.earth{color:#c99a5e}.st.ice{color:#bfe9ff}.st.armor{color:#d6d0de}
+
+/* ---------- notes beside the phone ---------- */
+.notes{display:none;flex:0 1 310px;max-width:310px;max-height:calc(100vh - 48px);overflow-y:auto;scrollbar-width:thin;flex-direction:column;gap:22px}
+.brand{font:700 34px/1 var(--display);color:var(--torch)}
+.lede{margin:8px 0 0;font-size:15px;color:var(--muted)}
+.note h3{margin:0 0 8px;font:600 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.note ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:14px}
+.note code{font-size:12px;color:var(--muted)}
+.dev{padding:2px 7px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--torch);font-size:13px;cursor:pointer}
+.dev[aria-pressed="true"]{border-color:var(--torch)}
+.foot{margin:0;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+@media (min-width:1000px){.notes{display:flex}}
+
+@media (max-width:599px){
+  body{background:var(--bg)}
+  .stage{display:block;height:100%;min-height:0;padding:0;background:var(--bg)}
+  .device{width:100%;height:100%;zoom:1;padding:0;border-radius:0;background:var(--bg);box-shadow:none}
+  .app{border-radius:0}
+  .statusbar,.homebar{display:none}
+  .buy{padding-bottom:12px}
+}
+@media (prefers-reduced-motion:reduce){.sprite,.mote{animation:none}.mote{display:none}}
+</style>
+<style>.play{bottom:80px!important}</style>
+<style>#buy,.stop{display:none!important}</style>
+</head>
+<body>
+<div class="stage">
+  <div class="device">
+    <div class="app" id="app">
+      <div class="statusbar" aria-hidden="true">
+        <span>9:41</span>
+        <span class="island"></span>
+        <span class="sys">
+          <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="7" rx="1" fill="currentColor"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
+          <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="15" height="8" rx="1.5" fill="currentColor"/><rect x="24" y="4" width="1.5" height="4" rx=".75" fill="currentColor" opacity=".5"/></svg>
+        </span>
+      </div>
+
+      <div class="screen">
+        <header class="topbar" id="topbar">
+          <button class="back" type="button" id="back" aria-label="Назад"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M7 1 1 7l6 6M1 7h14" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+          <div class="tb-title" id="title"></div>
+          <span class="chip"><img data-px="gem" alt=""><span class="num">2 340</span></span>
+        </header>
+
+        <div class="views" id="views">
+          <div id="view"></div>
+        </div>
+
+        <footer class="buy" id="buy"></footer>
+      </div>
+      <div class="toast" id="toast" role="status" hidden></div>
+      <div class="backdrop" id="backdrop" hidden></div>
+      <div class="sheet" id="sheet" role="dialog" aria-modal="true" hidden></div>
+      <div class="tip" id="tip" role="tooltip" hidden></div>
+      <div class="cine" id="cine" role="dialog" hidden></div>
+      <span class="homebar" aria-hidden="true"></span>
+    </div>
+  </div>
+
+  </div>
+
+<script>
+/* ================= strings ================= */
+const STR = {
+  ru: {
+    title: "Герой", back: "Назад", rateup: "RATE-UP", left: "ещё {t}", d: "д", h: "ч", m: "м",
+    name: "Лисандр", full: "Лисандр Рейн · ученик академии",
+    legend: "ЭПИК", cap: "стадии I–{s}",
+    race: "Эльф", cls: "Воин", el: "Вода", elT: "Вода", mainS: "MATK", mainT: "Главный стат расы — маг. атака",
+    shards: "Осколки", owned: "В отряде",
+    passives: "Пассивки", moves: "Ходы", party: "В отряде", grow: "Рост",
+    play: "Смотреть", close: "Закрыть", cineRole: "ученик академии",
+    partyCap: "Ход спутника", awakenN: "Пробуждение", awakenL: "Что даёт — в готовке.", ascN: "Стадии II–V", ascL: "Материалы — в готовке.",
+    at: "{s} · {l}", stageLv: "Стадия {s} · ур. {l}", stage: "Стадия {s}",
+    spell: "Заклинание", strike: "Удар", stance: "Стойка",
+    moreN: "Ещё ходы", moreL: "На 45 и 90 стадий IV и V. Какие — узнаешь, когда откроются.", moreAt: "IV–V", moreSub: "Стадии IV–V",
+    ult: "Ульта", awaken: "Эпику — после полного пробуждения.",
+    soon: "В готовке",
+    pity: "×25 Лисандра через {n}", odds: "Шансы", mock: "Это макет",
+    oddsT: "Шансы", oHero: "Лисандр", oOther: "Другой герой", oStack: "Стопка ×{n}", oPity: "10-е открытие без ×25 Лисандра", oPityV: "×25 Лисандра", oAlso: "Осколки любого героя падают и в башне.",
+    mv: {   // concrete: which status and how many stacks
+      cloak: ["Плащ", "Взмах плаща: следующий удар по нему — вдвое слабее. 2 фишки {water} себе."],
+      cane:     ["Укол", "Удар мечом: урон и 3 фишки {ice} на цель."],
+      tea:      ["Чашку чая?", "4 фишки {water} себе или союзнику."],
+      allow:    ["Позвольте", "До его хода каждый, кто бьёт его, получает ответ мечом и 2 фишки {ice}."],
+      rain:     ["Ливень", "2 фишки {ice} всем врагам, 1 фишка {water} себе."],
+      cold:     ["Холодный приём", "Урон. {ice} на цели — вдвое."],
+      glove:    ["Перчатка", "Удар перчаткой: цель 2 хода бьёт только его. С 10+ фишками {ice:Льда} — замерзает сразу."],
+      sip:      ["Глоток воды", "{water} на нём лечит сейчас, без −1."],
+      flawless: ["Безупречно", "Раз за бой: до его хода урон по нему — 0."],
+      frost:    ["Иней", "Всем врагам со {ice:Льдом} — ещё по 3 фишки."],
+      crystal:  ["Хрусталь", "Удар мечом. По замёрзшему — втрое."],
+      ball:     ["Ледяной бал", "Дождь замерзает в люстры: 8 фишек {ice} всем врагам, 5 фишек {water} себе."],
+      after:    ["После вас", "Раз за бой принимает удар по ведущему на себя."]
+    },
+    info: {   // what a tapped status says
+      water: "В конце хода лечит на число фишек, потом −1.",
+      ice: "Копится до 15: на пороге враг замерзает и пропускает ход. Фишки сгорают."
+    },
+    fx: {   // the recipe in the move sheet; numbers are a draft (docs/kb/gentleman.md)
+      cloak: [["Следующий удар по нему", "−50 %"], ["{water}", "+2 себе"]],
+      cane:     [["Урон", "80 % физ. атаки"], ["Цель", "один враг"], ["{ice}", "+3"]],
+      tea:      [["Цель", "он или союзник"], ["{water}", "+4"]],
+      allow:    [["Ответ мечом", "60 % физ. атаки"], ["{ice}", "+2 ударившему"], ["Длится", "до его хода"]],
+      rain:     [["Цель", "все враги"], ["{ice}", "+2 каждому"], ["{water}", "+1 себе"]],
+      cold:     [["Урон", "130 % маг. атаки"], ["Цель", "один враг"], ["{ice}", "×2"]],
+      glove:    [["Урон", "30 % физ. атаки"], ["Бьёт только его", "2 хода"], ["С 10+ {ice:Льда}", "замерзает"]],
+      sip:      [["Цель", "он сам"], ["{water}", "лечит сейчас, без −1"]],
+      flawless: [["Урон по нему", "0 до его хода"], ["Раз", "за бой"]],
+      frost:    [["Цель", "враги со {ice:Льдом}"], ["{ice}", "+3 каждому"]],
+      crystal:  [["Урон", "120 % физ. атаки"], ["По замёрзшему", "×3"]],
+      ball:     [["Цель", "все враги"], ["{ice}", "+8 каждому"], ["{water}", "+5 себе"]],
+      after:    [["Цель", "ведущий"], ["Удар по нему", "берёт Лисандр"], ["Раз", "за бой"]]
+    },
+    pv: {
+      grit:       ["Выдержка", "Каждый удар по нему — 1 фишка {water} себе, до 5."],
+      fiveoclock: ["Файв-о-клок", "На 5-м ходу боя — чай: снимает с себя всё плохое и даёт 3 фишки {water}."],
+      more:       ["Ещё пассивки", "В готовке."]
+    }
+  },
+  en: {
+    title: "Hero", back: "Back", rateup: "RATE-UP", left: "{t} left", d: "d", h: "h", m: "m",
+    name: "Lysander", full: "Lysander Rain · academy student",
+    legend: "EPIC", cap: "stages I–{s}",
+    race: "Elf", cls: "Warrior", el: "Water", elT: "Water", mainS: "MATK", mainT: "Race main stat: magic attack",
+    shards: "Shards", owned: "In the party",
+    passives: "Passives", moves: "Moves", party: "In party", grow: "Growth",
+    play: "Watch", close: "Close", cineRole: "academy student",
+    partyCap: "Companion move", awakenN: "Awakening", awakenL: "What it gives: in the works.", ascN: "Stages II–V", ascL: "Materials: in the works.",
+    at: "{s} · {l}", stageLv: "Stage {s} · lv {l}", stage: "Stage {s}",
+    spell: "Spell", strike: "Strike", stance: "Stance",
+    moreN: "More moves", moreL: "At 45 and 90 of stages IV and V. You'll see which when they open.", moreAt: "IV–V", moreSub: "Stages IV–V",
+    ult: "Ultimate", awaken: "Epic: after full awakening.",
+    soon: "In the works",
+    pity: "×25 Lysander in {n}", odds: "Odds", mock: "Mockup only",
+    oddsT: "Odds", oHero: "Lysander", oOther: "Another hero", oStack: "Stack ×{n}", oPity: "10th open without ×25", oPityV: "×25 Lysander", oAlso: "Every hero's shards also drop in the tower.",
+    mv: {
+      cloak: ["Cloak", "A sweep of the cloak: the next hit on him is halved. 2 {water} stacks on himself."],
+      cane:     ["Thrust", "A sword strike: damage and 3 {ice} stacks on the foe."],
+      tea:      ["Cup of Tea?", "4 {water} stacks on himself or an ally."],
+      allow:    ["Allow Me", "Until his turn, whoever hits him gets a sword riposte and 2 {ice} stacks."],
+      rain:     ["Downpour", "2 {ice} stacks on every foe, 1 {water} stack on himself."],
+      cold:     ["Cold Welcome", "Damage. {ice} on the foe is doubled."],
+      glove:    ["The Glove", "A glove slap: the foe hits only him for 2 turns. At 10+ {ice} stacks it freezes at once."],
+      sip:      ["A Sip of Water", "{water} on him heals now, without −1."],
+      flawless: ["Impeccable", "Once a fight: no damage to him until his turn."],
+      frost:    ["Hoarfrost", "3 more {ice} stacks on every foe that has some."],
+      crystal:  ["Crystal", "A sword strike. Triple on a frozen foe."],
+      ball:     ["Ice Ball", "The rain freezes into chandeliers: 8 {ice} stacks on every foe, 5 {water} on himself."],
+      after:    ["After You", "Once a fight he takes a hit meant for the leader."]
+    },
+    info: {
+      water: "At the end of a turn heals by the stack count, then −1.",
+      ice: "Builds to 15: the foe freezes and skips a turn. The stacks are spent."
+    },
+    fx: {
+      cloak: [["Next hit on him", "−50%"], ["{water}", "+2 self"]],
+      cane:     [["Damage", "80% attack"], ["Target", "one foe"], ["{ice}", "+3"]],
+      tea:      [["Target", "him or an ally"], ["{water}", "+4"]],
+      allow:    [["Riposte", "60% attack"], ["{ice}", "+2 to the hitter"], ["Lasts", "until his turn"]],
+      rain:     [["Target", "every foe"], ["{ice}", "+2 each"], ["{water}", "+1 self"]],
+      cold:     [["Damage", "130% magic attack"], ["Target", "one foe"], ["{ice}", "×2"]],
+      glove:    [["Damage", "30% attack"], ["Hits only him", "2 turns"], ["At 10+ {ice}", "freezes"]],
+      sip:      [["Target", "himself"], ["{water}", "heals now, no −1"]],
+      flawless: [["Damage to him", "0 until his turn"], ["Once", "a fight"]],
+      frost:    [["Target", "foes with {ice}"], ["{ice}", "+3 each"]],
+      crystal:  [["Damage", "120% attack"], ["On a frozen foe", "×3"]],
+      ball:     [["Target", "every foe"], ["{ice}", "+8 each"], ["{water}", "+5 self"]],
+      after:    [["Target", "the leader"], ["The hit", "Lysander takes it"], ["Once", "a fight"]]
+    },
+    pv: {
+      grit:       ["Composure", "Every hit on him: 1 {water} stack on himself, up to 5."],
+      fiveoclock: ["Five o'Clock", "On turn 5 of a fight, tea: clears what's bad on him and gives 3 {water} stacks."],
+      more:       ["More passives", "In the works."]
+    }
+  }
+};
+let lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "ru";
+const S = () => STR[lang];
+const ST = {
+  ru: { fire: "Пламя", bolt: "Молния", wind: "Ветер", water: "Вода", earth: "Земля", ice: "Лёд", armor: "Броня" },
+  en: { fire: "Flame", bolt: "Lightning", wind: "Wind", water: "Water", earth: "Earth", ice: "Ice", armor: "Armour" }
+};
+// {water} or {ice:Льдом}: a tappable term, the word form after the colon
+const rich = s => String(s).replace(/\{(fire|bolt|wind|water|earth|ice|armor)(?::([^}]+))?\}/g,
+  (_, k, w) => `<button class="st ${k}" type="button" data-st="${k}">${w || ST[lang][k]}</button>`);
+const t = (k, v = {}) => String(S()[k]).replace(/\{(\w+)\}/g, (_, x) => v[x]);
+
+/* ================= data ================= */
+const NEED = 50;
+const HCHEST = { gems: 120, gems10: 1080, up: 70, stacks: { 5: 70, 10: 25, 25: 5 }, pity: 10 };   // same numbers as the shop
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
+const TOP = 5;   // epic: stages I–V; full awakening lifts the cap
+// his moveset to release, I–III, from docs/kb/gentleman.md (all 📝); sides: II water, III ice; IV–V come later
+const MOVES = [
+  { st: 1, lv: 1,  id: "cloak", kind: "stance" },
+  { st: 1, lv: 5,  id: "cane",     kind: "strike" },
+  { st: 1, lv: 12, id: "tea",      kind: "spell" },
+  { st: 1, lv: 20, id: "allow",    kind: "stance" },    // the riposte stance: a tank that hits back
+  { st: 1, lv: 30, id: "rain",     kind: "spell" },
+  { st: 1, lv: 45, id: "cold",     kind: "spell" },     // doubles the Ice: the road to a freeze
+  { st: 1, lv: 90, id: "glove",    kind: "strike", wide: true },   // closes stage I on a full row
+  { st: 2, lv: 45, id: "sip",      kind: "spell" },     // II water
+  { st: 2, lv: 90, id: "flawless", kind: "stance" },
+  { st: 3, lv: 45, id: "frost",    kind: "spell" },     // III ice
+  { st: 3, lv: 90, id: "crystal",  kind: "strike" },
+  { more: 4 },                                          // IV–V: later
+  { st: 6, lv: 1,  id: "ball", ult: true }              // VI ult, epic: locked until full awakening
+];
+const PASSIVES = [ { id: "grit" }, { id: "fiveoclock" }, { id: "more", soon: true } ];   // his own passives, not the class's
+const state = { shards: 50, opened: 3, tab: "moves" };
+const end = Date.now() + ((6 * 24 + 4) * 60 + 17) * 60000;   // this week's rate-up ends in 6 d 4 h
+
+/* ================= pixel art: rows of letters, one colour per letter ================= */
+const PAL = {
+  k: "#1b1620", o: "#e2b24c", e: "#ffd86b", p: "#c9bdf2", P: "#8f7ad1",
+  i: "#d4c8ff", I: "#9a84f0", j: "#f4f0ff", l: "#efe6cf", L: "#b9ab8a",
+  u: "#4fa8e8", U: "#a9dcf2", v: "#2c5f96", n: "#3a4466", c: "#bfe9ff", C: "#f2fbff",
+  w: "#d9dde6", t: "#8a5a3c", y: "#f3d36b"
+};
+function draw(rows, pal = PAL) {
+  const w = rows[0].length, c = document.createElement("canvas");
+  c.width = w; c.height = rows.length;
+  const g = c.getContext("2d");
+  rows.forEach((row, y) => {
+    if (row.length !== w) console.warn("pixel row", y, "is", row.length, "wide, not", w);
+    [...row].forEach((ch, x) => { if (pal[ch]) { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); } });
+  });
+  return c.toDataURL();
+}
+
+const SKIN = "img/gent-skin.png";   // PixelLab 10.12, take C (docs/Game_Y_pixellab_queue.md)
+
+const ICON = {
+  gem:        ["..kkkkk..", ".kppPppk.", "kpPpppPpk", "kPpppppPk", ".kPpppPk.", "..kPpPk..", "...kPk...", "....k....", "........."],
+  shard:      ["....k....", "...kjk...", "..kjiik..", "..kiiIk..", ".kiijiIk.", ".kiiiiIk.", "..kiiIk..", "...kIk...", "....k...."],
+  water:      ["....u....", "...uUu...", "...uUu...", "..uUUuu..", "..uUuuu..", ".uUuuuuu.", ".uuuuuuu.", "..uuuuu..", "...uuu..."],
+  ice:        ["....c....", ".c..c..c.", "..c.c.c..", "...cCc...", "ccccCcccc", "...cCc...", "..c.c.c..", ".c..c..c.", "....c...."],
+  cloak:   [".nn...nn.", ".nvn.nvn.", ".nvvnvvn.", "nvvvvvvvn", "nvvvvvvvn", "nvvvvvvvn", "nvvvvvvvn", "nvv.v.vvn", "nn.....nn"],
+  cane:       ["........C", ".......cC", "......cC.", ".....cC..", "..y.cC...", "...yC....", "..tyy....", ".t...y...", "t........"],
+  tea:        ["...u.u...", "..u.u....", ".........", "wwwwwww..", "wtttttwww", "wtttttw.w", ".wwwww.w.", "..www....", "lllllllll"],
+  allow:      ["c.......t", ".c.....t.", "..c...t..", "...c.t...", "....t....", "...t.c...", "..t...c..", ".t.....c.", "t.......c"],
+  rain:       ["..nnnn...", ".nvvvvn..", "nvvvvvvn.", ".nnnnnn..", "..u..u..u", ".u..u..u.", "u..u..u..", "..u..u...", ".u..u...."],
+  cold:       ["....C....", "...cCc...", "..ccCcc..", ".cccCccc.", "ccccCcccc", ".cccCccc.", "..ccCcc..", "...cCc...", "....C...."],
+  glove:      ["...w.w...", "..w.w.w..", "..w.w.w.w", "..wwwwwww", ".wwwwwwww", ".wwwwwww.", "..wwwww..", "...www...", "...nnn..."],
+  sip:        ["..c...c..", "..cuuuc..", "..cuUuc..", "..cuuuc..", "...cuc...", "....c....", "....c....", "...ccc...", "........."],
+  flawless:   ["....w....", "....w....", "...wCw...", "wwwCCCwww", "...wCw...", "....w....", "....w....", ".........", "........."],
+  frost:      ["c...c...c", ".........", "..c...c..", ".........", "c...C...c", ".........", "..c...c..", ".........", "c...c...c"],
+  crystal:    ["...CC....", "..cCc.c..", ".ccc.cc..", ".cc.ccc..", "..c.cc...", ".c......c", "c..c..c..", "...c.....", "........."],
+  ball:       ["....y....", "....y....", ".yyyyyyy.", "y.c.c.c.y", ".c.c.c.c.", "..ccccc..", "...cCc...", "....c....", "........."],
+  after:      ["...nn....", "..nvvn...", "..nvvn.ww", ".nvvvvnww", ".nvvvvn.w", "nvvvvvvn.", "nvvvvvvn.", "nvv..vvn.", "nn....nn."],
+  grit:       [".nnnnnnn.", ".nvvvvvn.", ".nvvUvvn.", ".nvUuUvn.", ".nvUuUvn.", "..nvUvn..", "..nvvvn..", "...nvn...", "....n...."],
+  fiveoclock: ["..nnnnn..", ".nwwwwwn.", "nwwwnwwwn", "nwwwnwwwn", "nwwwnwwwn", "nwwwwnwwn", "nwwwwwnwn", ".nwwwwwn.", "..nnnnn.."]
+};
+const URL_ = {};
+const px = id => URL_[id] || (URL_[id] = draw(ICON[id]));
+const pic = (id, alt = "") => `<img src="${px(id)}" alt="${alt}">`;
+
+/* ================= render ================= */
+const $ = id => document.getElementById(id);
+function dur(ms) {
+  const m = Math.max(0, Math.floor(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60);
+  return d ? `${d} ${t("d")} ${h} ${t("h")}` : `${h} ${t("h")} ${m % 60} ${t("m")}`;
+}
+
+function scene() {
+  const motes = [[8, 0], [19, .55], [31, .2], [44, .8], [57, .35], [69, .95], [82, .15], [93, .6], [14, .45], [38, 1], [63, .7], [88, .3]]
+    .map(([l, d]) => `<i class="mote" style="left:${l}%;animation-delay:${d}s"></i>`).join("")
+    + [[34, .4], [52, .9], [66, .2]].map(([l, d]) => `<i class="mote s" style="left:${l}%;animation-delay:${d}s"></i>`).join("");
+  return `<div class="scene">
+    ${motes}<span class="plinth"></span><img class="sprite" src="${SKIN}" alt="${S().name}" onerror="this.hidden=true">
+    <div class="stop"><span class="pill up">${t("rateup")}</span><span class="timer" id="timer">${t("left", { t: dur(end - Date.now()) })}</span></div>
+    <button class="play" type="button" id="play"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z" fill="currentColor"/></svg>${S().play}</button>
+    <div class="who">
+      <div class="rar"><b>${t("legend")}</b>${t("cap", { s: ROMAN[TOP - 1] })}</div>
+      <h1>${S().name}</h1>
+      <p>${S().full}</p>
+    </div>
+  </div>`;
+}
+function tags() {
+  return `<div class="tags"><span class="tg" title="${S().mainT}">${S().race}<span class="ms"><i>▲</i>${S().mainS}</span></span><span class="tg war">${S().cls}</span><span class="tg water" title="${S().elT}">${pic("water")}${S().el}</span></div>`;
+}
+function shards() {
+  const own = state.shards >= NEED;
+  return `<div class="shards"><span>${pic("shard")}${S().shards}</span><span class="bar" style="--p:${Math.min(1, state.shards / NEED)}"><i></i></span>${own ? `<span class="owned">${S().owned}</span>` : `<span class="num">${state.shards} / ${NEED}</span>`}</div>`;
+}
+function passives() {
+  return `<div class="list">${PASSIVES.map(p => {
+    const [n, l] = S().pv[p.id];
+    const ic = p.soon ? `<span class="ic q">?</span>` : `<span class="ic">${pic(p.id)}</span>`;
+    return `<div class="row${p.soon ? " soon" : ""}">${ic}<span class="tx"><b>${n}</b><span>${rich(l)}</span></span></div>`;
+  }).join("")}</div>`;
+}
+function tile(m, i) {
+  const at = m.more ? S().moreAt : m.ult ? `${S().ult} · ${ROMAN[5]}` : t("at", { s: ROMAN[m.st - 1], l: m.lv });
+  const name = m.more ? S().moreN : S().mv[m.id][0];
+  const ic = m.more ? `<span class="ic q">?<small>×${m.more}</small></span>`
+    : `<span class="ic">${pic(m.id)}</span>`;
+  return `<button class="tile${m.more || m.ult ? " locked" : ""}${m.wide ? " wide" : ""}" type="button" data-mv="${i}">${ic}<span class="tx"><b>${name}</b><em>${at}</em></span></button>`;
+}
+function moves() {
+  return `<div class="grid">${MOVES.map(tile).join("")}</div>`;
+}
+function party() {   // what he does as the companion (kb/companions.md): one move, no vita, charges or slots
+  const [n, l] = S().mv.after;
+  const fx = S().fx.after.map(([a, b]) => `<div><dt>${rich(a)}</dt><dd>${rich(b)}</dd></div>`).join("");
+  return `<p class="cap">${S().partyCap}</p><div class="list"><div class="row"><span class="ic">${pic("after")}</span><span class="tx"><b>${n}</b><span>${rich(l)}</span></span></div></div><dl class="facts">${fx}</dl>`;
+}
+function grow() {   // awakening and stage materials: open, stubs for now
+  const row = (n, l) => `<div class="row soon"><span class="ic q">?</span><span class="tx"><b>${n}</b><span>${l}</span></span></div>`;
+  return `<div class="list">${row(S().awakenN, S().awakenL)}${row(S().ascN, S().ascL)}</div>`;
+}
+const TABS = { moves, passives, party, grow };
+function tabs() {
+  return `<div class="tabs"><div class="seg" role="tablist">${Object.keys(TABS).map(k =>
+    `<button type="button" role="tab" data-tab="${k}" aria-selected="${state.tab === k}">${S()[k]}</button>`).join("")}</div></div>`;
+}
+function buy() {
+  const left = HCHEST.pity - state.opened;
+  const pips = Array.from({ length: HCHEST.pity }, (_, i) => `<i${i < state.opened ? ` class="on"` : ""}></i>`).join("");
+  return `<div class="bline"><b>${t("pity", { n: left })}</b><span class="pips" aria-hidden="true">${pips}</span><button class="linkbtn" type="button" id="odds">${S().odds}</button></div>
+    <div class="acts"><button class="btn ghost" type="button" data-buy>×1 ${pic("gem")}<span class="num">${HCHEST.gems}</span></button><button class="btn" type="button" data-buy>×10 ${pic("gem")}<span class="num">${HCHEST.gems10.toLocaleString("ru")}</span></button></div>`;
+}
+function render() {
+  document.documentElement.lang = lang;
+  $("title").textContent = S().title;
+  $("back").setAttribute("aria-label", S().back);
+  $("view").innerHTML = scene() + `<div class="body">${tags()}${shards()}${tabs()}<div class="pane">${TABS[state.tab]()}</div></div>`;
+  $("buy").innerHTML = buy();
+  document.querySelectorAll("[data-px]").forEach(el => el.src = px(el.dataset.px));
+  document.querySelectorAll("[data-sh]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.sh === state.shards));
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+}
+
+/* ================= sheets, toast ================= */
+function openSheet(html) { $("sheet").innerHTML = `<span class="grab"></span>` + html; $("sheet").hidden = $("backdrop").hidden = false; }
+function closeSheet() { $("sheet").hidden = $("backdrop").hidden = true; tipOff(); }
+// the bubble for a tapped term: under the word, above it near the bottom; the device may be zoomed
+let tipFor = null;
+function tipOff() { $("tip").hidden = true; tipFor = null; }
+function showTip(b) {
+  if (tipFor === b) return tipOff();
+  const k = b.dataset.st, el = $("tip"), dev = document.querySelector(".device");
+  el.innerHTML = `<b class="st ${k}">${ST[lang][k]}</b>${S().info[k] ?? S().pv[k][1]}`;
+  el.hidden = false; tipFor = b;
+  const z = parseFloat(getComputedStyle(dev).zoom) || 1;
+  const d = el.offsetParent.getBoundingClientRect(), r = b.getBoundingClientRect(), e = el.getBoundingClientRect();
+  const W = d.width / z, H = d.height / z, w = e.width / z, h = e.height / z;
+  const x = Math.max(12, Math.min(W - w - 12, (r.left + r.width / 2 - d.left) / z - w / 2));
+  let y = (r.bottom - d.top) / z + 6;
+  if (y + h > H - 16) y = (r.top - d.top) / z - h - 6;
+  el.style.left = x + "px"; el.style.top = y + "px";
+}
+function openMove(m) {
+  let ic, name, sub, line;
+  if (m.more) { ic = `<span class="ic q">?</span>`; name = S().moreN; sub = S().moreSub; line = S().moreL; }
+  else {
+    const [n, l] = S().mv[m.id];
+    ic = `<span class="ic">${pic(m.id)}</span>`;
+    name = n; line = m.ult ? l + " " + S().awaken : l;
+    sub = m.ult ? `${S().ult} · ${t("stage", { s: ROMAN[m.st - 1] })}` : `${S()[m.kind]} · ${t("stageLv", { s: ROMAN[m.st - 1], l: m.lv })}`;
+  }
+  const fx = m.id && S().fx[m.id];
+  const facts = fx ? `<dl class="facts">${fx.map(([a, b]) => `<div><dt>${rich(a)}</dt><dd>${rich(b)}</dd></div>`).join("")}</dl>` : "";
+  openSheet(`<div class="mhead">${ic}<div><h2>${name}</h2><span>${sub}</span></div></div><p class="mline">${rich(line)}</p>${facts}`);
+}
+function openOdds() {
+  const other = 100 - HCHEST.up;
+  const rows = [[S().oHero, HCHEST.up + "%"], [S().oOther, other + "%"],
+    ...Object.entries(HCHEST.stacks).map(([n, p]) => [t("oStack", { n }), p + "%"]), [S().oPity, S().oPityV]];
+  openSheet(`<h2>${S().oddsT}</h2><dl class="facts">${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl><div class="small">${S().oAlso}</div>`);
+}
+let toastT;
+function toast(s) { const el = $("toast"); el.textContent = s; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 2000); }
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (b && b.dataset.st) return showTip(b);
+  if (tipFor) tipOff();
+  if (!b) return;
+  if (b.id === "odds") return openOdds();
+  if (b.id === "play") return playCine();
+  if (b.hasAttribute("data-cine-close")) return closeCine();
+  if (b.dataset.tab) { state.tab = b.dataset.tab; return render(); }
+  if (b.dataset.mv) return openMove(MOVES[+b.dataset.mv]);
+  if (b.id === "back" || b.hasAttribute("data-buy")) return toast(S().mock);
+  if (b.dataset.sh) { state.shards = +b.dataset.sh; return render(); }
+  if (b.dataset.lang) { lang = b.dataset.lang; return render(); }
+});
+$("backdrop").addEventListener("click", closeSheet);
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeSheet(); closeCine(); } });
+/* ================= ▶: his banner scene, the painted frame with a camera (as on 21-hero-elf.html) ================= */
+// the camera draws the 2K frame into a screen-sized canvas: a CSS scale() on a big <img> stalls a phone for seconds
+const CIM = new Image(); CIM.src = "img/gent-rain.webp";   // Nano Banana Pro 2K, 9:16, 10.12 (art/gacha/gent-rain-v2b.prompt.txt)
+// points on the frame, 0–1 of its width and height
+const P = { boots: [.47, .87], cloak: [0, .62], face: [.51, .185], hands: [.508, .414], guard: [.508, .512], tip: [.51, .91], wide: [.3, .5] };   // wide: the frame's left edge, his head clears the name card
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
+const easeIO = k => k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2, easeOut = k => 1 - (1 - k) ** 3;
+const curve = (a, c, b, k) => [0, 1].map(i => (1 - k) ** 2 * a[i] + 2 * (1 - k) * k * c[i] + k * k * b[i]);   // a swing out along the cloak
+const onBlade = k => [lerp(P.tip[0], P.guard[0], k), lerp(P.tip[1], P.guard[1], k)];   // 0 = point, 1 = crossguard
+let cineRun = 0;
+function closeCine() { cineRun++; const box = $("cine"); box.hidden = true; box.innerHTML = ""; }
+async function playCine() {
+  tipOff();
+  const run = ++cineRun, box = $("cine");
+  box.innerHTML = `<canvas></canvas><canvas></canvas><i class="vig"></i><div class="bars on"><i></i><i></i></div>
+    <div class="ncard"><b>${S().full.split(" · ")[0]}</b><i>${S().cineRole}</i></div><div class="black"></div>
+    <button class="cx" type="button" data-cine-close aria-label="${S().close}">×</button>`;
+  box.hidden = false;
+  if (!CIM.complete) await new Promise(r => { CIM.onload = CIM.onerror = r; });
+  if (run !== cineRun || !CIM.naturalWidth) return;
+  const [bg, fx] = box.querySelectorAll("canvas"), bars = box.querySelector(".bars"), card = box.querySelector(".ncard");
+  const W = box.clientWidth, H = box.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+  bg.width = fx.width = Math.round(W * dpr); bg.height = fx.height = Math.round(H * dpr);
+  const bx = bg.getContext("2d"), g = fx.getContext("2d"); bx.imageSmoothingQuality = "high";
+  const k0 = Math.max(W / CIM.naturalWidth, H / CIM.naturalHeight), iw = CIM.naturalWidth * k0, ih = CIM.naturalHeight * k0, L = (W - iw) / 2, T = (H - ih) / 2;
+  // gust: wind that slants the rain left, the way his cloak streams; time: 1 = rain falls, 0 = the rain stands still
+  const C = { u: P.boots[0], v: P.boots[1], z: 2.6, tx: 0, ty: 0, gust: .6, time: 1, freeze: 0, frost: 0, ring: -1, flash: 0 };
+  const at = (u, v) => [C.tx + C.z * (L + u * iw), C.ty + C.z * (T + v * ih)];
+  // rain on the screen: d = depth, near streaks fall faster and move more with the camera
+  const rain = Array.from({ length: 110 }, () => ({ x: Math.random() * W, y: Math.random() * H, d: .35 + Math.random() * .8, len: 16 + Math.random() * 26 }));
+  // drops around the blade, on the frame: they fall, and each stops and turns to ice once C.freeze passes its th
+  const drop = top => ({ u: P.guard[0] + (Math.random() - .5) * .26, v: top ? P.guard[1] - .06 : lerp(P.guard[1] - .06, P.tip[1], Math.random()),
+    vy: .004 + Math.random() * .003, s: .6 + Math.random() * .8, r: Math.random() * 6, th: .08 + Math.random() * .85, ice: 0 });
+  const drops = Array.from({ length: 26 }, () => drop(false)), rings = [];
+  let last = 0, ptx = null, pty = null;
+  (function frame(now) {
+    if (run !== cineRun) return;
+    const dt = last ? Math.min(3, (now - last) / 16.67) : 1; last = now;
+    C.tx = clamp(W / 2 - C.z * (L + C.u * iw), W - C.z * (L + iw), -C.z * L);
+    C.ty = clamp(H * .46 - C.z * (T + C.v * ih), H - C.z * (T + ih), -C.z * T);
+    const mx = ptx === null ? 0 : C.tx - ptx, my = pty === null ? 0 : C.ty - pty; ptx = C.tx; pty = C.ty;
+    bx.setTransform(dpr * C.z, 0, 0, dpr * C.z, dpr * C.tx, dpr * C.ty); bx.drawImage(CIM, L, T, iw, ih);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    g.lineCap = "round";
+    const slant = .12 + .3 * C.gust;
+    for (const s of rain) {   // streaks shorten as time stops
+      const fall = (12 + 18 * s.d) * C.time * dt;
+      s.x += mx * s.d * .5 - fall * slant; s.y += my * s.d * .5 + fall;
+      if (s.y > H + 40) { s.y -= H + 80; s.x = Math.random() * W * 1.3; }
+      if (s.y < -40) s.y += H + 80; if (s.x < -40) s.x += W + 80; if (s.x > W + 40) s.x -= W + 80;
+      const len = s.len * s.d * (.25 + .75 * C.time);
+      g.strokeStyle = `rgba(205,228,255,${.14 + .28 * s.d})`; g.lineWidth = .5 + s.d * .9;
+      g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x + len * slant, s.y - len); g.stroke();
+    }
+    if (Math.random() < .55 * C.time * dt && rings.length < 40) rings.push({ u: Math.random(), v: .8 + Math.random() * .19, k: 0 });
+    g.strokeStyle = "rgba(210,232,255,1)"; g.lineWidth = 1;
+    for (const p of rings) {   // splashes in the puddles
+      p.k += .045 * (.3 + .7 * C.time) * dt;
+      const [x, y] = at(p.u, p.v), rx = (2 + 11 * p.k) * C.z;
+      g.globalAlpha = .55 * (1 - p.k); g.beginPath(); g.ellipse(x, y, rx, rx * .32, 0, 0, 7); g.stroke();
+    }
+    for (let i = rings.length - 1; i >= 0; i--) if (rings[i].k >= 1) rings.splice(i, 1);
+    g.globalAlpha = 1; g.globalCompositeOperation = "lighter";
+    const line = (pts, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); pts.forEach(([u, v], i) => { const [x, y] = at(u, v); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); };
+    if (C.frost > 0) {   // frost climbs the blade from the point to the crossguard
+      const seg = [P.tip, onBlade(C.frost)], pulse = .85 + .15 * Math.sin(now / 180);
+      line(seg, 16 * C.z, `rgba(79,168,232,${.22 * pulse})`); line(seg, 6 * C.z, `rgba(191,233,255,${.5 * pulse})`); line(seg, 1.8 * C.z, "rgba(255,255,255,.9)");
+      const [fx_, fy_] = at(...onBlade(C.frost)), rr = 20 * C.z, gr = g.createRadialGradient(fx_, fy_, 0, fx_, fy_, rr);
+      gr.addColorStop(0, "rgba(255,255,255,.85)"); gr.addColorStop(.4, "rgba(191,233,255,.4)"); gr.addColorStop(1, "rgba(191,233,255,0)");
+      g.fillStyle = gr; g.beginPath(); g.arc(fx_, fy_, rr, 0, 7); g.fill();
+    }
+    for (let i = 0; i < drops.length; i++) {   // drops by the blade: fall, then hang in the air as ice
+      const d = drops[i];
+      if (C.freeze > d.th) d.ice = Math.min(1, d.ice + .07 * dt);
+      else if (!d.ice) { d.v += d.vy * C.time * dt; if (d.v > P.tip[1] + .03) { drops[i] = drop(true); continue; } }
+      const bob = d.ice ? Math.sin(now / 650 + d.r) * .0025 * d.ice : 0, [x, y] = at(d.u, d.v + bob);
+      if (d.ice < 1) {
+        const [, y0] = at(d.u, d.v - .014 * (1 - d.ice));
+        g.strokeStyle = `rgba(215,238,255,${.55 * (1 - d.ice)})`; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y); g.stroke();
+      }
+      if (d.ice > 0) {   // a faceted shard: long diamond, a bright edge, a soft halo
+        const s = (2.4 + 3.2 * d.s) * C.z * easeOut(d.ice), a = d.ice;
+        const gr = g.createRadialGradient(x, y, 0, x, y, s * 3); gr.addColorStop(0, `rgba(191,233,255,${.3 * a})`); gr.addColorStop(1, "rgba(191,233,255,0)");
+        g.fillStyle = gr; g.beginPath(); g.arc(x, y, s * 3, 0, 7); g.fill();
+        g.save(); g.translate(x, y); g.rotate(d.r + Math.sin(now / 900 + d.r) * .15 * a); g.globalCompositeOperation = "source-over";
+        const ig = g.createLinearGradient(-.55 * s, 0, .55 * s, 0); ig.addColorStop(0, `rgba(79,168,232,${.85 * a})`); ig.addColorStop(1, `rgba(191,233,255,${.9 * a})`);
+        g.fillStyle = ig; g.beginPath(); g.moveTo(0, -1.7 * s); g.lineTo(.55 * s, 0); g.lineTo(0, 1.7 * s); g.lineTo(-.55 * s, 0); g.closePath(); g.fill();
+        g.strokeStyle = `rgba(255,255,255,${.9 * a})`; g.lineWidth = 1; g.beginPath(); g.moveTo(0, -1.7 * s); g.lineTo(.55 * s, 0); g.lineTo(0, 1.7 * s); g.stroke();
+        g.strokeStyle = `rgba(18,39,59,${.6 * a})`; g.beginPath(); g.moveTo(0, -1.7 * s); g.lineTo(-.55 * s, 0); g.lineTo(0, 1.7 * s); g.stroke();
+        g.restore();
+      }
+    }
+    if (C.ring >= 0 && C.ring < 1) {   // the frost ring bursts out from the point across the wet stones
+      const [x, y] = at(...P.tip), rx = (.03 + .3 * C.ring) * iw * C.z, a = 1 - C.ring;
+      const gr = g.createRadialGradient(x, y, 0, x, y, rx); gr.addColorStop(0, `rgba(191,233,255,${.0})`); gr.addColorStop(.75, `rgba(191,233,255,${.25 * a})`); gr.addColorStop(1, "rgba(191,233,255,0)");
+      g.save(); g.translate(x, y); g.scale(1, .28); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, 7); g.fill();
+      g.strokeStyle = `rgba(225,246,255,${.85 * a})`; g.lineWidth = 3 / .28 * .5; g.beginPath(); g.arc(0, 0, rx * .92, 0, 7); g.stroke();
+      g.lineWidth = 2; g.beginPath();
+      for (let i = 0; i < 22; i++) { const q = i / 22 * 6.283; g.moveTo(Math.cos(q) * rx * .8, Math.sin(q) * rx * .8); g.lineTo(Math.cos(q) * rx * 1.08, Math.sin(q) * rx * 1.08); }
+      g.stroke(); g.restore();
+    }
+    g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+    if (C.flash > 0) { g.fillStyle = `rgba(226,246,255,${C.flash})`; g.fillRect(0, 0, W, H); }
+    requestAnimationFrame(frame);
+  })(performance.now());
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const tween = (ms, fn, e = easeIO) => new Promise(r => { const t0 = performance.now();
+    (function step(now) { if (run !== cineRun) return r(); const k = clamp((now - t0) / ms, 0, 1); fn(e(k)); k < 1 ? requestAnimationFrame(step) : r(); })(t0); });
+  // rain on his boots → the cloak streams in a gust, the camera rides its edge up to his face → down to his hands on the pommel →
+  // the rain stops in the air, frost climbs the blade, the drops turn to ice → a frost ring, an ice flash → the wide shot, the name card
+  await wait(200); box.querySelector(".black").classList.add("off");
+  tween(1900, k => C.z = lerp(2.6, 2.75, k), easeOut); await wait(1500);
+  await tween(3000, k => { [C.u, C.v] = curve(P.boots, P.cloak, P.face, k); C.z = lerp(2.75, 2.3, k); C.gust = .6 + 1.1 * Math.sin(Math.PI * Math.min(1, k * 1.2)); });
+  C.gust = .6;
+  await wait(900);
+  await tween(1000, k => { C.u = lerp(P.face[0], P.hands[0], k); C.v = lerp(P.face[1], P.hands[1], k); C.z = lerp(2.3, 2.5, k); });
+  await wait(300);
+  tween(1100, k => C.time = 1 - k, k => k * (2 - k));   // the rain slows to a standstill
+  // the camera eases back as the cold spreads, so the whole blade and its point are in view
+  await tween(1500, k => { C.u = lerp(P.hands[0], P.guard[0], k); C.v = lerp(P.hands[1], .72, k); C.z = lerp(2.5, 1.6, k); C.frost = k; C.freeze = .9 * k; });
+  await wait(250);
+  if (run !== cineRun) return;
+  C.freeze = 1; C.ring = 0; C.flash = .75;
+  bars.classList.add("wide");   // the cold breaks the letterbox: the ring runs out over the stones
+  tween(260, k => C.flash = lerp(.75, 0, k), easeOut);
+  tween(1600, k => C.ring = k, easeOut);
+  tween(1400, k => C.time = k, k => k * k);   // the rain falls again; the shards stay
+  await wait(600);
+  const [u0, v0] = [C.u, C.v];
+  tween(1700, k => { C.u = lerp(u0, P.wide[0], k); C.v = lerp(v0, P.wide[1], k); C.z = lerp(1.6, 1, k); }); await wait(1300);
+  if (run === cineRun) card.classList.add("on");
+}
+$("views").addEventListener("scroll", e => { $("topbar").classList.toggle("solid", e.target.scrollTop > 8); if (tipFor) tipOff(); }, { passive: true });
+setInterval(() => { const el = $("timer"); if (el) el.textContent = t("left", { t: dur(end - Date.now()) }); }, 30000);
+const fit = () => document.documentElement.style.setProperty("--k", Math.min(1, (innerHeight - 48) / 864).toFixed(3));
+addEventListener("resize", fit); fit();
+render();
+</script>
+<script>addEventListener("click", e => { if (e.target.closest && e.target.closest("#back")) { e.stopPropagation(); location.href = "heroes.html"; } }, true);</script>
+</body>
+</html>
+
+</body>
+</html>

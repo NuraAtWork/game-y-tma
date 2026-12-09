@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="tg.js"></script>
+<style>
+html,body{margin:0;padding:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#0b0a0c}
+img{max-width:100%}
+[hidden]:not([hidden=until-found i]){display:none!important}
+/* the Telegram build is always the phone layout: no device frame, no design notes */
+.stage{display:block!important;height:100%!important;min-height:0!important;padding:0!important}
+.device{width:100%!important;height:100%!important;aspect-ratio:auto!important;padding:0!important;border-radius:0!important;box-shadow:none!important;zoom:1!important}   /* the hero pages zoom the frame to fit a desktop screen */
+.fit{width:100%!important;height:100%!important}
+.fit > .device{position:relative!important;transform:none!important}   /* 01 scales a 390×844 frame on a big screen; never in the bot */
+.app{border-radius:0!important}
+.statusbar,.homebar,.notes{display:none!important}
+/* in full screen, stay clear of the phone's status bar and Telegram's own buttons */
+:root{--tg-top:calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));--tg-bottom:var(--tg-safe-area-inset-bottom, 0px)}
+.top{padding-top:calc(var(--tg-top) + 10px)!important}
+.bottom{padding-bottom:calc(var(--tg-bottom) + 10px)!important}
+.topbar{padding-top:calc(var(--tg-top) + 8px)!important}
+.tabbar{padding-bottom:calc(var(--tg-bottom) + 8px)!important}
+.sheet{padding-bottom:calc(var(--tg-bottom) + 16px)!important}
+</style>
+</head>
+<body>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game Y · Мари, страница героя</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Golos+Text:wght@400;500;600;700&display=swap">
+<style>
+/* The hero page of Мари, the fairy nurse of the academy (concept, 10.12; design in docs/kb/mari.md).
+   Built on mockup 21 (a legendary hero page), made epic like Lysander's (23): stages I–V, the ult locked until full awakening.
+   A story hero: no shard bar and no hero-chest pull, so the chest bar at the bottom is gone; she is shown as owned.
+   Her PixelLab skin on the stage (fairy A, 06.12), water bubbles rising, a ring of healing light on the floor,
+   and ▶ plays her banner scene: the painted 2K frame img/mari-ward.webp with a camera, water and healing light drawn in code, like mockup 21.
+   Open places show «?» and «В готовке». */
+:root{
+  --stage:#0b0a0e;
+  --bg:#131218;
+  --panel:#1f1d25;
+  --panel-hi:#28252f;
+  --seg:#2b2832;
+  --well:#0d0c12;
+  --line:#37323e;
+  --fg:#ece3d2;
+  --muted:#9a94a2;
+  --torch:#e2b24c;
+  --torch-ink:#1a1209;
+  --moss:#7fa48a;
+  --gem:#c9bdf2;
+  --star:#f3d36b;
+  --epic:#a98ff0;
+  --water:#4fa8e8;
+  --ice:#bfe9ff;
+  --heal:#dff6ff;
+  --dim:#2a3346;
+  --glow:rgba(120,190,235,.07);
+  --shadow:rgba(0,0,0,.55);
+  --bezel:#050406;
+  --bezel-edge:#2a2730;
+  --display:"Pixelify Sans","Courier New",monospace;
+  --body:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --rc:var(--epic);                    /* rarity colour: epic violet */
+  --rg:rgba(169,143,240,.26);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--stage);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
+*{font-variant-ligatures:none!important}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+img{image-rendering:pixelated}
+:focus-visible{outline:2px solid var(--torch);outline-offset:2px}
+.num{font-family:var(--body);font-variant-numeric:tabular-nums}
+
+/* ---------- stage & device (same as the other states) ---------- */
+.stage{min-height:100%;display:flex;align-items:center;justify-content:center;gap:56px;padding-block:24px;padding-inline:16px;background:radial-gradient(60% 55% at 50% 45%, var(--glow), transparent 70%)}
+.device{position:relative;flex:none;width:410px;height:864px;zoom:var(--k,1);padding:10px;border-radius:58px;background:var(--bezel);box-shadow:0 0 0 1px var(--bezel-edge), 0 40px 90px -30px var(--bezel)}
+.app{position:relative;width:100%;height:100%;border-radius:48px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.statusbar{flex:none;position:relative;z-index:11;height:50px;display:flex;align-items:center;justify-content:space-between;padding:6px 28px 0 36px;font:600 15px/1 var(--body);background:#17151d}
+.island{position:absolute;top:11px;left:50%;width:118px;height:33px;margin-left:-59px;border-radius:17px;background:var(--bezel)}
+.sys{display:flex;gap:6px;align-items:center}
+.sys svg{display:block}
+.homebar{position:absolute;bottom:8px;left:50%;z-index:30;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--fg);opacity:.75;pointer-events:none}
+.screen{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+
+/* ---------- top bar floats over the stage, turns solid on scroll ---------- */
+.topbar{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;gap:12px;height:58px;padding:8px 16px;border-bottom:1px solid transparent;transition:background-color .15s,border-color .15s}
+.topbar.solid{background:var(--bg);border-color:var(--line)}
+.back{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:6px;background:rgba(19,18,24,.7);border:1px solid var(--line);cursor:pointer}
+.back:active{transform:translateY(1px)}
+.tb-title{flex:1;min-width:0;font:500 18px/1.1 var(--display)}
+.chip{display:flex;align-items:center;gap:5px;height:30px;padding:0 10px 0 7px;border-radius:15px;background:rgba(19,18,24,.7);border:1px solid var(--line);font:600 14px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--gem)}
+.chip img{width:18px;height:18px}
+
+/* ---------- scroll: no chest bar below, so the list runs to the bottom ---------- */
+.views{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.views::-webkit-scrollbar{display:none}
+.body{display:flex;flex-direction:column;gap:14px;padding:0 16px 40px}
+
+/* ---------- the stage: her sprite, water rising, a ring of healing light on the floor, epic violet above ---------- */
+.scene{position:relative;flex:none;height:468px;overflow:hidden;
+  background:
+    radial-gradient(46% 22% at 50% 78%, rgba(79,168,232,.24), transparent 72%),
+    radial-gradient(90% 46% at 50% 0%, var(--rg), transparent 72%),
+    linear-gradient(180deg, #13171f 0%, var(--well) 62%, var(--bg) 100%)}
+.scene::after{content:"";position:absolute;inset:auto 0 0 0;height:120px;background:linear-gradient(180deg, transparent, var(--bg) 82%)}
+.pulse{position:absolute;left:50%;bottom:92px;width:230px;height:40px;margin-left:-115px;border-radius:50%;border:2px solid rgba(169,220,242,.6);opacity:0;animation:pulse 4.8s ease-out infinite;pointer-events:none}   /* healing light rings out under her */
+@keyframes pulse{0%{opacity:0;transform:scale(.35)}12%{opacity:.85}70%,100%{opacity:0;transform:scale(1.5)}}
+.plinth{position:absolute;left:50%;bottom:104px;width:210px;height:18px;margin-left:-105px;border-radius:50%;background:var(--shadow)}
+.sprite{position:absolute;left:50%;bottom:100px;width:240px;height:320px;margin-left:-120px;animation:bob 1.6s steps(2) infinite;
+  filter:drop-shadow(0 0 10px rgba(79,168,232,.2))}   /* the 48×64 skin at ×5, feet on its row 61 */
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.mote{position:absolute;bottom:104px;width:7px;height:7px;border-radius:50%;border:1px solid var(--ice);background:rgba(79,168,232,.25);opacity:0;animation:rise 4.4s linear infinite}   /* water bubbles rising */
+.mote.s{bottom:auto;width:3px;height:3px;border:0;border-radius:0;background:var(--heal);animation:twinkle 2.6s steps(1) infinite}   /* healing light blinking */
+@keyframes rise{0%{opacity:0;transform:translate(0,0)}12%{opacity:.85}50%{transform:translate(7px,-160px)}100%{opacity:0;transform:translate(-5px,-320px)}}
+@keyframes twinkle{0%,100%{opacity:0}10%{opacity:1}22%{opacity:0}58%{opacity:.7}64%{opacity:0}}
+.who{position:absolute;left:16px;right:16px;bottom:14px;z-index:2}
+.rar{display:flex;align-items:center;gap:8px;font:600 13px/1 var(--body);color:var(--muted)}
+.rar b{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;background:var(--rc);color:var(--torch-ink);font-weight:700;letter-spacing:.04em}
+.who h1{margin:8px 0 0;font:700 42px/.95 var(--body);letter-spacing:-.01em;text-shadow:0 2px 0 var(--bezel)}   /* Golos: Pixelify's Cyrillic reads badly */
+.who p{margin:6px 0 0;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- tags and the story line under the stage (no shard bar: she comes with the story) ---------- */
+.tags{display:flex;flex-wrap:nowrap;gap:6px;margin-top:-2px}
+.tg{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:15px;background:var(--panel);font:600 13px/1 var(--body)}
+.tg img{width:18px;height:18px;margin-left:-4px}
+.tg.water{color:var(--water)}
+.tg.cleric{color:#f0e2b6}
+.ms{display:inline-flex;align-items:center;gap:3px;height:20px;margin-right:-5px;padding:0 6px;border-radius:10px;background:var(--seg);color:var(--torch);font:700 11px/1 var(--body);letter-spacing:.04em}
+.ms i{font-style:normal;font-size:8px}
+.story{display:flex;align-items:center;justify-content:space-between;gap:10px;font:600 13px/1 var(--body)}
+.story img{width:16px;height:16px;vertical-align:-3px;margin-right:5px}
+.owned{color:var(--moss)}
+
+/* ---------- passives ---------- */
+.list{display:flex;flex-direction:column;border-radius:8px;background:var(--panel);overflow:hidden}
+.row{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:12px;padding:10px 12px}
+.row+.row{border-top:1px solid var(--line)}
+.row.soon{opacity:.55}
+.ic{width:40px;height:40px;display:grid;place-items:center;border-radius:6px;background:var(--seg);box-shadow:inset 0 0 0 1px var(--dim)}
+.ic img{width:27px;height:27px}
+.ic.q{font:700 20px/1 var(--display);color:var(--muted)}
+.tx b{display:block;font:600 15px/1.2 var(--body)}
+.tx span{display:block;margin-top:2px;font-size:13px;line-height:1.3;color:var(--muted)}
+
+/* ---------- moves: two columns in unlock order, the name on one line ---------- */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{container-type:inline-size;display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:8px;min-width:0;padding:8px 6px 8px 8px;border:0;border-radius:8px;background:var(--panel);cursor:pointer;text-align:left}
+.tile .ic{width:32px;height:32px;border-radius:5px}
+.tile .ic img{width:27px;height:27px}
+.tile .ic.q{font-size:16px}
+.tile .ic.q small{font:600 10px/1 var(--body);margin-left:1px}
+.tile .tx{min-width:0}
+.tile b{display:block;font:600 13px/1.15 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile em{display:block;margin-top:3px;font:500 12px/1 var(--body);font-style:normal;font-variant-numeric:tabular-nums;color:var(--muted)}
+.tile.locked{opacity:.5}
+.tile.wide{grid-column:1/-1}
+.tile:active{transform:translateY(1px)}
+@container (max-width:160px){.tile b{font-size:12px;letter-spacing:-.02em}}
+
+/* ---------- section tabs stick under the top bar ---------- */
+.tabs{position:sticky;top:58px;z-index:4;margin:0 -16px;padding:6px 16px;background:var(--bg)}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:3px;border-radius:8px;background:var(--panel)}
+.seg button{height:32px;padding:0 2px;border:0;border-radius:6px;background:none;color:var(--muted);font:600 13px/1 var(--body);white-space:nowrap;cursor:pointer}
+.seg button[aria-selected=true]{background:var(--seg);color:var(--fg);box-shadow:inset 0 0 0 1px var(--dim)}
+.pane{display:flex;flex-direction:column;gap:10px;min-height:250px}
+.cap{margin:0;font:600 12px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- ▶ on the stage: the painted frame with a camera, as on mockup 21 ---------- */
+.play{position:absolute;right:16px;bottom:22px;z-index:3;display:flex;align-items:center;gap:7px;height:36px;padding:0 13px 0 11px;border-radius:18px;background:rgba(19,18,24,.72);border:1px solid var(--line);font:600 13px/1 var(--body);cursor:pointer}
+.play svg{flex:none}
+.play:active{transform:translateY(1px)}
+.cine{position:absolute;inset:0;z-index:40;background:#0c1016;overflow:hidden}
+.cine canvas{position:absolute;inset:0;width:100%;height:100%}
+.cine .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 55%,rgba(10,18,30,.5))}
+.cine .bars i{position:absolute;left:0;right:0;z-index:3;height:0;background:#000;transition:height .7s cubic-bezier(.3,.7,.2,1)}
+.cine .bars i:first-child{top:0}
+.cine .bars i:last-child{bottom:0}
+.cine .bars.on i{height:12.5%}
+.cine .bars.wide i{height:0}   /* the wide shot opens both bars: boots and floor in view */
+.cine .ncard{position:absolute;left:7%;top:5.5%;z-index:4;clip-path:inset(0 100% 0 0);transition:clip-path .9s cubic-bezier(.6,0,.2,1)}
+.cine .ncard.on{clip-path:inset(0 0 0 0)}
+.cine .ncard b{display:block;font:700 34px/1 var(--body);letter-spacing:-.01em;color:#fff;text-shadow:0 3px 0 #12273b,0 0 14px rgba(79,168,232,.9)}
+.cine .ncard i{display:block;margin-top:8px;font:600 14px/1 var(--body);font-style:normal;color:#e2f4ff;letter-spacing:.24em;text-transform:uppercase;text-shadow:0 1px 4px #000}
+.cine .ncard::after{content:"";display:block;margin-top:10px;width:140px;height:2px;background:linear-gradient(90deg,var(--water),transparent)}
+.cine .black{position:absolute;inset:0;z-index:6;background:#000;transition:opacity 1.2s}
+.cine .black.off{opacity:0}
+.cine .cx{position:absolute;top:62px;right:14px;z-index:7;width:38px;height:38px;display:grid;place-items:center;border-radius:6px;background:rgba(19,18,24,.7);border:1px solid var(--line);font:400 22px/1 var(--body);cursor:pointer}
+
+/* ---------- toast, sheets ---------- */
+.toast{position:absolute;top:70px;left:50%;z-index:25;transform:translateX(-50%);padding:9px 14px;border-radius:4px;background:var(--panel-hi);border:1px solid var(--line);font-size:14px;white-space:nowrap}
+.backdrop{position:absolute;inset:0;z-index:20;background:rgba(8,6,9,.6)}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;display:flex;flex-direction:column;gap:12px;padding:14px 16px 30px;background:var(--bg);border-top:1px solid var(--line);border-radius:16px 16px 0 0}
+.sheet h2{margin:0;font:600 18px/1.1 var(--body)}
+.grab{align-self:center;width:36px;height:4px;border-radius:2px;background:var(--line)}
+.mhead{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center}
+.mhead .ic{width:56px;height:56px}
+.mhead .ic img{width:45px;height:45px}
+.mhead .ic.q{font-size:26px}
+.mhead span{display:block;margin-top:4px;font-size:13px;color:var(--muted)}
+.mline{margin:0;font-size:15px}
+.facts{margin:0;padding:0 12px;border-radius:6px;background:var(--panel)}
+.facts div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;font-size:14px}
+.facts div+div{border-top:1px solid var(--line)}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+/* element statuses are named after the element and written in its colour (kb/statuses.md, 06.12);
+   a status or term in a line is tappable: a bubble says what it does */
+.st{font:inherit;font-weight:600;color:var(--fg);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted 1px;text-underline-offset:3px}
+.tip{position:absolute;z-index:30;max-width:260px;padding:9px 12px;border-radius:6px;background:var(--panel-hi);border:1px solid var(--line);font-size:13px;line-height:1.35;color:var(--muted);box-shadow:0 12px 28px -10px #000}
+.tip .st{display:block;margin-bottom:3px;cursor:auto;text-decoration:none}
+.st.fire{color:#f2832b}.st.bolt{color:#f3d14b}.st.wind{color:#9fe3c4}.st.water{color:#4fa8e8}.st.earth{color:#c99a5e}.st.ice{color:#bfe9ff}.st.armor{color:#d6d0de}
+
+/* ---------- notes beside the phone ---------- */
+.notes{display:none;flex:0 1 310px;max-width:310px;max-height:calc(100vh - 48px);overflow-y:auto;scrollbar-width:thin;flex-direction:column;gap:22px}
+.brand{font:700 34px/1 var(--display);color:var(--torch)}
+.lede{margin:8px 0 0;font-size:15px;color:var(--muted)}
+.note h3{margin:0 0 8px;font:600 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.note ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:14px}
+.note code{font-size:12px;color:var(--muted)}
+.dev{padding:2px 7px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--torch);font-size:13px;cursor:pointer}
+.dev[aria-pressed="true"]{border-color:var(--torch)}
+.foot{margin:0;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+@media (min-width:1000px){.notes{display:flex}}
+
+@media (max-width:599px){
+  body{background:var(--bg)}
+  .stage{display:block;height:100%;min-height:0;padding:0;background:var(--bg)}
+  .device{width:100%;height:100%;zoom:1;padding:0;border-radius:0;background:var(--bg);box-shadow:none}
+  .app{border-radius:0}
+  .statusbar,.homebar{display:none}
+  .body{padding-bottom:24px}
+}
+@media (prefers-reduced-motion:reduce){.sprite,.mote,.pulse{animation:none}.mote,.pulse{display:none}}
+</style>
+<style>.play{bottom:80px!important}</style>
+</head>
+<body>
+<div class="stage">
+  <div class="device">
+    <div class="app" id="app">
+      <div class="statusbar" aria-hidden="true">
+        <span>9:41</span>
+        <span class="island"></span>
+        <span class="sys">
+          <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="7" rx="1" fill="currentColor"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
+          <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="15" height="8" rx="1.5" fill="currentColor"/><rect x="24" y="4" width="1.5" height="4" rx=".75" fill="currentColor" opacity=".5"/></svg>
+        </span>
+      </div>
+
+      <div class="screen">
+        <header class="topbar" id="topbar">
+          <button class="back" type="button" id="back" aria-label="Назад"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M7 1 1 7l6 6M1 7h14" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+          <div class="tb-title" id="title"></div>
+          <span class="chip"><img data-px="gem" alt=""><span class="num">2 340</span></span>
+        </header>
+
+        <div class="views" id="views">
+          <div id="view"></div>
+        </div>
+      </div>
+      <div class="toast" id="toast" role="status" hidden></div>
+      <div class="backdrop" id="backdrop" hidden></div>
+      <div class="sheet" id="sheet" role="dialog" aria-modal="true" hidden></div>
+      <div class="tip" id="tip" role="tooltip" hidden></div>
+      <div class="cine" id="cine" role="dialog" hidden></div>
+      <span class="homebar" aria-hidden="true"></span>
+    </div>
+  </div>
+
+  </div>
+
+<script>
+/* ================= strings ================= */
+const STR = {
+  ru: {
+    title: "Герой", back: "Назад",
+    name: "Мари", full: "Мари · медсестра академии",
+    legend: "ЭПИК", cap: "стадии I–{s}",
+    race: "Фея", cls: "Клерик", el: "Вода", elT: "Вода", mainS: "VITA", mainT: "Главный стат расы — поток виты",
+    story: "По сюжету", owned: "В отряде",
+    passives: "Пассивки", moves: "Ходы", party: "В отряде", grow: "Рост",
+    play: "Смотреть", close: "Закрыть", cineRole: "медсестра академии",
+    partyCap: "Ход спутника", awakenN: "Пробуждение", awakenL: "Сюжетная, без осколков: как — в готовке.", ascN: "Стадии II–V", ascL: "Материалы — в готовке.",
+    at: "{s} · {l}", stageLv: "Стадия {s} · ур. {l}", stage: "Стадия {s}",
+    spell: "Заклинание", strike: "Удар",
+    moreN: "Ещё ходы", moreL: "На 45 и 90 стадий IV и V. Какие — узнаешь, когда откроются.", moreAt: "IV–V", moreSub: "Стадии IV–V",
+    ult: "Ульта", awaken: "Эпику — после полного пробуждения.",
+    mock: "Это макет",
+    mv: {   // concrete: which status and how many stacks
+      compress:  ["Примочка", "3 фишки {water} себе или союзнику."],
+      shot:      ["Укол", "Удар шприцем: урон мимо брони, сразу в HP."],
+      round:     ["Обход", "2 фишки {water} всему отряду."],
+      rinse:     ["Промыть", "Смывает с себя или союзника всё плохое: яд, {fire}, {ice}."],
+      icepack:   ["Лёд к ушибу", "4 фишки {ice} на цель."],
+      discharge: ["Выписка", "Вся {water} на себе или союзнике лечит сразу, за все ходы вперёд, и сгорает."],
+      drip:      ["Капельница", "Себе или союзнику 5 ходов: в начале хода 2 фишки {water}."],
+      vitamin:   ["Витаминка", "Союзнику 2 виты сейчас."],
+      lullaby:   ["Колыбельная", "{water} на всём отряде лечит сейчас, без −1."],
+      quiet:     ["Тихий час", "3 фишки {ice} всем врагам."],
+      narcosis:  ["Наркоз", "Удар шприцем мимо брони. У кого 5+ фишек {ice:Льда}, пропускает ход, фишки сгорают."],
+      rain:      ["Целебный дождь", "Колба открыта, над ареной светлый дождь: всему отряду 6 фишек {water}, всё плохое смыто."],
+      bandage:   ["Перевязка", "Тому, у кого меньше всего HP: 2 фишки {water} и снимает яд."]
+    },
+    info: {   // what a tapped status says
+      water: "В конце хода лечит на число фишек, потом −1.",
+      ice: "Копится до 15: на пороге враг замерзает и пропускает ход. Фишки сгорают.",
+      fire: "Каждая фишка — +1 к каждому удару оружием по тому, на ком оно."
+    },
+    fx: {   // the recipe in the move sheet; numbers are a draft (docs/kb/mari.md)
+      compress:  [["Цель", "она или союзник"], ["{water}", "+3"]],
+      shot:      [["Урон", "60 % физ. атаки"], ["Цель", "один враг"], ["Броня", "мимо, сразу в HP"]],
+      round:     [["Цель", "весь отряд"], ["{water}", "+2 каждому"]],
+      rinse:     [["Цель", "она или союзник"], ["Смывает", "всё плохое"]],
+      icepack:   [["Цель", "один враг"], ["{ice}", "+4"]],
+      discharge: [["Цель", "она или союзник"], ["Лечит", "все фишки разом"], ["4 фишки {water:Воды}", "4 + 3 + 2 + 1"], ["{water}", "сгорает"]],
+      drip:      [["Цель", "она или союзник"], ["Длится", "5 ходов"], ["{water}", "+2 в начале хода"]],
+      vitamin:   [["Цель", "союзник"], ["Вита", "+2 сейчас"]],
+      lullaby:   [["Цель", "весь отряд"], ["{water}", "лечит сейчас, без −1"]],
+      quiet:     [["Цель", "все враги"], ["{ice}", "+3 каждому"]],
+      narcosis:  [["Урон", "80 % физ. атаки"], ["Броня", "мимо"], ["С 5+ {ice:Льда}", "пропускает ход"], ["{ice}", "сгорает"]],
+      rain:      [["Цель", "весь отряд"], ["{water}", "+6 каждому"], ["Плохое", "смыто"]],
+      bandage:   [["Цель", "у кого меньше всего HP"], ["{water}", "+2"], ["Яд", "снимает"]]
+    },
+    pv: {
+      bedrest:  ["Постельный режим", "Кто в этот ход не бил, у того {water} в конце хода лечит вдвое."],
+      firstaid: ["Первая помощь", "Кто в отряде впервые за бой падает ниже трети HP, сразу получает 4 фишки {water}."],
+      more:     ["Ещё пассивки", "В готовке."]
+    }
+  },
+  en: {
+    title: "Hero", back: "Back",
+    name: "Mari", full: "Mari · academy nurse",
+    legend: "EPIC", cap: "stages I–{s}",
+    race: "Fairy", cls: "Cleric", el: "Water", elT: "Water", mainS: "VITA", mainT: "Race main stat: vita flow",
+    story: "Story hero", owned: "In the party",
+    passives: "Passives", moves: "Moves", party: "In party", grow: "Growth",
+    play: "Watch", close: "Close", cineRole: "academy nurse",
+    partyCap: "Companion move", awakenN: "Awakening", awakenL: "Story hero, no shards: how is in the works.", ascN: "Stages II–V", ascL: "Materials: in the works.",
+    at: "{s} · {l}", stageLv: "Stage {s} · lv {l}", stage: "Stage {s}",
+    spell: "Spell", strike: "Strike",
+    moreN: "More moves", moreL: "At 45 and 90 of stages IV and V. You'll see which when they open.", moreAt: "IV–V", moreSub: "Stages IV–V",
+    ult: "Ultimate", awaken: "Epic: after full awakening.",
+    mock: "Mockup only",
+    mv: {
+      compress:  ["Compress", "3 {water} stacks on herself or an ally."],
+      shot:      ["Shot", "A syringe jab: damage past armour, straight to HP."],
+      round:     ["Ward Round", "2 {water} stacks on the whole party."],
+      rinse:     ["Rinse", "Washes everything bad off herself or an ally: poison, {fire}, {ice}."],
+      icepack:   ["Ice Pack", "4 {ice} stacks on the foe."],
+      discharge: ["Discharge", "All {water} on herself or an ally heals at once, for every turn ahead, then it's gone."],
+      drip:      ["IV Drip", "Herself or an ally, 5 turns: 2 {water} stacks at the start of each."],
+      vitamin:   ["Vitamin", "2 vita to an ally now."],
+      lullaby:   ["Lullaby", "{water} on the whole party heals now, without −1."],
+      quiet:     ["Nap Time", "3 {ice} stacks on every foe."],
+      narcosis:  ["Anesthesia", "A syringe jab past armour. A foe with 5+ {ice} stacks skips a turn; the stacks are spent."],
+      rain:      ["Healing Rain", "The flask is open and light rain falls on the arena: 6 {water} stacks on the whole party, everything bad washed off."],
+      bandage:   ["Bandage", "Whoever has the least HP: 2 {water} stacks and the poison is gone."]
+    },
+    info: {
+      water: "At the end of a turn heals by the stack count, then −1.",
+      ice: "Builds to 15: the foe freezes and skips a turn. The stacks are spent.",
+      fire: "Each stack adds +1 to every weapon hit on whoever has it."
+    },
+    fx: {
+      compress:  [["Target", "herself or an ally"], ["{water}", "+3"]],
+      shot:      [["Damage", "60% attack"], ["Target", "one foe"], ["Armour", "past it, straight to HP"]],
+      round:     [["Target", "the whole party"], ["{water}", "+2 each"]],
+      rinse:     [["Target", "herself or an ally"], ["Washes off", "everything bad"]],
+      icepack:   [["Target", "one foe"], ["{ice}", "+4"]],
+      discharge: [["Target", "herself or an ally"], ["Heals", "all stacks at once"], ["4 {water} stacks", "4 + 3 + 2 + 1"], ["{water}", "spent"]],
+      drip:      [["Target", "herself or an ally"], ["Lasts", "5 turns"], ["{water}", "+2 at turn start"]],
+      vitamin:   [["Target", "an ally"], ["Vita", "+2 now"]],
+      lullaby:   [["Target", "the whole party"], ["{water}", "heals now, no −1"]],
+      quiet:     [["Target", "every foe"], ["{ice}", "+3 each"]],
+      narcosis:  [["Damage", "80% attack"], ["Armour", "past it"], ["At 5+ {ice}", "skips a turn"], ["{ice}", "spent"]],
+      rain:      [["Target", "the whole party"], ["{water}", "+6 each"], ["Bad effects", "washed off"]],
+      bandage:   [["Target", "least HP"], ["{water}", "+2"], ["Poison", "removed"]]
+    },
+    pv: {
+      bedrest:  ["Bed Rest", "Whoever didn't hit this turn: {water} heals double at the end of it."],
+      firstaid: ["First Aid", "The first time in a fight someone in the party drops below a third of HP, they get 4 {water} stacks at once."],
+      more:     ["More passives", "In the works."]
+    }
+  }
+};
+let lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "ru";
+const S = () => STR[lang];
+const ST = {
+  ru: { fire: "Пламя", bolt: "Молния", wind: "Ветер", water: "Вода", earth: "Земля", ice: "Лёд", armor: "Броня" },
+  en: { fire: "Flame", bolt: "Lightning", wind: "Wind", water: "Water", earth: "Earth", ice: "Ice", armor: "Armour" }
+};
+// {water} or {ice:Льда}: a tappable term, the word form after the colon
+const rich = s => String(s).replace(/\{(fire|bolt|wind|water|earth|ice|armor)(?::([^}]+))?\}/g,
+  (_, k, w) => `<button class="st ${k}" type="button" data-st="${k}">${w || ST[lang][k]}</button>`);
+const t = (k, v = {}) => String(S()[k]).replace(/\{(\w+)\}/g, (_, x) => v[x]);
+
+/* ================= data ================= */
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
+const TOP = 5;   // epic: stages I–V; full awakening lifts the cap
+// her moveset to release, I–III, from docs/kb/mari.md (all 📝); sides: II gentle (heals), III strict (puts to bed); IV–V come later
+const MOVES = [
+  { st: 1, lv: 1,  id: "compress",  kind: "spell" },
+  { st: 1, lv: 5,  id: "shot",      kind: "strike" },   // the syringe: past armour
+  { st: 1, lv: 12, id: "round",     kind: "spell" },
+  { st: 1, lv: 20, id: "rinse",     kind: "spell" },
+  { st: 1, lv: 30, id: "icepack",   kind: "spell" },
+  { st: 1, lv: 45, id: "discharge", kind: "spell" },    // the cash-out: all Water heals at once
+  { st: 1, lv: 90, id: "drip",      kind: "spell", wide: true },   // closes stage I on a full row
+  { st: 2, lv: 45, id: "vitamin",   kind: "spell" },    // II gentle
+  { st: 2, lv: 90, id: "lullaby",   kind: "spell" },
+  { st: 3, lv: 45, id: "quiet",     kind: "spell" },    // III strict
+  { st: 3, lv: 90, id: "narcosis",  kind: "strike" },
+  { more: 4 },                                          // IV–V: later
+  { st: 6, lv: 1,  id: "rain", ult: true }              // VI ult, epic: locked until full awakening
+];
+const PASSIVES = [ { id: "bedrest" }, { id: "firstaid" }, { id: "more", soon: true } ];   // her own passives, not the class's
+const state = { tab: "moves" };
+
+/* ================= pixel art: rows of letters, one colour per letter ================= */
+const PAL = {
+  k: "#1b1620", p: "#c9bdf2", P: "#8f7ad1",
+  u: "#4fa8e8", U: "#a9dcf2", v: "#2c5f96", c: "#bfe9ff", C: "#f2fbff",
+  w: "#e9e4f0", L: "#b9ab8a", n: "#3a4466", t: "#8a5a3c", s: "#9aa3b8",
+  y: "#f3d36b", Y: "#fff3b0", m: "#c9b8f0"
+};
+function draw(rows, pal = PAL) {
+  const w = rows[0].length, c = document.createElement("canvas");
+  c.width = w; c.height = rows.length;
+  const g = c.getContext("2d");
+  rows.forEach((row, y) => {
+    if (row.length !== w) console.warn("pixel row", y, "is", row.length, "wide, not", w);
+    [...row].forEach((ch, x) => { if (pal[ch]) { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); } });
+  });
+  return c.toDataURL();
+}
+
+const SKIN = "img/mari-skin.png";   // PixelLab 06.12, fairy A (docs/Game_Y_pixellab_queue.md)
+
+const ICON = {
+  gem:       ["..kkkkk..", ".kppPppk.", "kpPpppPpk", "kPpppppPk", ".kPpppPk.", "..kPpPk..", "...kPk...", "....k....", "........."],
+  water:     ["....u....", "...uUu...", "...uUu...", "..uUUuu..", "..uUuuu..", ".uUuuuuu.", ".uuuuuuu.", "..uuuuu..", "...uuu..."],
+  book:      [".........", "ww.....ww", "wwww.wwww", "wLLw.wLLw", "wwww.wwww", "wLLw.wLLw", "wwwwwwwww", "nnnnnnnnn", "........."],
+  compress:  [".........", "..wwwww..", ".wUUUUUw.", ".wwwwwww.", ".wUUUUUw.", ".wwwwwww.", "...u.u...", "..u...u..", "....u...."],
+  shot:      [".......ss", "......wss", ".....wuw.", "....wuw..", "...wuw...", "..wuw....", ".ww......", ".s.......", "s........"],
+  round:     ["...yyy...", ".ttyyytt.", ".twwwwwt.", ".twnnnwt.", ".twwwwwt.", ".twnnwwt.", ".twwwwwt.", ".twnnnwt.", ".ttttttt."],
+  rinse:     ["...u.u...", "....u....", "..u...u..", ".........", "wUUUUUUUw", "wwuuuuuww", ".wwwwwww.", "..wwwww..", "........."],
+  icepack:   ["...yyy...", "..vuuuv..", ".vuCcuuv.", "vuCCcuCuv", "vucccuCcv", "vuuuuccuv", ".vuuuuuv.", "..vvvvv..", "........."],
+  discharge: ["wwwwwww..", "wnnnnnw..", "wwwwwww..", "wnnnnnw.u", "wwwwwwuu.", "wnnuwuu..", "wwwuuuw..", "wwwwuww..", "........."],
+  drip:      ["....s....", "..wwwww..", "..wUUUw..", "..wuuuw..", "..wuuuw..", "...www...", "....s....", "....u....", "....s...."],
+  vitamin:   [".....Y.Y.", "......y..", ".....Y.Y.", ".........", ".wwwyyyy.", "wCwwyYyyy", "wwwwyyyyy", ".wwwyyyy.", "........."],
+  lullaby:   ["...UUUUUU", "...U....U", "...U....U", "...U....U", ".UUU..UUU", "UUUU.UUUU", ".UU...UU.", ".........", "........."],
+  quiet:     [".....mmmm", "..ccc..m.", ".cc...m..", "cc...mmmm", "cc.......", "cc.......", ".cc......", "..ccc....", "........."],
+  narcosis:  ["mmmm...ss", "..m...wss", ".m...wcw.", "mmmmwcw..", "...wcw...", "..wcw....", ".ww......", ".s.......", "s........"],
+  rain:      [".U..U..U.", "U..U..U..", "...w.w...", "...wUw...", "..wuUuw..", ".wuuuuuw.", ".wuuuuuw.", "..wuuuw..", "...www..."],
+  bandage:   ["......ww.", ".....wwww", "....wLLww", "...wLtLw.", "..wLtLw..", ".wwLLw...", "wwwww....", ".www.....", "........."],
+  bedrest:   [".....mmmm", ".......m.", "......m..", "t....mmmm", "tww......", "twwuuuuuu", "ttttttttt", "t.......t", "........."],
+  firstaid:  [".........", ".uu...uu.", "uUUu.uuuu", "uUuuuuuuu", "uuuuuuuuu", ".uuuuuuu.", "..uuuuu..", "...uuu...", "....u...."]
+};
+const URL_ = {};
+const px = id => URL_[id] || (URL_[id] = draw(ICON[id]));
+const pic = (id, alt = "") => `<img src="${px(id)}" alt="${alt}">`;
+
+/* ================= render ================= */
+const $ = id => document.getElementById(id);
+
+function scene() {
+  const motes = [[14, 0], [27, 1.6], [39, .7], [61, 2.4], [73, 1.1], [86, 3.1]]
+    .map(([l, d]) => `<i class="mote" style="left:${l}%;animation-delay:${d}s"></i>`).join("")
+    + [[18, 112, .3], [70, 150, 1.1], [32, 232, 1.9], [83, 74, .8], [56, 64, 2.2]]
+    .map(([l, tp, d]) => `<i class="mote s" style="left:${l}%;top:${tp}px;animation-delay:${d}s"></i>`).join("");
+  return `<div class="scene">
+    <i class="pulse"></i>${motes}<span class="plinth"></span><img class="sprite" src="${SKIN}" alt="${S().name}" onerror="this.hidden=true">
+    <button class="play" type="button" id="play"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z" fill="currentColor"/></svg>${S().play}</button>
+    <div class="who">
+      <div class="rar"><b>${t("legend")}</b>${t("cap", { s: ROMAN[TOP - 1] })}</div>
+      <h1>${S().name}</h1>
+      <p>${S().full}</p>
+    </div>
+  </div>`;
+}
+function tags() {
+  return `<div class="tags"><span class="tg" title="${S().mainT}">${S().race}<span class="ms"><i>▲</i>${S().mainS}</span></span><span class="tg cleric">${S().cls}</span><span class="tg water" title="${S().elT}">${pic("water")}${S().el}</span></div>`;
+}
+function story() {   // a story hero: no shard bar, she joins with the story
+  return `<div class="story"><span>${pic("book")}${S().story}</span><span class="owned">${S().owned}</span></div>`;
+}
+function passives() {
+  return `<div class="list">${PASSIVES.map(p => {
+    const [n, l] = S().pv[p.id];
+    const ic = p.soon ? `<span class="ic q">?</span>` : `<span class="ic">${pic(p.id)}</span>`;
+    return `<div class="row${p.soon ? " soon" : ""}">${ic}<span class="tx"><b>${n}</b><span>${rich(l)}</span></span></div>`;
+  }).join("")}</div>`;
+}
+function tile(m, i) {
+  const at = m.more ? S().moreAt : m.ult ? `${S().ult} · ${ROMAN[5]}` : t("at", { s: ROMAN[m.st - 1], l: m.lv });
+  const name = m.more ? S().moreN : S().mv[m.id][0];
+  const ic = m.more ? `<span class="ic q">?<small>×${m.more}</small></span>`
+    : `<span class="ic">${pic(m.id)}</span>`;
+  return `<button class="tile${m.more || m.ult ? " locked" : ""}${m.wide ? " wide" : ""}" type="button" data-mv="${i}">${ic}<span class="tx"><b>${name}</b><em>${at}</em></span></button>`;
+}
+function moves() {
+  return `<div class="grid">${MOVES.map(tile).join("")}</div>`;
+}
+function party() {   // what she does as the companion (kb/companions.md): one move, no vita, charges or slots
+  const [n, l] = S().mv.bandage;
+  const fx = S().fx.bandage.map(([a, b]) => `<div><dt>${rich(a)}</dt><dd>${rich(b)}</dd></div>`).join("");
+  return `<p class="cap">${S().partyCap}</p><div class="list"><div class="row"><span class="ic">${pic("bandage")}</span><span class="tx"><b>${n}</b><span>${rich(l)}</span></span></div></div><dl class="facts">${fx}</dl>`;
+}
+function grow() {   // awakening and stage materials: open, stubs for now; a story hero has no shards to awaken with
+  const row = (n, l) => `<div class="row soon"><span class="ic q">?</span><span class="tx"><b>${n}</b><span>${l}</span></span></div>`;
+  return `<div class="list">${row(S().awakenN, S().awakenL)}${row(S().ascN, S().ascL)}</div>`;
+}
+const TABS = { moves, passives, party, grow };
+function tabs() {
+  return `<div class="tabs"><div class="seg" role="tablist">${Object.keys(TABS).map(k =>
+    `<button type="button" role="tab" data-tab="${k}" aria-selected="${state.tab === k}">${S()[k]}</button>`).join("")}</div></div>`;
+}
+function render() {
+  document.documentElement.lang = lang;
+  $("title").textContent = S().title;
+  $("back").setAttribute("aria-label", S().back);
+  $("view").innerHTML = scene() + `<div class="body">${tags()}${story()}${tabs()}<div class="pane">${TABS[state.tab]()}</div></div>`;
+  document.querySelectorAll("[data-px]").forEach(el => el.src = px(el.dataset.px));
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+}
+
+/* ================= sheets, toast ================= */
+function openSheet(html) { $("sheet").innerHTML = `<span class="grab"></span>` + html; $("sheet").hidden = $("backdrop").hidden = false; }
+function closeSheet() { $("sheet").hidden = $("backdrop").hidden = true; tipOff(); }
+// the bubble for a tapped term: under the word, above it near the bottom; the device may be zoomed
+let tipFor = null;
+function tipOff() { $("tip").hidden = true; tipFor = null; }
+function showTip(b) {
+  if (tipFor === b) return tipOff();
+  const k = b.dataset.st, el = $("tip"), dev = document.querySelector(".device");
+  el.innerHTML = `<b class="st ${k}">${ST[lang][k]}</b>${S().info[k] ?? S().pv[k][1]}`;
+  el.hidden = false; tipFor = b;
+  const z = parseFloat(getComputedStyle(dev).zoom) || 1;
+  const d = el.offsetParent.getBoundingClientRect(), r = b.getBoundingClientRect(), e = el.getBoundingClientRect();
+  const W = d.width / z, H = d.height / z, w = e.width / z, h = e.height / z;
+  const x = Math.max(12, Math.min(W - w - 12, (r.left + r.width / 2 - d.left) / z - w / 2));
+  let y = (r.bottom - d.top) / z + 6;
+  if (y + h > H - 16) y = (r.top - d.top) / z - h - 6;
+  el.style.left = x + "px"; el.style.top = y + "px";
+}
+function openMove(m) {
+  let ic, name, sub, line;
+  if (m.more) { ic = `<span class="ic q">?</span>`; name = S().moreN; sub = S().moreSub; line = S().moreL; }
+  else {
+    const [n, l] = S().mv[m.id];
+    ic = `<span class="ic">${pic(m.id)}</span>`;
+    name = n; line = m.ult ? l + " " + S().awaken : l;
+    sub = m.ult ? `${S().ult} · ${t("stage", { s: ROMAN[m.st - 1] })}` : `${S()[m.kind]} · ${t("stageLv", { s: ROMAN[m.st - 1], l: m.lv })}`;
+  }
+  const fx = m.id && S().fx[m.id];
+  const facts = fx ? `<dl class="facts">${fx.map(([a, b]) => `<div><dt>${rich(a)}</dt><dd>${rich(b)}</dd></div>`).join("")}</dl>` : "";
+  openSheet(`<div class="mhead">${ic}<div><h2>${name}</h2><span>${sub}</span></div></div><p class="mline">${rich(line)}</p>${facts}`);
+}
+let toastT;
+function toast(s) { const el = $("toast"); el.textContent = s; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 2000); }
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (b && b.dataset.st) return showTip(b);
+  if (tipFor) tipOff();
+  if (!b) return;
+  if (b.id === "play") return playCine();
+  if (b.hasAttribute("data-cine-close")) return closeCine();
+  if (b.dataset.tab) { state.tab = b.dataset.tab; return render(); }
+  if (b.dataset.mv) return openMove(MOVES[+b.dataset.mv]);
+  if (b.id === "back") return toast(S().mock);
+  if (b.dataset.lang) { lang = b.dataset.lang; return render(); }
+});
+$("backdrop").addEventListener("click", closeSheet);
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeSheet(); closeCine(); } });
+
+/* ================= ▶: her banner scene, the painted frame with a camera (as on mockup 21) ================= */
+// the camera draws the 2K frame into a screen-sized canvas: a CSS scale() on a big <img> stalls a phone for seconds
+const CIM = new Image(); CIM.src = "img/mari-ward.webp";   // Nano Banana Pro 2K, 9:16, 10.12 (art/gacha/mari-ward-v2a.prompt.txt, the cork taken out by v2b)
+// points on the frame, 0–1 of its width and height
+const P = { boots: [.553, .895], drop: [.462, .41], face: [.545, .285], root: [.39, .34], wtip: [.12, .225], flask: [.768, .32], neck: [.8, .273] };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
+const onWing = k => [lerp(P.root[0], P.wtip[0], k), lerp(P.root[1], P.wtip[1], k)];   // 0 = root, 1 = tip
+const easeIO = k => k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2, easeOut = k => 1 - (1 - k) ** 3;
+let cineRun = 0;
+function closeCine() { cineRun++; const box = $("cine"); box.hidden = true; box.innerHTML = ""; }
+async function playCine() {
+  tipOff();
+  const run = ++cineRun, box = $("cine");
+  box.innerHTML = `<canvas></canvas><canvas></canvas><i class="vig"></i><div class="bars on"><i></i><i></i></div>
+    <div class="ncard"><b>${S().full.split(" · ")[0]}</b><i>${S().cineRole}</i></div><div class="black"></div>
+    <button class="cx" type="button" data-cine-close aria-label="${S().close}">×</button>`;
+  box.hidden = false;
+  if (!CIM.complete) await new Promise(r => { CIM.onload = CIM.onerror = r; });
+  if (run !== cineRun || !CIM.naturalWidth) return;
+  const [bg, fx] = box.querySelectorAll("canvas"), bars = box.querySelector(".bars"), card = box.querySelector(".ncard");
+  const W = box.clientWidth, H = box.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+  bg.width = fx.width = Math.round(W * dpr); bg.height = fx.height = Math.round(H * dpr);
+  const bx = bg.getContext("2d"), g = fx.getContext("2d"); bx.imageSmoothingQuality = "high";
+  const k0 = Math.max(W / CIM.naturalWidth, H / CIM.naturalHeight), iw = CIM.naturalWidth * k0, ih = CIM.naturalHeight * k0, L = (W - iw) / 2, T = (H - ih) / 2;
+  const C = { u: P.boots[0], v: P.boots[1], z: 2.6, tx: 0, ty: 0, rise: 1.4, heal: 0, emblem: 0, glint: -1, charge: 0, swirl: 0, ring: 0, flash: 0 };
+  const at = (u, v) => [C.tx + C.z * (L + u * iw), C.ty + C.z * (T + v * ih)];
+  // water: bubbles rise off the floor; healing light: small diamonds twinkle and drift up; d = depth, near ones move more with the camera
+  const bubbles = Array.from({ length: 22 }, () => ({ x: Math.random() * W, y: Math.random() * H, d: .3 + Math.random() * .9, r: 2 + Math.random() * 4, ph: Math.random() * 6 }));
+  const motes = Array.from({ length: 28 }, () => ({ x: Math.random() * W, y: Math.random() * H, d: .3 + Math.random() * .9, s: 2 + Math.random() * 3, ph: Math.random() * 6 }));
+  const orbit = Array.from({ length: 12 }, (_, i) => ({ a: i / 12 * 6.283, r: .75 + Math.random() * .5, s: 1.5 + Math.random() * 2.5 }));
+  const trail = [], burst = [];   // both in frame coordinates, so they stay put while the camera moves
+  const wrap = p => { if (p.x < -12) p.x += W + 24; if (p.x > W + 12) p.x -= W + 24; if (p.y < -12) p.y += H + 24; if (p.y > H + 12) p.y -= H + 24; };
+  const glow = (x, y, r, core, mid) => { const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, core); gr.addColorStop(.35, mid); gr.addColorStop(1, "rgba(79,168,232,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+  const diamond = (x, y, s, w = .6) => { g.beginPath(); g.moveTo(x, y - s); g.lineTo(x + s * w, y); g.lineTo(x, y + s); g.lineTo(x - s * w, y); g.closePath(); g.fill(); };
+  const spark = (x, y, s) => { g.fillStyle = "rgba(79,168,232,.55)"; diamond(x, y, s * 1.6); g.fillStyle = "#fff"; diamond(x, y, s); };   // aqua under white: reads on the white infirmary
+  const flare = (x, y, s, a, rot = .45) => {   // a glint: aqua halo, then a thin four-point star, tilted so it never reads as a cross
+    if (a <= 0) return;
+    const gr = g.createRadialGradient(x, y, 0, x, y, s * 1.1); gr.addColorStop(0, `rgba(79,168,232,${.5 * a})`); gr.addColorStop(1, "rgba(79,168,232,0)");
+    g.globalAlpha = 1; g.fillStyle = gr; g.beginPath(); g.arc(x, y, s * 1.1, 0, 7); g.fill();
+    g.globalAlpha = a; g.save(); g.translate(x, y); g.rotate(rot);
+    for (const [col, k] of [["rgba(44,95,150,.7)", 1.25], ["#fff", 1]]) {
+      g.fillStyle = col; diamond(0, 0, s * k, .09 * k); g.rotate(Math.PI / 2); diamond(0, 0, s * .7 * k, .12 * k); g.rotate(-Math.PI / 2);
+    }
+    g.restore(); g.globalAlpha = 1;
+  };
+  const drop = (x, y, r, a) => { g.globalAlpha = a; g.fillStyle = "rgba(79,168,232,.3)"; g.strokeStyle = "rgba(205,240,255,.95)"; g.lineWidth = 1.2;
+    g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke(); g.fillStyle = "#fff"; g.fillRect(x - r * .5, y - r * .55, Math.max(1, r * .4), Math.max(1, r * .4)); };
+  let last = 0, ptx = null, pty = null;
+  (function frame(now) {
+    if (run !== cineRun) return;
+    const dt = last ? Math.min(3, (now - last) / 16.67) : 1; last = now;
+    C.tx = clamp(W / 2 - C.z * (L + C.u * iw), W - C.z * (L + iw), -C.z * L);
+    C.ty = clamp(H * .46 - C.z * (T + C.v * ih), H - C.z * (T + ih), -C.z * T);
+    const mx = ptx === null ? 0 : C.tx - ptx, my = pty === null ? 0 : C.ty - pty; ptx = C.tx; pty = C.ty;
+    bx.setTransform(dpr * C.z, 0, 0, dpr * C.z, dpr * C.tx, dpr * C.ty); bx.drawImage(CIM, L, T, iw, ih);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    for (const b of bubbles) {   // bubbles rise and sway; parallax against the camera
+      b.y += my * b.d * .5 - (.35 + b.d * 1.1) * C.rise * dt; b.x += mx * b.d * .5 + Math.sin(now / 900 + b.ph) * .3 * dt; wrap(b);
+      drop(b.x, b.y, b.r * (.6 + b.d * .6), .3 + b.d * .45);
+    }
+    for (const m of motes) {   // healing light twinkles; after the beat it rises faster and brighter
+      m.y += my * m.d * .5 - (.15 + m.d * .45) * (1 + C.heal * 2.5) * dt; m.x += mx * m.d * .5; wrap(m);
+      g.globalAlpha = clamp(.2 + Math.sin(now / 260 + m.ph) * .6 + C.heal * .3, 0, .95) * (.5 + m.d * .5);
+      spark(m.x, m.y, m.s * (.7 + m.d * .6) * (1 + C.heal * .5));
+    }
+    g.globalAlpha = 1;
+    if (C.emblem > 0) { const [ex, ey] = at(...P.drop); flare(ex + 9 * C.z, ey - 11 * C.z, 13 * C.z * (.5 + .5 * C.emblem), C.emblem); }   // the drop on her apron glints at its edge
+    if (C.glint >= 0 && C.glint <= 1) {   // light runs through the wing veins, root to tip, shedding sparkles
+      const [u, v] = onWing(C.glint), [gx, gy] = at(u, v); flare(gx, gy, 18 * C.z, 1);
+      if (Math.random() < .7) trail.push({ u: u + (Math.random() - .5) * .03, v: v + (Math.random() - .5) * .03, life: 24 + Math.random() * 18, s: 2 + Math.random() * 2 });
+    }
+    for (const s of trail) { s.life -= dt; s.v -= .0004 * dt; const [x, y] = at(s.u, s.v); g.globalAlpha = clamp(s.life / 24, 0, 1); spark(x, y, s.s * C.z * .8); }
+    for (let i = trail.length - 1; i >= 0; i--) if (trail[i].life <= 0) trail.splice(i, 1);
+    g.globalAlpha = 1; g.globalCompositeOperation = "lighter";
+    const [fx0, fy0] = at(...P.flask);
+    if (C.charge > 0) glow(fx0, fy0, (40 + 90 * C.charge + Math.random() * 6 * C.charge) * C.z * .55, `rgba(235,250,255,${.45 + .45 * C.charge})`, `rgba(79,168,232,${.3 + .3 * C.charge})`);
+    if (C.swirl > 0) for (const o of orbit) {   // water circles the flask, the near half brighter
+      o.a += .05 * dt * (1 + C.swirl * 1.5);
+      const rx = 70 * o.r * C.z * .55, x = fx0 + Math.cos(o.a) * rx, y = fy0 + Math.sin(o.a) * rx * .42;
+      drop(x, y, o.s * C.z * .5, C.swirl * (Math.sin(o.a) > 0 ? .95 : .4));
+    }
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = "source-over";
+    if (C.ring > 0 && C.ring < 1) {   // the beat: a ring of healing light runs out from the flask
+      const rr = (.02 + C.ring * .55) * iw * C.z, a = 1 - C.ring;
+      g.strokeStyle = `rgba(79,168,232,${a * .75})`; g.lineWidth = 3 + 12 * a;
+      g.beginPath(); g.ellipse(fx0, fy0, rr, rr * .82, 0, 0, 7); g.stroke();
+      g.strokeStyle = `rgba(255,255,255,${a * .95})`; g.lineWidth = 2 + 3 * a;
+      g.beginPath(); g.ellipse(fx0, fy0, rr, rr * .82, 0, 0, 7); g.stroke();
+      g.strokeStyle = `rgba(169,220,242,${a * .8})`; g.lineWidth = 2;
+      g.beginPath(); g.ellipse(fx0, fy0, rr * .7, rr * .57, 0, 0, 7); g.stroke();
+    }
+    for (const b of burst) {   // droplets thrown out of the neck, falling back slowly
+      b.u += b.vu * dt; b.v += b.vv * dt; b.vv += .00009 * dt; b.vu *= .99; b.life -= dt;
+      const [x, y] = at(b.u, b.v); drop(x, y, b.r * C.z * .5, clamp(b.life / 40, 0, 1));
+    }
+    for (let i = burst.length - 1; i >= 0; i--) if (burst[i].life <= 0) burst.splice(i, 1);
+    g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+    if (C.flash > 0) { g.fillStyle = `rgba(236,250,255,${C.flash})`; g.fillRect(0, 0, W, H); }
+    requestAnimationFrame(frame);
+  })(performance.now());
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const tween = (ms, fn, e = easeIO) => new Promise(r => { const t0 = performance.now();
+    (function step(now) { if (run !== cineRun) return r(); const k = clamp((now - t0) / ms, 0, 1); fn(e(k)); k < 1 ? requestAnimationFrame(step) : r(); })(t0); });
+  // boots, bubbles rising off the floor → up the apron, its water drop glints → her smile →
+  // along a wing, light running through the veins → the flask brightens, water circles it →
+  // the beat: a flash, a ring of healing light, droplets thrown out → pull back to the wide shot, the name card
+  await wait(200); box.querySelector(".black").classList.add("off");
+  tween(1900, k => C.z = lerp(2.6, 2.75, k), easeOut); await wait(1400);
+  await tween(1800, k => { C.u = lerp(P.boots[0], P.drop[0], k); C.v = lerp(P.boots[1], P.drop[1], k); C.z = lerp(2.75, 2.5, k); C.rise = lerp(1.4, .8, k); });
+  tween(800, k => C.emblem = Math.sin(k * Math.PI), k => k);
+  await tween(1300, k => { C.u = lerp(P.drop[0], P.face[0], k); C.v = lerp(P.drop[1], P.face[1], k); C.z = lerp(2.5, 2.35, k); });
+  await wait(1000);
+  await tween(900, k => { C.u = lerp(P.face[0], P.root[0], k); C.v = lerp(P.face[1], P.root[1], k); C.z = lerp(2.35, 2.1, k); });
+  await tween(1100, k => { const [u, v] = onWing(.55 * k); C.u = u; C.v = v; C.glint = k; });
+  C.glint = -1;
+  const [wu, wv] = onWing(.55);
+  await tween(1300, k => { C.u = lerp(wu, P.flask[0], k); C.v = lerp(wv, P.flask[1], k); C.z = lerp(2.1, 2.45, k); C.charge = .3 * k; C.swirl = .5 * k; });
+  await tween(900, k => { C.charge = lerp(.3, .9, k); C.swirl = lerp(.5, 1, k); }, k => k * k);
+  if (run !== cineRun) return;
+  C.flash = .85; C.charge = 1; C.heal = 1; C.rise = 2;
+  for (let i = 0; i < 36; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2.6, sp = .002 + Math.random() * .005;
+    burst.push({ u: P.neck[0], v: P.neck[1], vu: Math.cos(a) * sp, vv: Math.sin(a) * sp * .7, r: 3 + Math.random() * 5, life: 50 + Math.random() * 50 }); }
+  tween(1700, k => C.ring = k, k => 1 - (1 - k) ** 2);
+  await tween(260, k => C.flash = lerp(.85, 0, k), easeOut);
+  tween(1800, k => { C.charge = lerp(1, .3, k); C.swirl = lerp(1, .25, k); C.heal = lerp(1, .35, k); C.rise = lerp(2, 1, k); }, k => k * k);
+  bars.classList.add("wide");
+  const [u0, v0] = [C.u, C.v];   // pull back to the whole frame: the infirmary, wings open, the flask still glowing
+  tween(1800, k => { C.u = lerp(u0, .5, k); C.v = lerp(v0, .5, k); C.z = lerp(2.45, 1, k); }); await wait(1400);
+  if (run === cineRun) card.classList.add("on");
+}
+$("views").addEventListener("scroll", e => { $("topbar").classList.toggle("solid", e.target.scrollTop > 8); if (tipFor) tipOff(); }, { passive: true });
+const fit = () => document.documentElement.style.setProperty("--k", Math.min(1, (innerHeight - 48) / 864).toFixed(3));
+addEventListener("resize", fit); fit();
+render();
+</script>
+<script>addEventListener("click", e => { if (e.target.closest && e.target.closest("#back")) { e.stopPropagation(); location.href = "heroes.html"; } }, true);</script>
+</body>
+</html>
+
+</body>
+</html>
