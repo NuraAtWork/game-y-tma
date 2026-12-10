@@ -39,7 +39,7 @@ img{max-width:100%}
 /* The hero page from the hero chest when the orc gardener Goran is the rate-up hero (concept, 10.12; design in docs/kb/goran.md).
    Built on hero page 21: the same layout, made epic like Val's (14) and the gentleman's (23):
    stages I–V, the ult locked until full awakening. Earth, the garden kind: soil, dust and leaves, not rock.
-   His PixelLab skin on the stage (10.12 v2, take F: brown and lean, the spade planted in front of him, leaves at his boots), and ▶ plays his banner scene:
+   His PixelLab skin on the stage (10.12 v3, take L: brown, muscular but not square, the spade on his shoulder, fist on the hip, leaves at his boots), and ▶ plays his banner scene:
    the painted 2K frame img/goran-garden.webp with a camera, dust, leaves and a spade stomp drawn in code, like the banner scene on page 21.
    Open places show «?» and «В готовке». */
 :root{
@@ -480,7 +480,7 @@ function draw(rows, pal = PAL) {
   return c.toDataURL();
 }
 
-const SKIN = "img/goran-skin.png";   // PixelLab 10.12 v2, take F with two tusk pixels (art/pixellab/goran-1210b/)
+const SKIN = "img/goran-skin.png";   // PixelLab 10.12 v3, take L with a sprout, tusks and browner skin by hand (art/pixellab/goran-1210c/)
 
 const ICON = {
   gem:        ["..kkkkk..", ".kppPppk.", "kpPpppPpk", "kPpppppPk", ".kPpppPk.", "..kPpPk..", "...kPk...", "....k....", "........."],
@@ -643,7 +643,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { closeSheet
 
 /* ================= ▶: his banner scene, the painted frame with a camera (as on page 21) ================= */
 // the camera draws the 2K frame into a screen-sized canvas: a CSS scale() on a big <img> stalls a phone for seconds
-const CIM = new Image(); CIM.src = "img/goran-garden.webp";   // Nano Banana Pro 2K, 9:16, 10.12 v3c: brown and lean (art/gacha/goran-garden-v3c.prompt.txt)
+const CIM = new Image(); CIM.src = "img/goran-garden.webp";   // Nano Banana Pro 2K, 9:16, 10.12 v3d: v3c (brown, lean) edited: no flower, a calmer face, a bare hand (art/gacha/goran-garden-v3d.prompt.txt)
 // points on the frame, 0–1 of its width and height
 const P = { boots: [.66, .83], blade: [.235, .87], hit: [.245, .93], grip: [.2, .47], face: [.52, .16], seed: [.83, .235] };   // the spade stands on the left, the seedling is held out on the right
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
