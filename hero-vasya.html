@@ -616,7 +616,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { closeSheet
 
 /* ================= ▶: her banner scene, the painted frame with a camera (as on mockup 21) ================= */
 // the camera draws the 2K frame into a screen-sized canvas: a CSS scale() on a big <img> stalls a phone for seconds
-const CIM = new Image(); CIM.src = "img/vasya-wind.webp";   // Nano Banana Pro 2K, 9:16, 10.12 (art/gacha/vasya-wind-v2a.prompt.txt, back case removed in v2b2)
+const CIM = new Image(); CIM.src = "img/vasya-wind.webp";   // Nano Banana Pro 2K, 9:16, 10.12 (art/gacha/vasya-wind-v2a.prompt.txt; v2c: one quiver, on her back)
 // points on the frame, 0–1 of its width and height
 const P = { boots: [.555, .866], tail: [.72, .43], face: [.5, .285], eye: [.452, .277], nock: [.413, .354], tip: [.915, .256] };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
