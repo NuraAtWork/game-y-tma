@@ -725,12 +725,12 @@ $("backdrop").addEventListener("click", closeSheet);
 document.addEventListener("keydown", e => { if (e.key === "Escape") { closeSheet(); closeCine(); } });
 /* ================= ▶: her banner scene, the painted frame with a camera (as on 21-hero-elf.html) ================= */
 // the camera draws the 2K frame into a screen-sized canvas: a CSS scale() on a big <img> stalls a phone for seconds
-const CIM = new Image(); CIM.src = "img/val-ember.webp";   // Nano Banana Pro 2K, 9:16, 10.12 (art/gacha/val-ember-v3c.prompt.txt)
+const CIM = new Image(); CIM.src = "img/val-ember.webp";   // Nano Banana Pro 2K, 9:16, 10.12 (art/gacha/val-ember-v3e.prompt.txt: fire out of her palm)
 // points on the frame, 0–1 of its width and height
-const P = { hub: [.78, .908], face: [.368, .33], palm: [.75, .32], fire: [.8, .27], tuft: [.65, .494], hilt: [.215, .596], back: [.52, .44], wide: [.3, .5] };
+const P = { hub: [.78, .908], face: [.368, .33], palm: [.74, .33], fire: [.82, .27], tuft: [.65, .494], hilt: [.215, .596], back: [.52, .44], wide: [.48, .5] };   // wide: centred, so the fire at the right edge stays in view
 // the cracks round her right boot, where the heat leaks out of her
 const CRACKS = [[.78, .908], [.56, .917], [.68, .894], [.91, .887], [.96, .843], [.85, .967], [.625, .967], [.39, .945], [.26, .952], [.586, .858], [.43, .865], [.17, .836]];
-const FLAME = [[.6, .95], [.04, .46]];   // the painted fire: u from–to, v from–to
+const FLAME = { from: [.736, .334], to: [.96, .2], spread: .22 };   // the painted fire: a cone from her palm out to the upper right
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
 const easeIO = k => k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2, easeOut = k => 1 - (1 - k) ** 3;
 let cineRun = 0;
@@ -781,7 +781,7 @@ async function playCine() {
       glow(x, y, r * 2, [[0, `rgba(255,170,60,${.08 + .1 * C.fire})`], [1, "rgba(242,131,43,0)"]]);
       const n = (C.fire > 1 ? 1.8 + 2.4 * (C.fire - 1) : 1.2 * C.fire) * dt;
       for (let i = 0; i < n; i++) {
-        const u = lerp(FLAME[0][0], FLAME[0][1], Math.random() ** .7), v = lerp(FLAME[1][0] + .1, FLAME[1][1], Math.random());
+        const t = Math.random() ** .7, u = lerp(FLAME.from[0], FLAME.to[0], t) + (Math.random() - .5) * .06 * t, v = lerp(FLAME.from[1], FLAME.to[1], t) + (Math.random() - .5) * FLAME.spread * t;
         burn(u, v, (10 + Math.random() * 12) * (C.fire > 1 ? 1 + .35 * (C.fire - 1) : 1), 18 + Math.random() * 20, 1 + .6 * Math.max(0, C.fire - 1), Math.max(0, C.fire - 1) * .0006);
       }
     }
