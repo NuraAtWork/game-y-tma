@@ -39,7 +39,7 @@ img{max-width:100%}
 /* The hero page from the hero chest when the orc gardener Goran is the rate-up hero (concept, 10.12; design in docs/kb/goran.md).
    Built on hero page 21: the same layout, made epic like Val's (14) and the gentleman's (23):
    stages I–V, the ult locked until full awakening. Earth, the garden kind: soil, dust and leaves, not rock.
-   His PixelLab skin on the stage (take C, the spade planted in front of him, leaves at his boots), and ▶ plays his banner scene:
+   His PixelLab skin on the stage (10.12 v2, take F: brown and lean, the spade planted in front of him, leaves at his boots), and ▶ plays his banner scene:
    the painted 2K frame img/goran-garden.webp with a camera, dust, leaves and a spade stomp drawn in code, like the banner scene on page 21.
    Open places show «?» and «В готовке». */
 :root{
@@ -194,12 +194,12 @@ img{image-rendering:pixelated}
 .cine .bars i:last-child{bottom:0}
 .cine .bars.on i{height:12.5%}
 .cine .bars.wide i{height:0}   /* the wide shot opens both bars: boots and floor in view */
-.cine .ncard{position:absolute;left:7%;top:5.5%;z-index:4;clip-path:inset(0 100% 0 0);transition:clip-path .9s cubic-bezier(.6,0,.2,1)}
+.cine .ncard{position:absolute;left:5%;top:5.5%;z-index:4;clip-path:inset(0 100% 0 0);transition:clip-path .9s cubic-bezier(.6,0,.2,1)}
 .cine .ncard.on{clip-path:inset(0 0 0 0)}
-.cine .ncard{max-width:132px}   /* his head sits high in the wide shot: the card stacks in the sky to the left of it */
-.cine .ncard b{display:block;font:700 34px/1.02 var(--body);letter-spacing:-.01em;color:#fff;text-shadow:0 3px 0 #2e2414,0 0 14px rgba(155,209,106,.85)}
-.cine .ncard i{display:block;margin-top:8px;font:600 14px/1.3 var(--body);font-style:normal;color:#f3f7e4;letter-spacing:.24em;text-transform:uppercase;text-shadow:0 1px 4px #000}
-.cine .ncard::after{content:"";display:block;margin-top:10px;width:110px;height:2px;background:linear-gradient(90deg,var(--leaf),transparent)}
+.cine .ncard{max-width:112px}   /* his head and the sprout sit high in the wide shot: the card stacks in the sky to the left of them */
+.cine .ncard b{display:block;font:700 30px/1.02 var(--body);letter-spacing:-.01em;color:#fff;text-shadow:0 3px 0 #2e2414,0 0 14px rgba(155,209,106,.85)}
+.cine .ncard i{display:block;margin-top:8px;font:600 14px/1.3 var(--body);font-style:normal;color:#f3f7e4;letter-spacing:.18em;text-transform:uppercase;text-shadow:0 1px 4px #000}
+.cine .ncard::after{content:"";display:block;margin-top:10px;width:100px;height:2px;background:linear-gradient(90deg,var(--leaf),transparent)}
 .cine .black{position:absolute;inset:0;z-index:6;background:#000;transition:opacity 1.2s}
 .cine .black.off{opacity:0}
 .cine .cx{position:absolute;top:62px;right:14px;z-index:7;width:38px;height:38px;display:grid;place-items:center;border-radius:6px;background:rgba(19,18,24,.7);border:1px solid var(--line);font:400 22px/1 var(--body);cursor:pointer}
@@ -480,7 +480,7 @@ function draw(rows, pal = PAL) {
   return c.toDataURL();
 }
 
-const SKIN = "img/goran-skin.png";   // PixelLab 10.12, take C (art/pixellab/goran-1210/)
+const SKIN = "img/goran-skin.png";   // PixelLab 10.12 v2, take F with two tusk pixels (art/pixellab/goran-1210b/)
 
 const ICON = {
   gem:        ["..kkkkk..", ".kppPppk.", "kpPpppPpk", "kPpppppPk", ".kPpppPk.", "..kPpPk..", "...kPk...", "....k....", "........."],
@@ -643,17 +643,17 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { closeSheet
 
 /* ================= ▶: his banner scene, the painted frame with a camera (as on page 21) ================= */
 // the camera draws the 2K frame into a screen-sized canvas: a CSS scale() on a big <img> stalls a phone for seconds
-const CIM = new Image(); CIM.src = "img/goran-garden.webp";   // Nano Banana Pro 2K, 9:16, 10.12 (art/gacha/goran-garden-v2a.prompt.txt)
+const CIM = new Image(); CIM.src = "img/goran-garden.webp";   // Nano Banana Pro 2K, 9:16, 10.12 v3c: brown and lean (art/gacha/goran-garden-v3c.prompt.txt)
 // points on the frame, 0–1 of its width and height
-const P = { boots: [.45, .87], blade: [.81, .85], hit: [.84, .9], grip: [.48, .46], face: [.53, .175], seed: [.845, .28] };
+const P = { boots: [.66, .83], blade: [.235, .87], hit: [.245, .93], grip: [.2, .47], face: [.52, .16], seed: [.83, .235] };   // the spade stands on the left, the seedling is held out on the right
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
 const onShaft = k => [lerp(P.blade[0], P.grip[0], k), lerp(P.blade[1], P.grip[1], k)];   // 0 = the blade in the soil, 1 = his grip
 const easeIO = k => k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2, easeOut = k => 1 - (1 - k) ** 3, easeIn = k => k * k * k;
 const backOut = k => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2;   // a sprout pops up a touch past full height and settles
 const LEAF = ["#9bd16a", "#6fae52", "#c9e48a"], SOIL = ["#5a3d22", "#8a5f33", "#c99a5e"];
 // sprouts that push out of the bed on the stomp: frame point, height at zoom 1, delay, a bloom colour or none
-const SPROUTS = [[.08, .95, 12, .1, "#f1a7c4"], [.17, .92, 10, .3, ""], [.24, .975, 14, 0, "#ffd86b"], [.43, .955, 11, .2, ""], [.55, .975, 13, .05, "#f1a7c4"],
-  [.66, .95, 10, .35, ""], [.74, .975, 12, .15, "#ffd86b"], [.93, .93, 14, .25, "#f1a7c4"], [.97, .975, 10, .4, ""], [.88, .985, 12, .1, ""]];
+const SPROUTS = [[.06, .96, 12, .15, "#f1a7c4"], [.13, .93, 10, .05, ""], [.31, .965, 14, 0, "#ffd86b"], [.45, .95, 11, .2, ""], [.52, .975, 13, .3, "#f1a7c4"],
+  [.6, .93, 10, .25, ""], [.66, .97, 12, .35, "#ffd86b"], [.82, .9, 14, .4, "#f1a7c4"], [.9, .93, 10, .45, ""], [.96, .97, 12, .5, ""]];
 let cineRun = 0;
 function closeCine() { cineRun++; const box = $("cine"); box.hidden = true; box.innerHTML = ""; }
 async function playCine() {
@@ -755,7 +755,7 @@ async function playCine() {
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const tween = (ms, fn, e = easeIO) => new Promise(r => { const t0 = performance.now();
     (function step(now) { if (run !== cineRun) return r(); const k = clamp((now - t0) / ms, 0, 1); fn(e(k)); k < 1 ? requestAnimationFrame(step) : r(); })(t0); });
-  // his boots in the dug bed, dust rising → along the soil to the spade → up the handle to his grip → his shy face, the sun comes up →
+  // his boot on the dug bed, dust rising → along the soil to the spade → up the handle to his grip → his shy face, the sun comes up →
   // the seedling in his palm lights up → a whip down to the spade: the stomp, the ground shakes, soil flies, sprouts pop → wide shot, the name card
   await wait(200); box.querySelector(".black").classList.add("off");
   tween(1900, k => C.z = lerp(2.6, 2.75, k), easeOut); await wait(1400);

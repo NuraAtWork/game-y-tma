@@ -39,7 +39,8 @@ img{max-width:100%}
 /* The hero page from the hero chest when the elf gentleman is the rate-up hero (concept, 10.12; design in docs/kb/gentleman.md).
    Built on mockups/18-hero-ksol.html, made epic like Val's (14): stages I–V, the ult locked until full awakening.
    Water: Вода on himself, Лёд on foes. 10.12: his PixelLab skin on the stage (take C, sword point-down), rain across it,
-   and ▶ plays his banner scene: the painted 2K frame img/gent-rain.webp with a camera, rain and ice drawn in code, like Ciel's (21). */
+   and ▶ plays his banner scene: the painted 2K frame img/gent-rain.webp with a camera and effects drawn in code, like Ciel's (21).
+   Since v3 the frame is a tea table at a royal reception, not the rain: steam, a soft laugh, a clink of the cup. */
 :root{
   --stage:#0b0a0e;
   --bg:#131218;
@@ -633,13 +634,16 @@ $("backdrop").addEventListener("click", closeSheet);
 document.addEventListener("keydown", e => { if (e.key === "Escape") { closeSheet(); closeCine(); } });
 /* ================= ▶: his banner scene, the painted frame with a camera (as on 21-hero-elf.html) ================= */
 // the camera draws the 2K frame into a screen-sized canvas: a CSS scale() on a big <img> stalls a phone for seconds
-const CIM = new Image(); CIM.src = "img/gent-rain.webp";   // Nano Banana Pro 2K, 9:16, 10.12 (art/gacha/gent-rain-v2b.prompt.txt)
+// the file keeps its old name: since 10.12 (v3) it is the tea table, not the rain
+const CIM = new Image(); CIM.src = "img/gent-rain.webp";   // Nano Banana Pro 2K, 9:16, 10.12 (art/gacha/gent-tea-v3a.prompt.txt)
 // points on the frame, 0–1 of its width and height
-const P = { boots: [.47, .87], cloak: [0, .62], face: [.51, .185], hands: [.508, .414], guard: [.508, .512], tip: [.51, .91], wide: [.3, .5] };   // wide: the frame's left edge, his head clears the name card
+const P = { sweets: [.14, .64], pot: [.2, .42], spout: [.3, .414], peak: [.41, .382], cup: [.537, .447], rim: [.537, .432], face: [.64, .36],
+  wide: [.3, .5] };   // wide: the frame's left edge, the teapot stays in view
+const CANDLES = [[.3, .03], [.39, .02], [.5, .02], [.6, .015], [.69, .03], [.26, .355], [.31, .355]];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
 const easeIO = k => k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2, easeOut = k => 1 - (1 - k) ** 3;
-const curve = (a, c, b, k) => [0, 1].map(i => (1 - k) ** 2 * a[i] + 2 * (1 - k) * k * c[i] + k * k * b[i]);   // a swing out along the cloak
-const onBlade = k => [lerp(P.tip[0], P.guard[0], k), lerp(P.tip[1], P.guard[1], k)];   // 0 = point, 1 = crossguard
+const curve = (a, c, b, k) => [0, 1].map(i => (1 - k) ** 2 * a[i] + 2 * (1 - k) * k * c[i] + k * k * b[i]);
+const ribbon = k => curve(P.spout, [.43, .335], [.521, .431], k);   // the tea's arc from the spout into his cup
 let cineRun = 0;
 function closeCine() { cineRun++; const box = $("cine"); box.hidden = true; box.innerHTML = ""; }
 async function playCine() {
@@ -656,111 +660,91 @@ async function playCine() {
   bg.width = fx.width = Math.round(W * dpr); bg.height = fx.height = Math.round(H * dpr);
   const bx = bg.getContext("2d"), g = fx.getContext("2d"); bx.imageSmoothingQuality = "high";
   const k0 = Math.max(W / CIM.naturalWidth, H / CIM.naturalHeight), iw = CIM.naturalWidth * k0, ih = CIM.naturalHeight * k0, L = (W - iw) / 2, T = (H - ih) / 2;
-  // gust: wind that slants the rain left, the way his cloak streams; time: 1 = rain falls, 0 = the rain stands still
-  const C = { u: P.boots[0], v: P.boots[1], z: 2.6, tx: 0, ty: 0, gust: .6, time: 1, freeze: 0, frost: 0, ring: -1, flash: 0 };
+  // pour: tea runs along the ribbon, 0–1 how lively; laugh: the camera bobs with his chuckle, in px; clink: the light on the cup's rim, 0–1
+  const C = { u: P.sweets[0], v: P.sweets[1], z: 2.6, tx: 0, ty: 0, pour: .4, laugh: 0, clink: -1, flash: 0 };
   const at = (u, v) => [C.tx + C.z * (L + u * iw), C.ty + C.z * (T + v * ih)];
-  // rain on the screen: d = depth, near streaks fall faster and move more with the camera
-  const rain = Array.from({ length: 110 }, () => ({ x: Math.random() * W, y: Math.random() * H, d: .35 + Math.random() * .8, len: 16 + Math.random() * 26 }));
-  // drops around the blade, on the frame: they fall, and each stops and turns to ice once C.freeze passes its th
-  const drop = top => ({ u: P.guard[0] + (Math.random() - .5) * .26, v: top ? P.guard[1] - .06 : lerp(P.guard[1] - .06, P.tip[1], Math.random()),
-    vy: .004 + Math.random() * .003, s: .6 + Math.random() * .8, r: Math.random() * 6, th: .08 + Math.random() * .85, ice: 0 });
-  const drops = Array.from({ length: 26 }, () => drop(false)), rings = [];
-  let last = 0, ptx = null, pty = null;
+  // steam: soft white curls on the frame that rise off the cup and sway; one pre-made blob keeps it cheap
+  const puff = document.createElement("canvas"); puff.width = puff.height = 64;
+  { const x = puff.getContext("2d"), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); }
+  const steam = [], drops = Array.from({ length: 9 }, (_, i) => ({ k: i / 9, sp: .006 + Math.random() * .004 }));
+  const twinkles = [];   // sugar and crystal glints over the table
+  let last = 0, ring = -1;
   (function frame(now) {
     if (run !== cineRun) return;
     const dt = last ? Math.min(3, (now - last) / 16.67) : 1; last = now;
     C.tx = clamp(W / 2 - C.z * (L + C.u * iw), W - C.z * (L + iw), -C.z * L);
-    C.ty = clamp(H * .46 - C.z * (T + C.v * ih), H - C.z * (T + ih), -C.z * T);
-    const mx = ptx === null ? 0 : C.tx - ptx, my = pty === null ? 0 : C.ty - pty; ptx = C.tx; pty = C.ty;
+    C.ty = clamp(H * .46 - C.z * (T + C.v * ih), H - C.z * (T + ih), -C.z * T) + C.laugh * Math.sin(now / 95);
     bx.setTransform(dpr * C.z, 0, 0, dpr * C.z, dpr * C.tx, dpr * C.ty); bx.drawImage(CIM, L, T, iw, ih);
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-    g.lineCap = "round";
-    const slant = .12 + .3 * C.gust;
-    for (const s of rain) {   // streaks shorten as time stops
-      const fall = (12 + 18 * s.d) * C.time * dt;
-      s.x += mx * s.d * .5 - fall * slant; s.y += my * s.d * .5 + fall;
-      if (s.y > H + 40) { s.y -= H + 80; s.x = Math.random() * W * 1.3; }
-      if (s.y < -40) s.y += H + 80; if (s.x < -40) s.x += W + 80; if (s.x > W + 40) s.x -= W + 80;
-      const len = s.len * s.d * (.25 + .75 * C.time);
-      g.strokeStyle = `rgba(205,228,255,${.14 + .28 * s.d})`; g.lineWidth = .5 + s.d * .9;
-      g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x + len * slant, s.y - len); g.stroke();
+    g.globalCompositeOperation = "lighter";
+    const glow = (x, y, r, stops) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); stops.forEach(([o, c]) => gr.addColorStop(o, c)); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+    const star = (x, y, r, a) => {   // a four-point glint
+      g.fillStyle = `rgba(255,255,255,${a})`; g.beginPath();
+      g.moveTo(x, y - r); g.quadraticCurveTo(x, y, x + r, y); g.quadraticCurveTo(x, y, x, y + r); g.quadraticCurveTo(x, y, x - r, y); g.quadraticCurveTo(x, y, x, y - r); g.fill();
+    };
+    CANDLES.forEach(([u, v], i) => {   // candles breathe
+      const [x, y] = at(u, v); glow(x, y, 26 * C.z, [[0, `rgba(255,214,140,${.16 + .08 * Math.sin(now / 130 + i * 2)})`], [1, "rgba(255,190,100,0)"]]);
+    });
+    if (Math.random() < .2 * dt) twinkles.push({ u: .04 + Math.random() * .82, v: .55 + Math.random() * .25, k: 0, s: 3 + Math.random() * 3 });
+    for (const t of twinkles) { t.k += .04 * dt; const [x, y] = at(t.u, t.v); star(x, y, t.s * C.z * .6, .8 * Math.sin(Math.min(1, t.k) * Math.PI)); }
+    for (let i = twinkles.length - 1; i >= 0; i--) if (twinkles[i].k >= 1) twinkles.splice(i, 1);
+    for (const d of drops) {   // light runs along the tea from the spout into the cup
+      d.k += d.sp * C.pour * dt; if (d.k > 1) d.k -= 1;
+      const [x, y] = at(...ribbon(d.k)); glow(x, y, 7 * C.z, [[0, `rgba(220,245,255,${.75 * C.pour})`], [1, "rgba(150,210,245,0)"]]);
     }
-    if (Math.random() < .55 * C.time * dt && rings.length < 40) rings.push({ u: Math.random(), v: .8 + Math.random() * .19, k: 0 });
-    g.strokeStyle = "rgba(210,232,255,1)"; g.lineWidth = 1;
-    for (const p of rings) {   // splashes in the puddles
-      p.k += .045 * (.3 + .7 * C.time) * dt;
-      const [x, y] = at(p.u, p.v), rx = (2 + 11 * p.k) * C.z;
-      g.globalAlpha = .55 * (1 - p.k); g.beginPath(); g.ellipse(x, y, rx, rx * .32, 0, 0, 7); g.stroke();
+    {   // the teapot's water shimmer
+      const [x, y] = at(...P.pot); glow(x, y, 80 * C.z, [[0, `rgba(130,200,245,${.1 + .05 * Math.sin(now / 400)})`], [1, "rgba(79,168,232,0)"]]);
     }
-    for (let i = rings.length - 1; i >= 0; i--) if (rings[i].k >= 1) rings.splice(i, 1);
-    g.globalAlpha = 1; g.globalCompositeOperation = "lighter";
-    const line = (pts, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); pts.forEach(([u, v], i) => { const [x, y] = at(u, v); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); };
-    if (C.frost > 0) {   // frost climbs the blade from the point to the crossguard
-      const seg = [P.tip, onBlade(C.frost)], pulse = .85 + .15 * Math.sin(now / 180);
-      line(seg, 16 * C.z, `rgba(79,168,232,${.22 * pulse})`); line(seg, 6 * C.z, `rgba(191,233,255,${.5 * pulse})`); line(seg, 1.8 * C.z, "rgba(255,255,255,.9)");
-      const [fx_, fy_] = at(...onBlade(C.frost)), rr = 20 * C.z, gr = g.createRadialGradient(fx_, fy_, 0, fx_, fy_, rr);
-      gr.addColorStop(0, "rgba(255,255,255,.85)"); gr.addColorStop(.4, "rgba(191,233,255,.4)"); gr.addColorStop(1, "rgba(191,233,255,0)");
-      g.fillStyle = gr; g.beginPath(); g.arc(fx_, fy_, rr, 0, 7); g.fill();
+    g.globalCompositeOperation = "source-over";
+    if (Math.random() < .35 * dt) steam.push({ u: P.rim[0] + (Math.random() - .5) * .04, v: P.rim[1] - .01, k: 0, s: 8 + Math.random() * 8, ph: Math.random() * 6 });
+    for (const p of steam) {   // steam off his cup, curling as it rises
+      p.k += .012 * dt; p.v -= .0009 * dt; p.u += Math.sin(now / 500 + p.ph) * .0004 * dt;
+      const [x, y] = at(p.u, p.v), r = p.s * C.z * (.6 + p.k);
+      g.globalAlpha = .16 * Math.sin(Math.min(1, p.k) * Math.PI); g.drawImage(puff, x - r, y - r, 2 * r, 2 * r);
     }
-    for (let i = 0; i < drops.length; i++) {   // drops by the blade: fall, then hang in the air as ice
-      const d = drops[i];
-      if (C.freeze > d.th) d.ice = Math.min(1, d.ice + .07 * dt);
-      else if (!d.ice) { d.v += d.vy * C.time * dt; if (d.v > P.tip[1] + .03) { drops[i] = drop(true); continue; } }
-      const bob = d.ice ? Math.sin(now / 650 + d.r) * .0025 * d.ice : 0, [x, y] = at(d.u, d.v + bob);
-      if (d.ice < 1) {
-        const [, y0] = at(d.u, d.v - .014 * (1 - d.ice));
-        g.strokeStyle = `rgba(215,238,255,${.55 * (1 - d.ice)})`; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y); g.stroke();
-      }
-      if (d.ice > 0) {   // a faceted shard: long diamond, a bright edge, a soft halo
-        const s = (2.4 + 3.2 * d.s) * C.z * easeOut(d.ice), a = d.ice;
-        const gr = g.createRadialGradient(x, y, 0, x, y, s * 3); gr.addColorStop(0, `rgba(191,233,255,${.3 * a})`); gr.addColorStop(1, "rgba(191,233,255,0)");
-        g.fillStyle = gr; g.beginPath(); g.arc(x, y, s * 3, 0, 7); g.fill();
-        g.save(); g.translate(x, y); g.rotate(d.r + Math.sin(now / 900 + d.r) * .15 * a); g.globalCompositeOperation = "source-over";
-        const ig = g.createLinearGradient(-.55 * s, 0, .55 * s, 0); ig.addColorStop(0, `rgba(79,168,232,${.85 * a})`); ig.addColorStop(1, `rgba(191,233,255,${.9 * a})`);
-        g.fillStyle = ig; g.beginPath(); g.moveTo(0, -1.7 * s); g.lineTo(.55 * s, 0); g.lineTo(0, 1.7 * s); g.lineTo(-.55 * s, 0); g.closePath(); g.fill();
-        g.strokeStyle = `rgba(255,255,255,${.9 * a})`; g.lineWidth = 1; g.beginPath(); g.moveTo(0, -1.7 * s); g.lineTo(.55 * s, 0); g.lineTo(0, 1.7 * s); g.stroke();
-        g.strokeStyle = `rgba(18,39,59,${.6 * a})`; g.beginPath(); g.moveTo(0, -1.7 * s); g.lineTo(-.55 * s, 0); g.lineTo(0, 1.7 * s); g.stroke();
-        g.restore();
-      }
+    g.globalAlpha = 1;
+    for (let i = steam.length - 1; i >= 0; i--) if (steam[i].k >= 1) steam.splice(i, 1);
+    g.globalCompositeOperation = "lighter";
+    if (C.clink >= 0 && C.clink <= 1) {   // the clink: a glint runs round the rim, a star, a thin ring of light
+      const [x, y] = at(...P.rim), rw = .05 * iw * C.z, q = C.clink * Math.PI * 2;
+      star(x + Math.cos(q - Math.PI / 2) * rw, y + Math.sin(q - Math.PI / 2) * rw * .25, 14 * C.z * Math.sin(C.clink * Math.PI), .95);
+      if (C.clink > .35 && ring < 0) ring = 0;
     }
-    if (C.ring >= 0 && C.ring < 1) {   // the frost ring bursts out from the point across the wet stones
-      const [x, y] = at(...P.tip), rx = (.03 + .3 * C.ring) * iw * C.z, a = 1 - C.ring;
-      const gr = g.createRadialGradient(x, y, 0, x, y, rx); gr.addColorStop(0, `rgba(191,233,255,${.0})`); gr.addColorStop(.75, `rgba(191,233,255,${.25 * a})`); gr.addColorStop(1, "rgba(191,233,255,0)");
-      g.save(); g.translate(x, y); g.scale(1, .28); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, 7); g.fill();
-      g.strokeStyle = `rgba(225,246,255,${.85 * a})`; g.lineWidth = 3 / .28 * .5; g.beginPath(); g.arc(0, 0, rx * .92, 0, 7); g.stroke();
-      g.lineWidth = 2; g.beginPath();
-      for (let i = 0; i < 22; i++) { const q = i / 22 * 6.283; g.moveTo(Math.cos(q) * rx * .8, Math.sin(q) * rx * .8); g.lineTo(Math.cos(q) * rx * 1.08, Math.sin(q) * rx * 1.08); }
-      g.stroke(); g.restore();
+    if (ring >= 0) {
+      ring += .03 * dt; const [x, y] = at(...P.rim), r = (.03 + .12 * easeOut(Math.min(1, ring))) * iw * C.z;
+      g.strokeStyle = `rgba(255,250,235,${.7 * (1 - ring)})`; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y, r, r * .3, 0, 0, 7); g.stroke();
+      if (ring >= 1) ring = -2;
     }
-    g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
-    if (C.flash > 0) { g.fillStyle = `rgba(226,246,255,${C.flash})`; g.fillRect(0, 0, W, H); }
+    g.globalCompositeOperation = "source-over";
+    if (C.flash > 0) { g.fillStyle = `rgba(255,246,226,${C.flash})`; g.fillRect(0, 0, W, H); }
     requestAnimationFrame(frame);
   })(performance.now());
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const tween = (ms, fn, e = easeIO) => new Promise(r => { const t0 = performance.now();
     (function step(now) { if (run !== cineRun) return r(); const k = clamp((now - t0) / ms, 0, 1); fn(e(k)); k < 1 ? requestAnimationFrame(step) : r(); })(t0); });
-  // rain on his boots → the cloak streams in a gust, the camera rides its edge up to his face → down to his hands on the pommel →
-  // the rain stops in the air, frost climbs the blade, the drops turn to ice → a frost ring, an ice flash → the wide shot, the name card
+  const pan = (ms, a, b, z0, z1) => tween(ms, k => { C.u = lerp(a[0], b[0], k); C.v = lerp(a[1], b[1], k); C.z = lerp(z0, z1, k); });
+  // desserts in candlelight → up to the teapot pouring by itself → along the tea into his cup, steam → his face, a soft laugh →
+  // back to the cup, raised to you: a clink of light on the rim → the wide shot, the name card
   await wait(200); box.querySelector(".black").classList.add("off");
-  tween(1900, k => C.z = lerp(2.6, 2.75, k), easeOut); await wait(1500);
-  await tween(3000, k => { [C.u, C.v] = curve(P.boots, P.cloak, P.face, k); C.z = lerp(2.75, 2.3, k); C.gust = .6 + 1.1 * Math.sin(Math.PI * Math.min(1, k * 1.2)); });
-  C.gust = .6;
-  await wait(900);
-  await tween(1000, k => { C.u = lerp(P.face[0], P.hands[0], k); C.v = lerp(P.face[1], P.hands[1], k); C.z = lerp(2.3, 2.5, k); });
-  await wait(300);
-  tween(1100, k => C.time = 1 - k, k => k * (2 - k));   // the rain slows to a standstill
-  // the camera eases back as the cold spreads, so the whole blade and its point are in view
-  await tween(1500, k => { C.u = lerp(P.hands[0], P.guard[0], k); C.v = lerp(P.hands[1], .72, k); C.z = lerp(2.5, 1.6, k); C.frost = k; C.freeze = .9 * k; });
-  await wait(250);
+  tween(2000, k => C.z = lerp(2.6, 2.75, k), easeOut); await wait(1600);
+  await pan(1300, P.sweets, P.pot, 2.75, 2.5);
+  tween(600, k => C.pour = lerp(.4, 1, k));
+  await tween(1500, k => { [C.u, C.v] = ribbon(k); C.z = lerp(2.5, 2.4, k); });
+  await pan(500, ribbon(1), P.cup, 2.4, 2.4);
+  await wait(500);
+  await pan(1000, P.cup, P.face, 2.4, 2.5);
+  tween(1500, k => C.laugh = 3.2 * Math.sin(k * Math.PI) * (1 - k * .4), k => k);   // a soft chuckle
+  await wait(1700);
+  C.laugh = 0;
+  await pan(900, P.face, P.rim, 2.5, 2.7);
   if (run !== cineRun) return;
-  C.freeze = 1; C.ring = 0; C.flash = .75;
-  bars.classList.add("wide");   // the cold breaks the letterbox: the ring runs out over the stones
-  tween(260, k => C.flash = lerp(.75, 0, k), easeOut);
-  tween(1600, k => C.ring = k, easeOut);
-  tween(1400, k => C.time = k, k => k * k);   // the rain falls again; the shards stay
-  await wait(600);
+  await tween(700, k => C.clink = k, k => k);
+  C.clink = -1; C.flash = .12;
+  tween(400, k => C.flash = lerp(.12, 0, k), easeOut);
+  await wait(300);
+  bars.classList.add("wide");
   const [u0, v0] = [C.u, C.v];
-  tween(1700, k => { C.u = lerp(u0, P.wide[0], k); C.v = lerp(v0, P.wide[1], k); C.z = lerp(1.6, 1, k); }); await wait(1300);
+  tween(1800, k => { C.u = lerp(u0, P.wide[0], k); C.v = lerp(v0, P.wide[1], k); C.z = lerp(2.7, 1, k); C.pour = lerp(1, .6, k); }); await wait(1400);
   if (run === cineRun) card.classList.add("on");
 }
 $("views").addEventListener("scroll", e => { $("topbar").classList.toggle("solid", e.target.scrollTop > 8); if (tipFor) tipOff(); }, { passive: true });

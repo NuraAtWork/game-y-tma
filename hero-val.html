@@ -38,7 +38,8 @@ img{max-width:100%}
 <style>
 /* The hero page a player opens from the hero chest when Val is the rate-up hero (concept, 04.12; design in docs/kb/val.md).
    v2: Val on a full-width stage, moves as tiles (tap for the line), passives as rows, the pity as pips.
-   10.12: ▶ plays her banner scene, the painted 2K frame img/val-ember.webp with a camera and fire drawn in code, like Ciel's (21).
+   10.12: ▶ plays her banner scene, the painted 2K frame img/val-ember.webp with a camera and fire drawn in code, like Ciel's (21):
+   the fire in her palm flares out of her control and she recoils from it.
    v1, the long list, is archive/14-hero-val-list.html. Palette as states/09-shop-tma.html; Pixelify only for big type. */
 :root{
   --stage:#0c0a0d;
@@ -192,7 +193,7 @@ img{image-rendering:pixelated}
 .cine .bars.wide i{height:0}   /* the fire breaks the letterbox: the whole scorch circle in view */
 .cine .ncard{position:absolute;left:7%;top:4.5%;z-index:4;clip-path:inset(0 100% 0 0);transition:clip-path .9s cubic-bezier(.6,0,.2,1)}
 .cine .ncard.on{clip-path:inset(0 0 0 0)}
-.cine .ncard b{display:block;font:700 28px/1 var(--body);letter-spacing:-.01em;color:#fff;text-shadow:0 3px 0 #3a1408,0 0 14px rgba(242,131,43,.9)}
+.cine .ncard b{display:block;font:700 26px/1 var(--body);letter-spacing:-.01em;color:#fff;text-shadow:0 3px 0 #3a1408,0 0 14px rgba(242,131,43,.9)}
 .cine .ncard i{display:block;margin-top:8px;font:600 14px/1 var(--body);font-style:normal;color:#ffe6cf;letter-spacing:.24em;text-transform:uppercase;text-shadow:0 1px 4px #000}
 .cine .ncard::after{content:"";display:block;margin-top:10px;width:140px;height:2px;background:linear-gradient(90deg,var(--rc),transparent)}
 .cine .black{position:absolute;inset:0;z-index:6;background:#000;transition:opacity 1.2s}
@@ -724,15 +725,14 @@ $("backdrop").addEventListener("click", closeSheet);
 document.addEventListener("keydown", e => { if (e.key === "Escape") { closeSheet(); closeCine(); } });
 /* ================= ▶: her banner scene, the painted frame with a camera (as on 21-hero-elf.html) ================= */
 // the camera draws the 2K frame into a screen-sized canvas: a CSS scale() on a big <img> stalls a phone for seconds
-const CIM = new Image(); CIM.src = "img/val-ember.webp";   // Nano Banana Pro 2K, 9:16, 10.12 (art/gacha/val-ember-v2b.prompt.txt)
+const CIM = new Image(); CIM.src = "img/val-ember.webp";   // Nano Banana Pro 2K, 9:16, 10.12 (art/gacha/val-ember-v3c.prompt.txt)
 // points on the frame, 0–1 of its width and height
-const P = { boots: [.45, .86], tuft: [.81, .45], face: [.508, .265], fire: [.78, .262], palm: [.775, .32], hilt: [.3, .54], tip: [.046, .709], ring: [.508, .843], wide: [.5, .5] };
-const RING = [.5, .098];   // the scorch circle round her boots: half its width and half its height, of the frame
+const P = { hub: [.78, .908], face: [.368, .33], palm: [.75, .32], fire: [.8, .27], tuft: [.65, .494], hilt: [.215, .596], back: [.52, .44], wide: [.3, .5] };
+// the cracks round her right boot, where the heat leaks out of her
+const CRACKS = [[.78, .908], [.56, .917], [.68, .894], [.91, .887], [.96, .843], [.85, .967], [.625, .967], [.39, .945], [.26, .952], [.586, .858], [.43, .865], [.17, .836]];
+const FLAME = [[.6, .95], [.04, .46]];   // the painted fire: u from–to, v from–to
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
 const easeIO = k => k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2, easeOut = k => 1 - (1 - k) ** 3;
-const curve = (a, c, b, k) => [0, 1].map(i => (1 - k) ** 2 * a[i] + 2 * (1 - k) * k * c[i] + k * k * b[i]);
-const onBlade = k => [lerp(P.hilt[0], P.tip[0], k), lerp(P.hilt[1], P.tip[1], k)];   // 0 = hilt, 1 = tip
-const SHOT = [P.palm, [.58, .3], P.hilt];   // the fireball's arc from her palm across her chest to the hilt
 let cineRun = 0;
 function closeCine() { cineRun++; const box = $("cine"); box.hidden = true; box.innerHTML = ""; }
 async function playCine() {
@@ -749,114 +749,88 @@ async function playCine() {
   bg.width = fx.width = Math.round(W * dpr); bg.height = fx.height = Math.round(H * dpr);
   const bx = bg.getContext("2d"), g = fx.getContext("2d"); bx.imageSmoothingQuality = "high";
   const k0 = Math.max(W / CIM.naturalWidth, H / CIM.naturalHeight), iw = CIM.naturalWidth * k0, ih = CIM.naturalHeight * k0, L = (W - iw) / 2, T = (H - ih) / 2;
-  // heat: the cracks glow and the embers rise; charge: the fire in her palm; shot: the fireball's way to the hilt, 0–1;
-  // blade: fire down the blade, 0–1; ring: fire round the scorch circle, 0–1
-  const C = { u: P.boots[0], v: P.boots[1], z: 2.6, tx: 0, ty: 0, heat: .35, charge: 0, shot: -1, blade: 0, ring: 0, blaze: 1, flash: 0 };
+  // heat: the cracks glow and spit flame; fire: how hard her palm burns, 1 = as painted, 2.5 = out of her control;
+  // shake: the camera trembles with the flare; flash: a hot white-orange flash
+  const C = { u: P.hub[0], v: P.hub[1], z: 2.6, tx: 0, ty: 0, heat: .2, fire: .6, shake: 0, flash: 0 };
   const at = (u, v) => [C.tx + C.z * (L + u * iw), C.ty + C.z * (T + v * ih)];
-  // embers live on the frame and rise off the stones; the camera carries them
-  const ember = low => ({ u: Math.random(), v: low ? .78 + Math.random() * .2 : .15 + Math.random() * .85, vu: (Math.random() - .5) * .0007,
-    vv: -.0009 - Math.random() * .0016, s: 1.4 + Math.random() * 2.2, ph: Math.random() * 6 });
-  const embers = Array.from({ length: 48 }, () => ember(false)), sparks = [], flames = [];
+  const ember = () => ({ u: Math.random(), v: .2 + Math.random() * .8, vu: (Math.random() - .5) * .0007, vv: -.0009 - Math.random() * .0016, s: 1.4 + Math.random() * 2.2, ph: Math.random() * 6 });
+  const embers = Array.from({ length: 44 }, ember), flames = [];
   // flames: soft blobs on the frame that rise, swell and cool from white-gold to red; three pre-made sprites keep it cheap on a phone
   const blob = (r, gg, b) => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
     gr.addColorStop(0, `rgba(${r},${gg},${b},1)`); gr.addColorStop(.4, `rgba(${r},${gg},${b},.5)`); gr.addColorStop(1, `rgba(${r},${gg},${b},0)`); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return c; };
   const FIRE = [blob(255, 240, 190), blob(255, 158, 56), blob(214, 64, 28)];
-  const burn = (u, v, s, life, up = 1) => { if (flames.length < 420) flames.push({ u, v, s, life, max: life, vu: (Math.random() - .5) * .0004, vv: (-.0011 - Math.random() * .0012) * up, ph: Math.random() * 6 }); };
+  const burn = (u, v, s, life, up = 1, side = 0) => { if (flames.length < 460) flames.push({ u, v, s, life, max: life, vu: (Math.random() - .5) * .0005 + side, vv: (-.0011 - Math.random() * .0012) * up, ph: Math.random() * 6 }); };
   let last = 0;
   (function frame(now) {
     if (run !== cineRun) return;
     const dt = last ? Math.min(3, (now - last) / 16.67) : 1; last = now;
-    C.tx = clamp(W / 2 - C.z * (L + C.u * iw), W - C.z * (L + iw), -C.z * L);
-    C.ty = clamp(H * .46 - C.z * (T + C.v * ih), H - C.z * (T + ih), -C.z * T);
+    const sx = (Math.random() - .5) * 2 * C.shake, sy = (Math.random() - .5) * 2 * C.shake;
+    C.tx = clamp(W / 2 - C.z * (L + C.u * iw), W - C.z * (L + iw), -C.z * L) + sx;
+    C.ty = clamp(H * .46 - C.z * (T + C.v * ih), H - C.z * (T + ih), -C.z * T) + sy;
     bx.setTransform(dpr * C.z, 0, 0, dpr * C.z, dpr * C.tx, dpr * C.ty); bx.drawImage(CIM, L, T, iw, ih);
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     g.globalCompositeOperation = "lighter";
     const glow = (x, y, r, stops) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); stops.forEach(([o, c]) => gr.addColorStop(o, c)); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
-    {   // the scorch circle breathes: a warm glow over the cracks
-      const [x, y] = at(...P.ring), rx = RING[0] * iw * C.z, a = (.1 + .14 * C.heat) * (.85 + .15 * Math.sin(now / 260));
-      g.save(); g.translate(x, y); g.scale(1, RING[1] * ih / (RING[0] * iw));
-      const gr = g.createRadialGradient(0, 0, rx * .4, 0, 0, rx * 1.05); gr.addColorStop(0, "rgba(242,131,43,0)"); gr.addColorStop(.85, `rgba(242,131,43,${a})`); gr.addColorStop(1, "rgba(242,131,43,0)");
-      g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx * 1.05, 0, 7); g.fill(); g.restore();
+    {   // the cracks round her boot: a pulse of heat, and little flames once she loses hold
+      const [x, y] = at(...P.hub), pulse = .85 + .15 * Math.sin(now / 240);
+      glow(x, y, (90 + 120 * C.heat) * C.z, [[0, `rgba(255,170,60,${(.12 + .3 * C.heat) * pulse})`], [1, "rgba(242,131,43,0)"]]);
+      for (let i = 0; i < 3 * C.heat * C.heat * dt; i++) { const [u, v] = CRACKS[Math.random() * CRACKS.length | 0]; burn(u + (Math.random() - .5) * .03, v, 6 + Math.random() * 7, 14 + Math.random() * 14); }
     }
-    {   // the fire in her palm: always alive, bigger as she charges it
-      const [x, y] = at(...P.fire), r = (34 + 40 * C.charge) * C.z * (.94 + .06 * Math.sin(now / 70));
-      glow(x, y, r * 2.4, [[0, `rgba(255,170,60,${.16 + .2 * C.charge})`], [1, "rgba(242,131,43,0)"]]);
-      if (C.charge > 0) {
-        glow(x, y, r, [[0, `rgba(255,250,220,${.5 * C.charge})`], [.4, `rgba(255,190,80,${.4 * C.charge})`], [1, "rgba(242,131,43,0)"]]);
-        for (let i = 0; i < 2 * C.charge * dt; i++) burn(P.fire[0] + (Math.random() - .5) * .04, P.fire[1] + .015, 6 + Math.random() * 6, 12 + Math.random() * 10);
-        if (Math.random() < C.charge * .7) sparks.push({ x: x + (Math.random() - .5) * r, y, vx: (Math.random() - .5) * 2, vy: -1.5 - Math.random() * 2.5, r: 2 + Math.random() * 2.5, life: 18 + Math.random() * 18 });
+    {   // her palm: the painted fire breathes; past 1 it flares out of her control, tongues thrown up and out to the right
+      const [x, y] = at(...P.fire), r = (60 + 50 * C.fire) * C.z * (.94 + .06 * Math.sin(now / 70));
+      glow(x, y, r * 2, [[0, `rgba(255,170,60,${.08 + .1 * C.fire})`], [1, "rgba(242,131,43,0)"]]);
+      const n = (C.fire > 1 ? 1.8 + 2.4 * (C.fire - 1) : 1.2 * C.fire) * dt;
+      for (let i = 0; i < n; i++) {
+        const u = lerp(FLAME[0][0], FLAME[0][1], Math.random() ** .7), v = lerp(FLAME[1][0] + .1, FLAME[1][1], Math.random());
+        burn(u, v, (10 + Math.random() * 12) * (C.fire > 1 ? 1 + .35 * (C.fire - 1) : 1), 18 + Math.random() * 20, 1 + .6 * Math.max(0, C.fire - 1), Math.max(0, C.fire - 1) * .0006);
       }
     }
-    {   // the tuft of her tail is shaped like a flame: it flickers a little
-      const [x, y] = at(...P.tuft); glow(x, y, 22 * C.z, [[0, `rgba(255,150,90,${.12 + .08 * Math.sin(now / 110)})`], [1, "rgba(242,131,43,0)"]]);
-    }
-    if (C.shot >= 0 && C.shot <= 1) {   // the fireball crosses her chest to the hilt, a trail behind it
-      const [u, v] = curve(...SHOT, C.shot), [x, y] = at(u, v);
-      burn(u, v, 9 + Math.random() * 6, 12 + Math.random() * 10); burn(u, v, 6 + Math.random() * 5, 10 + Math.random() * 8);
-      glow(x, y, 30 * C.z, [[0, "rgba(255,250,225,.95)"], [.35, "rgba(255,180,70,.6)"], [1, "rgba(242,131,43,0)"]]);
-      if (Math.random() < .9) sparks.push({ x, y, vx: (Math.random() - .5) * 3, vy: -Math.random() * 2, r: 2 + Math.random() * 3, life: 14 + Math.random() * 14 });
-    }
-    if (C.blade > 0) {   // the blade catches from the hilt down to where the fire has got
-      for (let i = 0; i < 5 * dt; i++) { const [u, v] = onBlade(Math.random() * C.blade); burn(u, v, 7 + Math.random() * 7, 16 + Math.random() * 16); }
-      const [hx, hy] = at(...P.hilt), [ex, ey] = at(...onBlade(C.blade));
-      g.strokeStyle = "rgba(255,170,60,.3)"; g.lineWidth = 7 * C.z; g.lineCap = "round"; g.beginPath(); g.moveTo(hx, hy); g.lineTo(ex, ey); g.stroke();
-      if (C.blade < 1) glow(ex, ey, 26 * C.z, [[0, "rgba(255,240,200,.8)"], [1, "rgba(242,131,43,0)"]]);
-    }
-    if (C.ring > 0) {   // fire runs round the front of the scorch circle from her feet, both ways to the sides
-      const reach = C.ring * (Math.PI / 2 + .35);
-      for (let i = 0; i < 7 * C.blaze * dt; i++) {
-        const q = Math.PI / 2 + (Math.random() * 2 - 1) * reach;
-        burn(P.ring[0] + RING[0] * Math.cos(q), P.ring[1] + RING[1] * Math.sin(q), 11 + Math.random() * 11, 26 + Math.random() * 22, 1.6);
-      }
+    {   // the tuft of her tail flickers like a small flame
+      const [x, y] = at(...P.tuft); glow(x, y, 20 * C.z, [[0, `rgba(255,150,90,${.1 + .07 * Math.sin(now / 110)})`], [1, "rgba(242,131,43,0)"]]);
     }
     for (const f of flames) {
       f.life -= dt; f.u += (f.vu + Math.sin(now / 160 + f.ph) * .0003) * dt; f.v += f.vv * dt;
       const k = f.life / f.max; if (k <= 0) continue;
       const [x, y] = at(f.u, f.v), r = f.s * C.z * (.5 + Math.sin(k * Math.PI) * .7);   // tall and narrow, like a tongue
-      g.globalAlpha = Math.min(1, k * 1.6) * .75; g.drawImage(FIRE[k > .78 ? 0 : k > .4 ? 1 : 2], x - r * .7, y - r * 1.5, 1.4 * r, 2.6 * r);
+      g.globalAlpha = Math.min(1, k * 1.6) * .6; g.drawImage(FIRE[k > .86 ? 0 : k > .45 ? 1 : 2], x - r * .7, y - r * 1.5, 1.4 * r, 2.6 * r);
     }
     g.globalAlpha = 1;
     for (let i = flames.length - 1; i >= 0; i--) if (flames[i].life <= 0) flames.splice(i, 1);
-    for (let i = 0; i < embers.length; i++) {   // embers drift up off the stones, the hotter the faster
+    for (let i = 0; i < embers.length; i++) {   // embers drift up, faster as it gets hotter
       const e = embers[i];
-      e.u += e.vu * dt; e.v += e.vv * (.6 + C.heat) * dt;
-      if (e.v < .05) { embers[i] = ember(true); continue; }
+      e.u += e.vu * dt; e.v += e.vv * (.6 + C.heat + .5 * Math.max(0, C.fire - 1)) * dt;
+      if (e.v < .02) { embers[i] = ember(); embers[i].v = .85 + Math.random() * .15; continue; }
       const [x, y] = at(e.u + Math.sin(now / 600 + e.ph) * .004, e.v), s = e.s * (.6 + .4 * C.z), a = .55 + .45 * Math.sin(now / 140 + e.ph);
       g.fillStyle = `rgba(255,${150 + (e.ph * 15 | 0)},60,${a})`; g.fillRect(x - s / 2, y - s / 2, s, s);
     }
-    g.fillStyle = "#ffd690";
-    for (const s of sparks) { s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt; g.globalAlpha = clamp(s.life / 18, 0, 1); g.fillRect(s.x - s.r / 2, s.y - s.r / 2, s.r, s.r); }
-    for (let i = sparks.length - 1; i >= 0; i--) if (sparks[i].life <= 0) sparks.splice(i, 1);
-    g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
-    if (C.flash > 0) { g.fillStyle = `rgba(255,214,160,${C.flash})`; g.fillRect(0, 0, W, H); }
+    g.globalCompositeOperation = "source-over";
+    if (C.flash > 0) { g.fillStyle = `rgba(255,220,170,${C.flash})`; g.fillRect(0, 0, W, H); }
     requestAnimationFrame(frame);
   })(performance.now());
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const tween = (ms, fn, e = easeIO) => new Promise(r => { const t0 = performance.now();
     (function step(now) { if (run !== cineRun) return r(); const k = clamp((now - t0) / ms, 0, 1); fn(e(k)); k < 1 ? requestAnimationFrame(step) : r(); })(t0); });
   const pan = (ms, a, b, z0, z1) => tween(ms, k => { C.u = lerp(a[0], b[0], k); C.v = lerp(a[1], b[1], k); C.z = lerp(z0, z1, k); });
-  // embers off the scorched stones at her boots → along her tail, its tuft flickers → her face → the fire in her palm grows →
-  // she throws it across her chest into the hilt, the blade catches hilt to tip → fire runs round the scorch circle, a flash → the wide shot, the name card
+  // the cracks at her boot heat up → up to her face, wary and prickly → along her arm to the palm, the fire breathes →
+  // it flares out of her control: a flash, the camera is thrown back with her, the shake → it settles but does not go out → the wide shot, the name card
   await wait(200); box.querySelector(".black").classList.add("off");
-  tween(1900, k => C.z = lerp(2.6, 2.75, k), easeOut); await wait(1500);
-  await pan(1300, P.boots, P.tuft, 2.75, 2.4);
-  await pan(1300, P.tuft, P.face, 2.4, 2.3);
+  tween(2200, k => { C.z = lerp(2.6, 2.8, k); C.heat = lerp(.2, .55, k); }, easeOut); await wait(1700);
+  await pan(1700, P.hub, P.face, 2.8, 2.3);
+  await wait(1000);
+  await pan(1000, P.face, P.palm, 2.3, 2.4);
+  await tween(900, k => C.fire = lerp(.6, 1, k));
+  await wait(200);
+  if (run !== cineRun) return;
+  C.flash = .6; C.shake = 7; C.heat = 1;
+  tween(300, k => C.flash = lerp(.6, 0, k), easeOut);
+  tween(500, k => C.fire = lerp(1, 2.6, k), easeOut);
+  await pan(700, P.palm, P.back, 2.4, 1.5);   // thrown back with her
+  tween(1600, k => C.shake = lerp(7, 0, k), easeOut);
   await wait(900);
-  await pan(800, P.face, P.fire, 2.3, 2.5);
-  await tween(900, k => C.charge = k, k => k * k);
-  if (run !== cineRun) return;
-  await tween(800, k => { C.shot = k; C.charge = 1 - k; [C.u, C.v] = curve(...SHOT, k); C.z = lerp(2.5, 2.2, k); }, k => k * k);
-  C.shot = -1;
-  await tween(800, k => { C.blade = k; const [u, v] = onBlade(.55 * k); C.u = u; C.v = v; });
-  await wait(250);
-  C.heat = 1;
-  await tween(1200, k => { C.ring = k; C.u = lerp(onBlade(.55)[0], .48, k); C.v = lerp(onBlade(.55)[1], .76, k); C.z = lerp(2.2, 1.5, k); });
-  if (run !== cineRun) return;
-  C.flash = .55; bars.classList.add("wide");
-  tween(320, k => C.flash = lerp(.55, 0, k), easeOut);
-  await wait(400);
+  tween(1800, k => { C.fire = lerp(2.6, 1.3, k); C.heat = lerp(1, .6, k); });   // she reins it in, not all the way
+  bars.classList.add("wide");
   const [u0, v0] = [C.u, C.v];
-  tween(1700, k => { C.u = lerp(u0, P.wide[0], k); C.v = lerp(v0, P.wide[1], k); C.z = lerp(1.5, 1, k); C.heat = lerp(1, .6, k); C.blaze = lerp(1, .4, k); }); await wait(1300);
+  tween(1700, k => { C.u = lerp(u0, P.wide[0], k); C.v = lerp(v0, P.wide[1], k); C.z = lerp(1.5, 1, k); }); await wait(1300);
   if (run === cineRun) card.classList.add("on");
 }
 $("views").addEventListener("scroll", e => { $("topbar").classList.toggle("solid", e.target.scrollTop > 8); if (tipFor) tipOff(); }, { passive: true });

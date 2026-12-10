@@ -40,7 +40,9 @@ img{max-width:100%}
    Built on the legendary hero page 21, made epic like Val's (14) and Lysander's (23): stages I–V, the ult locked until full awakening.
    A human of the devil king's cult: her own air plus the cult's fire, the forbidden pair.
    Her PixelLab skin on the stage (take B, an opened war fan raised), and ▶ plays her banner scene:
-   the painted 2K frame img/cultist-night.webp with a camera, wind-blown embers and a fan snap drawn in code.
+   the painted 2K frame img/cultist-night.webp with a camera, fog, incense and a moonbeam drawn in code.
+   10.12, later: «more mysterious, less straightforward» — a new veiled frame (hood up, the fan over half her face,
+   a flame hidden at her hip) and a slow reveal instead of a blast.
    Open places show «?» and «В готовке». */
 :root{
   --stage:#0b0a0e;
@@ -116,6 +118,10 @@ img{image-rendering:pixelated}
 .scene::after{content:"";position:absolute;inset:auto 0 0 0;height:120px;background:linear-gradient(180deg, transparent, var(--bg) 82%)}
 .flash{position:absolute;inset:0;background:radial-gradient(60% 26% at 50% 86%, rgba(242,131,43,.34), transparent 70%);opacity:.3;animation:smoulder 3.2s ease-in-out infinite;pointer-events:none}   /* the embers under her breathe */
 @keyframes smoulder{0%,100%{opacity:.3}38%{opacity:.75}52%{opacity:.45}70%{opacity:.9}}
+.fogband{position:absolute;left:-30%;right:-30%;bottom:62px;height:130px;pointer-events:none;z-index:1;
+  background:radial-gradient(40% 45% at 32% 62%, rgba(207,198,226,.16), transparent 70%),radial-gradient(36% 40% at 70% 48%, rgba(207,198,226,.12), transparent 70%);
+  animation:fogdrift 16s ease-in-out infinite alternate}   /* a low fog drifts over her boots */
+@keyframes fogdrift{0%{transform:translateX(6%)}100%{transform:translateX(-6%)}}
 .plinth{position:absolute;left:50%;bottom:104px;width:210px;height:18px;margin-left:-105px;border-radius:50%;background:var(--shadow)}
 .sprite{position:absolute;left:50%;bottom:100px;width:240px;height:320px;margin-left:-120px;animation:bob 1.6s steps(2) infinite;
   filter:drop-shadow(0 0 10px rgba(242,131,43,.18))}   /* the 48×64 skin at ×5, feet on its row 61 */
@@ -195,12 +201,13 @@ img{image-rendering:pixelated}
 .cine .bars i:last-child{bottom:0}
 .cine .bars.on i{height:12.5%}
 .cine .bars.wide i{height:0}   /* the wide shot opens both bars: boots and roof in view */
-.cine .ncard{position:absolute;left:7%;top:5.5%;z-index:4;clip-path:inset(0 100% 0 0);transition:clip-path .9s cubic-bezier(.6,0,.2,1)}
+.cine .ncard{position:absolute;left:7%;top:5.5%;z-index:4;clip-path:inset(0 100% 0 0);opacity:0;transition:clip-path 1.8s cubic-bezier(.4,0,.2,1),opacity 1.8s}   /* her name surfaces slowly, out of the smoke */
+.cine .ncard.on{opacity:1}
 .cine .ncard.on{clip-path:inset(0 0 0 0)}
-.cine .ncard b{display:block;font:700 34px/1 var(--body);letter-spacing:-.01em;color:#fff;text-shadow:0 3px 0 #2a0f14,0 0 6px #1a0a10,0 0 16px rgba(26,10,16,.95),0 0 26px rgba(242,131,43,.7)}   /* the name sits on the moon: a dark halo keeps it readable */
+.cine .ncard b{display:block;font:700 34px/1 var(--body);letter-spacing:-.01em;color:#fff;text-shadow:0 3px 0 #1c1426,0 0 6px #120c1a,0 0 16px rgba(18,12,26,.95),0 0 26px rgba(207,198,226,.55)}   /* a dark halo keeps it readable on the moonlit clouds */
 .cine .ncard i{display:block;margin-top:8px;font:600 14px/1 var(--body);font-style:normal;color:#ffe9dc;letter-spacing:.24em;text-transform:uppercase;text-shadow:0 1px 4px #000,0 0 10px #1a0a10}
 .cine .ncard::after{content:"";display:block;margin-top:10px;width:140px;height:2px;background:linear-gradient(90deg,var(--ember),var(--epic) 55%,transparent)}
-.cine .black{position:absolute;inset:0;z-index:6;background:#000;transition:opacity 1.2s}
+.cine .black{position:absolute;inset:0;z-index:6;background:#000;transition:opacity 2.2s}
 .cine .black.off{opacity:0}
 .cine .cx{position:absolute;top:62px;right:14px;z-index:7;width:38px;height:38px;display:grid;place-items:center;border-radius:6px;background:rgba(19,18,24,.7);border:1px solid var(--line);font:400 22px/1 var(--body);cursor:pointer}
 
@@ -264,7 +271,7 @@ img{image-rendering:pixelated}
   .statusbar,.homebar{display:none}
   .buy{padding-bottom:12px}
 }
-@media (prefers-reduced-motion:reduce){.sprite,.mote,.flash{animation:none}.mote,.flash{display:none}}
+@media (prefers-reduced-motion:reduce){.sprite,.mote,.flash,.fogband{animation:none}.mote,.flash{display:none}}
 </style>
 <style>.play{bottom:80px!important}</style>
 <style>#buy,.stop{display:none!important}</style>
@@ -514,7 +521,7 @@ function scene() {
   const motes = [[78, 130, 0, ""], [60, 220, 1.3, ""], [88, 300, 2.4, ""], [70, 330, .4, " s"], [34, 300, 1.5, " s"], [82, 260, 2.2, " s"], [52, 350, 2.8, " s"]]
     .map(([l, tp, d, c]) => `<i class="mote${c}" style="left:${l}%;top:${tp}px;animation-delay:${d}s"></i>`).join("");
   return `<div class="scene">
-    <i class="flash"></i>${motes}<span class="plinth"></span><img class="sprite" src="${SKIN}" alt="${S().name}" onerror="this.hidden=true">
+    <i class="flash"></i>${motes}<span class="plinth"></span><img class="sprite" src="${SKIN}" alt="${S().name}" onerror="this.hidden=true"><i class="fogband"></i>
     <div class="stop"><span class="pill up">${t("rateup")}</span><span class="timer" id="timer">${t("left", { t: dur(end - Date.now()) })}</span></div>
     <button class="play" type="button" id="play"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z" fill="currentColor"/></svg>${S().play}</button>
     <div class="who">
@@ -639,15 +646,14 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { closeSheet
 
 /* ================= ▶: her banner scene, the painted frame with a camera (as on pages 15 and 21) ================= */
 // the camera draws the 2K frame into a screen-sized canvas: a CSS scale() on a big <img> stalls a phone for seconds
-const CIM = new Image(); CIM.src = "img/cultist-night.webp";   // Nano Banana Pro 2K, 9:16, 10.12 (art/gacha/cultist-night-v2c.prompt.txt)
+const CIM = new Image(); CIM.src = "img/cultist-night.webp";   // Nano Banana Pro 2K, 9:16, 10.12 (art/gacha/cultist-veil-v3c: v3a, outpainted to her boots)
 // points on the frame, 0–1 of its width and height
-const P = { yard: [.17, .885], boots: [.6, .9], flame: [.238, .508], ring: [.236, .52], face: [.595, .28], eye: [.627, .268], fan: [.8, .29], wide: [.53, .52] };
-// the burning outer edge of her fan, from its lower left end over the top to the right
-const EDGE = [[.668, .372], [.672, .31], [.692, .268], [.725, .242], [.78, .228], [.84, .226], [.9, .232], [.952, .248]];
+const P = { moon: [.25, .12], flame: [.38, .555], hair: [.4, .38], fan: [.6, .25], eye: [.515, .206], wide: [.5, .52] };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
 const easeIO = k => k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2, easeOut = k => 1 - (1 - k) ** 3;
-const onEdge = k => { const f = clamp(k, 0, .999) * (EDGE.length - 1), i = Math.floor(f), q = f - i;   // 0 = lower left end, 1 = right end
-  return [lerp(EDGE[i][0], EDGE[i + 1][0], q), lerp(EDGE[i][1], EDGE[i + 1][1], q)]; };
+// one soft fog puff, drawn once and stamped around the screen
+const PUFF = (() => { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, "rgba(206,198,228,.9)"); gr.addColorStop(.5, "rgba(186,178,214,.45)"); gr.addColorStop(1, "rgba(170,160,204,0)"); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); return c; })();
 let cineRun = 0;
 function closeCine() { cineRun++; const box = $("cine"); box.hidden = true; box.innerHTML = ""; }
 async function playCine() {
@@ -664,102 +670,90 @@ async function playCine() {
   bg.width = fx.width = Math.round(W * dpr); bg.height = fx.height = Math.round(H * dpr);
   const bx = bg.getContext("2d"), g = fx.getContext("2d"); bx.imageSmoothingQuality = "high";
   const k0 = Math.max(W / CIM.naturalWidth, H / CIM.naturalHeight), iw = CIM.naturalWidth * k0, ih = CIM.naturalHeight * k0, L = (W - iw) / 2, T = (H - ih) / 2;
-  const C = { u: P.yard[0], v: P.yard[1], z: 2.4, tx: 0, ty: 0, gust: 1, ring: 0, spin: 0, glint: 0, edge: 0, flash: 0, shake: 0 };
+  const C = { u: P.moon[0], v: P.moon[1], z: 2.2, tx: 0, ty: 0, fog: 1, flame: 0, beam: 0, beamAt: 0, glint: 0 };
   const at = (u, v) => [C.tx + C.z * (L + u * iw), C.ty + C.z * (T + v * ih)];
-  // the wind blows right to left, the way her hair streams; embers ride it up and left, smoke streaks cross the frame
-  const gusts = Array.from({ length: 7 }, () => ({ x: Math.random() * W * 1.6, y: Math.random() * H, len: 60 + Math.random() * 100, sp: 4 + Math.random() * 4, w: 1 + Math.random() * 1.8, ph: Math.random() * 6 }));
-  const embers = Array.from({ length: 42 }, () => ({ x: Math.random() * W, y: Math.random() * H, d: .3 + Math.random() * .9, s: 1.5 + Math.random() * 2.5, ph: Math.random() * 6, up: .3 + Math.random() * .9 }));
-  const burst = [];   // embers thrown off the fan: they fly, slow down and burn out
+  // fog puffs drift slowly right to left; incense strands rise and sway; a few dim embers climb with them
+  const puffs = Array.from({ length: 16 }, () => ({ x: Math.random() * W * 1.3 - W * .15, y: Math.random() * H, r: 120 + Math.random() * 200, sp: .15 + Math.random() * .35, a: .18 + Math.random() * .27, d: .3 + Math.random() * .7 }));
+  const strands = Array.from({ length: 5 }, () => ({ x: Math.random() * W, y: Math.random() * H, len: 180 + Math.random() * 220, ph: Math.random() * 6, sp: .25 + Math.random() * .3 }));
+  const embers = Array.from({ length: 14 }, () => ({ x: Math.random() * W, y: Math.random() * H, d: .4 + Math.random() * .8, up: .15 + Math.random() * .35, ph: Math.random() * 6 }));
   let last = 0, ptx = null, pty = null;
   (function frame(now) {
     if (run !== cineRun) return;
     const dt = last ? Math.min(3, (now - last) / 16.67) : 1; last = now;
-    const sx = (Math.random() - .5) * 14 * C.shake, sy = (Math.random() - .5) * 10 * C.shake;
-    C.tx = clamp(W / 2 - C.z * (L + C.u * iw), W - C.z * (L + iw), -C.z * L) + sx;
-    C.ty = clamp(H * .46 - C.z * (T + C.v * ih), H - C.z * (T + ih), -C.z * T) + sy;
+    C.tx = clamp(W / 2 - C.z * (L + C.u * iw), W - C.z * (L + iw), -C.z * L);
+    C.ty = clamp(H * .46 - C.z * (T + C.v * ih), H - C.z * (T + ih), -C.z * T);
     const mx = ptx === null ? 0 : C.tx - ptx, my = pty === null ? 0 : C.ty - pty; ptx = C.tx; pty = C.ty;
     bx.setTransform(dpr * C.z, 0, 0, dpr * C.z, dpr * C.tx, dpr * C.ty); bx.drawImage(CIM, L, T, iw, ih);
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-    g.lineCap = "round";
-    for (const s of gusts) {   // smoke-lilac streaks, right to left
-      s.x -= s.sp * C.gust * dt; s.ph += .05 * dt;
-      if (s.x + s.len < 0) { s.x = W + Math.random() * W * .6; s.y = Math.random() * H; }
-      const gr = g.createLinearGradient(s.x, 0, s.x + s.len, 0);
-      gr.addColorStop(0, "rgba(240,234,255,.6)"); gr.addColorStop(1, "rgba(207,198,226,0)");
-      g.strokeStyle = gr; g.lineWidth = s.w; g.beginPath(); g.moveTo(s.x, s.y);
-      g.quadraticCurveTo(s.x + s.len / 2, s.y - 6 + Math.sin(s.ph) * 8, s.x + s.len, s.y + Math.sin(s.ph + 1) * 4); g.stroke();
+    // the hidden flame in her hand: a small glow that breathes, never a blaze
+    if (C.flame > 0) {
+      const [hx, hy] = at(...P.flame), rr = (26 + 6 * Math.sin(now / 260)) * C.z * (.6 + .4 * C.flame), gr = g.createRadialGradient(hx, hy, 0, hx, hy, rr);
+      gr.addColorStop(0, `rgba(255,214,150,${.45 * C.flame})`); gr.addColorStop(.4, `rgba(242,131,43,${.22 * C.flame})`); gr.addColorStop(1, "rgba(242,131,43,0)");
+      g.globalCompositeOperation = "lighter"; g.fillStyle = gr; g.beginPath(); g.arc(hx, hy, rr, 0, 7); g.fill(); g.globalCompositeOperation = "source-over";
     }
-    g.globalCompositeOperation = "lighter";
-    for (const e of embers) {   // embers rise from the yard and the wind takes them left; parallax against the camera
-      e.x += mx * e.d * .5 - (.4 + e.d * 1.2) * C.gust * dt; e.y += my * e.d * .5 - e.up * (.6 + .4 * C.gust) * dt + Math.sin(now / 500 + e.ph) * .25 * dt;
-      if (e.x < -10) { e.x += W + 20; } if (e.x > W + 10) e.x -= W + 20;
-      if (e.y < -10) { e.y += H + 20; e.x = Math.random() * W * 1.2; } if (e.y > H + 10) e.y -= H + 20;
-      g.globalAlpha = Math.sin(now / 130 + e.ph) > -.2 ? .55 + e.d * .4 : .2;
-      g.fillStyle = e.d > .9 ? "#ffd27a" : "#f2832b"; const r = e.s * e.d + 1; g.fillRect(e.x - r / 2, e.y - r / 2, r, r);
+    // the moonbeam slides across her face at the beat
+    if (C.beam > 0) {
+      const [ex, ey] = at(...P.eye), off = lerp(-220, 160, C.beamAt) * C.z / 2.4, bw = 90 * C.z / 2.4;
+      g.save(); g.translate(ex, ey); g.rotate(-.95); g.globalCompositeOperation = "lighter";
+      const gr = g.createLinearGradient(off - bw, 0, off + bw, 0);
+      gr.addColorStop(0, "rgba(210,220,255,0)"); gr.addColorStop(.5, `rgba(214,222,255,${.26 * C.beam})`); gr.addColorStop(1, "rgba(210,220,255,0)");
+      g.fillStyle = gr; g.fillRect(off - bw, -H * 2, bw * 2, H * 4); g.restore();
+    }
+    if (C.glint > 0) {   // the one eye we get to see catches the light: amber, the cult's gift
+      const [ex, ey] = at(...P.eye), rr = 16 * C.z / 2.4;
+      g.globalCompositeOperation = "lighter";
+      const gr = g.createRadialGradient(ex, ey, 0, ex, ey, rr * 2.2);
+      gr.addColorStop(0, `rgba(255,226,160,${.55 * C.glint})`); gr.addColorStop(1, "rgba(242,131,43,0)");
+      g.fillStyle = gr; g.beginPath(); g.arc(ex, ey, rr * 2.2, 0, 7); g.fill();
+      g.strokeStyle = `rgba(255,248,230,${.7 * C.glint})`; g.lineWidth = 1.4;
+      g.beginPath(); g.moveTo(ex - rr * 2, ey); g.lineTo(ex + rr * 2, ey); g.moveTo(ex, ey - rr * 1.2); g.lineTo(ex, ey + rr * 1.2); g.stroke();
+      g.globalCompositeOperation = "source-over";
+    }
+    for (const e of embers) {   // dim embers rising slowly with the smoke
+      e.x += mx * e.d * .5 - .25 * e.d * dt; e.y += my * e.d * .5 - e.up * dt + Math.sin(now / 900 + e.ph) * .2 * dt;
+      if (e.x < -10) e.x += W + 20; if (e.x > W + 10) e.x -= W + 20; if (e.y < -10) { e.y += H + 20; e.x = Math.random() * W; } if (e.y > H + 10) e.y -= H + 20;
+      g.globalAlpha = (Math.sin(now / 420 + e.ph) * .5 + .5) * .6 * e.d; g.fillStyle = "#f2832b"; const r = 1 + 2 * e.d; g.fillRect(e.x - r / 2, e.y - r / 2, r, r);
+    }
+    g.lineCap = "round";
+    for (const s of strands) {   // incense: thin strands that rise and sway
+      s.y -= s.sp * dt; s.ph += .012 * dt; s.x += mx * .4 - .12 * dt;
+      if (s.y + s.len < 0) { s.y = H + Math.random() * 80; s.x = Math.random() * W; }
+      g.globalAlpha = .22 + .1 * C.fog; g.strokeStyle = "#ddd5ef"; g.lineWidth = 1.6; g.beginPath();
+      for (let i = 0; i <= 18; i++) { const y = s.y + s.len * i / 18, x = s.x + Math.sin(s.ph + i * .45) * (10 + i * 1.6); i ? g.lineTo(x, y) : g.moveTo(x, y); }
+      g.stroke();
+    }
+    for (const p of puffs) {   // fog: the veil she hides in; it thins at the reveal but never quite lifts
+      p.x += mx * p.d * .5 - p.sp * dt; p.y += my * p.d * .5;
+      if (p.x + p.r < 0) { p.x = W + p.r * Math.random(); p.y = Math.random() * H; } if (p.x - p.r > W * 1.3) p.x -= W + p.r * 2;
+      if (p.y < -p.r) p.y += H + p.r * 2; if (p.y > H + p.r) p.y -= H + p.r * 2;
+      g.globalAlpha = p.a * C.fog; g.drawImage(PUFF, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
     }
     g.globalAlpha = 1;
-    C.spin += .09 * dt;
-    if (C.ring > 0) {   // the flame over her palm swells and the wind ring around it spins
-      const [fx0, fy0] = at(...P.flame), rr = (20 + 40 * C.ring + Math.random() * 5 * C.ring) * C.z, gr = g.createRadialGradient(fx0, fy0, 0, fx0, fy0, rr);
-      gr.addColorStop(0, `rgba(255,246,214,${.4 + .45 * C.ring})`); gr.addColorStop(.35, `rgba(242,131,43,${.25 + .3 * C.ring})`); gr.addColorStop(1, "rgba(242,131,43,0)");
-      g.fillStyle = gr; g.beginPath(); g.arc(fx0, fy0, rr, 0, 7); g.fill();
-      const [rx, ry] = at(...P.ring), a = .1 * iw * C.z, b = .018 * ih * C.z;
-      for (let i = 0; i < 3; i++) {
-        const s0 = C.spin + i * 2.1;
-        g.strokeStyle = `rgba(240,234,255,${.5 * C.ring})`; g.lineWidth = (2.4 - i * .6) * C.z;
-        g.beginPath(); g.ellipse(rx, ry, a * (1 - i * .12), b * (1 - i * .12), 0, s0, s0 + 1.6); g.stroke();
-      }
-    }
-    if (C.glint > 0) {   // the amber eye, the cult's gift, catches fire for a moment
-      const [ex, ey] = at(...P.eye), rr = 26 * C.glint * C.z / 2.4;
-      const gr = g.createRadialGradient(ex, ey, 0, ex, ey, rr * 1.6);
-      gr.addColorStop(0, `rgba(255,236,180,${.7 * C.glint})`); gr.addColorStop(1, "rgba(242,131,43,0)");
-      g.fillStyle = gr; g.beginPath(); g.arc(ex, ey, rr * 1.6, 0, 7); g.fill();
-      g.strokeStyle = `rgba(255,250,235,${C.glint})`; g.lineWidth = 2;
-      g.beginPath(); g.moveTo(ex - rr * 2.2, ey); g.lineTo(ex + rr * 2.2, ey); g.moveTo(ex, ey - rr * 1.4); g.lineTo(ex, ey + rr * 1.4); g.stroke();
-    }
-    if (C.edge > 0) {   // the fan's burning edge flares up and sheds embers into the wind
-      const path = w => { g.lineWidth = w; g.beginPath(); EDGE.forEach(([u, v], i) => { const [x, y] = at(u, v); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); };
-      g.lineJoin = "round";
-      g.strokeStyle = `rgba(242,131,43,${.28 * C.edge})`; path(30 * C.z / 2.2 * (1 + .15 * Math.sin(now / 60)));
-      g.strokeStyle = `rgba(255,190,90,${.5 * C.edge})`; path(12 * C.z / 2.2);
-      g.strokeStyle = `rgba(255,248,220,${.8 * C.edge})`; path(3.5 * C.z / 2.2);
-      if (Math.random() < .7 * C.edge) { const [x, y] = at(...onEdge(Math.random())); burst.push({ x, y, vx: -1 - Math.random() * 3, vy: -1.5 - Math.random() * 2, r: 2 + Math.random() * 3, life: 24 + Math.random() * 20 }); }
-    }
-    for (const p of burst) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .985; p.vy = p.vy * .985 - .02 * dt; p.life -= dt;
-      g.globalAlpha = clamp(p.life / 22, 0, 1); g.fillStyle = p.life > 30 ? "#fff1c2" : "#ffa94d"; g.fillRect(p.x - p.r / 2, p.y - p.r / 2, p.r, p.r); }
-    for (let i = burst.length - 1; i >= 0; i--) if (burst[i].life <= 0) burst.splice(i, 1);
-    g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
-    if (C.flash > 0) { g.fillStyle = `rgba(255,214,170,${C.flash})`; g.fillRect(0, 0, W, H); }
+    if (C.fog > .3) { g.fillStyle = `rgba(40,34,58,${(C.fog - .3) * .5})`; g.fillRect(0, 0, W, H); }   // the haze over everything at the start
     requestAnimationFrame(frame);
   })(performance.now());
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const tween = (ms, fn, e = easeIO) => new Promise(r => { const t0 = performance.now();
     (function step(now) { if (run !== cineRun) return r(); const k = clamp((now - t0) / ms, 0, 1); fn(e(k)); k < 1 ? requestAnimationFrame(step) : r(); })(t0); });
   const move = (ms, a, b, z0, z1, e) => tween(ms, k => { C.u = lerp(a[0], b[0], k); C.v = lerp(a[1], b[1], k); C.z = lerp(z0, z1, k); }, e);
-  // the academy yard burning far below → along the roof to her boots → up to the flame spinning in her palm →
-  // her face, the amber eye flares → the fan's edge catches → the snap: a gust throws the embers across the frame → wide shot, the name card
+  // a reveal, not a blast: the veiled moon → down through the fog to the small flame she hides at her hip →
+  // up along her hair to the fan → the moonbeam slides over her face, one amber eye catches it, the fog parts a little →
+  // a slow pull back to her whole figure, still half in smoke, and the name card
   await wait(200); box.querySelector(".black").classList.add("off");
-  await wait(1100);
-  await move(1800, P.yard, P.boots, 2.4, 2.6);
-  tween(2600, k => C.ring = k);
-  await move(2200, P.boots, P.flame, 2.6, 2.4);
-  await move(1400, P.flame, P.face, 2.4, 2.75);
-  tween(500, k => C.ring = 1 - .6 * k);
-  await tween(450, k => C.glint = k, easeOut);
-  await tween(650, k => C.glint = 1 - k);
-  await move(900, P.face, P.fan, 2.75, 2.2);
-  await tween(700, k => C.edge = k, k => k * k);
+  tween(1800, k => C.z = lerp(2.2, 2.3, k)); await wait(1700);
+  tween(3000, k => C.flame = k);
+  await move(3400, P.moon, P.flame, 2.3, 2.6);
+  await wait(800);
+  tween(3000, k => { C.fog = lerp(1, .6, k); C.flame = lerp(1, .55, k); });
+  await move(3000, P.flame, P.fan, 2.6, 2.4);
+  tween(1800, k => { C.fog = lerp(.6, .28, k); C.beam = Math.sin(k * Math.PI) * .9 + .1 * k; C.beamAt = k; });
+  tween(1800, k => C.glint = Math.sin(clamp(k * 1.25 - .15, 0, 1) * Math.PI));
+  await move(1600, P.fan, P.eye, 2.4, 2.8);
+  await wait(1000);
   if (run !== cineRun) return;
-  // the snap: a warm flash, a jolt, the gust doubles and the edge throws its embers into the wind
-  C.flash = .55; C.shake = 1; C.gust = 3.2;
-  for (let i = 0; i < 80; i++) { const [x, y] = at(...onEdge(Math.random())); burst.push({ x, y, vx: -4 - Math.random() * 10, vy: -3 + Math.random() * 4, r: 2 + Math.random() * 4, life: 30 + Math.random() * 40 }); }
-  tween(380, k => C.flash = lerp(.55, 0, k), easeOut);
-  tween(500, k => C.shake = 1 - k, easeOut);
-  tween(1800, k => { C.gust = lerp(3.2, 1.2, k); C.edge = lerp(1, .45, k); }, easeOut);
-  await wait(300);
   bars.classList.add("wide");
-  tween(1800, k => { C.u = lerp(P.fan[0], P.wide[0], k); C.v = lerp(P.fan[1], P.wide[1], k); C.z = lerp(2.2, 1, k); }); await wait(1400);
+  tween(3000, k => { C.u = lerp(P.eye[0], P.wide[0], k); C.v = lerp(P.eye[1], P.wide[1], k); C.z = lerp(2.8, 1, k); C.fog = lerp(.28, .42, k); C.beam = lerp(.1, 0, k); });
+  await wait(2200);
   if (run === cineRun) card.classList.add("on");
 }
 $("views").addEventListener("scroll", e => { $("topbar").classList.toggle("solid", e.target.scrollTop > 8); if (tipFor) tipOff(); }, { passive: true });
