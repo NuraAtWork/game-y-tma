@@ -200,9 +200,8 @@ img{image-rendering:pixelated}
 .buy{flex:none;display:flex;flex-direction:column;gap:10px;padding:10px 16px 26px;border-top:1px solid var(--line);background:var(--bg)}
 .bline{display:flex;align-items:center;gap:10px;font:500 13px/1 var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
 .bline b{font-weight:600;color:var(--fg)}
-.pips{display:flex;gap:3px}
-.pips i{width:7px;height:7px;border-radius:1px;background:var(--seg)}
-.pips i.on{background:var(--rc)}
+.pbar{flex:1;max-width:96px;height:5px;border-radius:3px;background:var(--seg);overflow:hidden}   /* the pity: 25 or 15 opens, too many for pips */
+.pbar i{display:block;width:calc(var(--p) * 100%);height:100%;background:var(--rc)}
 .linkbtn{margin-left:auto;padding:0;border:0;background:none;color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .acts{display:grid;grid-template-columns:1fr 1.25fr;gap:8px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 14px;border:0;border-radius:6px;background:var(--torch);color:var(--torch-ink);font:500 18px/1 var(--display);cursor:pointer}
@@ -316,7 +315,7 @@ const STR = {
     ult: "Ульта",
     soon: "В готовке",
     pity: "×25 Ксола через {n}", odds: "Шансы", mock: "Это макет",
-    oddsT: "Шансы", oHero: "Ксол", oOther: "Другой герой", oStack: "Стопка ×{n}", oPity: "10-е открытие без ×25 Ксола", oPityV: "×25 Ксола", oAlso: "Осколки любого героя падают и в башне.",
+    oddsT: "Шансы", oHero: "Ксол", oOther: "Другой герой", oStack: "Стопка ×{n}", oPity: "{p}-е открытие без ×25 Ксола", oPityV: "×25 Ксола", oAlso: "Осколки любого героя падают и в башне.",
     mv: {   // concrete: which status and how many stacks
       moss:      ["Моховой щит", "{armor} себе или союзнику."],
       clod:      ["Ком глины", "Урон. Следующий удар врага −2."],
@@ -373,7 +372,7 @@ const STR = {
     ult: "Ultimate",
     soon: "In the works",
     pity: "×25 Xol in {n}", odds: "Odds", mock: "Mockup only",
-    oddsT: "Odds", oHero: "Xol", oOther: "Another hero", oStack: "Stack ×{n}", oPity: "10th open without ×25", oPityV: "×25 Xol", oAlso: "Every hero's shards also drop in the tower.",
+    oddsT: "Odds", oHero: "Xol", oOther: "Another hero", oStack: "Stack ×{n}", oPity: "Open {p} without ×25", oPityV: "×25 Xol", oAlso: "Every hero's shards also drop in the tower.",
     mv: {
       moss:      ["Moss Shield", "{armor} on himself or an ally."],
       clod:      ["Clay Clod", "Damage. The foe's next hit −2."],
@@ -429,7 +428,7 @@ const t = (k, v = {}) => String(S()[k]).replace(/\{(\w+)\}/g, (_, x) => v[x]);
 
 /* ================= data ================= */
 const NEED = 50;
-const HCHEST = { gems: 120, gems10: 1080, up: 70, stacks: { 5: 70, 10: 25, 25: 5 }, pity: 10 };   // same numbers as the shop
+const HCHEST = { gems: 120, gems10: 1080, up: 35, stacks: { 2: 60, 5: 28, 10: 9, 25: 3 }, pity: 25 };   // the chest v2 (docs/kb/chest.md): a legendary 35 %, his ×25 on the 25th open
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
 const TOP = 7;   // legendary: stages I–VII
 // his moveset to release, I–III, from docs/kb/ksol.md (all 📝); sides: II water, III earth; IV–V come later
@@ -558,8 +557,7 @@ function tabs() {
 }
 function buy() {
   const left = HCHEST.pity - state.opened;
-  const pips = Array.from({ length: HCHEST.pity }, (_, i) => `<i${i < state.opened ? ` class="on"` : ""}></i>`).join("");
-  return `<div class="bline"><b>${t("pity", { n: left })}</b><span class="pips" aria-hidden="true">${pips}</span><button class="linkbtn" type="button" id="odds">${S().odds}</button></div>
+  return `<div class="bline"><b>${t("pity", { n: left })}</b><span class="pbar" aria-hidden="true"><i style="--p:${state.opened / HCHEST.pity}"></i></span><button class="linkbtn" type="button" id="odds">${S().odds}</button></div>
     <div class="acts"><button class="btn ghost" type="button" data-buy>×1 ${pic("gem")}<span class="num">${HCHEST.gems}</span></button><button class="btn" type="button" data-buy>×10 ${pic("gem")}<span class="num">${HCHEST.gems10.toLocaleString("ru")}</span></button></div>`;
 }
 function render() {
@@ -608,7 +606,7 @@ function openMove(m) {
 function openOdds() {
   const other = 100 - HCHEST.up;
   const rows = [[S().oHero, HCHEST.up + "%"], [S().oOther, other + "%"],
-    ...Object.entries(HCHEST.stacks).map(([n, p]) => [t("oStack", { n }), p + "%"]), [S().oPity, S().oPityV]];
+    ...Object.entries(HCHEST.stacks).map(([n, p]) => [t("oStack", { n }), p + "%"]), [t("oPity", { p: HCHEST.pity }), S().oPityV]];
   openSheet(`<h2>${S().oddsT}</h2><dl class="facts">${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl><div class="small">${S().oAlso}</div>`);
 }
 let toastT;

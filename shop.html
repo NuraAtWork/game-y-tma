@@ -566,20 +566,21 @@ const GEM_TO_STAR = 1;   // the "≈ ★" hint, by the smallest pack
 const GEM_PACKS = [ { sku: "gems_60",   stars: 60,   gems: 60 },   { sku: "gems_180",  stars: 170,  gems: 180 },
                     { sku: "gems_600",  stars: 550,  gems: 600 },  { sku: "gems_1200", stars: 1050, gems: 1200, best: true },
                     { sku: "gems_3000", stars: 2500, gems: 3000 } ];
-const CARD = { sku: "stipend", stars: 199, days: 30, now: 300, daily: 60 };   // a Telegram Stars subscription: 30 days, renews by itself
+const CARD = { sku: "stipend", stars: 199, days: 30, now: 300, daily: 30 };   // a Telegram Stars subscription: 30 days, renews by itself; 30 a day since the chest v2 (11.12)
 const FOUNDER = { sku: "founder", stars: 499, gives: { gems: 600, frame: "founder", badge: "founder", farm: 12 } };   // once, no timer
 const STARTER = { sku: "starter", stars: 99, hours: 48, gives: { gems: 300, shards: [["heir", 10]], frame: "starter" } };
 const HEROES = {   // heroes come from shards now; "next" is a slot for a hero not designed yet
-  heir:  { face: IMG + "heir-face.jpg", art: IMG + "heir-banner.jpg", bust: IMG + "heir-bust.jpg" },
-  dwarf: { face: IMG + "dwarf-head.png", art: IMG + "dwarf-skin.png", pix: true, tbd: true },   // Gunnar Meadbeard, PixelLab 04.12: pixel art, not painted
-  val:   { face: IMG + "val-head.png", art: IMG + "val-skin.png", pix: true },   // Valpurga Morrigan, PixelLab 04.12; design: docs/kb/val.md, her page: mockups/14-hero-val.html
+  heir:  { r: "legend", face: IMG + "heir-face.jpg", art: IMG + "heir-banner.jpg", bust: IMG + "heir-bust.jpg" },
+  dwarf: { r: "epic", face: IMG + "dwarf-head.png", art: IMG + "dwarf-skin.png", pix: true, tbd: true },   // Gunnar Meadbeard, PixelLab 04.12: pixel art, not painted
+  val:   { r: "epic", face: IMG + "val-head.png", art: IMG + "val-skin.png", pix: true },   // Valpurga Morrigan, PixelLab 04.12; design: docs/kb/val.md, her page: mockups/14-hero-val.html
   next:  { later: true }
 };
 const HERO_IDS = Object.keys(HEROES);
 const NEED = 50;                                     // shards to a hero
-const SHARD = { pack: 10, gems: 240, trade: 2 };     // ten shards of the hero you pick for 240; spare shards trade 2 for 1
+const SHARD = { pack: 10, gems: 720, trade: 2 };     // ten shards of the hero you pick for 720, dearer than the chest on average (11.12); spare shards trade 2 for 1
 const ROT = { start: "2026-12-01", days: 7, heroes: ["heir", "dwarf", "val"] };   // the rate-up hero changes every 7 days, on a real calendar
-const HCHEST = { gems: 120, gems10: 1080, up: 70, stacks: { 5: 70, 10: 25, 25: 5 }, big: 25 };   // % for the rate-up hero, then % per stack
+const HCHEST = { gems: 120, gems10: 1080, stacks: { 2: 60, 5: 28, 10: 9, 25: 3 }, big: 25, w: { legend: 1, epic: 2 },   // the chest v2, 11.12 (docs/kb/chest.md)
+                 banner: { legend: { up: 35, pity: 25 }, epic: { up: 50, pity: 15 } } };   // by the rate-up hero's rarity: his %, and the open his ×25 is sure on
 const CATALOG = {   // subclasses are picked in the class tree at the camp, not sold
   bundles: [
     { sku: "kit_pyro",   gems: 180, items: [["ember", 1], ["crystal", 2], ["sticks", 2]], frame: "pyro" },
@@ -607,7 +608,7 @@ const LOOKS = [   // straight sales, no chance; some come only in a pack
 ];
 const CHESTS = { parts: { gems: 60, gems10: 540, odds: { common: 70, rare: 24, super: 5, epic: 1 } },
                  coin:  { coins: 500, perDay: 1, odds: { common: 80, rare: 18, super: 2 } } };
-const PITY = { parts: 10, hero: 10 };   // the 10th open in a row without the prize is the prize
+const PITY = { parts: 10, hero: 25 };   // the 10th open in a row without the prize is the prize; the hero chest counts to heroPity(), 25 at most
 const SURE = { parts: "super" };
 const OFFERS = [   // one at a time; ?offer=<id> starts one. No potions for Stars on a death screen
   { id: "boss_death",  sku: "offer_boss_death",  trigger: "boss_death",  stars: 49, hours: 2,  gives: { items: [["insurance", 2]], frame: "bone" } },
@@ -1998,20 +1999,25 @@ function rollParts(id) {
   if (p) shop.pity[id] = RANK[rar] >= RANK[SURE[id]] ? 0 : shop.pity[id] + 1;
   return { key: pick(POOL[rar]), rar };
 }
-function rollHero() {   // a hero (the rate-up one at HCHEST.up %), then a stack; the 10th open without the rate-up ×25 is that
-  const up = upHero(), others = ROT.heroes.filter(h => h !== up);
+const heroBanner = () => HCHEST.banner[HEROES[upHero()].r] || HCHEST.banner.epic;
+const heroPity = () => heroBanner().pity;   // a legendary's ×25 is sure on the 25th open, an epic's on the 15th
+function heroChance(h) {   // % that an open is this hero: the rate-up one by his rarity, the rest by weight, an epic twice a legendary
+  const up = upHero(), others = ROT.heroes.filter(x => x !== up), w = x => HCHEST.w[HEROES[x].r] || 1;
+  if (h === up) return others.length ? heroBanner().up : 100;
+  return (100 - heroBanner().up) * w(h) / others.reduce((s, x) => s + w(x), 0);
+}
+const stackRar = n => n >= HCHEST.big ? "legend" : n >= 10 ? "epic" : n >= 5 ? "super" : "rare";
+function rollHero() {   // a hero, then a stack; the heroPity()-th open without the rate-up ×25 is that
+  const up = upHero();
   let h, n;
-  if (shop.pity.hero >= PITY.hero - 1) { h = up; n = HCHEST.big; }
-  else { h = !others.length || Math.random() * 100 < HCHEST.up ? up : pick(others); n = +weighted(HCHEST.stacks); }
+  if (shop.pity.hero >= heroPity() - 1) { h = up; n = HCHEST.big; }
+  else { h = weighted(Object.fromEntries(ROT.heroes.map(x => [x, heroChance(x)]))); n = +weighted(HCHEST.stacks); }
   shop.pity.hero = h === up && n === HCHEST.big ? 0 : shop.pity.hero + 1;
-  return { hero: h, n, rar: n >= HCHEST.big ? "legend" : n >= 10 ? "epic" : "super" };
+  return { hero: h, n, rar: stackRar(n) };
 }
 function heroOdds() {   // every hero × every stack, as the odds sheet lists them
-  const up = upHero(), others = ROT.heroes.filter(h => h !== up), rows = [];
-  ROT.heroes.forEach(h => {
-    const ph = h === up ? (others.length ? HCHEST.up : 100) : (100 - HCHEST.up) / others.length;
-    Object.entries(HCHEST.stacks).forEach(([n, ps]) => rows.push({ h, n: +n, p: Math.round(ph * ps / 10) / 10 }));
-  });
+  const rows = [];
+  ROT.heroes.forEach(h => Object.entries(HCHEST.stacks).forEach(([n, ps]) => rows.push({ h, n: +n, p: Math.round(heroChance(h) * ps) / 100 })));
   return rows;
 }
 
@@ -2113,7 +2119,7 @@ function heroWeek() {   // the hero chest with this week's hero; the art leads t
       <span class="hinfo"><span class="hname">${heroName(up)}${H.tbd ? ` <i class="tag">${t("tbd")}</i>` : ""}<span class="num">${own ? t("owned") : `${s} / ${NEED}`}</span></span><span class="bar" style="--p:${s / NEED}" aria-hidden="true"><i></i></span></span>
     </a>
     <div class="hbody">
-      <span class="per">${t("chests.heroPity", { name: heroName(up, 1), big: HCHEST.big, n: N(PITY.hero - shop.pity.hero) })}</span>
+      <span class="per">${t("chests.heroPity", { name: heroName(up, 1), big: HCHEST.big, n: N(Math.max(1, heroPity() - shop.pity.hero)) })}</span>
       <div class="acts">${priceBtn("chest_hero", "×1")}${priceBtn("chest_hero10", "×10")}<button class="linkbtn" type="button" data-odds="hero">${t("chests.odds")}</button></div>
     </div>
   </div>`;
@@ -2241,10 +2247,10 @@ function openBuy(sku) {   // the detail and confirm sheet for crystals and coins
 function openOdds(id) {
   track("odds_view", { chest: id });
   if (id === "hero") {
-    const up = upHero(), worst = Math.ceil(NEED / HCHEST.big) * PITY.hero, g = worst * HCHEST.gems10 / 10;
-    const rows = heroOdds().map(r => `<div class="${r.n >= HCHEST.big ? "r-legend" : r.n >= 10 ? "r-epic" : "r-super"}"><dt class="rtext">${heroName(r.h, 1)} ×${N(r.n)}</dt><dd>${N(r.p + "%")}</dd></div>`).join("");
+    const up = upHero(), worst = Math.ceil(NEED / HCHEST.big) * heroPity(), g = worst * HCHEST.gems10 / 10;
+    const rows = heroOdds().map(r => `<div class="r-${stackRar(r.n)}"><dt class="rtext">${heroName(r.h, 1)} ×${N(r.n)}</dt><dd>${N(r.p + "%")}</dd></div>`).join("");
     openSheet(img("hchest"), t("odds.title"), t("chests.hero"), `<dl class="facts">${rows}</dl>
-      <p class="desc">${t("odds.heroPity", { name: heroName(up, 1), big: HCHEST.big, n: PITY.hero })}</p>
+      <p class="desc">${t("odds.heroPity", { name: heroName(up, 1), big: HCHEST.big, n: heroPity() })}</p>
       <p class="desc">${t("odds.worst", { name: heroName(up, 1), n: worst, g: fmtN(g), s: fmtN(Math.round(g * GEM_TO_STAR)) })}</p>
       <p class="desc">${t("odds.spare", { n: SHARD.trade })}</p>
       <p class="desc">${t("odds.free")}</p>`);
@@ -2479,7 +2485,7 @@ function dev(k) {
   if (k === "day") shop.daily = shop.ad = shop.coinChest = shop.cardDay = null;
   if (k === "week") devWeeks++;
   if (k === "pity") shop.pity.parts = PITY.parts - 1;
-  if (k === "hpity") shop.pity.hero = PITY.hero - 1;
+  if (k === "hpity") shop.pity.hero = heroPity() - 1;
   if (k === "starter") shop.starterUntil = Date.now() - 1;
   if (k === "near" && !hasHero("heir")) shop.shards.heir = NEED - 2;
   if (k === "age") shop.age = null;
